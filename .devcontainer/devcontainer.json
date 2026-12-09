@@ -1,0 +1,10 @@
+{
+  "name": "tfvfs",
+  "build": { "dockerfile": "Dockerfile" },
+  // FUSE needs the device and the right to mount; gdb needs ptrace.
+  "runArgs": [
+    "--device", "/dev/fuse",
+    "--cap-add", "SYS_ADMIN",
+    "--cap-add", "SYS_PTRACE"
+  ]
+}
