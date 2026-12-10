@@ -11,22 +11,35 @@ nodes/y/inputs/0     -> ../../x
 
 ## Work
 
-FUSE exists on Linux only, so the code is built and run in the dev container
-(`.devcontainer/`): open the folder in CLion as a Dev Container. It runs with
-`--device /dev/fuse --cap-add SYS_ADMIN`, which weakens the isolation of the
-container: run only your own code in it. The mount is seen inside the
-container only.
+FUSE exists on Linux only, so the code is built and run in a container:
+`Dockerfile` makes the image, `compose.yaml` has what it needs at run time.
+
+```bash
+docker compose run --rm tfvfs
+```
 
 In the container:
 
 ```bash
-cmake -B build -G Ninja && cmake --build build
+make
 ```
 ```bash
-mkdir -p /tmp/vfs && build/tfvfs /tmp/vfs && ls /tmp/vfs/nodes
+mkdir -p /tmp/vfs && ./tfvfs /tmp/vfs && ls /tmp/vfs/nodes
 ```
 ```bash
 fusermount3 -u /tmp/vfs
 ```
 
-`make` builds `./tfvfs` too, without CMake.
+TensorBoard, at http://localhost:6006 on the host:
+
+```bash
+docker compose run --rm --service-ports tfvfs tensorboard --logdir runs --host 0.0.0.0
+```
+
+## Notes
+
+- `compose.yaml` gives the container `/dev/fuse` and `SYS_ADMIN`, which weakens
+  its isolation: run only your own code in it.
+- A mount is seen inside its container only.
+- Editors and IDEs are personal: their images and settings go in
+  `.devcontainer/`, which git ignores.
