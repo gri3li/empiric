@@ -1,7 +1,6 @@
-# tfvfs
+# Tensorflow Virtual Filesystem
 
-A graph as a read-only file system, a directory per node. A prototype: the
-graph is made up (`y = x * w`), no TensorFlow yet.
+A computational graph execution environment that uses the file system as its primary interface
 
 ```
 nodes/y/def          the whole node as one text

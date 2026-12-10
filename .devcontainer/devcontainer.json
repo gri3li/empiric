@@ -1,6 +1,6 @@
 {
   "name": "tfvfs",
-  "build": { "dockerfile": "Dockerfile" },
+  "build": { "dockerfile": "Dockerfile", "target": "clion-dev-container" },
   // FUSE needs the device and the right to mount; gdb needs ptrace.
   "runArgs": [
     "--device", "/dev/fuse",
