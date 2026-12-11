@@ -1,11 +1,14 @@
 // A prototype: a graph as a read-only file system, a directory per node.
 //
-//   nodes/y/def          the whole node as one text
+//   nodes/y/def          the whole node, as in the GraphDef
 //   nodes/y/op           Mul
-//   nodes/y/attrs/T      float
+//   nodes/y/attrs/T      type: DT_FLOAT
 //   nodes/y/inputs/0     -> ../../x
 //
-//   tfvfs <dir>      mounts it at <dir>; fusermount3 -u <dir> unmounts
+//   tfvfs <graph> <dir> [options of FUSE]
+//
+// mounts the GraphDef in <graph> (.pbtxt is text, any other name binary) at
+// <dir>; fusermount3 -u <dir> unmounts.
 
 #define FUSE_USE_VERSION 31
 
@@ -14,9 +17,12 @@
 
 #include <algorithm>
 #include <cerrno>
+#include <cstdio>
 #include <cstring>
+#include <exception>
 #include <map>
 #include <string>
+#include <vector>
 
 #include "graph/graph.h"
 
@@ -32,23 +38,32 @@ struct Entry {
 // The tree, by path. A directory's entries are next to each other in it.
 std::map<std::string, Entry> g_tree;
 
-void MakeTree() {
+void MakeTree(const std::vector<tfvfs::Node>& nodes) {
     g_tree["/"] = {S_IFDIR | 0555, ""};
     g_tree["/nodes"] = {S_IFDIR | 0555, ""};
-    for (const tfvfs::Node& node : tfvfs::Graph()) {
+    for (const tfvfs::Node& node : nodes) {
         const std::string dir = "/nodes/" + node.name;
+        // A scope is a directory: "dense/MatMul" is in "dense".
+        size_t slash = 0;
+        std::string up = "../../";
+        while ((slash = node.name.find('/', slash)) != std::string::npos) {
+            g_tree.emplace("/nodes/" + node.name.substr(0, slash), Entry{S_IFDIR | 0555, ""});
+            up += "../";
+            ++slash;
+        }
         g_tree[dir] = {S_IFDIR | 0555, ""};
         g_tree[dir + "/attrs"] = {S_IFDIR | 0555, ""};
         g_tree[dir + "/inputs"] = {S_IFDIR | 0555, ""};
-        g_tree[dir + "/def"] = {S_IFREG | 0444, tfvfs::NodeDefinition(node)};
+        g_tree[dir + "/def"] = {S_IFREG | 0444, node.definition};
         g_tree[dir + "/op"] = {S_IFREG | 0444, node.op + "\n"};
         for (const auto& [name, value] : node.attrs) {
             g_tree[dir + "/attrs/" + name] = {S_IFREG | 0444, value + "\n"};
         }
-        // By the number of the input: a node may be an input twice.
+        // By the number of the input: a node may be an input twice. The link
+        // goes to the node; the number of its output is in `def` only.
         for (size_t i = 0; i < node.inputs.size(); ++i) {
             g_tree[dir + "/inputs/" + std::to_string(i)] = {
-                S_IFLNK | 0777, "../../" + node.inputs[i]};
+                S_IFLNK | 0777, up + tfvfs::InputNode(node.inputs[i])};
         }
     }
 }
@@ -124,11 +139,24 @@ int Read(const char* path, char* buffer, size_t size, off_t offset, fuse_file_in
 } // namespace
 
 int main(int argc, char* argv[]) {
-    MakeTree();
+    if (argc < 3) {
+        std::fprintf(stderr, "usage: %s <graph> <dir> [options of FUSE]\n", argv[0]);
+        return 2;
+    }
+    try {
+        MakeTree(tfvfs::LoadGraph(argv[1]));
+    } catch (const std::exception& error) {
+        // The messages of TensorFlow name the file.
+        std::fprintf(stderr, "%s: %s\n", argv[0], error.what());
+        return 1;
+    }
+    // FUSE gets the arguments without <graph>.
+    std::vector<char*> args = {argv[0]};
+    args.insert(args.end(), argv + 2, argv + argc);
     fuse_operations operations{};
     operations.getattr = GetAttr;
     operations.readlink = ReadLink;
     operations.read = Read;
     operations.readdir = ReadDir;
-    return fuse_main(argc, argv, &operations, nullptr);
+    return fuse_main(static_cast<int>(args.size()), args.data(), &operations, nullptr);
 }

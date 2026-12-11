@@ -1,12 +1,18 @@
 # Building the commands of src/cmd/ with the modules of src/lib/, in C++, in a
 # container or without Docker. tfvfs needs libfuse3 and its headers:
-# libfuse3-dev on Debian, fuse3-devel on Fedora. Linux only.
+# libfuse3-dev on Debian, fuse3-devel on Fedora, and TensorFlow. Linux only.
 # The compiler flags are in compile_flags.txt, which clangd reads too.
 # Other tasks are in tool/.
 
 CXXFLAGS ?= -O1 -g
 CXXFLAGS += $(shell cat compile_flags.txt)
 PREFIX ?= /usr/local
+
+# TensorFlow comes from its Python package: build/tensorflow links to it, for
+# the headers (compile_flags.txt names them) and the libraries. Without Docker,
+# PYTHON is the Python of the package, such as .venv/bin/python3.
+PYTHON ?= python3
+TF := build/tensorflow
 
 # A command per directory of src/cmd/ with a main.cc. The modules go into one
 # static library, so a command gets only what it uses.
@@ -23,9 +29,13 @@ LIB_OBJ := $(call obj,$(wildcard src/lib/*/*.cc))
 .PHONY: build
 build: $(BINS) ## Build the commands into build/bin/
 
-build/obj/%.o: src/%.cc compile_flags.txt
+build/obj/%.o: src/%.cc compile_flags.txt | $(TF)
 	@mkdir -p $(@D)
 	$(CXX) $(CXXFLAGS) -MMD -MP -c -o $@ $<
+
+$(TF):
+	@mkdir -p $(@D)
+	ln -sfn "$$($(PYTHON) -c 'import importlib.util; print(importlib.util.find_spec("tensorflow").submodule_search_locations[0])')" $@
 
 $(LIB): $(LIB_OBJ)
 	rm -f $@
@@ -40,6 +50,7 @@ $(foreach c,$(CMDS),$(eval $(call command,$(c))))
 
 # Libraries of one command only.
 build/bin/tfvfs: LDLIBS += $(shell pkg-config --libs fuse3)
+build/bin/tfvfs: LDLIBS += -L$(TF) -l:libtensorflow_framework.so.2 -Wl,-rpath,$$(readlink -f $(TF))
 
 # Rebuild after a change of a header.
 -include $(wildcard build/obj/*/*/*.d)
@@ -50,7 +61,7 @@ install: $(BINS) ## Copy the commands to PREFIX/bin
 
 .PHONY: clean
 clean: ## Remove what was built
-	rm -rf build/obj build/bin $(LIB)
+	rm -rf build/obj build/bin $(LIB) $(TF)
 
 ##@ Stuff
 

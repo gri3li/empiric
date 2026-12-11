@@ -12,17 +12,16 @@ attributes are files, its inputs are links to other nodes. So the usual tools
 For `y = x * w`:
 
 ```
-nodes/y/def          the whole node as one text
+nodes/y/def          the whole node, as in the GraphDef
 nodes/y/op           Mul
-nodes/y/attrs/T      float
+nodes/y/attrs/T      type: DT_FLOAT
 nodes/y/inputs/0     -> ../../x
 ```
 
 ## Status
 
-An early prototype. The file system is read-only, the graph is an example made
-up in the code, and nothing is executed. TensorFlow is installed in the image,
-but the code does not use it yet.
+An early prototype. It mounts a `GraphDef` of TensorFlow, from a `.pbtxt` or a
+`.pb` file, as a read-only file system. Nothing is executed yet.
 
 ## Try it
 
@@ -32,7 +31,7 @@ You need Docker: FUSE exists on Linux only, so tfvfs runs in a container.
 docker compose run --rm tfvfs
 ```
 
-In the container:
+In the container, mount the example `y = x * w` of `example/mul.pbtxt`:
 
 ```bash
 tool/mount.sh
@@ -42,6 +41,23 @@ cat /tmp/vfs/nodes/y/def
 ```
 ```bash
 tool/umount.sh
+```
+
+A graph of your own, such as one of a `tf.function`:
+
+```python
+import tensorflow as tf
+
+@tf.function
+def f(x):
+    with tf.name_scope("layer"):
+        return tf.nn.relu(x * 2.0 + 1.0)
+
+graph = f.get_concrete_function(tf.TensorSpec([3], tf.float32)).graph
+tf.io.write_graph(graph.as_graph_def(), ".", "f.pbtxt")
+```
+```bash
+tool/mount.sh f.pbtxt && ls /tmp/vfs/nodes/layer
 ```
 
 ## Development

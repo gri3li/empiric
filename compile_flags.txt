@@ -4,3 +4,6 @@
 -Wextra
 -Isrc/lib
 -I/usr/include/fuse3
+-isystembuild/tensorflow/include
+-D_GLIBCXX_USE_CXX11_ABI=1
+-DEIGEN_MAX_ALIGN_BYTES=64

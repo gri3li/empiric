@@ -1,0 +1,22 @@
+# y = x * w
+node {
+  name: "x"
+  op: "Placeholder"
+  attr { key: "dtype" value { type: DT_FLOAT } }
+}
+node {
+  name: "w"
+  op: "Const"
+  attr { key: "dtype" value { type: DT_FLOAT } }
+  attr {
+    key: "value"
+    value { tensor { dtype: DT_FLOAT tensor_shape {} float_val: 2 } }
+  }
+}
+node {
+  name: "y"
+  op: "Mul"
+  input: "x"
+  input: "w"
+  attr { key: "T" value { type: DT_FLOAT } }
+}

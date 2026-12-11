@@ -10,6 +10,7 @@ in its `README.md`.
 | [src/cmd/](src/cmd/README.md) | the commands, a directory per command |
 | [src/lib/](src/lib/README.md) | the modules the commands share |
 | [tool/](tool/README.md) | scripts: dependencies, mounting, a shell |
+| `example/` | graphs to try |
 | `Makefile` | the build |
 | `compile_flags.txt` | the compiler flags, for `make` and `clangd` |
 | `Dockerfile`, `compose.yaml` | the image and what its container needs |
@@ -49,6 +50,14 @@ make build
 
 The commands appear in `build/bin/`. `compile_flags.txt` takes one flag per
 line, without comments.
+
+TensorFlow comes from its Python package: `make` links `build/tensorflow` to
+it. `clangd` finds the headers of TensorFlow after the first `make build`.
+Without Docker, name the Python of the package:
+
+```bash
+make build PYTHON=.venv/bin/python3
+```
 
 ## Code
 
