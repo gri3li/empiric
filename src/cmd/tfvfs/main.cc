@@ -4,6 +4,14 @@
 //   nodes/y/op           Mul
 //   nodes/y/attrs/T      type: DT_FLOAT
 //   nodes/y/inputs/0     -> ../../x
+//   nodes/y/calls/f      -> ../../../functions/f, when y calls a function
+//
+//   functions/f/def          the whole function, as in the GraphDef
+//   functions/f/signature    its inputs, outputs and attributes
+//   functions/f/attrs/<a>    an attribute of the function
+//   functions/f/args/x       an input argument
+//   functions/f/results/r    -> ../nodes/mul, the source of an output
+//   functions/f/nodes/...    the nodes of its body, as in nodes/
 //
 //   tfvfs <graph> <dir> [options of FUSE]
 //
@@ -38,33 +46,90 @@ struct Entry {
 // The tree, by path. A directory's entries are next to each other in it.
 std::map<std::string, Entry> g_tree;
 
-void MakeTree(const std::vector<tfvfs::Node>& nodes) {
-    g_tree["/"] = {S_IFDIR | 0555, ""};
-    g_tree["/nodes"] = {S_IFDIR | 0555, ""};
+void AddDir(const std::string& path) {
+    g_tree[path] = {S_IFDIR | 0555, ""};
+}
+
+void AddFile(const std::string& path, const std::string& text) {
+    g_tree[path] = {S_IFREG | 0444, text};
+}
+
+void AddLink(const std::string& path, const std::string& target) {
+    g_tree[path] = {S_IFLNK | 0777, target};
+}
+
+// The nodes of the graph or of a function, in the directory `dir`. `root`
+// leads from `dir` to the root of the file system.
+void AddNodes(
+    const std::string& dir,
+    const std::vector<tfvfs::Node>& nodes,
+    const std::string& root,
+    bool in_function
+) {
     for (const tfvfs::Node& node : nodes) {
-        const std::string dir = "/nodes/" + node.name;
-        // A scope is a directory: "dense/MatMul" is in "dense".
-        size_t slash = 0;
+        const std::string path = dir + "/" + node.name;
+        // A scope is a directory: "dense/MatMul" is in "dense". `up` leads from
+        // a directory of the node, such as inputs/, back to `dir`.
         std::string up = "../../";
-        while ((slash = node.name.find('/', slash)) != std::string::npos) {
-            g_tree.emplace("/nodes/" + node.name.substr(0, slash), Entry{S_IFDIR | 0555, ""});
+        for (size_t slash = node.name.find('/'); slash != std::string::npos;
+             slash = node.name.find('/', slash + 1)) {
+            g_tree.emplace(dir + "/" + node.name.substr(0, slash), Entry{S_IFDIR | 0555, ""});
             up += "../";
-            ++slash;
         }
-        g_tree[dir] = {S_IFDIR | 0555, ""};
-        g_tree[dir + "/attrs"] = {S_IFDIR | 0555, ""};
-        g_tree[dir + "/inputs"] = {S_IFDIR | 0555, ""};
-        g_tree[dir + "/def"] = {S_IFREG | 0444, node.definition};
-        g_tree[dir + "/op"] = {S_IFREG | 0444, node.op + "\n"};
+        AddDir(path);
+        AddDir(path + "/attrs");
+        AddDir(path + "/inputs");
+        AddFile(path + "/def", node.definition);
+        AddFile(path + "/op", node.op + "\n");
         for (const auto& [name, value] : node.attrs) {
-            g_tree[dir + "/attrs/" + name] = {S_IFREG | 0444, value + "\n"};
+            AddFile(path + "/attrs/" + name, value + "\n");
         }
         // By the number of the input: a node may be an input twice. The link
-        // goes to the node; the number of its output is in `def` only.
+        // goes to the node or the argument; the number of the output is in
+        // `def` only.
         for (size_t i = 0; i < node.inputs.size(); ++i) {
-            g_tree[dir + "/inputs/" + std::to_string(i)] = {
-                S_IFLNK | 0777, up + tfvfs::InputNode(node.inputs[i])};
+            const std::string& input = node.inputs[i];
+            AddLink(
+                path + "/inputs/" + std::to_string(i),
+                in_function && tfvfs::IsArgument(input) ? up + "../args/" + input
+                                                        : up + tfvfs::InputNode(input));
         }
+        if (!node.calls.empty()) {
+            AddDir(path + "/calls");
+            for (const auto& [by, function] : node.calls) {
+                AddLink(path + "/calls/" + by, up + root + "functions/" + function);
+            }
+        }
+    }
+}
+
+void MakeTree(const tfvfs::Graph& graph) {
+    AddDir("/");
+    AddDir("/nodes");
+    AddDir("/functions");
+    AddNodes("/nodes", graph.nodes, "../", false);
+    for (const tfvfs::Function& function : graph.functions) {
+        const std::string path = "/functions/" + function.name;
+        AddDir(path);
+        AddDir(path + "/attrs");
+        AddDir(path + "/args");
+        AddDir(path + "/results");
+        AddDir(path + "/nodes");
+        AddFile(path + "/def", function.definition);
+        AddFile(path + "/signature", function.signature);
+        for (const auto& [name, value] : function.attrs) {
+            AddFile(path + "/attrs/" + name, value + "\n");
+        }
+        for (const auto& [name, text] : function.args) {
+            AddFile(path + "/args/" + name, text);
+        }
+        for (const auto& [name, source] : function.results) {
+            AddLink(
+                path + "/results/" + name,
+                tfvfs::IsArgument(source) ? "../args/" + source
+                                          : "../nodes/" + tfvfs::InputNode(source));
+        }
+        AddNodes(path + "/nodes", function.nodes, "../../../", true);
     }
 }
 

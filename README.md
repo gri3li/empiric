@@ -18,6 +18,9 @@ nodes/y/attrs/T      type: DT_FLOAT
 nodes/y/inputs/0     -> ../../x
 ```
 
+The functions of the graph are next to its nodes, in `functions/`, and a node
+that calls one links to it: `nodes/y/calls/f -> ../../../functions/f`.
+
 ## Status
 
 An early prototype. It mounts a `GraphDef` of TensorFlow, from a `.pbtxt` or a
@@ -31,7 +34,8 @@ You need Docker: FUSE exists on Linux only, so tfvfs runs in a container.
 docker compose run --rm tfvfs
 ```
 
-In the container, mount the example `y = x * w` of `example/mul.pbtxt`:
+In the container, mount the example `y = x * w` of `example/mul.pbtxt`
+(`example/square.pbtxt` has a function):
 
 ```bash
 tool/mount.sh
