@@ -1,13 +1,16 @@
-# Commands
+# src/cmd/
 
-A directory per command. `make` builds `<name>/` into `build/bin/<name>`.
+## Purpose
 
-| Command | What it does |
-|---|---|
-| [tfvfs](tfvfs/README.md) | mounts a graph as a file system |
+The commands of the project, a directory per command.
+
+## Subfolders
+
+- [tfvfs](tfvfs/README.md) — mounts a graph as a file system.
 
 ## Rules
 
+- `make` builds `<name>/` into `build/bin/<name>`.
 - A command has a `main.c`: `make` finds the commands by it. Other `.c` files of
   the directory are linked in too.
 - A command reads its arguments and puts the modules together. What a second
@@ -19,4 +22,4 @@ A directory per command. `make` builds `<name>/` into `build/bin/<name>`.
   build/bin/tfvfs: LDLIBS += $(shell pkg-config --libs fuse3)
   ```
 
-- A new command comes with a `README.md` and a row in the table above.
+- A new command comes with a `README.md` and a line in Subfolders.

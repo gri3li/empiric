@@ -1,11 +1,11 @@
-# graph
+# src/lib/graph/
 
-A computational graph, in `graph.h`:
+## Purpose
 
-- `Node`: a name, an operation, attributes and inputs. The inputs are names of
-  other nodes, and their order matters. A node has up to `MAX_ATTRS` attributes
-  and `MAX_INPUTS` inputs.
-- `kGraph`, `kNodes`: the nodes and their number.
-- `NodeDefinition()`: a node as one text. The caller frees it.
+A computational graph and its nodes.
 
-For now the graph is an example, `y = x * w`, written in `graph.c`.
+## Rules
+
+- The inputs of a node are names of other nodes, and their order matters.
+- A node has up to `MAX_ATTRS` attributes and `MAX_INPUTS` inputs.
+- The caller frees the text that `NodeDefinition()` returns.
