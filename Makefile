@@ -1,10 +1,11 @@
 # Building tfvfs, in a container or without Docker. It needs libfuse3 and its
 # headers: libfuse3-dev on Debian, fuse3-devel on Fedora. Linux only.
-# compile_flags.txt has the same flags for clangd. Other tasks are in tool/.
+# The compiler flags are in compile_flags.txt, which clangd reads too.
+# Other tasks are in tool/.
 
 CC ?= cc
 CFLAGS ?= -O1 -g
-CFLAGS += -std=gnu11 -Wall -Wextra $(shell pkg-config --cflags fuse3)
+CFLAGS += $(shell cat compile_flags.txt)
 LDLIBS += $(shell pkg-config --libs fuse3)
 PREFIX ?= /usr/local
 
@@ -15,7 +16,7 @@ PREFIX ?= /usr/local
 .PHONY: build
 build: tfvfs ## Build ./tfvfs
 
-tfvfs: tfvfs.c
+tfvfs: tfvfs.c compile_flags.txt
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $< $(LDLIBS)
 
 .PHONY: install
