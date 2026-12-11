@@ -52,8 +52,9 @@ line, without comments.
 
 ## Code
 
-Follow the existing code: C (GNU11), 4 spaces, `PascalCase` functions, `kName`
-constants, `g_name` globals. A build must give no warnings.
+Follow the existing code: C++17, 4 spaces, `PascalCase` functions and types,
+`kName` constants, `g_name` globals. Modules are in `namespace tfvfs`, the
+private code of a file in an unnamed namespace. A build must give no warnings.
 
 ## Notes
 

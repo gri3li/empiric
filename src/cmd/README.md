@@ -11,8 +11,8 @@ The commands of the project, a directory per command.
 ## Rules
 
 - `make` builds `<name>/` into `build/bin/<name>`.
-- A command has a `main.c`: `make` finds the commands by it. Other `.c` files of
-  the directory are linked in too.
+- A command has a `main.cc`: `make` finds the commands by it. Other `.cc` files
+  of the directory are linked in too.
 - A command reads its arguments and puts the modules together. What a second
   command could need goes to [src/lib/](../lib/README.md).
 - Commands do not include code of each other.

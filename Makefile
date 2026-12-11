@@ -1,20 +1,20 @@
-# Building the commands of src/cmd/ with the modules of src/lib/, in a container or without Docker. It needs libfuse3 and its
-# headers: libfuse3-dev on Debian, fuse3-devel on Fedora. Linux only.
+# Building the commands of src/cmd/ with the modules of src/lib/, in C++, in a
+# container or without Docker. tfvfs needs libfuse3 and its headers:
+# libfuse3-dev on Debian, fuse3-devel on Fedora. Linux only.
 # The compiler flags are in compile_flags.txt, which clangd reads too.
 # Other tasks are in tool/.
 
-CC ?= cc
-CFLAGS ?= -O1 -g
-CFLAGS += $(shell cat compile_flags.txt)
+CXXFLAGS ?= -O1 -g
+CXXFLAGS += $(shell cat compile_flags.txt)
 PREFIX ?= /usr/local
 
-# A command per directory of src/cmd/ with a main.c. The modules go into one static library,
-# so a command gets only what it uses.
-CMDS := $(patsubst src/cmd/%/main.c,%,$(wildcard src/cmd/*/main.c))
+# A command per directory of src/cmd/ with a main.cc. The modules go into one
+# static library, so a command gets only what it uses.
+CMDS := $(patsubst src/cmd/%/main.cc,%,$(wildcard src/cmd/*/main.cc))
 BINS := $(CMDS:%=build/bin/%)
 LIB := build/libtf.a
-obj = $(patsubst src/%.c,build/obj/%.o,$(1))
-LIB_OBJ := $(call obj,$(wildcard src/lib/*/*.c))
+obj = $(patsubst src/%.cc,build/obj/%.o,$(1))
+LIB_OBJ := $(call obj,$(wildcard src/lib/*/*.cc))
 
 .DEFAULT_GOAL := help
 
@@ -23,18 +23,18 @@ LIB_OBJ := $(call obj,$(wildcard src/lib/*/*.c))
 .PHONY: build
 build: $(BINS) ## Build the commands into build/bin/
 
-build/obj/%.o: src/%.c compile_flags.txt
+build/obj/%.o: src/%.cc compile_flags.txt
 	@mkdir -p $(@D)
-	$(CC) $(CFLAGS) -MMD -MP -c -o $@ $<
+	$(CXX) $(CXXFLAGS) -MMD -MP -c -o $@ $<
 
 $(LIB): $(LIB_OBJ)
 	rm -f $@
 	$(AR) rcs $@ $^
 
 define command
-build/bin/$(1): $(call obj,$(wildcard src/cmd/$(1)/*.c)) $(LIB)
+build/bin/$(1): $(call obj,$(wildcard src/cmd/$(1)/*.cc)) $(LIB)
 	@mkdir -p $$(@D)
-	$$(CC) $$(LDFLAGS) -o $$@ $$^ $$(LDLIBS)
+	$$(CXX) $$(LDFLAGS) -o $$@ $$^ $$(LDLIBS)
 endef
 $(foreach c,$(CMDS),$(eval $(call command,$(c))))
 

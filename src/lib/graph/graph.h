@@ -1,24 +1,27 @@
-// A computational graph. The graph is made up in graph.c; no TensorFlow yet.
+// A computational graph. The graph is made up in graph.cc; no TensorFlow yet.
 
 #ifndef TFVFS_GRAPH_GRAPH_H_
 #define TFVFS_GRAPH_GRAPH_H_
 
-#define MAX_ATTRS 4
-#define MAX_INPUTS 4
+#include <string>
+#include <utility>
+#include <vector>
 
-typedef struct {
-    const char* name;
-    const char* op;
-    int n_attrs;
-    const char* attrs[MAX_ATTRS][2]; // name, value
-    int n_inputs;
-    const char* inputs[MAX_INPUTS]; // names of nodes; the order matters
-} Node;
+namespace tfvfs {
 
-extern const Node kGraph[];
-extern const int kNodes;
+struct Node {
+    std::string name;
+    std::string op;
+    std::vector<std::pair<std::string, std::string>> attrs; // name, value
+    std::vector<std::string> inputs; // names of nodes; the order matters
+};
 
-// The whole node as one text; free() it.
-char* NodeDefinition(const Node* node);
+// The nodes of the graph.
+const std::vector<Node>& Graph();
+
+// The whole node as one text.
+std::string NodeDefinition(const Node& node);
+
+} // namespace tfvfs
 
 #endif
