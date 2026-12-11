@@ -21,7 +21,7 @@ docker compose run --rm tfvfs
 In the container:
 
 ```bash
-make
+make build
 ```
 ```bash
 mkdir -p /tmp/vfs && ./tfvfs /tmp/vfs && ls /tmp/vfs/nodes
@@ -35,6 +35,20 @@ TensorBoard, at http://localhost:6006 on the host:
 ```bash
 docker compose run --rm --service-ports tfvfs tensorboard --logdir runs --host 0.0.0.0
 ```
+
+## Without Docker
+
+On Debian 13 or a system close to it. Install `make` first, then:
+
+```bash
+make deps
+```
+```bash
+make build
+```
+
+`requirements.system` has the system packages, one per line, without comments;
+`requirements.txt` has the Python ones, which go into `.venv/`.
 
 ## Notes
 

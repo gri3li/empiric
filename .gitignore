@@ -3,3 +3,4 @@
 /.devcontainer/
 /.claude/
 /.env
+/.venv/
