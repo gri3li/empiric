@@ -24,10 +24,10 @@ In the container:
 make build
 ```
 ```bash
-mkdir -p /tmp/vfs && ./tfvfs /tmp/vfs && ls /tmp/vfs/nodes
+tool/mount.sh && ls /tmp/vfs/nodes
 ```
 ```bash
-fusermount3 -u /tmp/vfs
+tool/umount.sh
 ```
 
 TensorBoard, at http://localhost:6006 on the host:
@@ -41,7 +41,7 @@ docker compose run --rm --service-ports tfvfs tensorboard --logdir runs --host 0
 On Debian 13 or a system close to it. Install `make` first, then:
 
 ```bash
-make deps
+tool/deps.sh
 ```
 ```bash
 make build
@@ -49,6 +49,18 @@ make build
 
 `requirements.system` has the system packages, one per line, without comments;
 `requirements.txt` has the Python ones, which go into `.venv/`.
+
+## Layout
+
+`make` builds: `build`, `install`, `clean`. The other tasks are scripts in
+`tool/`, each with its usage at the top:
+
+```
+tool/deps.sh      install the dependencies without Docker
+tool/mount.sh     build and mount
+tool/umount.sh    unmount
+tool/shell.sh     open a shell in a container, from the host
+```
 
 ## Notes
 
