@@ -1,6 +1,15 @@
 # Tensorflow Virtual Filesystem
 
-A computational graph execution environment that uses the file system as its primary interface
+A computational graph execution environment that uses the file system as its
+primary interface.
+
+## The idea
+
+A graph is a directory tree: every node is a directory, its operation and
+attributes are files, its inputs are links to other nodes. So the usual tools
+(`ls`, `cat`, `grep`, `find`) are enough to look into a graph.
+
+For `y = x * w`:
 
 ```
 nodes/y/def          the whole node as one text
@@ -9,10 +18,15 @@ nodes/y/attrs/T      float
 nodes/y/inputs/0     -> ../../x
 ```
 
-## Work
+## Status
 
-FUSE exists on Linux only, so the code is built and run in a container:
-`Dockerfile` makes the image, `compose.yaml` has what it needs at run time.
+An early prototype. The file system is read-only, the graph is an example made
+up in the code, and nothing is executed. TensorFlow is installed in the image,
+but the code does not use it yet.
+
+## Try it
+
+You need Docker: FUSE exists on Linux only, so tfvfs runs in a container.
 
 ```bash
 docker compose run --rm tfvfs
@@ -21,51 +35,15 @@ docker compose run --rm tfvfs
 In the container:
 
 ```bash
-make build
+tool/mount.sh
 ```
 ```bash
-tool/mount.sh && ls /tmp/vfs/nodes
+cat /tmp/vfs/nodes/y/def
 ```
 ```bash
 tool/umount.sh
 ```
 
-TensorBoard, at http://localhost:6006 on the host:
+## Development
 
-```bash
-docker compose run --rm --service-ports tfvfs tensorboard --logdir runs --host 0.0.0.0
-```
-
-## Without Docker
-
-On Debian 13 or a system close to it. Install `make` first, then:
-
-```bash
-tool/deps.sh
-```
-```bash
-make build
-```
-
-`requirements.system` has the system packages, one per line, without comments;
-`requirements.txt` has the Python ones, which go into `.venv/`.
-
-## Layout
-
-`make` builds: `build`, `install`, `clean`. The other tasks are scripts in
-`tool/`, each with its usage at the top:
-
-```
-tool/deps.sh      install the dependencies without Docker
-tool/mount.sh     build and mount
-tool/umount.sh    unmount
-tool/shell.sh     open a shell in a container, from the host
-```
-
-## Notes
-
-- `compose.yaml` gives the container `/dev/fuse` and `SYS_ADMIN`, which weakens
-  its isolation: run only your own code in it.
-- A mount is seen inside its container only.
-- Editors and IDEs are personal: their images and settings go in
-  `.devcontainer/`, which git ignores.
+Start at [CONTRIBUTING.md](CONTRIBUTING.md).

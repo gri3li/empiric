@@ -7,5 +7,5 @@ cd "$(dirname "$0")/.."
 dir=${1:-/tmp/vfs}
 make build
 mkdir -p "$dir"
-./tfvfs "$dir"
+./build/bin/tfvfs "$dir"
 echo "mounted at $dir"

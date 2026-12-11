@@ -1,5 +1,4 @@
-// A prototype: a graph as a read-only file system, a directory per node. The
-// graph is made up here; no TensorFlow yet.
+// A prototype: a graph as a read-only file system, a directory per node.
 //
 //   nodes/y/def          the whole node as one text
 //   nodes/y/op           Mul
@@ -18,25 +17,7 @@
 #include <string.h>
 #include <sys/stat.h>
 
-#define MAX_ATTRS 4
-#define MAX_INPUTS 4
-
-typedef struct {
-    const char* name;
-    const char* op;
-    int n_attrs;
-    const char* attrs[MAX_ATTRS][2]; // name, value
-    int n_inputs;
-    const char* inputs[MAX_INPUTS]; // names of nodes; the order matters
-} Node;
-
-// y = x * w
-static const Node kGraph[] = {
-    {"x", "Placeholder", 1, {{"dtype", "float"}}, 0, {0}},
-    {"w", "Const", 2, {{"dtype", "float"}, {"value", "2"}}, 0, {0}},
-    {"y", "Mul", 1, {{"T", "float"}}, 2, {"x", "w"}},
-};
-static const int kNodes = sizeof(kGraph) / sizeof(kGraph[0]);
+#include "graph/graph.h"
 
 // An entry of the tree: a directory, a file, or a link; `content` is the text
 // of a file and the target of a link.
@@ -76,25 +57,6 @@ static void Add(char* path, mode_t mode, char* content) {
     g_entries[g_count++] = (Entry){path, mode, content != NULL ? content : strdup("")};
 }
 
-// The whole node as one text.
-static char* Definition(const Node* node) {
-    char* text = NULL;
-    size_t size = 0;
-    FILE* out = open_memstream(&text, &size);
-    fprintf(out, "op: %s\n", node->op);
-    for (int i = 0; i < node->n_attrs; ++i) {
-        fprintf(out, "%s: %s\n", node->attrs[i][0], node->attrs[i][1]);
-    }
-    if (node->n_inputs > 0) {
-        fprintf(out, "inputs:\n");
-        for (int i = 0; i < node->n_inputs; ++i) {
-            fprintf(out, "  %s\n", node->inputs[i]);
-        }
-    }
-    fclose(out);
-    return text;
-}
-
 static void MakeTree(void) {
     Add(strdup("/"), S_IFDIR | 0555, NULL);
     Add(strdup("/nodes"), S_IFDIR | 0555, NULL);
@@ -103,7 +65,7 @@ static void MakeTree(void) {
         Add(Format("/nodes/%s", node->name), S_IFDIR | 0555, NULL);
         Add(Format("/nodes/%s/attrs", node->name), S_IFDIR | 0555, NULL);
         Add(Format("/nodes/%s/inputs", node->name), S_IFDIR | 0555, NULL);
-        Add(Format("/nodes/%s/def", node->name), S_IFREG | 0444, Definition(node));
+        Add(Format("/nodes/%s/def", node->name), S_IFREG | 0444, NodeDefinition(node));
         Add(Format("/nodes/%s/op", node->name), S_IFREG | 0444, Format("%s\n", node->op));
         for (int i = 0; i < node->n_attrs; ++i) {
             Add(Format("/nodes/%s/attrs/%s", node->name, node->attrs[i][0]),

@@ -1,4 +1,5 @@
 -std=gnu11
 -Wall
 -Wextra
+-Isrc/lib
 -I/usr/include/fuse3
