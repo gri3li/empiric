@@ -1,5 +1,6 @@
-// The state of a mount: the GraphDef, the only source of truth, and indexes of
-// it by name. FUSE passes it to the operations as private_data.
+// The state of a mount: the GraphDef, the only source of truth, indexes of it
+// by name, and the server of TensorFlow. FUSE passes it to the operations as
+// private_data.
 
 #ifndef TFVFS_CMD_TFVFS_STATE_H_
 #define TFVFS_CMD_TFVFS_STATE_H_
@@ -8,6 +9,7 @@
 #include <shared_mutex>
 #include <string>
 
+#include "tensorflow/c/c_api.h"
 #include "tensorflow/core/framework/graph.pb.h"
 
 namespace tfvfs {
@@ -29,6 +31,12 @@ struct State {
     // Point into `def`.
     NodeIndex nodes;
     std::map<std::string, FunctionIndex> functions;
+
+    // The server of TensorFlow at localhost:port, started by Init(). gRPC
+    // listens on all the interfaces: TensorFlow binds 0.0.0.0:<port>.
+    int port = 2222;
+    TF_Server* server = nullptr;
+    std::string server_error; // why Init() could not start it
 };
 
 // Makes the indexes of state.def anew.

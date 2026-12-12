@@ -24,7 +24,9 @@ that calls one links to it: `nodes/y/calls/f -> ../../../functions/f`.
 ## Status
 
 An early prototype. It mounts a `GraphDef` of TensorFlow, from a `.pbtxt` or a
-`.pb` file, as a read-only file system. Nothing is executed yet.
+`.pb` file, as a read-only file system, and runs a server of TensorFlow at
+`grpc://localhost:2222` while mounted. The file system does not run the graph
+yet.
 
 ## Try it
 
