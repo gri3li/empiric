@@ -1,8 +1,11 @@
 #include "tree.h"
 
+#include <map>
 #include <set>
+#include <utility>
 
-#include "graph/graph.h"
+#include "google/protobuf/text_format.h"
+#include "tensorflow/core/framework/attr_value.pb_text.h"
 
 namespace tfvfs {
 
@@ -49,6 +52,59 @@ Entry File(std::string text) {
 
 Entry Link(std::string target) {
     return {S_IFLNK | 0777, std::move(target), {}};
+}
+
+// A message as in a .pbtxt.
+std::string Text(const google::protobuf::Message& message) {
+    std::string text;
+    google::protobuf::TextFormat::PrintToString(message, &text);
+    return text;
+}
+
+// An attribute value in short, such as "type: DT_FLOAT", and a new line.
+std::string AttrText(const tensorflow::AttrValue& value) {
+    return tensorflow::ProtoShortDebugString(value) + "\n";
+}
+
+// The node or argument of an input: "x" for "x", "x:1", "^x", and "mul" for
+// "mul:z:0" in the body of a function.
+std::string InputNode(const std::string& input) {
+    const size_t begin = !input.empty() && input[0] == '^' ? 1 : 0;
+    const size_t colon = input.find(':', begin);
+    return input.substr(begin, colon == std::string::npos ? colon : colon - begin);
+}
+
+// Whether an input in the body of a function is an argument: "x", not
+// "mul:z:0" or "^x".
+bool IsArgument(const std::string& input) {
+    return !input.empty() && input[0] != '^' && input.find(':') == std::string::npos;
+}
+
+// The functions a node calls, by what calls them: "op" when its operation is a
+// function of the library, then the attributes, such as "f" or "then_branch"
+// ("branches.0" in a list), sorted by name.
+std::vector<std::pair<std::string, std::string>> Calls(
+    const State& state, const tensorflow::NodeDef& node
+) {
+    std::vector<std::pair<std::string, std::string>> calls;
+    if (state.functions.count(node.op()) > 0) {
+        calls.emplace_back("op", node.op());
+    }
+    // The attributes of a proto have no order. Pointers: a value may hold a
+    // big tensor.
+    std::map<std::string, const tensorflow::AttrValue*> attrs;
+    for (const auto& [name, attr] : node.attr()) {
+        attrs[name] = &attr;
+    }
+    for (const auto& [name, attr] : attrs) {
+        if (attr->has_func()) {
+            calls.emplace_back(name, attr->func().name());
+        }
+        for (int i = 0; i < attr->list().func_size(); ++i) {
+            calls.emplace_back(name + "." + std::to_string(i), attr->list().func(i).name());
+        }
+    }
+    return calls;
 }
 
 // The names of a map of a proto, which has no order, sorted.
@@ -110,7 +166,7 @@ std::optional<Entry> InNode(
             up += "../";
         }
     }
-    const Pairs calls = Calls(node, area.state.functions.count(node.op()) > 0);
+    const auto calls = Calls(area.state, node);
     if (rest.size() == 1) {
         if (what == "def") {
             return File(Text(node));
@@ -144,7 +200,7 @@ std::optional<Entry> InNode(
     if (what == "attrs") {
         const auto it = node.attr().find(name);
         if (it != node.attr().end()) {
-            return File(AttrText(it->second) + "\n");
+            return File(AttrText(it->second));
         }
     }
     // By the number of the input: a node may be an input twice. The link goes
@@ -178,7 +234,7 @@ std::optional<Entry> InArea(const Area& area, const Parts& parts, size_t from, b
         std::set<std::string> names;
         if (list && is_node) {
             names = {"attrs", "def", "inputs", "op"};
-            if (!Calls(*node->second, area.state.functions.count(node->second->op()) > 0).empty()) {
+            if (!Calls(area.state, *node->second).empty()) {
                 names.insert("calls");
             }
         }
@@ -239,7 +295,7 @@ std::optional<Entry> InFunction(
     if (what == "attrs") {
         const auto it = def.attr().find(name);
         if (it != def.attr().end()) {
-            return File(AttrText(it->second) + "\n");
+            return File(AttrText(it->second));
         }
     }
     if (what == "args") {

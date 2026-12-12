@@ -17,7 +17,6 @@
 
 #include "cli/cli.h"
 #include "fuse_api.h"
-#include "graph/graph.h"
 #include "operations/getattr.h"
 #include "operations/read.h"
 #include "operations/readdir.h"
@@ -95,9 +94,7 @@ int main(int argc, char* argv[]) {
     // Lives until the unmount.
     tfvfs::State state;
     try {
-        // The messages of TensorFlow name the file.
-        state.def = tfvfs::LoadGraph(settings.graph);
-        tfvfs::Reindex(state);
+        tfvfs::Load(state, settings.graph);
         state.server = StartServerWithoutSignals(settings.port);
     } catch (const std::exception& error) {
         std::fprintf(stderr, "tfvfsd: %s\n", error.what());

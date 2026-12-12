@@ -12,7 +12,7 @@ it, in the foreground.
 ## Rules
 
 - The files: `main.cc` starts the server and FUSE, `settings.cc` has the
-  options, `state.cc` holds the graph, `tree.cc` turns a path into an entry,
+  options, `state.cc` reads the graph and holds it, `tree.cc` turns a path into an entry,
   `server.cc` makes the server, `operations/` has an operation of FUSE per
   header, named as the field of `fuse_operations`: `getattr.h`, `readlink.h`,
   `read.h`, `readdir.h`.
@@ -25,7 +25,8 @@ it, in the foreground.
 - FUSE gets no arguments of the user: `main.cc` makes them from the settings,
   such as `-d` for `--debug`. A new option of FUSE is a new line of the table.
 - A graph is a `GraphDef` of TensorFlow: text if its name ends in `.pbtxt`,
-  binary otherwise.
+  binary otherwise. `Load()` reads it and makes the indexes; an error is the
+  message of TensorFlow, which names the file.
 - tfvfsd runs in the foreground, as a service in a container does, and never
   forks. `main()` goes straight through: settings, graph, server, mount, the
   loop of FUSE, unmount. A graph that cannot be read, a taken port or a bad
@@ -41,8 +42,9 @@ it, in the foreground.
   can run any operation, reading and writing files included.
 - Nothing stops the server: TensorFlow cannot stop one cleanly, and aborts on
   `TF_DeleteServer` of a running one. It ends with the process.
-- The `GraphDef` of [src/lib/graph/](../../lib/graph/README.md) is the only
-  source of truth. It is in `State` with indexes of names that point into it;
+- The `GraphDef` is the only source of truth, with no wrapper: the code works
+  with its `NodeDef` and `FunctionDef`. It is in `State` with indexes of names
+  that point into it;
   `fuse_new()` passes the state to the operations as `private_data`.
 - The tree is not kept: `Resolve()` makes the entry of a path from the graph at
   each request, the text of a file too.
@@ -51,10 +53,13 @@ it, in the foreground.
 - Nothing writes to the file system.
 - A scope is a directory: the node `layer/mul` is `nodes/layer/mul/`.
 - An input is a link to its node. The number of the output (`x:1`) and the `^`
-  of a control input are in `def` only.
+  of a control input are in `def` only. In the body of a function an input `x`
+  is an argument and `mul:z:0` an output of the node `mul`.
 - A function of the library is `functions/<name>/`, with `def`, `signature`,
   `attrs/`, `args/`, `results/` and `nodes/`. Its nodes are as in `nodes/`, and
   an input from an argument links to `args/<name>`.
 - A node that calls a function has `calls/<attribute>`, or `calls/op` when its
-  operation is the function: a link to `functions/<name>`.
-- `functions/` is there even when the graph has no functions.
+  operation is the function: a link to `functions/<name>`. An attribute with a
+  list of functions gives `calls/<attribute>.0`, `.1`, ...
+- `functions/` is there even when the graph has no functions. The gradients of
+  the `library` are not read.

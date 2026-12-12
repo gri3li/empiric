@@ -37,6 +37,11 @@ struct State {
     TF_Server* server = nullptr;
 };
 
+// Reads the GraphDef in `path` into state.def, then calls Reindex(): text if
+// the name ends in .pbtxt, binary otherwise. Throws std::runtime_error with the
+// message of TensorFlow, which names the file.
+void Load(State& state, const std::string& path);
+
 // Makes the indexes of state.def anew.
 void Reindex(State& state);
 
