@@ -6,6 +6,7 @@ The modules the commands share, a directory per module.
 
 ## Subfolders
 
+- [cli](cli/README.md) — options of a command, its variables and `--help`.
 - [graph](graph/README.md) — a computational graph and its nodes.
 
 ## Rules
