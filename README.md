@@ -25,8 +25,8 @@ that calls one links to it: `nodes/y/calls/f -> ../../../functions/f`.
 
 An early prototype. It mounts a `GraphDef` of TensorFlow, from a `.pbtxt` or a
 `.pb` file, as a read-only file system, and runs a server of TensorFlow at
-`grpc://localhost:2222` while mounted. The file system does not run the graph
-yet.
+`grpc://localhost:2222` while mounted: `tfvfsd --help` lists the options. The
+file system does not run the graph yet.
 
 ## Try it
 
@@ -37,10 +37,11 @@ docker compose run --rm tfvfs
 ```
 
 In the container, mount the example `y = x * w` of `example/mul.pbtxt`
-(`example/square.pbtxt` has a function):
+(`example/square.pbtxt` has a function). `tfvfsd` runs in the foreground, so
+`&` keeps the shell:
 
 ```bash
-tool/mount.sh
+tool/mount.sh &
 ```
 ```bash
 cat /tmp/vfs/nodes/y/def
@@ -63,7 +64,10 @@ graph = f.get_concrete_function(tf.TensorSpec([3], tf.float32)).graph
 tf.io.write_graph(graph.as_graph_def(), ".", "f.pbtxt")
 ```
 ```bash
-tool/mount.sh f.pbtxt && ls /tmp/vfs/nodes/layer
+tool/mount.sh f.pbtxt &
+```
+```bash
+ls /tmp/vfs/nodes/layer
 ```
 
 ## Development

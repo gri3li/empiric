@@ -1,7 +1,7 @@
 // The operation readlink of FUSE: the target of a link.
 
-#ifndef TFVFS_CMD_TFVFS_OPERATIONS_READLINK_H_
-#define TFVFS_CMD_TFVFS_OPERATIONS_READLINK_H_
+#ifndef TFVFS_CMD_TFVFSD_OPERATIONS_READLINK_H_
+#define TFVFS_CMD_TFVFSD_OPERATIONS_READLINK_H_
 
 #include <sys/stat.h>
 
@@ -33,4 +33,4 @@ inline int ReadLink(const char* path, char* buffer, size_t size) {
 
 } // namespace tfvfs
 
-#endif // TFVFS_CMD_TFVFS_OPERATIONS_READLINK_H_
+#endif // TFVFS_CMD_TFVFSD_OPERATIONS_READLINK_H_

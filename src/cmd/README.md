@@ -6,7 +6,7 @@ The commands of the project, a directory per command.
 
 ## Subfolders
 
-- [tfvfs](tfvfs/README.md) — mounts a graph as a file system.
+- [tfvfsd](tfvfsd/README.md) — mounts a graph as a file system and serves it.
 
 ## Rules
 
@@ -21,7 +21,7 @@ The commands of the project, a directory per command.
 - A library that only one command needs is named in the `Makefile`:
 
   ```make
-  build/bin/tfvfs: LDLIBS += $(shell pkg-config --libs fuse3)
+  build/bin/tfvfsd: LDLIBS += $(shell pkg-config --libs fuse3)
   ```
 
 - A new command comes with a `README.md` and a line in Subfolders.

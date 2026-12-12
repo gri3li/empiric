@@ -1,5 +1,6 @@
 #!/bin/sh
-# Build tfvfs and mount a graph. Run it in the container or on Linux.
+# Build tfvfsd and mount a graph, in the foreground: Ctrl+C or tool/umount.sh
+# unmounts. Add & to keep the shell. Run it in the container or on Linux.
 # usage: tool/mount.sh [graph [dir]]    example/mul.pbtxt at /tmp/vfs by default
 set -eu
 
@@ -12,5 +13,4 @@ dir=$(realpath "$dir")
 cd "$(dirname "$0")/.."
 
 make build
-./build/bin/tfvfs "${graph:-example/mul.pbtxt}" "$dir"
-echo "mounted at $dir"
+exec ./build/bin/tfvfsd --graph "${graph:-example/mul.pbtxt}" --mountpoint "$dir"

@@ -14,8 +14,8 @@
 //   functions/f/results/r    -> ../nodes/mul, the source of an output
 //   functions/f/nodes/...    the nodes of its body, as in nodes/
 
-#ifndef TFVFS_CMD_TFVFS_TREE_H_
-#define TFVFS_CMD_TFVFS_TREE_H_
+#ifndef TFVFS_CMD_TFVFSD_TREE_H_
+#define TFVFS_CMD_TFVFSD_TREE_H_
 
 #include <sys/stat.h>
 
@@ -40,4 +40,4 @@ std::optional<Entry> Resolve(const State& state, const std::string& path, bool l
 
 } // namespace tfvfs
 
-#endif // TFVFS_CMD_TFVFS_TREE_H_
+#endif // TFVFS_CMD_TFVFSD_TREE_H_

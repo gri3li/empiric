@@ -1,8 +1,8 @@
 // The server of TensorFlow of a mount: one task on localhost, with gRPC. It
 // runs the graph, and other programs reach it at grpc://localhost:<port>.
 
-#ifndef TFVFS_CMD_TFVFS_SERVER_H_
-#define TFVFS_CMD_TFVFS_SERVER_H_
+#ifndef TFVFS_CMD_TFVFSD_SERVER_H_
+#define TFVFS_CMD_TFVFSD_SERVER_H_
 
 #include "tensorflow/c/c_api.h"
 
@@ -18,4 +18,4 @@ TF_Server* StartServer(int port);
 
 } // namespace tfvfs
 
-#endif // TFVFS_CMD_TFVFS_SERVER_H_
+#endif // TFVFS_CMD_TFVFSD_SERVER_H_

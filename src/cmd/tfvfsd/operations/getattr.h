@@ -1,7 +1,7 @@
 // The operation getattr of FUSE: the type and the size of an entry.
 
-#ifndef TFVFS_CMD_TFVFS_OPERATIONS_GETATTR_H_
-#define TFVFS_CMD_TFVFS_OPERATIONS_GETATTR_H_
+#ifndef TFVFS_CMD_TFVFSD_OPERATIONS_GETATTR_H_
+#define TFVFS_CMD_TFVFSD_OPERATIONS_GETATTR_H_
 
 #include <sys/stat.h>
 
@@ -31,4 +31,4 @@ inline int GetAttr(const char* path, struct stat* st, fuse_file_info*) {
 
 } // namespace tfvfs
 
-#endif // TFVFS_CMD_TFVFS_OPERATIONS_GETATTR_H_
+#endif // TFVFS_CMD_TFVFSD_OPERATIONS_GETATTR_H_

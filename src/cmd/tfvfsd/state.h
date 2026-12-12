@@ -1,9 +1,9 @@
 // The state of a mount: the GraphDef, the only source of truth, indexes of it
-// by name, and the server of TensorFlow. FUSE passes it to the operations as
-// private_data.
+// by name, and the server of TensorFlow. fuse_new() passes it to the operations
+// as private_data.
 
-#ifndef TFVFS_CMD_TFVFS_STATE_H_
-#define TFVFS_CMD_TFVFS_STATE_H_
+#ifndef TFVFS_CMD_TFVFSD_STATE_H_
+#define TFVFS_CMD_TFVFSD_STATE_H_
 
 #include <map>
 #include <shared_mutex>
@@ -32,11 +32,9 @@ struct State {
     NodeIndex nodes;
     std::map<std::string, FunctionIndex> functions;
 
-    // The server of TensorFlow at localhost:port, started by Init(). gRPC
-    // listens on all the interfaces: TensorFlow binds 0.0.0.0:<port>.
-    int port = 2222;
+    // The server of TensorFlow at localhost:<port>, started before the mount.
+    // gRPC listens on all the interfaces: TensorFlow binds 0.0.0.0:<port>.
     TF_Server* server = nullptr;
-    std::string server_error; // why Init() could not start it
 };
 
 // Makes the indexes of state.def anew.
@@ -44,4 +42,4 @@ void Reindex(State& state);
 
 } // namespace tfvfs
 
-#endif // TFVFS_CMD_TFVFS_STATE_H_
+#endif // TFVFS_CMD_TFVFSD_STATE_H_
