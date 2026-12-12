@@ -1,0 +1,39 @@
+#!/bin/sh
+# Build tfvfsd and start it in the background: it mounts a graph at a directory
+# and runs a server of TensorFlow. Returns when the graph is mounted. The pid
+# and the log are next to the directory: <dir>.pid, <dir>.log. tool/stop.sh
+# stops it. The variables of tfvfsd work, such as TFVFS_PORT. Run it in the
+# container or on Linux.
+# usage: tool/start.sh [graph [dir]]    example/mul.pbtxt at /tmp/vfs by default
+set -eu
+
+# The paths of the arguments are from here, before the cd.
+graph=
+[ $# -ge 1 ] && graph=$(realpath "$1")
+dir=${2:-/tmp/vfs}
+mkdir -p "$dir"
+dir=$(realpath "$dir")
+cd "$(dirname "$0")/.."
+
+if [ -f "$dir.pid" ] && kill -0 "$(cat "$dir.pid")" 2>/dev/null; then
+    echo "$0: tfvfsd $(cat "$dir.pid") already runs at $dir" >&2
+    exit 1
+fi
+
+make build
+# Its own session: the end of this terminal does not stop it.
+setsid build/bin/tfvfsd --graph "${graph:-example/mul.pbtxt}" --mountpoint "$dir" \
+    </dev/null >"$dir.log" 2>&1 &
+pid=$!
+echo "$pid" >"$dir.pid"
+
+while ! mountpoint -q "$dir"; do
+    if ! kill -0 "$pid" 2>/dev/null; then
+        rm -f "$dir.pid"
+        cat "$dir.log" >&2
+        echo "$0: tfvfsd did not start" >&2
+        exit 1
+    fi
+    sleep 0.1
+done
+echo "tfvfsd $pid: $dir, grpc://localhost:${TFVFS_PORT:-2222}, log $dir.log"

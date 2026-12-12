@@ -36,18 +36,18 @@ You need Docker: FUSE exists on Linux only, so tfvfs runs in a container.
 tool/shell.sh
 ```
 
-In the container, mount the example `y = x * w` of `example/mul.pbtxt`
-(`example/square.pbtxt` has a function). `tfvfsd` runs in the foreground, so
-`&` keeps the shell:
+In the container, start `tfvfsd` with the example `y = x * w` of
+`example/mul.pbtxt` (`example/square.pbtxt` has a function). It mounts the
+graph at `/tmp/vfs` and runs a server of TensorFlow:
 
 ```bash
-tool/mount.sh &
+tool/start.sh
 ```
 ```bash
 cat /tmp/vfs/nodes/y/def
 ```
 ```bash
-tool/umount.sh
+tool/stop.sh
 ```
 
 A graph of your own, such as one of a `tf.function`:
@@ -64,7 +64,7 @@ graph = f.get_concrete_function(tf.TensorSpec([3], tf.float32)).graph
 tf.io.write_graph(graph.as_graph_def(), ".", "f.pbtxt")
 ```
 ```bash
-tool/mount.sh f.pbtxt &
+tool/start.sh f.pbtxt
 ```
 ```bash
 ls /tmp/vfs/nodes/layer
