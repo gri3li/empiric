@@ -6,15 +6,22 @@
 #include <algorithm>
 #include <cerrno>
 #include <cstring>
+#include <optional>
+#include <shared_mutex>
 
 #include "../fuse_api.h"
+#include "../state.h"
 #include "../tree.h"
 
 namespace tfvfs {
 
+// The text is made anew for each piece: a change of the graph between two
+// pieces gives a mix of the two versions, as with a file rewritten while read.
 inline int Read(const char* path, char* buffer, size_t size, off_t offset, fuse_file_info*) {
-    const Entry* entry = Find(path);
-    if (entry == nullptr) {
+    const State& state = *static_cast<const State*>(fuse_get_context()->private_data);
+    const std::shared_lock lock(state.mutex);
+    const std::optional<Entry> entry = Resolve(state, path, false);
+    if (!entry) {
         return -ENOENT;
     }
     const size_t length = entry->content.size();

@@ -6,15 +6,20 @@
 #include <sys/stat.h>
 
 #include <cerrno>
+#include <optional>
+#include <shared_mutex>
 
 #include "../fuse_api.h"
+#include "../state.h"
 #include "../tree.h"
 
 namespace tfvfs {
 
 inline int GetAttr(const char* path, struct stat* st, fuse_file_info*) {
-    const Entry* entry = Find(path);
-    if (entry == nullptr) {
+    const State& state = *static_cast<const State*>(fuse_get_context()->private_data);
+    const std::shared_lock lock(state.mutex);
+    const std::optional<Entry> entry = Resolve(state, path, false);
+    if (!entry) {
         return -ENOENT;
     }
     *st = {};
