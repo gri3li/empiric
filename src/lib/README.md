@@ -12,8 +12,7 @@ The modules the commands share, a directory per module.
 
 - `make` puts all the modules into `build/libtf.a`, and a command gets only what
   it uses.
-- A header lies next to its `.cc` file and is included with the name of the
-  module: `#include "graph/graph.h"`.
+- A header is included with the name of the module: `#include "graph/graph.h"`.
 - The include guard says where the header is: `TFVFS_<MODULE>_<FILE>_H_`.
 - A module does not depend on [a command](../cmd/README.md). It may use other
   modules, without cycles.

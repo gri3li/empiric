@@ -4,8 +4,17 @@
 
 Mounts a graph as a read-only file system.
 
+## Subfolders
+
+- `operations/` — the operations of FUSE, a header per operation.
+
 ## Rules
 
+- The files: `main.cc` reads the arguments and starts FUSE, `tree.cc` makes the
+  tree, `operations/` has an operation of FUSE per header, named as the field of
+  `fuse_operations`: `getattr.h`, `readlink.h`, `read.h`, `readdir.h`.
+- `FUSE_USE_VERSION` is set in `fuse_api.h` only; other files include
+  it instead of `fuse.h`.
 - The arguments: `tfvfs <graph> <dir> [options of FUSE]`. A graph is a
   `GraphDef` of TensorFlow: text if its name ends in `.pbtxt`, binary otherwise.
 - The tree is made once, at the start, from the graph of

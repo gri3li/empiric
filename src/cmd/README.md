@@ -12,7 +12,9 @@ The commands of the project, a directory per command.
 
 - `make` builds `<name>/` into `build/bin/<name>`.
 - A command has a `main.cc`: `make` finds the commands by it. Other `.cc` files
-  of the directory are linked in too.
+  of the directory are linked in too; `make` does not look into subfolders.
+- Files of the command include each other by a relative path:
+  `#include "../tree.h"`.
 - A command reads its arguments and puts the modules together. What a second
   command could need goes to [src/lib/](../lib/README.md).
 - Commands do not include code of each other.
