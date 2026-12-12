@@ -13,7 +13,8 @@ in its `README.md`.
 | `example/` | graphs to try |
 | `Makefile` | the build |
 | `compile_flags.txt` | the compiler flags, for `make` and `clangd` |
-| `Dockerfile`, `compose.yaml` | the image and what its container needs |
+| `Dockerfile` | the image; `tool/shell.sh` runs its container |
+| [local/](local/README.md) | personal files, not in git |
 | `build/` | what was built, not in git |
 
 ## Environment
@@ -21,13 +22,20 @@ in its `README.md`.
 FUSE exists on Linux only, so the code is built and run in a container:
 
 ```bash
-docker compose run --rm tfvfs
+tool/shell.sh
 ```
+
+A second `tool/shell.sh` opens one more shell in the same container, which
+sees its mounts. With a command it runs the command there and exits:
+`tool/shell.sh make build`.
+
+An environment of your own, such as an editor with your settings, is a
+wrapper of `tool/shell.sh` in [local/](local/README.md).
 
 TensorBoard, at http://localhost:6006 on the host:
 
 ```bash
-docker compose run --rm --service-ports tfvfs tensorboard --logdir runs --host 0.0.0.0
+TFVFS_RUN_ARGS="-p 127.0.0.1:6006:6006" tool/shell.sh tensorboard --logdir runs --host 0.0.0.0
 ```
 
 Without Docker, on Debian 13 or a system close to it, install `make` first,
@@ -59,6 +67,23 @@ Without Docker, name the Python of the package:
 make build PYTHON=.venv/bin/python3
 ```
 
+## Checks
+
+Before a commit, in the container:
+
+```bash
+tool/check.sh
+```
+
+It builds without warnings, runs `clangd` on the changed files (in an image
+that has it) and mounts
+`example/mul.pbtxt`. Whether the tree changed against a commit, `HEAD` by
+default:
+
+```bash
+tool/compare.sh
+```
+
 ## Code
 
 Follow the existing code: C++17, 4 spaces, `PascalCase` functions and types,
@@ -67,8 +92,8 @@ private code of a file in an unnamed namespace. A build must give no warnings.
 
 ## Notes
 
-- `compose.yaml` gives the container `/dev/fuse` and `SYS_ADMIN`, which weakens
+- `tool/shell.sh` gives the container `/dev/fuse` and `SYS_ADMIN`, which weakens
   its isolation: run only your own code in it.
 - A mount is seen inside its container only.
-- Editors and IDEs are personal: their images and settings go in
-  `.devcontainer/`, which git ignores.
+- Editors, IDEs and scripts of your own go in [local/](local/README.md), which
+  git ignores but for its README.

@@ -1,6 +1,6 @@
 /build/
 /.idea/
-/.devcontainer/
 /.claude/
-/.env
 /.venv/
+/local/*
+!/local/README.md

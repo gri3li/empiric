@@ -5,9 +5,12 @@ The tasks that are not a build. Run them from any directory.
 | Script | Where to run | What it does |
 |---|---|---|
 | `deps.sh [system\|python]` | Debian or Ubuntu, without Docker | installs the dependencies |
+| `shell.sh [command...]` | the host | builds the image `tfvfs-base` and opens a shell in its container, or runs a command there. A second call goes into the running container and sees its mounts |
 | `mount.sh [graph [dir]]` | the container or Linux | builds and runs `tfvfsd` in the foreground with `graph` at `dir`: `example/mul.pbtxt` at `/tmp/vfs` by default |
 | `umount.sh [dir]` | the container or Linux | unmounts, and `tfvfsd` exits |
-| `shell.sh [service]` | the host | opens a shell in a container, `tfvfs` by default |
+| `dump.sh [dir]` | the container or Linux | prints a mounted tree as text, for `diff`: `/tmp/vfs` by default |
+| `compare.sh [ref [graph...]]` | the container or Linux | compares the trees of the working copy and of `ref` (`HEAD`) on the graphs (`example/*`) |
+| `check.sh` | the container or Linux | checks before a commit: no warnings, no errors of `clangd` in the changed files (if there is `clangd`), a mount works |
 
 ## Rules
 
@@ -15,3 +18,8 @@ The tasks that are not a build. Run them from any directory.
 - The usage is in a comment at the top.
 - A script that needs files of the project goes to its root first:
   `cd "$(dirname "$0")/.."`.
+- A script that mounts uses a port of its own, so it works next to a running
+  `tfvfsd` on 2222: `compare.sh` 2481 and 2482, `check.sh` 2490.
+- `shell.sh` takes `TFVFS_BUILD`, `TFVFS_IMAGE` and `TFVFS_RUN_ARGS` from a
+  personal wrapper: see [local/](../local/README.md).
+- Personal scripts go to [local/tool/](../local/README.md), which git ignores.

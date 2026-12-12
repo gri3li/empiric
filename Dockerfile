@@ -1,5 +1,5 @@
-# Builds and runs tfvfs, with TensorFlow and TensorBoard. compose.yaml has what
-# a container of this image needs at run time.
+# Builds and runs tfvfs, with TensorFlow and TensorBoard. tool/shell.sh builds
+# it as tfvfs-base and gives a container what it needs at run time.
 
 # The Debian release is named, so that the tag does not move to the next one.
 FROM python:3.14-trixie

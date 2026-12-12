@@ -33,7 +33,7 @@ file system does not run the graph yet.
 You need Docker: FUSE exists on Linux only, so tfvfs runs in a container.
 
 ```bash
-docker compose run --rm tfvfs
+tool/shell.sh
 ```
 
 In the container, mount the example `y = x * w` of `example/mul.pbtxt`
