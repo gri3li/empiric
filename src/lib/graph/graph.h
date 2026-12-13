@@ -40,6 +40,12 @@ void Load(Graph& graph, const std::string& path);
 // Makes the indexes of graph.def anew.
 void Reindex(Graph& graph);
 
+// Writes `def` to `path` as Load() reads it: text if the name ends in .pbtxt,
+// binary otherwise. Atomic: it writes a temporary file next to `path`, then
+// renames it, so `path` has the old graph or the new one. Throws
+// std::runtime_error.
+void Save(const tensorflow::GraphDef& def, const std::string& path);
+
 // The node or argument of an input: "x" for "x", "x:1", "^x", and "mul" for
 // "mul:z:0" in the body of a function.
 std::string InputNode(const std::string& input);

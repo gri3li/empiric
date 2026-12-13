@@ -7,18 +7,18 @@
 
 #include <cerrno>
 #include <optional>
-#include <shared_mutex>
 
 #include "../fuse_api.h"
-#include "../state.h"
+#include "../model.h"
 #include "tree/tree.h"
 
 namespace tfvfs {
 
 inline int GetAttr(const char* path, struct stat* st, fuse_file_info*) {
-    const State& state = *static_cast<const State*>(fuse_get_context()->private_data);
-    const std::shared_lock lock(state.mutex);
-    const std::optional<tree::Entry> entry = tree::Resolve(state.graph, path, false);
+    const Model& model = *static_cast<const Model*>(fuse_get_context()->private_data);
+    const std::optional<tree::Entry> entry = model.Read(
+        [&](const graph::Graph& graph) { return tree::Resolve(graph, path, false); }
+    );
     if (!entry) {
         return -ENOENT;
     }

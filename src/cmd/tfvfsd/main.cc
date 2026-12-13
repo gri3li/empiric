@@ -3,26 +3,29 @@
 // in settings.cc (tfvfsd --help).
 //
 // It runs in the foreground, from the start to the end:
-// settings → graph → server → mount → the loop of FUSE → unmount.
+// settings → graph → server → compiled graph → mount → the loop of FUSE →
+// unmount.
 // SIGINT, SIGTERM, SIGHUP or fusermount3 -u <dir> end the loop.
 //
-// The GraphDef is the only source of truth: the operations of FUSE, in
-// operations/, get it in the state as private_data and make the tree from it
-// on demand.
+// The GraphDef is the only source of truth: it is in the model (model.h), which
+// the operations of FUSE, in operations/, get as private_data; they make the
+// tree from it on demand. Every change goes through the model, which has
+// TensorFlow check it and saves the graph to its file.
 
 #include <csignal>
 #include <cstdio>
 #include <exception>
+#include <memory>
+#include <string>
 #include <vector>
 
 #include "cli/cli.h"
 #include "fuse_api.h"
-#include "graph/graph.h"
+#include "model.h"
 #include "operations/getattr.h"
 #include "operations/read.h"
 #include "operations/readdir.h"
 #include "settings.h"
-#include "state.h"
 #include "tf/server.h"
 
 namespace {
@@ -44,9 +47,9 @@ TF_Server* StartServerWithoutSignals(int port) {
     return tfvfs::tf::StartServer(port);
 }
 
-// Mounts the graph of `state` and serves it until the unmount or a signal.
+// Mounts the graph of `model` and serves it until the unmount or a signal.
 // Returns the exit code.
-int Mount(tfvfs::State& state, const tfvfs::Settings& settings) {
+int Mount(tfvfs::Model& model, const tfvfs::Settings& settings) {
     fuse_operations operations{};
     operations.getattr = tfvfs::GetAttr;
     operations.read = tfvfs::Read;
@@ -58,7 +61,7 @@ int Mount(tfvfs::State& state, const tfvfs::Settings& settings) {
         argv.push_back(const_cast<char*>("-d"));
     }
     fuse_args args = FUSE_ARGS_INIT(static_cast<int>(argv.size()), argv.data());
-    fuse* fuse = fuse_new(&args, &operations, sizeof(operations), &state);
+    fuse* fuse = fuse_new(&args, &operations, sizeof(operations), &model);
     fuse_opt_free_args(&args);
     if (!fuse) {
         return 1; // FUSE has printed why
@@ -90,14 +93,19 @@ int main(int argc, char* argv[]) {
         std::fprintf(stderr, "tfvfsd: %s\n", error.what());
         return 2;
     }
-    // Lives until the unmount.
-    tfvfs::State state;
+    // Lives until the unmount. The server is never freed: see tf/server.h.
+    std::unique_ptr<tfvfs::Model> model;
     try {
-        tfvfs::graph::Load(state.graph, settings.graph);
-        state.server = StartServerWithoutSignals(settings.port);
+        model = std::make_unique<tfvfs::Model>(settings.graph);
+        StartServerWithoutSignals(settings.port);
     } catch (const std::exception& error) {
         std::fprintf(stderr, "tfvfsd: %s\n", error.what());
         return 1;
     }
-    return Mount(state, settings);
+    // The session runs on the server, so it shares variables with its clients.
+    const std::string why = model->Compile("grpc://localhost:" + std::to_string(settings.port));
+    if (!why.empty()) {
+        std::fprintf(stderr, "tfvfsd: the graph is read-only: %s\n", why.c_str());
+    }
+    return Mount(*model, settings);
 }

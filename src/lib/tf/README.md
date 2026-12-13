@@ -7,9 +7,10 @@ server.
 
 ## Rules
 
-- This module is the only place that calls the C API; other code gets its
-  types, such as `TF_Server*`, through the headers of the module. A command
-  with it links `libtensorflow_cc` and `libtensorflow_framework`.
+- Only this module and [runtime/](../runtime/README.md) call the C API: this
+  one has what is not of a graph (errors, the server), `runtime` the graph and
+  its session. Other code gets the types through their headers. A command
+  with them links `libtensorflow_cc` and `libtensorflow_framework`.
 - A call fills a `Status`; `Status::Check("<what>")` throws `tf::Error` with
   `<what>: <message of TensorFlow>`.
 - An object of the C API has one owner that frees it, except a running

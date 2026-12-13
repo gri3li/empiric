@@ -7,11 +7,10 @@
 
 #include <cerrno>
 #include <optional>
-#include <shared_mutex>
 #include <string>
 
 #include "../fuse_api.h"
-#include "../state.h"
+#include "../model.h"
 #include "tree/tree.h"
 
 namespace tfvfs {
@@ -24,9 +23,10 @@ inline int ReadDir(
     fuse_file_info*,
     fuse_readdir_flags
 ) {
-    const State& state = *static_cast<const State*>(fuse_get_context()->private_data);
-    const std::shared_lock lock(state.mutex);
-    const std::optional<tree::Entry> dir = tree::Resolve(state.graph, path, true);
+    const Model& model = *static_cast<const Model*>(fuse_get_context()->private_data);
+    const std::optional<tree::Entry> dir = model.Read(
+        [&](const graph::Graph& graph) { return tree::Resolve(graph, path, true); }
+    );
     if (!dir || !S_ISDIR(dir->mode)) {
         return -ENOENT;
     }

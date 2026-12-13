@@ -12,7 +12,7 @@ it, in the foreground.
 ## Rules
 
 - The files: `main.cc` starts the server and FUSE, `settings.cc` has the
-  options, `state.h` holds the graph and the server, `operations/` has an
+  options, `model.cc` holds the graph and changes it, `operations/` has an
   operation of FUSE per header, named as the field of `fuse_operations`:
   `getattr.h`, `read.h`, `readdir.h`.
 - The graph is of [src/lib/graph/](../../lib/graph/README.md), the server of
@@ -42,13 +42,30 @@ it, in the foreground.
   at `grpc://localhost:<port>`; it listens on all the interfaces, and a client
   can run any operation, reading and writing files included. Nothing stops it:
   it ends with the process.
-- The `GraphDef` is the only source of truth. It is in `State::graph` with
-  indexes of names; `fuse_new()` passes the state to the operations as
-  `private_data`.
+- The `GraphDef` is the only source of truth. It is in the `Model` with
+  indexes of names and a compiled copy of it (a `runtime::Runtime`) with a
+  session on the server of the mount; `fuse_new()` passes the model to the
+  operations as `private_data`.
+- A graph that TensorFlow does not accept, such as with an operation it does
+  not know, is shown read-only: tfvfsd says why at the start, and a change
+  gives `EROFS`.
+- Every change goes through one `Commit()`: the structural change of a copy of
+  the `GraphDef` ([graph/edit.h](../../lib/graph/edit.h)), the check of
+  TensorFlow in a runtime, the save to the file of `--graph`, and then, under
+  the lock, the new graph and runtime in place. A refusal at any of them
+  changes nothing: `ChangeError` with `ENOENT`, `EEXIST`, `EBUSY`, `EINVAL`
+  (TensorFlow refused) or `EIO` (no save).
+- A new node goes into the running graph (`Extend()`), so its session goes on.
+  A change of a node, a removal or a renaming makes a new runtime; a run
+  holds the old one until it ends.
+- The saved file is the `GraphDef` as tfvfsd keeps it: the comments of a
+  `.pbtxt` go, and a changed node has all its attributes.
+- Changes come one by one, under `Model::writer_`; readers do not wait for the
+  check of TensorFlow, only for the moment the change is put in place.
 - The tree is of [src/lib/tree/](../../lib/tree/README.md), and what a path
   means of [src/lib/layout/](../../lib/layout/README.md). It is not kept:
   `tree::Resolve()` makes the entry of a path from the graph at each request.
-- An operation reads the state under `std::shared_lock` of `State::mutex`; a
-  change of the graph takes the lock alone and calls `graph::Reindex()`.
-- Nothing writes to the file system.
+- An operation reads the graph through `Model::Read()`, under a shared lock.
+- Nothing writes to the file system yet: the changes of the model have no
+  operation of FUSE.
 - The gradients of the `library` are not read.
