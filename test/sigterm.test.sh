@@ -1,0 +1,7 @@
+# SIGTERM unmounts, and tfvfsd exits 0.
+. "$(dirname "$0")/lib.sh"
+start
+code=0
+stop || code=$?
+expect "$code" "0" "the exit code"
+! mountpoint -q "$VFS" || fail "still mounted"

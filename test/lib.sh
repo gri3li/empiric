@@ -1,0 +1,109 @@
+# The helpers of the tests: each test sources it, mounts a graph of its own and
+# checks one thing. Run the tests with tool/test.sh.
+#
+# A test gets a work directory, $WORK, with a copy of its graph ($GRAPH), the
+# mount point ($VFS) and the log of tfvfsd ($LOG); all of it goes at the end.
+
+set -eu
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+cd "$ROOT"
+TFVFSD=$ROOT/build/bin/tfvfsd
+TFVFS=$ROOT/build/bin/tfvfs
+PORT=${TEST_PORT:-2700}
+WORK=$(mktemp -d)
+VFS=$WORK/vfs
+LOG=$WORK/tfvfsd.log
+GRAPH=
+PID=
+
+cleanup() {
+    if [ -n "$PID" ]; then
+        kill "$PID" 2>/dev/null || true
+        wait "$PID" 2>/dev/null || true
+    fi
+    if awk -v dir="$VFS" '$2 == dir { found = 1 } END { exit !found }' /proc/mounts; then
+        fusermount3 -u "$VFS"
+    fi
+    case $WORK in
+    /tmp/*) rm -rf "$WORK" ;;
+    esac
+}
+trap cleanup EXIT
+
+fail() {
+    echo "FAIL: $*" >&2
+    if [ -s "$LOG" ]; then
+        echo "-- the log of tfvfsd:" >&2
+        grep -v -e '^WARNING: All log' -e '^I0000' "$LOG" >&2 || true
+    fi
+    exit 1
+}
+
+# start [graph]: starts tfvfsd on a copy of the graph, example/mul.pbtxt by
+# default, and waits for the mount.
+start() {
+    source=${1:-example/mul.pbtxt}
+    GRAPH=$WORK/graph.${source##*.}
+    cp "$source" "$GRAPH"
+    mkdir -p "$VFS"
+    "$TFVFSD" --graph "$GRAPH" --mountpoint "$VFS" --port "$PORT" >"$LOG" 2>&1 &
+    PID=$!
+    while ! mountpoint -q "$VFS"; do
+        kill -0 "$PID" 2>/dev/null || fail "tfvfsd did not start"
+        sleep 0.05
+    done
+}
+
+# stop: stops tfvfsd with SIGTERM and gives its exit code.
+stop() {
+    kill "$PID"
+    code=0
+    wait "$PID" || code=$?
+    PID=
+    return "$code"
+}
+
+# put <file> <text>: writes a file as cp does, which tells of an error of
+# close(), unlike a redirection of the shell.
+put() {
+    printf '%s\n' "$2" >"$WORK/put"
+    cp "$WORK/put" "$1"
+}
+
+# expect <actual> <expected> <what>
+expect() {
+    [ "$1" = "$2" ] || fail "$3: '$1', expected '$2'"
+}
+
+# expect_ok <command...>: the command goes well.
+expect_ok() {
+    out=$("$@" 2>&1) || fail "$*: $out"
+}
+
+# expect_error <text> <command...>: the command fails, and says <text>.
+expect_error() {
+    text=$1
+    shift
+    if out=$("$@" 2>&1); then
+        fail "$*: no error, expected '$text'"
+    fi
+    case $out in
+    *"$text"*) ;;
+    *) fail "$*: '$out', expected '$text'" ;;
+    esac
+}
+
+# expect_log <text>: tfvfsd has logged <text>.
+expect_log() {
+    grep -qF -- "$1" "$LOG" || fail "the log has no '$1'"
+}
+
+# names <dir>: the names in a directory, hidden ones too, on one line.
+names() {
+    ls -A "$1" | tr '\n' ' ' | sed 's/ $//'
+}
+
+# field <file> <field>: the value of a field of a node, such as op: Mul.
+field() {
+    sed -n "s/^$2: \"\\(.*\\)\"\$/\\1/p" "$1" | tr '\n' ' ' | sed 's/ $//'
+}

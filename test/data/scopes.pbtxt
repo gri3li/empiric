@@ -1,0 +1,30 @@
+# Scopes, and a node with the name of a scope:
+#   layer/mul = x * layer/c;  layer = Identity(layer/mul), after ^x
+node {
+  name: "x"
+  op: "Placeholder"
+  attr { key: "dtype" value { type: DT_FLOAT } }
+}
+node {
+  name: "layer/c"
+  op: "Const"
+  attr { key: "dtype" value { type: DT_FLOAT } }
+  attr {
+    key: "value"
+    value { tensor { dtype: DT_FLOAT tensor_shape {} float_val: 3 } }
+  }
+}
+node {
+  name: "layer/mul"
+  op: "Mul"
+  input: "x"
+  input: "layer/c"
+  attr { key: "T" value { type: DT_FLOAT } }
+}
+node {
+  name: "layer"
+  op: "Identity"
+  input: "layer/mul"
+  input: "^x"
+  attr { key: "T" value { type: DT_FLOAT } }
+}

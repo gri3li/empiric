@@ -10,7 +10,8 @@ The tasks that are not a build. Run them from any directory.
 | `stop.sh [dir]` | the container or Linux | stops `tfvfsd` of `start.sh`: it unmounts and exits |
 | `dump.sh [dir]` | the container or Linux | prints a mounted tree as text, for `diff`: `/tmp/vfs` by default |
 | `compare.sh [ref [graph...]]` | the container or Linux | compares the trees of the working copy and of `ref` (`HEAD`) on the graphs (`example/*`) |
-| `check.sh` | the container or Linux | checks before a commit: no warnings, no errors of `clangd` in the changed files (if there is `clangd`), a mount works |
+| `test.sh [test...]` | the container or Linux | builds and runs the tests of [test/](../test/README.md), or the ones named, with the output of each that fails |
+| `check.sh` | the container or Linux | checks before a commit: no warnings, no errors of `clangd` in the changed files (if there is `clangd`), the tests of [test/](../test/README.md) pass |
 
 ## Rules
 
@@ -19,7 +20,8 @@ The tasks that are not a build. Run them from any directory.
 - A script that needs files of the project goes to its root first:
   `cd "$(dirname "$0")/.."`.
 - A script that mounts for a check uses a port of its own, so it works next to
-  `tfvfsd` of `start.sh` on 2222: `compare.sh` 2481 and 2482, `check.sh` 2490.
+  `tfvfsd` of `start.sh` on 2222: `compare.sh` 2481 and 2482, the tests from
+  2700.
 - `shell.sh` takes `TFVFS_BUILD`, `TFVFS_IMAGE` and `TFVFS_RUN_ARGS` from a
   personal wrapper: see [local/](../local/README.md).
 - Personal scripts go to [local/tool/](../local/README.md), which git ignores.

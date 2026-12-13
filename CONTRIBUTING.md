@@ -10,6 +10,7 @@ in its `README.md`.
 | [src/cmd/](src/cmd/README.md) | the commands, a directory per command |
 | [src/lib/](src/lib/README.md) | the modules the commands share |
 | [tool/](tool/README.md) | scripts: dependencies, mounting, a shell |
+| [test/](test/README.md) | the tests, a file per behavior |
 | `example/` | graphs to try |
 | `Makefile` | the build |
 | `compile_flags.txt` | the compiler flags, for `make` and `clangd` |
@@ -69,16 +70,21 @@ make build PYTHON=.venv/bin/python3
 
 ## Checks
 
-Before a commit, in the container:
+The tests, in the container:
+
+```bash
+tool/test.sh
+```
+
+A change of behavior comes with a test of it: see [test/](test/README.md).
+Before a commit, in the container of an image with `clangd`:
 
 ```bash
 tool/check.sh
 ```
 
-It builds without warnings, runs `clangd` on the changed files (in an image
-that has it) and mounts
-`example/mul.pbtxt`. Whether the tree changed against a commit, `HEAD` by
-default:
+It builds without warnings, runs `clangd` on the changed files and the tests.
+Whether the tree changed against a commit, `HEAD` by default:
 
 ```bash
 tool/compare.sh
