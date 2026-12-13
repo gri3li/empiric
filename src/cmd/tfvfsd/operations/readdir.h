@@ -26,7 +26,7 @@ inline int ReadDir(
 ) {
     const State& state = *static_cast<const State*>(fuse_get_context()->private_data);
     const std::shared_lock lock(state.mutex);
-    const std::optional<Entry> dir = Resolve(state, path, true);
+    const std::optional<Entry> dir = Resolve(state.graph, path, true);
     if (!dir || !S_ISDIR(dir->mode)) {
         return -ENOENT;
     }

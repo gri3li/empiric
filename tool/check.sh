@@ -29,12 +29,14 @@ fi
 for file in $files; do
     [ -f "$file" ] || continue
     out=$(clangd --check="$file" 2>&1 || true)
-    errors=$(echo "$out" | sed -n 's/.*All checks completed, \([0-9]*\) errors.*/\1/p')
-    echo "$file: ${errors:-?} errors"
-    if [ "${errors:-1}" != 0 ]; then
-        echo "$out" | grep -E '^E\[' >&2
+    # A failed tweak, such as DefineOutline in a header, is no error.
+    errors=$(echo "$out" | grep -E '^E\[' | grep -v 'tweak:' || true)
+    if [ -n "$errors" ]; then
+        echo "$file:" >&2
+        echo "$errors" >&2
         exit 1
     fi
+    echo "$file: 0 errors"
 done
 
 echo "== mount"

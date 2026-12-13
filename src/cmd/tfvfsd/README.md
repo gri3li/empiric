@@ -12,10 +12,13 @@ it, in the foreground.
 ## Rules
 
 - The files: `main.cc` starts the server and FUSE, `settings.cc` has the
-  options, `state.cc` reads the graph and holds it, `tree.cc` turns a path into an entry,
-  `server.cc` makes the server, `operations/` has an operation of FUSE per
-  header, named as the field of `fuse_operations`: `getattr.h`, `readlink.h`,
-  `read.h`, `readdir.h`.
+  options, `state.h` holds the graph and the server, `tree.cc` turns a path
+  into an entry, `operations/` has an operation of FUSE per header, named as
+  the field of `fuse_operations`: `getattr.h`, `readlink.h`, `read.h`,
+  `readdir.h`.
+- The graph is of [src/lib/graph/](../../lib/graph/README.md), the server of
+  [src/lib/tf/](../../lib/tf/README.md); this command puts them together with
+  FUSE.
 - `FUSE_USE_VERSION` is set in `fuse_api.h` only; other files include
   it instead of `fuse.h`.
 - The options are in one table in `settings.cc`, with
@@ -25,8 +28,8 @@ it, in the foreground.
 - FUSE gets no arguments of the user: `main.cc` makes them from the settings,
   such as `-d` for `--debug`. A new option of FUSE is a new line of the table.
 - A graph is a `GraphDef` of TensorFlow: text if its name ends in `.pbtxt`,
-  binary otherwise. `Load()` reads it and makes the indexes; an error is the
-  message of TensorFlow, which names the file.
+  binary otherwise. `graph::Load()` reads it and makes the indexes; an error is
+  the message of TensorFlow, which names the file.
 - tfvfsd runs in the foreground, as a service in a container does, and never
   forks. `main()` goes straight through: settings, graph, server, mount, the
   loop of FUSE, unmount. A graph that cannot be read, a taken port or a bad
@@ -36,20 +39,17 @@ it, in the foreground.
   a shell without job control, stays ignored.
 - The server starts with these signals blocked, so its threads keep them
   blocked and they come to the main thread, where the loop waits.
-- A mount runs a server of TensorFlow (`server.cc`, the C API): one task of the
-  job `localhost`, with gRPC. Clients reach it at `grpc://localhost:<port>`.
-  gRPC listens on all the interfaces (TensorFlow binds `0.0.0.0`), and a client
-  can run any operation, reading and writing files included.
-- Nothing stops the server: TensorFlow cannot stop one cleanly, and aborts on
-  `TF_DeleteServer` of a running one. It ends with the process.
-- The `GraphDef` is the only source of truth, with no wrapper: the code works
-  with its `NodeDef` and `FunctionDef`. It is in `State` with indexes of names
-  that point into it;
-  `fuse_new()` passes the state to the operations as `private_data`.
+- A mount runs a server of TensorFlow (`tf::StartServer()`). Clients reach it
+  at `grpc://localhost:<port>`; it listens on all the interfaces, and a client
+  can run any operation, reading and writing files included. Nothing stops it:
+  it ends with the process.
+- The `GraphDef` is the only source of truth. It is in `State::graph` with
+  indexes of names; `fuse_new()` passes the state to the operations as
+  `private_data`.
 - The tree is not kept: `Resolve()` makes the entry of a path from the graph at
   each request, the text of a file too.
 - An operation reads the state under `std::shared_lock` of `State::mutex`; a
-  change of the graph takes the lock alone and calls `Reindex()`.
+  change of the graph takes the lock alone and calls `graph::Reindex()`.
 - Nothing writes to the file system.
 - A scope is a directory: the node `layer/mul` is `nodes/layer/mul/`.
 - An input is a link to its node. The number of the output (`x:1`) and the `^`

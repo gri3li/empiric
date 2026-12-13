@@ -1,4 +1,4 @@
-// The tree of the file system, made on demand from the GraphDef of the state:
+// The tree of the file system, made on demand from the GraphDef of the graph:
 // nothing of it is kept between requests.
 //
 //   nodes/y/def          the whole node, as in the GraphDef
@@ -23,7 +23,7 @@
 #include <string>
 #include <vector>
 
-#include "state.h"
+#include "graph/graph.h"
 
 namespace tfvfs {
 
@@ -35,8 +35,9 @@ struct Entry {
 };
 
 // The entry at `path`, such as "/nodes/y/op"; none if there is no such path.
-// `list` asks for the names in a directory. The caller holds state.mutex.
-std::optional<Entry> Resolve(const State& state, const std::string& path, bool list);
+// `list` asks for the names in a directory. The caller keeps `graph` from
+// changing meanwhile.
+std::optional<Entry> Resolve(const graph::Graph& graph, const std::string& path, bool list);
 
 } // namespace tfvfs
 

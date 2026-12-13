@@ -20,7 +20,7 @@ namespace tfvfs {
 inline int ReadLink(const char* path, char* buffer, size_t size) {
     const State& state = *static_cast<const State*>(fuse_get_context()->private_data);
     const std::shared_lock lock(state.mutex);
-    const std::optional<Entry> entry = Resolve(state, path, false);
+    const std::optional<Entry> entry = Resolve(state.graph, path, false);
     if (!entry || !S_ISLNK(entry->mode) || size == 0) {
         return -ENOENT;
     }

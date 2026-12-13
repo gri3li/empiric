@@ -1,12 +1,11 @@
-#include "server.h"
+#include "tf/server.h"
 
-#include <memory>
-#include <stdexcept>
 #include <string>
 
 #include "tensorflow/core/protobuf/tensorflow_server.pb.h"
+#include "tf/status.h"
 
-namespace tfvfs {
+namespace tfvfs::tf {
 
 TF_Server* StartServer(int port) {
     // The job "localhost" of one task, as tf.distribute.Server makes it.
@@ -19,16 +18,12 @@ TF_Server* StartServer(int port) {
     (*job->mutable_tasks())[0] = "localhost:" + std::to_string(port);
     const std::string bytes = def.SerializeAsString();
 
-    const std::unique_ptr<TF_Status, decltype(&TF_DeleteStatus)> status(TF_NewStatus(), TF_DeleteStatus);
+    Status status;
     TF_Server* server = TF_NewServer(bytes.data(), bytes.size(), status.get());
-    if (TF_GetCode(status.get()) != TF_OK) {
-        throw std::runtime_error(std::string("server: ") + TF_Message(status.get()));
-    }
+    status.Check("server");
     TF_ServerStart(server, status.get());
-    if (TF_GetCode(status.get()) != TF_OK) {
-        throw std::runtime_error(std::string("server: ") + TF_Message(status.get()));
-    }
+    status.Check("server");
     return server;
 }
 
-} // namespace tfvfs
+} // namespace tfvfs::tf

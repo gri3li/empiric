@@ -7,6 +7,9 @@ The modules the commands share, a directory per module.
 ## Subfolders
 
 - [cli](cli/README.md) — options of a command, its variables and `--help`.
+- [graph](graph/README.md) — a `GraphDef` with indexes of names, and the syntax
+  of inputs.
+- [tf](tf/README.md) — the C API of TensorFlow: its errors, a server.
 
 ## Rules
 

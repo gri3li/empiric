@@ -17,13 +17,14 @@
 
 #include "cli/cli.h"
 #include "fuse_api.h"
+#include "graph/graph.h"
 #include "operations/getattr.h"
 #include "operations/read.h"
 #include "operations/readdir.h"
 #include "operations/readlink.h"
-#include "server.h"
 #include "settings.h"
 #include "state.h"
+#include "tf/server.h"
 
 namespace {
 
@@ -41,7 +42,7 @@ TF_Server* StartServerWithoutSignals(int port) {
         sigset_t* old;
         ~Restore() { pthread_sigmask(SIG_SETMASK, old, nullptr); }
     } restore{&old};
-    return tfvfs::StartServer(port);
+    return tfvfs::tf::StartServer(port);
 }
 
 // Mounts the graph of `state` and serves it until the unmount or a signal.
@@ -94,7 +95,7 @@ int main(int argc, char* argv[]) {
     // Lives until the unmount.
     tfvfs::State state;
     try {
-        tfvfs::Load(state, settings.graph);
+        tfvfs::graph::Load(state.graph, settings.graph);
         state.server = StartServerWithoutSignals(settings.port);
     } catch (const std::exception& error) {
         std::fprintf(stderr, "tfvfsd: %s\n", error.what());

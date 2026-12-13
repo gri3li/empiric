@@ -11,6 +11,12 @@ namespace tfvfs {
 
 namespace {
 
+using graph::FunctionIndex;
+using graph::Graph;
+using graph::InputNode;
+using graph::IsArgument;
+using graph::NodeIndex;
+
 using Parts = std::vector<std::string>;
 
 Parts Split(const std::string& path) {
@@ -66,28 +72,14 @@ std::string AttrText(const tensorflow::AttrValue& value) {
     return tensorflow::ProtoShortDebugString(value) + "\n";
 }
 
-// The node or argument of an input: "x" for "x", "x:1", "^x", and "mul" for
-// "mul:z:0" in the body of a function.
-std::string InputNode(const std::string& input) {
-    const size_t begin = !input.empty() && input[0] == '^' ? 1 : 0;
-    const size_t colon = input.find(':', begin);
-    return input.substr(begin, colon == std::string::npos ? colon : colon - begin);
-}
-
-// Whether an input in the body of a function is an argument: "x", not
-// "mul:z:0" or "^x".
-bool IsArgument(const std::string& input) {
-    return !input.empty() && input[0] != '^' && input.find(':') == std::string::npos;
-}
-
 // The functions a node calls, by what calls them: "op" when its operation is a
 // function of the library, then the attributes, such as "f" or "then_branch"
 // ("branches.0" in a list), sorted by name.
 std::vector<std::pair<std::string, std::string>> Calls(
-    const State& state, const tensorflow::NodeDef& node
+    const Graph& graph, const tensorflow::NodeDef& node
 ) {
     std::vector<std::pair<std::string, std::string>> calls;
-    if (state.functions.count(node.op()) > 0) {
+    if (graph.functions.count(node.op()) > 0) {
         calls.emplace_back("op", node.op());
     }
     // The attributes of a proto have no order. Pointers: a value may hold a
@@ -119,7 +111,7 @@ std::vector<std::string> SortedNames(const Map& map) {
 
 // The nodes of the graph, in nodes/, or of a function, in functions/f/nodes/.
 struct Area {
-    const State& state;
+    const Graph& graph;
     const NodeIndex& nodes;
     std::string root;  // leads from the directory of the area to the root
     bool in_function;  // an input may be an argument
@@ -166,7 +158,7 @@ std::optional<Entry> InNode(
             up += "../";
         }
     }
-    const auto calls = Calls(area.state, node);
+    const auto calls = Calls(area.graph, node);
     if (rest.size() == 1) {
         if (what == "def") {
             return File(Text(node));
@@ -234,7 +226,7 @@ std::optional<Entry> InArea(const Area& area, const Parts& parts, size_t from, b
         std::set<std::string> names;
         if (list && is_node) {
             names = {"attrs", "def", "inputs", "op"};
-            if (!Calls(area.state, *node->second).empty()) {
+            if (!Calls(area.graph, *node->second).empty()) {
                 names.insert("calls");
             }
         }
@@ -255,7 +247,7 @@ std::optional<Entry> InArea(const Area& area, const Parts& parts, size_t from, b
 
 // An entry in functions/<name>/: parts[2], ... is its path there.
 std::optional<Entry> InFunction(
-    const State& state, const FunctionIndex& function, const Parts& parts, bool list
+    const Graph& graph, const FunctionIndex& function, const Parts& parts, bool list
 ) {
     const tensorflow::FunctionDef& def = *function.def;
     if (parts.size() == 2) {
@@ -263,7 +255,7 @@ std::optional<Entry> InFunction(
     }
     const std::string& what = parts[2];
     if (what == "nodes") {
-        return InArea({state, function.nodes, "../../../", true}, parts, 3, list);
+        return InArea({graph, function.nodes, "../../../", true}, parts, 3, list);
     }
     if (parts.size() == 3) {
         if (what == "def") {
@@ -317,29 +309,29 @@ std::optional<Entry> InFunction(
 
 } // namespace
 
-std::optional<Entry> Resolve(const State& state, const std::string& path, bool list) {
+std::optional<Entry> Resolve(const Graph& graph, const std::string& path, bool list) {
     const Parts parts = Split(path);
     if (parts.empty()) {
         return Dir({"functions", "nodes"});
     }
     if (parts[0] == "nodes") {
-        return InArea({state, state.nodes, "../", false}, parts, 1, list);
+        return InArea({graph, graph.nodes, "../", false}, parts, 1, list);
     }
     if (parts[0] != "functions") {
         return std::nullopt;
     }
     if (parts.size() == 1) {
         std::vector<std::string> names;
-        for (const auto& [name, function] : state.functions) {
+        for (const auto& [name, function] : graph.functions) {
             names.push_back(name);
         }
         return Dir(names);
     }
-    const auto function = state.functions.find(parts[1]);
-    if (function == state.functions.end()) {
+    const auto function = graph.functions.find(parts[1]);
+    if (function == graph.functions.end()) {
         return std::nullopt;
     }
-    return InFunction(state, function->second, parts, list);
+    return InFunction(graph, function->second, parts, list);
 }
 
 } // namespace tfvfs
