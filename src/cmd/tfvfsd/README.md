@@ -21,12 +21,15 @@ graph, and runs a server of TensorFlow for it, in the foreground.
   FUSE.
 - `FUSE_USE_VERSION` is set in `fuse_api.h` only; other files include
   it instead of `fuse.h`.
-- The options are in one table in `settings.cc`, with
-  [src/lib/cli/](../../lib/cli/README.md): each has a flag, a variable
-  `TFVFS_*` and a default, and `tfvfsd --help` is made from the table. A wrong
-  command line exits 2.
+- The options are in `settings.cc`, with
+  [CLI11](https://github.com/CLIUtils/CLI11) (`libcli11-dev`): each has a flag,
+  a variable `TFVFS_*` and a default, and `tfvfsd --help` is made from them. A
+  flag wins over its variable, a variable over the default; an empty variable
+  counts as not set. CLI11 stays in `settings.cc`: a wrong command line is a
+  `SettingsError`, and exits 2.
 - FUSE gets no arguments of the user: `main.cc` makes them from the settings,
-  such as `-d` for `--debug`. A new option of FUSE is a new line of the table.
+  such as `-d` for `--debug`. A new option of FUSE is a new option in
+  `settings.cc`.
 - A graph is a `GraphDef` of TensorFlow: text if its name ends in `.pbtxt`,
   binary otherwise. `graph::Load()` reads it and makes the indexes; an error is
   the message of TensorFlow, which names the file.

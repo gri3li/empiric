@@ -19,4 +19,6 @@ not give.
   `mul:z:0` is the node `mul`, and an argument has no file: it is left out.
 - The names and paths are of [src/lib/layout/](../../lib/layout/README.md) and
   [src/lib/graph/](../../lib/graph/README.md), as in tfvfsd.
-- A wrong command line exits 2, a file that is not a node 1.
+- The command line is of [CLI11](https://github.com/CLIUtils/CLI11), with
+  `inputs` as a subcommand. A wrong command line exits 2, a file that is not a
+  node 1.

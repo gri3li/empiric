@@ -7,7 +7,6 @@
 // the inputs of the inputs too. It reads the files of the mount only.
 
 #include <cstdio>
-#include <cstring>
 #include <deque>
 #include <filesystem>
 #include <fstream>
@@ -16,6 +15,8 @@
 #include <stdexcept>
 #include <string>
 #include <vector>
+
+#include <CLI/CLI.hpp>
 
 #include "google/protobuf/text_format.h"
 #include "graph/graph.h"
@@ -26,19 +27,6 @@ namespace {
 
 namespace fs = std::filesystem;
 namespace layout = tfvfs::layout;
-
-const char kUsage[] =
-    "usage: tfvfs inputs [-r] <node>...\n"
-    "\n"
-    "The client of a mount of tfvfsd.\n"
-    "\n"
-    "commands:\n"
-    "  inputs <node>...   the files of the inputs of a node, such as\n"
-    "                     nodes/y.pbtxt, one per line; an argument of a\n"
-    "                     function has no file and is left out\n"
-    "    -r, --recursive  the inputs of the inputs too, each once\n"
-    "  -h, --help         show this help\n"
-    "  --version          show the version\n";
 
 // A node file of a mount: the root of the mount, and where in it the node is.
 struct NodeFile {
@@ -134,37 +122,25 @@ int RunInputs(const std::vector<std::string>& files, bool recursive) {
 } // namespace
 
 int main(int argc, char* argv[]) {
-    std::vector<std::string> args(argv + 1, argv + argc);
-    for (const std::string& arg : args) {
-        if (arg == "-h" || arg == "--help") {
-            std::fputs(kUsage, stdout);
-            return 0;
-        }
-        if (arg == "--version") {
-            std::puts("tfvfs 0.1.0");
-            return 0;
-        }
-    }
-    if (args.empty() || args[0] != "inputs") {
-        std::fprintf(stderr, args.empty() ? "tfvfs: a command is required, see --help\n"
-                                          : "tfvfs: unknown command %s, see --help\n",
-                     args.empty() ? "" : args[0].c_str());
-        return 2;
-    }
+    CLI::App app("The client of a mount of tfvfsd.", "tfvfs");
+    app.set_version_flag("--version", "tfvfs 0.1.0");
+    app.require_subcommand(1);
     bool recursive = false;
     std::vector<std::string> files;
-    for (size_t i = 1; i < args.size(); ++i) {
-        if (args[i] == "-r" || args[i] == "--recursive") {
-            recursive = true;
-        } else if (args[i][0] == '-') {
-            std::fprintf(stderr, "tfvfs: unknown option %s, see --help\n", args[i].c_str());
-            return 2;
-        } else {
-            files.push_back(args[i]);
+    CLI::App* inputs = app.add_subcommand(
+        "inputs",
+        "the files of the inputs of a node, such as nodes/y.pbtxt, one per line;\n"
+        "an argument of a function has no file and is left out");
+    inputs->add_flag("-r,--recursive", recursive, "the inputs of the inputs too, each once");
+    inputs->add_option("node", files, "a node file of a mount")->type_name("<node>")->required();
+    try {
+        app.parse(argc, argv);
+    } catch (const CLI::ParseError& error) {
+        // --help and --version come as errors with the code 0.
+        if (error.get_exit_code() == static_cast<int>(CLI::ExitCodes::Success)) {
+            return app.exit(error);
         }
-    }
-    if (files.empty()) {
-        std::fputs("tfvfs: inputs needs a node, see --help\n", stderr);
+        std::fprintf(stderr, "tfvfs: %s\n", error.what());
         return 2;
     }
     try {

@@ -19,7 +19,6 @@
 #include <string>
 #include <vector>
 
-#include "cli/cli.h"
 #include "fuse_api.h"
 #include "model.h"
 #include "mount.h"
@@ -115,7 +114,7 @@ int main(int argc, char* argv[]) {
         if (!tfvfs::ParseSettings(argc, argv, settings)) {
             return 0;
         }
-    } catch (const tfvfs::cli::Error& error) {
+    } catch (const tfvfs::SettingsError& error) {
         std::fprintf(stderr, "tfvfsd: %s\n", error.what());
         return 2;
     }
