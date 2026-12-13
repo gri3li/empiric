@@ -51,6 +51,7 @@ $(foreach c,$(CMDS),$(eval $(call command,$(c))))
 # Libraries of one command only.
 build/bin/tfvfsd: LDLIBS += $(shell pkg-config --libs fuse3)
 build/bin/tfvfsd: LDLIBS += -L$(TF) -l:libtensorflow_cc.so.2 -l:libtensorflow_framework.so.2 -Wl,-rpath,$$(readlink -f $(TF))
+build/bin/tfvfs: LDLIBS += -L$(TF) -l:libtensorflow_framework.so.2 -Wl,-rpath,$$(readlink -f $(TF))
 
 # Rebuild after a change of a header.
 -include $(wildcard build/obj/*/*/*.d)

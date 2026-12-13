@@ -1,0 +1,53 @@
+// The layout of the tree of a mount: what a path means, and the path of a node.
+// Only the text of paths: whether a node or a scope exists is the graph's.
+//
+//   graph.pbtxt                  the whole GraphDef
+//   nodes/<scope>/<name>.pbtxt   the node <scope>/<name>; a directory is a scope
+//   functions/<f>.pbtxt          the function f, without its body
+//   functions/<f>/...            the nodes of its body, as in nodes/
+
+#ifndef TFVFS_LAYOUT_LAYOUT_H_
+#define TFVFS_LAYOUT_LAYOUT_H_
+
+#include <optional>
+#include <string>
+
+namespace tfvfs::layout {
+
+enum class Kind {
+    kRoot,      // the root of the mount
+    kGraph,     // graph.pbtxt
+    kFunctions, // functions/
+    kFunction,  // functions/<f>.pbtxt
+    kScope,     // a directory in nodes/ or in functions/<f>/, or these two
+    kNode,      // a .pbtxt in them
+};
+
+// What a path means. A scope or a node is in an area: the graph, or the body of
+// a function.
+struct Location {
+    Kind kind;
+    std::string function; // the function of the area; "" for nodes/
+    std::string name;     // the node, or the scope: "" for the area itself
+};
+
+// The meaning of `path`, relative to the root, with or without a leading "/":
+// "nodes/layer/mul.pbtxt" is the node "layer/mul". None for a path outside the
+// layout, such as "nope" or "functions/f.txt".
+std::optional<Location> Parse(const std::string& path);
+
+// The path of a node relative to the root: "nodes/layer/mul.pbtxt", or
+// "functions/f/mul.pbtxt" in the body of the function f.
+std::string NodePath(const std::string& function, const std::string& name);
+
+// The file name of a node: "mul.pbtxt" for "mul".
+std::string NodeFile(const std::string& last);
+
+// Whether a file name is of a node: it ends in ".pbtxt" and does not start
+// with a dot. Other files, such as the temporary files of editors, are not
+// nodes.
+bool IsNodeFile(const std::string& file);
+
+} // namespace tfvfs::layout
+
+#endif // TFVFS_LAYOUT_LAYOUT_H_

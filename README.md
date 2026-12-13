@@ -5,21 +5,29 @@ primary interface.
 
 ## The idea
 
-A graph is a directory tree: every node is a directory, its operation and
-attributes are files, its inputs are links to other nodes. So the usual tools
-(`ls`, `cat`, `grep`, `find`) are enough to look into a graph.
+A graph is a directory tree: every node is a file with its `NodeDef` in the
+text format of protobuf, and a directory is a scope, as TensorBoard groups
+nodes. So the usual tools (`ls`, `cat`, `grep`, `find`) are enough to look into
+a graph.
 
 For `y = x * w`:
 
 ```
-nodes/y/def          the whole node, as in the GraphDef
-nodes/y/op           Mul
-nodes/y/attrs/T      type: DT_FLOAT
-nodes/y/inputs/0     -> ../../x
+graph.pbtxt          the whole GraphDef
+nodes/x.pbtxt        name: "x"  op: "Placeholder" ...
+nodes/w.pbtxt        name: "w"  op: "Const" ...
+nodes/y.pbtxt        name: "y"  op: "Mul"  input: "x"  input: "w" ...
 ```
 
-The functions of the graph are next to its nodes, in `functions/`, and a node
-that calls one links to it: `nodes/y/calls/f -> ../../../functions/f`.
+The node `layer/mul` is `nodes/layer/mul.pbtxt`. The functions of the graph
+are in `functions/`: `functions/f.pbtxt` without its body, and the nodes of the
+body in `functions/f/`.
+
+The client `tfvfs` gives what files alone do not, such as the inputs of a node:
+
+```bash
+cat $(tfvfs inputs nodes/y.pbtxt)
+```
 
 ## Status
 
@@ -44,7 +52,7 @@ graph at `/tmp/vfs` and runs a server of TensorFlow:
 tool/start.sh
 ```
 ```bash
-cat /tmp/vfs/nodes/y/def
+cat /tmp/vfs/nodes/y.pbtxt
 ```
 ```bash
 tool/stop.sh

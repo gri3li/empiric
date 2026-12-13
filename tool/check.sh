@@ -46,13 +46,13 @@ while ! mountpoint -q "$dir"; do
     kill -0 "$pid" 2>/dev/null || { cat "$log" >&2; exit 1; }
     sleep 0.05
 done
-op=$(cat "$dir/nodes/y/op")
+op=$(sed -n 's/^op: "\(.*\)"$/\1/p' "$dir/nodes/y.pbtxt")
 kill "$pid"
 code=0
 wait "$pid" || code=$?
 if [ "$op" != Mul ] || [ "$code" != 0 ]; then
-    echo "$0: nodes/y/op is '$op', exit code $code" >&2
+    echo "$0: the op of nodes/y.pbtxt is '$op', exit code $code" >&2
     exit 1
 fi
-echo "nodes/y/op is Mul, exit code 0"
+echo "the op of nodes/y.pbtxt is Mul, exit code 0"
 echo "== ok"

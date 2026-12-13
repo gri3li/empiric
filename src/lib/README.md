@@ -9,7 +9,10 @@ The modules the commands share, a directory per module.
 - [cli](cli/README.md) — options of a command, its variables and `--help`.
 - [graph](graph/README.md) — a `GraphDef` with indexes of names, and the syntax
   of inputs.
+- [layout](layout/README.md) — what a path of a mount means, the path of a
+  node.
 - [tf](tf/README.md) — the C API of TensorFlow: its errors, a server.
+- [tree](tree/README.md) — the tree of a mount, made from a graph.
 
 ## Rules
 

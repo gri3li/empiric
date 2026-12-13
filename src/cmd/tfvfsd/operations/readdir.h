@@ -12,7 +12,7 @@
 
 #include "../fuse_api.h"
 #include "../state.h"
-#include "../tree.h"
+#include "tree/tree.h"
 
 namespace tfvfs {
 
@@ -26,7 +26,7 @@ inline int ReadDir(
 ) {
     const State& state = *static_cast<const State*>(fuse_get_context()->private_data);
     const std::shared_lock lock(state.mutex);
-    const std::optional<Entry> dir = Resolve(state.graph, path, true);
+    const std::optional<tree::Entry> dir = tree::Resolve(state.graph, path, true);
     if (!dir || !S_ISDIR(dir->mode)) {
         return -ENOENT;
     }

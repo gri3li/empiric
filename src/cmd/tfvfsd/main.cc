@@ -1,6 +1,6 @@
-// tfvfsd: a graph as a read-only file system, a directory per node, and a
-// server of TensorFlow for it. The layout of the tree is in tree.h, the
-// options in settings.cc (tfvfsd --help).
+// tfvfsd: a graph as a read-only file system, a file per node, and a server of
+// TensorFlow for it. The layout of the tree is in layout/layout.h, the options
+// in settings.cc (tfvfsd --help).
 //
 // It runs in the foreground, from the start to the end:
 // settings → graph → server → mount → the loop of FUSE → unmount.
@@ -21,7 +21,6 @@
 #include "operations/getattr.h"
 #include "operations/read.h"
 #include "operations/readdir.h"
-#include "operations/readlink.h"
 #include "settings.h"
 #include "state.h"
 #include "tf/server.h"
@@ -50,7 +49,6 @@ TF_Server* StartServerWithoutSignals(int port) {
 int Mount(tfvfs::State& state, const tfvfs::Settings& settings) {
     fuse_operations operations{};
     operations.getattr = tfvfs::GetAttr;
-    operations.readlink = tfvfs::ReadLink;
     operations.read = tfvfs::Read;
     operations.readdir = tfvfs::ReadDir;
 
