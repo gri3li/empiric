@@ -11,8 +11,8 @@ graph, and runs a server of TensorFlow for it, in the foreground.
 
 ## Rules
 
-- The files: `main.cc` starts the server and FUSE, `settings.cc` has the
-  options, `model.cc` holds the graph and changes it, `mount.cc` holds the
+- The files: `main.cc` reads the command line and starts the server and
+  FUSE, `model.cc` holds the graph and changes it, `mount.cc` holds the
   files open for writing, `operations/` has an operation of FUSE per header,
   named as the field of `fuse_operations` (`flush.h` has `fsync` too,
   `mkdir.h` has `rmdir`).
@@ -21,20 +21,19 @@ graph, and runs a server of TensorFlow for it, in the foreground.
   FUSE.
 - `FUSE_USE_VERSION` is set in `fuse_api.h` only; other files include
   it instead of `fuse.h`.
-- The options are in `settings.cc`, with
-  [CLI11](https://github.com/CLIUtils/CLI11) (`libcli11-dev`): each has a flag,
-  a variable `TFVFS_*` and a default, and `tfvfsd --help` is made from them. A
-  flag wins over its variable, a variable over the default; an empty variable
-  counts as not set. CLI11 stays in `settings.cc`: a wrong command line is a
-  `SettingsError`, and exits 2.
-- FUSE gets no arguments of the user: `main.cc` makes them from the settings,
+- The options are in `main()`, as [src/cmd/](../README.md) says: each has a
+  flag, a variable `TFVFS_*` and a default, and `tfvfsd --help` is made from
+  them. A flag wins over its variable, a variable over the default; an empty
+  variable counts as not set. Their values are plain variables of `main()`,
+  which passes them on: `Serve()` knows nothing of CLI11.
+- FUSE gets no arguments of the user: `Serve()` makes them from the options,
   such as `-d` for `--debug`. A new option of FUSE is a new option in
-  `settings.cc`.
+  `main()`.
 - A graph is a `GraphDef` of TensorFlow: text if its name ends in `.pbtxt`,
   binary otherwise. `graph::Load()` reads it and makes the indexes; an error is
   the message of TensorFlow, which names the file.
 - tfvfsd runs in the foreground, as a service in a container does, and never
-  forks. `main()` goes straight through: settings, graph, server, mount, the
+  forks. `main()` goes straight through: command line, graph, server, mount, the
   loop of FUSE, unmount. A graph that cannot be read, a taken port or a bad
   mount point exits 1 before anything is mounted.
 - SIGINT, SIGTERM, SIGHUP or `fusermount3 -u` end the loop; tfvfsd unmounts

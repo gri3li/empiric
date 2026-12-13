@@ -6,6 +6,7 @@ The modules the commands share, a directory per module.
 
 ## Subfolders
 
+- [cli11](cli11/README.md) — CLI11, compiled once.
 - [graph](graph/README.md) — a `GraphDef` with indexes of names, the syntax of
   inputs, and its changes.
 - [layout](layout/README.md) — what a path of a mount means, the path of a

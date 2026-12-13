@@ -18,6 +18,13 @@ The commands of the project, a directory per command.
   `#include "../tree.h"`.
 - A command reads its arguments and puts the modules together. What a second
   command could need goes to [src/lib/](../lib/README.md).
+- `main()` is the router: the whole command line is parsed there, with
+  [CLI11](https://github.com/CLIUtils/CLI11), and its errors become exit
+  codes there. `--help` and `--version` exit 0, a wrong command line 2, with
+  `<command>: <message>` on stderr.
+- A value of an option is checked in its callback (`add_option_function`),
+  not by `check()`: CLI11 drops in silence a variable of the environment whose
+  value fails a check, but reports a callback that throws.
 - Commands do not include code of each other.
 - A library that only one command needs is named in the `Makefile`:
 

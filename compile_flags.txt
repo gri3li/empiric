@@ -7,3 +7,4 @@
 -isystembuild/tensorflow/include
 -D_GLIBCXX_USE_CXX11_ABI=1
 -DEIGEN_MAX_ALIGN_BYTES=64
+-DCLI11_COMPILE

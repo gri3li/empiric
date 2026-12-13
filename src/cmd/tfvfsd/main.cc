@@ -1,17 +1,18 @@
 // tfvfsd: a graph as a file system, a file per node, and a server of
-// TensorFlow for it. The layout of the tree is in layout/layout.h, the options
-// in settings.cc (tfvfsd --help).
+// TensorFlow for it. The layout of the tree is in layout/layout.h.
 //
-// It runs in the foreground, from the start to the end:
-// settings → graph → server → compiled graph → mount → the loop of FUSE →
+// It runs in the foreground, from the start to the end, all in main():
+// command line → graph → server → compiled graph → mount → the loop of FUSE →
 // unmount.
 // SIGINT, SIGTERM, SIGHUP or fusermount3 -u <dir> end the loop.
 //
 // The GraphDef is the only source of truth: it is in the model (model.h), which
 // the operations of FUSE, in operations/, get in the mount (mount.h) as
-// private_data; they make the tree from it on demand. Every change goes through the model, which has
-// TensorFlow check it and saves the graph to its file.
+// private_data; they make the tree from it on demand. Every change goes
+// through the model, which has TensorFlow check it and saves the graph to its
+// file.
 
+#include <CLI/CLI.hpp>
 #include <csignal>
 #include <cstdio>
 #include <exception>
@@ -36,7 +37,6 @@
 #include "operations/unlink.h"
 #include "operations/utimens.h"
 #include "operations/write.h"
-#include "settings.h"
 #include "tf/server.h"
 
 namespace {
@@ -62,9 +62,9 @@ TF_Server* StartServerWithoutSignals(int port) {
     return server;
 }
 
-// Mounts the graph of `model` and serves it until the unmount or a signal.
-// Returns the exit code.
-int Serve(tfvfs::Model& model, const tfvfs::Settings& settings) {
+// Mounts the graph of `model` at `mountpoint` and serves it until the unmount
+// or a signal; `debug` has FUSE log every request. Returns the exit code.
+int Serve(tfvfs::Model& model, const std::string& mountpoint, bool debug) {
     fuse_operations operations{};
     operations.init = tfvfs::Init;
     operations.getattr = tfvfs::GetAttr;
@@ -84,9 +84,9 @@ int Serve(tfvfs::Model& model, const tfvfs::Settings& settings) {
     operations.utimens = tfvfs::UTimeNs;
     tfvfs::Mount mount(model);
 
-    // FUSE gets only the arguments made here from the settings.
+    // FUSE gets only the arguments made here from the options of tfvfsd.
     std::vector<char*> argv = {const_cast<char*>("tfvfsd")};
-    if (settings.debug) {
+    if (debug) {
         argv.push_back(const_cast<char*>("-d"));
     }
     fuse_args args = FUSE_ARGS_INIT(static_cast<int>(argv.size()), argv.data());
@@ -96,7 +96,7 @@ int Serve(tfvfs::Model& model, const tfvfs::Settings& settings) {
         return 1; // FUSE has printed why
     }
     int code = 1;
-    if (fuse_mount(fuse, settings.mountpoint.c_str()) == 0) {
+    if (fuse_mount(fuse, mountpoint.c_str()) == 0) {
         fuse_session* session = fuse_get_session(fuse);
         if (fuse_set_signal_handlers(session) == 0) {
             // The API of FUSE 3.1: no clone of /dev/fuse per thread.
@@ -113,28 +113,72 @@ int Serve(tfvfs::Model& model, const tfvfs::Settings& settings) {
 } // namespace
 
 int main(int argc, char* argv[]) {
-    tfvfs::Settings settings;
+    // The command line: a flag wins over its variable, a variable over the
+    // default; an empty variable counts as not set.
+    CLI::App app(
+        "Mounts a graph of TensorFlow as a read-only file system and runs a\n"
+        "server of TensorFlow at grpc://localhost:<port>, in the foreground.\n"
+        "SIGINT or SIGTERM unmounts and exits; so does fusermount3 -u.",
+        "tfvfsd"
+    );
+    app.set_version_flag("--version", "tfvfsd 0.1.0");
+    app.footer(
+        "variables of TensorFlow:\n"
+        "  TF_CPP_MIN_LOG_LEVEL   0 shows all its logs, 1 hides INFO, 2 WARNING too, 3 ERROR too"
+    );
+    std::string graph;
+    std::string mountpoint;
+    int port = 2222;
+    bool debug = false;
+    app.add_option("--graph", graph, "the GraphDef: .pbtxt is text, any other name binary")
+        ->envname("TFVFS_GRAPH")
+        ->type_name("<path>")
+        ->required();
+    app.add_option("--mountpoint", mountpoint, "the directory to mount the graph at")
+        ->envname("TFVFS_MOUNTPOINT")
+        ->type_name("<dir>")
+        ->required();
+    // The range is checked in the callback, not by check(): CLI11 silently
+    // drops a variable whose value fails a check, but reports a callback that
+    // throws, for the flag and the variable alike.
+    app.add_option_function<int>(
+           "--port",
+           [&port](const int& value) {
+               if (value < 1 || value > 65535) {
+                   throw CLI::ValidationError("--port", std::to_string(value) + " not in 1..65535");
+               }
+               port = value;
+           },
+           "the port of the server of TensorFlow, on all the interfaces"
+    )
+        ->envname("TFVFS_PORT")
+        ->type_name("<n>")
+        ->default_str(std::to_string(port));
+    app.add_flag("--debug", debug, "log every request of FUSE")->envname("TFVFS_DEBUG");
     try {
-        if (!tfvfs::ParseSettings(argc, argv, settings)) {
-            return 0;
+        app.parse(argc, argv);
+    } catch (const CLI::ParseError& error) {
+        // --help and --version come as errors with the code 0.
+        if (error.get_exit_code() == static_cast<int>(CLI::ExitCodes::Success)) {
+            return app.exit(error);
         }
-    } catch (const tfvfs::SettingsError& error) {
         std::fprintf(stderr, "tfvfsd: %s\n", error.what());
         return 2;
     }
+
     // Lives until the unmount. The server is never freed: see tf/server.h.
     std::unique_ptr<tfvfs::Model> model;
     try {
-        model = std::make_unique<tfvfs::Model>(settings.graph);
-        StartServerWithoutSignals(settings.port);
+        model = std::make_unique<tfvfs::Model>(graph);
+        StartServerWithoutSignals(port);
     } catch (const std::exception& error) {
         std::fprintf(stderr, "tfvfsd: %s\n", error.what());
         return 1;
     }
     // The session runs on the server, so it shares variables with its clients.
-    const std::string why = model->Compile("grpc://localhost:" + std::to_string(settings.port));
+    const std::string why = model->Compile("grpc://localhost:" + std::to_string(port));
     if (!why.empty()) {
         std::fprintf(stderr, "tfvfsd: the graph is read-only: %s\n", why.c_str());
     }
-    return Serve(*model, settings);
+    return Serve(*model, mountpoint, debug);
 }
