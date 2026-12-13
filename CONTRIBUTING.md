@@ -7,6 +7,7 @@ in its `README.md`.
 
 | Path | What is there |
 |---|---|
+| [ARCHITECTURE.md](ARCHITECTURE.md) | the two sources of truth, the modules, the plan |
 | [src/cmd/](src/cmd/README.md) | the commands, a directory per command |
 | [src/lib/](src/lib/README.md) | the modules the commands share |
 | [tool/](tool/README.md) | scripts: dependencies, mounting, a shell |
