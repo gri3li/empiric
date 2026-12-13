@@ -1,7 +1,6 @@
 // The operation write of FUSE: into the text of the handle, not the graph.
 
-#ifndef TFVFS_CMD_TFVFSD_OPERATIONS_WRITE_H_
-#define TFVFS_CMD_TFVFSD_OPERATIONS_WRITE_H_
+#pragma once
 
 #include <cerrno>
 #include <cstring>
@@ -28,5 +27,3 @@ inline int Write(const char*, const char* data, size_t size, off_t offset, fuse_
 }
 
 } // namespace tfvfs
-
-#endif // TFVFS_CMD_TFVFSD_OPERATIONS_WRITE_H_

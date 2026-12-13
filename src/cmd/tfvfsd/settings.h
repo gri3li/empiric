@@ -1,8 +1,7 @@
 // The settings of tfvfsd: from flags, variables of the environment and
 // defaults. The options, with their help, are in settings.cc, with CLI11.
 
-#ifndef TFVFS_CMD_TFVFSD_SETTINGS_H_
-#define TFVFS_CMD_TFVFSD_SETTINGS_H_
+#pragma once
 
 #include <stdexcept>
 #include <string>
@@ -26,5 +25,3 @@ struct SettingsError : std::runtime_error {
 bool ParseSettings(int argc, char** argv, Settings& settings);
 
 } // namespace tfvfs
-
-#endif // TFVFS_CMD_TFVFSD_SETTINGS_H_

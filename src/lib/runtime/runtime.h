@@ -2,8 +2,7 @@
 // It is made from a GraphDef and follows it; the GraphDef stays the source of
 // truth.
 
-#ifndef TFVFS_RUNTIME_RUNTIME_H_
-#define TFVFS_RUNTIME_RUNTIME_H_
+#pragma once
 
 #include <string>
 
@@ -50,5 +49,3 @@ private:
 };
 
 } // namespace tfvfs::runtime
-
-#endif // TFVFS_RUNTIME_RUNTIME_H_

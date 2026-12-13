@@ -1,6 +1,7 @@
 #include "runtime/runtime.h"
 
 #include <algorithm>
+#include <charconv>
 #include <memory>
 #include <vector>
 
@@ -20,14 +21,24 @@ std::string InputNode(const std::string& input) {
     return input.substr(0, input.find(':'));
 }
 
-// The output of `input`, "x" or "x:1"; throws when there is no node x.
+// The output of `input`, "x" or "x:1"; throws when there is no node x or the
+// number is not one.
 TF_Output Output(TF_Graph* graph, const std::string& node_name, const std::string& input) {
-    const size_t colon = input.find(':');
     TF_Operation* op = TF_GraphOperationByName(graph, InputNode(input).c_str());
     if (!op) {
         throw tf::Error(node_name + ": no node " + InputNode(input));
     }
-    return {op, colon == std::string::npos ? 0 : std::stoi(input.substr(colon + 1))};
+    const size_t colon = input.find(':');
+    if (colon == std::string::npos) {
+        return {op, 0};
+    }
+    int index = 0;
+    const char* end = input.data() + input.size();
+    const auto [rest, error] = std::from_chars(input.data() + colon + 1, end, index);
+    if (error != std::errc() || rest != end || index < 0) {
+        throw tf::Error(node_name + ": a bad input " + input);
+    }
+    return {op, index};
 }
 
 // How many of the inputs of `node` each argument of `def` takes: 1, the size
@@ -96,7 +107,7 @@ tensorflow::NodeDef Add(TF_Graph* graph, const tensorflow::NodeDef& node) {
     def.ParseFromArray(buffer->data, static_cast<int>(buffer->length));
 
     for (const auto& [name, value] : node.attr()) {
-        bool known = name[0] == '_'; // internal, such as _class
+        bool known = name.starts_with('_'); // internal, such as _class
         for (const tensorflow::OpDef::AttrDef& attr : def.attr()) {
             known = known || attr.name() == name;
         }
@@ -107,7 +118,7 @@ tensorflow::NodeDef Add(TF_Graph* graph, const tensorflow::NodeDef& node) {
     std::vector<std::string> data;
     std::vector<TF_Operation*> control;
     for (const std::string& input : node.input()) {
-        if (!input.empty() && input[0] == '^') {
+        if (input.starts_with('^')) {
             TF_Operation* op = TF_GraphOperationByName(graph, input.c_str() + 1);
             if (!op) {
                 throw tf::Error(node.name() + ": no node " + input.substr(1));
@@ -167,8 +178,7 @@ Runtime::Runtime(const tensorflow::GraphDef& def, const std::string& target)
     : graph_(TF_NewGraph()) {
     try {
         const std::string bytes = def.SerializeAsString();
-        const std::unique_ptr<TF_Buffer, decltype(&TF_DeleteBuffer)> buffer(
-            TF_NewBufferFromString(bytes.data(), bytes.size()), TF_DeleteBuffer);
+        const Buffer buffer(TF_NewBufferFromString(bytes.data(), bytes.size()), TF_DeleteBuffer);
         const std::unique_ptr<TF_ImportGraphDefOptions, decltype(&TF_DeleteImportGraphDefOptions)>
             options(TF_NewImportGraphDefOptions(), TF_DeleteImportGraphDefOptions);
         tf::Status status;
@@ -199,7 +209,6 @@ tensorflow::NodeDef Runtime::Extend(const tensorflow::NodeDef& node) {
     return Add(graph_, node);
 }
 
-
 tensorflow::NodeDef Runtime::Complete(const tensorflow::NodeDef& node) const {
     const std::unique_ptr<TF_Graph, decltype(&TF_DeleteGraph)> scratch(TF_NewGraph(), TF_DeleteGraph);
     tf::Status status;
@@ -207,7 +216,7 @@ tensorflow::NodeDef Runtime::Complete(const tensorflow::NodeDef& node) const {
     copy.clear_input();
     int k = 0;
     for (const std::string& input : node.input()) {
-        if (!input.empty() && input[0] == '^') {
+        if (input.starts_with('^')) {
             continue; // nothing is inferred from a control input
         }
         const TF_Output output = Output(graph_, node.name(), input);

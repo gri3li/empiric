@@ -1,8 +1,7 @@
 // A graph of TensorFlow: its GraphDef, with indexes of its nodes and functions
 // by name, and the syntax of the inputs of a node.
 
-#ifndef TFVFS_GRAPH_GRAPH_H_
-#define TFVFS_GRAPH_GRAPH_H_
+#pragma once
 
 #include <map>
 #include <string>
@@ -59,5 +58,3 @@ std::string InputNode(const std::string& input);
 bool IsArgument(const std::string& input);
 
 } // namespace tfvfs::graph
-
-#endif // TFVFS_GRAPH_GRAPH_H_

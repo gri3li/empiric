@@ -1,7 +1,6 @@
 // The operation rename of FUSE: renames a node or a scope, and the inputs follow.
 
-#ifndef TFVFS_CMD_TFVFSD_OPERATIONS_RENAME_H_
-#define TFVFS_CMD_TFVFSD_OPERATIONS_RENAME_H_
+#pragma once
 
 #include <linux/fs.h>
 
@@ -37,5 +36,3 @@ inline int Rename(const char* from, const char* to, unsigned int flags) {
 }
 
 } // namespace tfvfs
-
-#endif // TFVFS_CMD_TFVFSD_OPERATIONS_RENAME_H_

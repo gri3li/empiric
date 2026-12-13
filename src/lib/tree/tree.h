@@ -1,8 +1,7 @@
 // The tree of a mount, made on demand from a graph: nothing of it is kept
 // between requests. The meaning of paths is in layout/layout.h.
 
-#ifndef TFVFS_TREE_TREE_H_
-#define TFVFS_TREE_TREE_H_
+#pragma once
 
 #include <sys/stat.h>
 
@@ -27,5 +26,3 @@ struct Entry {
 std::optional<Entry> Resolve(const graph::Graph& graph, const std::string& path, bool list);
 
 } // namespace tfvfs::tree
-
-#endif // TFVFS_TREE_TREE_H_

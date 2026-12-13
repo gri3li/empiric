@@ -1,7 +1,6 @@
 // The operations mkdir and rmdir of FUSE: a scope, kept by a NoOp <scope>/.keep.
 
-#ifndef TFVFS_CMD_TFVFSD_OPERATIONS_MKDIR_H_
-#define TFVFS_CMD_TFVFSD_OPERATIONS_MKDIR_H_
+#pragma once
 
 #include <sys/stat.h>
 
@@ -46,5 +45,3 @@ inline int RmDir(const char* path) {
 }
 
 } // namespace tfvfs
-
-#endif // TFVFS_CMD_TFVFSD_OPERATIONS_MKDIR_H_

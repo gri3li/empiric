@@ -1,7 +1,6 @@
 // The operation utimens of FUSE: nothing, as the graph has no times.
 
-#ifndef TFVFS_CMD_TFVFSD_OPERATIONS_UTIMENS_H_
-#define TFVFS_CMD_TFVFSD_OPERATIONS_UTIMENS_H_
+#pragma once
 
 #include <sys/stat.h>
 
@@ -19,5 +18,3 @@ inline int UTimeNs(const char* path, const timespec[2], fuse_file_info*) {
 }
 
 } // namespace tfvfs
-
-#endif // TFVFS_CMD_TFVFSD_OPERATIONS_UTIMENS_H_

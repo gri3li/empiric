@@ -71,7 +71,7 @@ void Model::Put(const tensorflow::NodeDef& node) {
 
     std::shared_ptr<runtime::Runtime> next;
     tensorflow::NodeDef canonical;
-    if (!graph_.nodes.count(node.name())) {
+    if (!graph_.nodes.contains(node.name())) {
         // A new node goes into the running graph, and its session goes on.
         try {
             canonical = runtime_->Extend(node);
@@ -131,7 +131,7 @@ void Model::RemoveScope(const std::string& scope) {
         const std::string prefix = scope + "/";
         bool found = false;
         for (const tensorflow::NodeDef& node : def.node()) {
-            if (node.name().compare(0, prefix.size(), prefix) == 0) {
+            if (node.name().starts_with(prefix)) {
                 found = true;
                 if (node.name() != keep) {
                     throw ChangeError(ENOTEMPTY, "the scope " + scope + " has " + node.name());

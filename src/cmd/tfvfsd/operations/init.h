@@ -1,7 +1,6 @@
 // The operation init of FUSE: how the kernel caches and opens the files.
 
-#ifndef TFVFS_CMD_TFVFSD_OPERATIONS_INIT_H_
-#define TFVFS_CMD_TFVFSD_OPERATIONS_INIT_H_
+#pragma once
 
 #include "../fuse_api.h"
 
@@ -26,5 +25,3 @@ inline void* Init(fuse_conn_info* conn, fuse_config* config) {
 }
 
 } // namespace tfvfs
-
-#endif // TFVFS_CMD_TFVFSD_OPERATIONS_INIT_H_

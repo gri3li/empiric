@@ -1,8 +1,7 @@
 // A server of TensorFlow: one task of the job "localhost", with gRPC. It runs
 // graphs, and other programs reach it at grpc://localhost:<port>.
 
-#ifndef TFVFS_TF_SERVER_H_
-#define TFVFS_TF_SERVER_H_
+#pragma once
 
 #include "tensorflow/c/c_api.h"
 
@@ -18,5 +17,3 @@ namespace tfvfs::tf {
 TF_Server* StartServer(int port);
 
 } // namespace tfvfs::tf
-
-#endif // TFVFS_TF_SERVER_H_

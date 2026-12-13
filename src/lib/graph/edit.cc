@@ -3,6 +3,7 @@
 #include <cctype>
 #include <functional>
 #include <set>
+#include <string_view>
 
 #include "graph/graph.h"
 
@@ -12,7 +13,7 @@ namespace {
 using tensorflow::GraphDef;
 using tensorflow::NodeDef;
 
-const char kColocation[] = "loc:@";
+constexpr std::string_view kColocation = "loc:@";
 
 // A new name for a node, or "" to keep it.
 using Renaming = std::function<std::string(const std::string&)>;
@@ -43,8 +44,8 @@ std::set<std::string> Referred(const NodeDef& node) {
     const auto it = node.attr().find("_class");
     if (it != node.attr().end()) {
         for (const std::string& value : it->second.list().s()) {
-            if (value.rfind(kColocation, 0) == 0) {
-                names.insert(value.substr(sizeof(kColocation) - 1));
+            if (value.starts_with(kColocation)) {
+                names.insert(value.substr(kColocation.size()));
             }
         }
     }
@@ -59,7 +60,7 @@ void Apply(GraphDef& def, const Renaming& rename) {
             node.set_name(name);
         }
         for (std::string& input : *node.mutable_input()) {
-            const bool control = !input.empty() && input[0] == '^';
+            const bool control = input.starts_with('^');
             const std::string target = rename(InputNode(input));
             if (!target.empty()) {
                 const size_t colon = input.find(':');
@@ -70,10 +71,10 @@ void Apply(GraphDef& def, const Renaming& rename) {
         const auto it = node.mutable_attr()->find("_class");
         if (it != node.mutable_attr()->end()) {
             for (std::string& value : *it->second.mutable_list()->mutable_s()) {
-                if (value.rfind(kColocation, 0) == 0) {
-                    const std::string target = rename(value.substr(sizeof(kColocation) - 1));
+                if (value.starts_with(kColocation)) {
+                    const std::string target = rename(value.substr(kColocation.size()));
                     if (!target.empty()) {
-                        value = kColocation + target;
+                        value = std::string(kColocation) + target;
                     }
                 }
             }
@@ -93,7 +94,7 @@ void Put(GraphDef& def, const NodeDef& node) {
     CheckName(node.name());
     const std::set<std::string> names = Names(def);
     for (const std::string& name : Referred(node)) {
-        if (!names.count(name) && name != node.name()) {
+        if (!names.contains(name) && name != node.name()) {
             throw EditError(Fault::kInvalid, node.name() + ": no node " + name);
         }
     }
@@ -111,7 +112,7 @@ void Remove(GraphDef& def, const std::string& name) {
         throw EditError(Fault::kNotFound, "no node " + name);
     }
     for (const NodeDef& node : def.node()) {
-        if (node.name() != name && Referred(node).count(name)) {
+        if (node.name() != name && Referred(node).contains(name)) {
             throw EditError(Fault::kInUse, name + " is an input of " + node.name());
         }
     }
@@ -138,7 +139,7 @@ void RenameScope(GraphDef& def, const std::string& from, const std::string& to) 
     const std::set<std::string> names = Names(def);
     std::set<std::string> moved;
     for (const std::string& name : names) {
-        if (name.rfind(prefix, 0) == 0) {
+        if (name.starts_with(prefix)) {
             moved.insert(to + "/" + name.substr(prefix.size()));
         }
     }
@@ -149,7 +150,7 @@ void RenameScope(GraphDef& def, const std::string& from, const std::string& to) 
         return;
     }
     for (const std::string& name : names) {
-        if (name.rfind(to + "/", 0) == 0 && name.rfind(prefix, 0) != 0) {
+        if (name.starts_with(to + "/") && !name.starts_with(prefix)) {
             throw EditError(Fault::kExists, "the scope " + to + " has nodes");
         }
     }
@@ -157,7 +158,7 @@ void RenameScope(GraphDef& def, const std::string& from, const std::string& to) 
         CheckName(name);
     }
     Apply(def, [&](const std::string& name) {
-        return name.rfind(prefix, 0) == 0 ? to + "/" + name.substr(prefix.size()) : "";
+        return name.starts_with(prefix) ? to + "/" + name.substr(prefix.size()) : "";
     });
 }
 
@@ -171,7 +172,7 @@ void Check(const GraphDef& def) {
     }
     for (const NodeDef& node : def.node()) {
         for (const std::string& name : Referred(node)) {
-            if (!names.count(name)) {
+            if (!names.contains(name)) {
                 throw EditError(Fault::kInvalid, node.name() + ": no node " + name);
             }
         }

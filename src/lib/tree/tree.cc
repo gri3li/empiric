@@ -29,16 +29,12 @@ Entry File(bool writable, std::string text) {
     return {static_cast<mode_t>(S_IFREG | (writable ? 0644 : 0444)), std::move(text), {}};
 }
 
-bool StartsWith(const std::string& text, const std::string& start) {
-    return text.compare(0, start.size(), start) == 0;
-}
-
 // What is right in the scope: "mul.pbtxt" for a node, "layer" for a scope.
 // A node and a scope may have one name: "dense.pbtxt" and "dense".
 std::vector<std::string> ScopeNames(const NodeIndex& nodes, const std::string& scope) {
     const std::string prefix = scope.empty() ? "" : scope + "/";
     std::set<std::string> names;
-    for (auto it = nodes.lower_bound(prefix); it != nodes.end() && StartsWith(it->first, prefix);
+    for (auto it = nodes.lower_bound(prefix); it != nodes.end() && it->first.starts_with(prefix);
          ++it) {
         const std::string rest = it->first.substr(prefix.size());
         const size_t slash = rest.find('/');

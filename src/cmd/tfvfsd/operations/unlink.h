@@ -1,7 +1,6 @@
 // The operation unlink of FUSE: removes a node.
 
-#ifndef TFVFS_CMD_TFVFSD_OPERATIONS_UNLINK_H_
-#define TFVFS_CMD_TFVFSD_OPERATIONS_UNLINK_H_
+#pragma once
 
 #include <cerrno>
 #include <optional>
@@ -23,5 +22,3 @@ inline int Unlink(const char* path) {
 }
 
 } // namespace tfvfs
-
-#endif // TFVFS_CMD_TFVFSD_OPERATIONS_UNLINK_H_

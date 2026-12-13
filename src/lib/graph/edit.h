@@ -2,8 +2,7 @@
 // replaced, removed or renamed, and the inputs of other nodes follow. Whether
 // TensorFlow accepts the result is for the code that compiles it.
 
-#ifndef TFVFS_GRAPH_EDIT_H_
-#define TFVFS_GRAPH_EDIT_H_
+#pragma once
 
 #include <stdexcept>
 #include <string>
@@ -53,5 +52,3 @@ void Check(const tensorflow::GraphDef& def);
 bool IsValidName(const std::string& name);
 
 } // namespace tfvfs::graph
-
-#endif // TFVFS_GRAPH_EDIT_H_

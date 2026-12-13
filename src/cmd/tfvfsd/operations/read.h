@@ -1,7 +1,6 @@
 // The operation read of FUSE: a piece of the text of a file.
 
-#ifndef TFVFS_CMD_TFVFSD_OPERATIONS_READ_H_
-#define TFVFS_CMD_TFVFSD_OPERATIONS_READ_H_
+#pragma once
 
 #include <algorithm>
 #include <cerrno>
@@ -36,5 +35,3 @@ inline int Read(const char* path, char* buffer, size_t size, off_t offset, fuse_
 }
 
 } // namespace tfvfs
-
-#endif // TFVFS_CMD_TFVFSD_OPERATIONS_READ_H_

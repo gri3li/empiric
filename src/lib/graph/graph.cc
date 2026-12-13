@@ -13,7 +13,7 @@ namespace tfvfs::graph {
 namespace {
 
 bool IsText(const std::string& path) {
-    return path.size() >= 6 && path.compare(path.size() - 6, 6, ".pbtxt") == 0;
+    return path.ends_with(".pbtxt");
 }
 
 } // namespace
@@ -66,17 +66,17 @@ bool IsScope(const NodeIndex& nodes, const std::string& name) {
     }
     const std::string prefix = name + "/";
     const auto it = nodes.lower_bound(prefix);
-    return it != nodes.end() && it->first.compare(0, prefix.size(), prefix) == 0;
+    return it != nodes.end() && it->first.starts_with(prefix);
 }
 
 std::string InputNode(const std::string& input) {
-    const size_t begin = !input.empty() && input[0] == '^' ? 1 : 0;
+    const size_t begin = input.starts_with('^') ? 1 : 0;
     const size_t colon = input.find(':', begin);
     return input.substr(begin, colon == std::string::npos ? colon : colon - begin);
 }
 
 bool IsArgument(const std::string& input) {
-    return !input.empty() && input[0] != '^' && input.find(':') == std::string::npos;
+    return !input.empty() && !input.starts_with('^') && input.find(':') == std::string::npos;
 }
 
 } // namespace tfvfs::graph

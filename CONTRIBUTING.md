@@ -92,9 +92,11 @@ tool/compare.sh
 
 ## Code
 
-Follow the existing code: C++17, 4 spaces, `PascalCase` functions and types,
-`kName` constants, `g_name` globals. Modules are in `namespace tfvfs`, the
-private code of a file in an unnamed namespace. A build must give no warnings.
+Follow the existing code: C++20 without its modules, 4 spaces, `PascalCase`
+functions and types, `kName` constants, `g_name` globals. Modules are in
+`namespace tfvfs`, the private code of a file in an unnamed namespace. A header
+starts with `#pragma once` after its comment, with no include guard. A build
+must give no warnings.
 
 ## Notes
 

@@ -7,8 +7,7 @@
 //   functions/<f>.pbtxt          the function f, without its body
 //   functions/<f>/...            the nodes of its body, as in nodes/
 
-#ifndef TFVFS_LAYOUT_LAYOUT_H_
-#define TFVFS_LAYOUT_LAYOUT_H_
+#pragma once
 
 #include <optional>
 #include <string>
@@ -52,5 +51,3 @@ extern const char kKeep[];
 bool IsNodeFile(const std::string& file);
 
 } // namespace tfvfs::layout
-
-#endif // TFVFS_LAYOUT_LAYOUT_H_

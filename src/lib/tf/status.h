@@ -1,7 +1,6 @@
 // The errors of the C API of TensorFlow as exceptions.
 
-#ifndef TFVFS_TF_STATUS_H_
-#define TFVFS_TF_STATUS_H_
+#pragma once
 
 #include <stdexcept>
 #include <string>
@@ -33,5 +32,3 @@ private:
 };
 
 } // namespace tfvfs::tf
-
-#endif // TFVFS_TF_STATUS_H_

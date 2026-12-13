@@ -1,7 +1,6 @@
 // The operation readdir of FUSE: the names in a directory.
 
-#ifndef TFVFS_CMD_TFVFSD_OPERATIONS_READDIR_H_
-#define TFVFS_CMD_TFVFSD_OPERATIONS_READDIR_H_
+#pragma once
 
 #include <sys/stat.h>
 
@@ -34,5 +33,3 @@ inline int ReadDir(
 }
 
 } // namespace tfvfs
-
-#endif // TFVFS_CMD_TFVFSD_OPERATIONS_READDIR_H_

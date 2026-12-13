@@ -1,7 +1,6 @@
 // The operation release of FUSE: the end of a handle.
 
-#ifndef TFVFS_CMD_TFVFSD_OPERATIONS_RELEASE_H_
-#define TFVFS_CMD_TFVFSD_OPERATIONS_RELEASE_H_
+#pragma once
 
 #include "../mount.h"
 
@@ -23,5 +22,3 @@ inline int Release(const char*, fuse_file_info* info) {
 }
 
 } // namespace tfvfs
-
-#endif // TFVFS_CMD_TFVFSD_OPERATIONS_RELEASE_H_

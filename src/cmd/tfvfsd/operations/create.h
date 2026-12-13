@@ -1,7 +1,6 @@
 // The operation create of FUSE: a new node, committed when it is closed.
 
-#ifndef TFVFS_CMD_TFVFSD_OPERATIONS_CREATE_H_
-#define TFVFS_CMD_TFVFSD_OPERATIONS_CREATE_H_
+#pragma once
 
 #include <sys/stat.h>
 
@@ -33,5 +32,3 @@ inline int Create(const char* path, mode_t, fuse_file_info* info) {
 }
 
 } // namespace tfvfs
-
-#endif // TFVFS_CMD_TFVFSD_OPERATIONS_CREATE_H_

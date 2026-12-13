@@ -1,7 +1,6 @@
 // The operation open of FUSE: for writing, a handle with the text of the file.
 
-#ifndef TFVFS_CMD_TFVFSD_OPERATIONS_OPEN_H_
-#define TFVFS_CMD_TFVFSD_OPERATIONS_OPEN_H_
+#pragma once
 
 #include <fcntl.h>
 
@@ -39,5 +38,3 @@ inline int Open(const char* path, fuse_file_info* info) {
 }
 
 } // namespace tfvfs
-
-#endif // TFVFS_CMD_TFVFSD_OPERATIONS_OPEN_H_

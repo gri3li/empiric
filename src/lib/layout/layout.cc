@@ -32,9 +32,9 @@ std::string Join(const std::vector<std::string>& parts, size_t from) {
     return text;
 }
 
+// A name, then the extension: ".pbtxt" alone is not one.
 bool EndsWithExtension(const std::string& file) {
-    return file.size() > kExtension.size() &&
-           file.compare(file.size() - kExtension.size(), kExtension.size(), kExtension) == 0;
+    return file.size() > kExtension.size() && file.ends_with(kExtension);
 }
 
 std::string WithoutExtension(const std::string& file) {
@@ -45,9 +45,9 @@ std::string WithoutExtension(const std::string& file) {
 Location InArea(const std::string& function, std::vector<std::string> parts, size_t from) {
     if (parts.size() > from && IsNodeFile(parts.back())) {
         parts.back() = WithoutExtension(parts.back());
-        return {Kind::kNode, function, Join(parts, from)};
+        return {.kind = Kind::kNode, .function = function, .name = Join(parts, from)};
     }
-    return {Kind::kScope, function, Join(parts, from)};
+    return {.kind = Kind::kScope, .function = function, .name = Join(parts, from)};
 }
 
 } // namespace
@@ -57,10 +57,10 @@ const char kKeep[] = ".keep";
 std::optional<Location> Parse(const std::string& path) {
     const std::vector<std::string> parts = Split(path);
     if (parts.empty()) {
-        return Location{Kind::kRoot, "", ""};
+        return Location{.kind = Kind::kRoot};
     }
     if (parts[0] == "graph.pbtxt" && parts.size() == 1) {
-        return Location{Kind::kGraph, "", ""};
+        return Location{.kind = Kind::kGraph};
     }
     if (parts[0] == "nodes") {
         return InArea("", parts, 1);
@@ -69,14 +69,14 @@ std::optional<Location> Parse(const std::string& path) {
         return std::nullopt;
     }
     if (parts.size() == 1) {
-        return Location{Kind::kFunctions, "", ""};
+        return Location{.kind = Kind::kFunctions};
     }
     const std::string& function = parts[1];
     if (parts.size() == 2 && IsNodeFile(function)) {
-        return Location{Kind::kFunction, WithoutExtension(function), ""};
+        return Location{.kind = Kind::kFunction, .function = WithoutExtension(function)};
     }
     // The directory of a body is named as its function, never as a file.
-    if (function[0] == '.' || EndsWithExtension(function)) {
+    if (function.starts_with('.') || EndsWithExtension(function)) {
         return std::nullopt;
     }
     return InArea(function, parts, 2);

@@ -3,9 +3,9 @@
 // one Commit(), which keeps the two and the file of the graph alike.
 // fuse_new() passes the model to the operations as private_data.
 
-#ifndef TFVFS_CMD_TFVFSD_MODEL_H_
-#define TFVFS_CMD_TFVFSD_MODEL_H_
+#pragma once
 
+#include <concepts>
 #include <functional>
 #include <memory>
 #include <mutex>
@@ -38,7 +38,7 @@ public:
     std::string Compile(const std::string& target);
 
     // Calls f(graph) with the graph kept from changing.
-    template <typename F>
+    template <std::invocable<const graph::Graph&> F>
     auto Read(F&& f) const {
         const std::shared_lock lock(mutex_);
         return f(graph_);
@@ -88,5 +88,3 @@ private:
 };
 
 } // namespace tfvfs
-
-#endif // TFVFS_CMD_TFVFSD_MODEL_H_

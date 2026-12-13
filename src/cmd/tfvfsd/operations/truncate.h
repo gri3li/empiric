@@ -1,7 +1,6 @@
 // The operation truncate of FUSE: of an open file, or of a node at once.
 
-#ifndef TFVFS_CMD_TFVFSD_OPERATIONS_TRUNCATE_H_
-#define TFVFS_CMD_TFVFSD_OPERATIONS_TRUNCATE_H_
+#pragma once
 
 #include <cerrno>
 #include <mutex>
@@ -39,5 +38,3 @@ inline int Truncate(const char* path, off_t size, fuse_file_info* info) {
 }
 
 } // namespace tfvfs
-
-#endif // TFVFS_CMD_TFVFSD_OPERATIONS_TRUNCATE_H_

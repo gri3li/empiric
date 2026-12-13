@@ -1,7 +1,6 @@
 // The operations flush and fsync of FUSE: they commit the text of a handle.
 
-#ifndef TFVFS_CMD_TFVFSD_OPERATIONS_FLUSH_H_
-#define TFVFS_CMD_TFVFSD_OPERATIONS_FLUSH_H_
+#pragma once
 
 #include "../mount.h"
 
@@ -21,5 +20,3 @@ inline int FSync(const char*, int, fuse_file_info* info) {
 }
 
 } // namespace tfvfs
-
-#endif // TFVFS_CMD_TFVFSD_OPERATIONS_FLUSH_H_

@@ -10,8 +10,7 @@
 // or `cat g > graph.pbtxt` would save an empty graph first. Such a file, only
 // emptied by O_TRUNC, is committed at its last close (release).
 
-#ifndef TFVFS_CMD_TFVFSD_MOUNT_H_
-#define TFVFS_CMD_TFVFSD_MOUNT_H_
+#pragma once
 
 #include <functional>
 #include <map>
@@ -77,5 +76,3 @@ int Change(const std::string& what, const std::string& path, const std::function
 int Commit(Mount& mount, Handle& handle, bool written_only = false);
 
 } // namespace tfvfs
-
-#endif // TFVFS_CMD_TFVFSD_MOUNT_H_
