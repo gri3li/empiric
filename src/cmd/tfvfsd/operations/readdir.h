@@ -9,9 +9,7 @@
 #include <optional>
 #include <string>
 
-#include "../fuse_api.h"
-#include "../model.h"
-#include "tree/tree.h"
+#include "../mount.h"
 
 namespace tfvfs {
 
@@ -23,10 +21,7 @@ inline int ReadDir(
     fuse_file_info*,
     fuse_readdir_flags
 ) {
-    const Model& model = *static_cast<const Model*>(fuse_get_context()->private_data);
-    const std::optional<tree::Entry> dir = model.Read(
-        [&](const graph::Graph& graph) { return tree::Resolve(graph, path, true); }
-    );
+    const std::optional<tree::Entry> dir = Find(GetMount(), path, true);
     if (!dir || !S_ISDIR(dir->mode)) {
         return -ENOENT;
     }

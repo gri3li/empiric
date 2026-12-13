@@ -60,6 +60,15 @@ void Save(const tensorflow::GraphDef& def, const std::string& path) {
     }
 }
 
+bool IsScope(const NodeIndex& nodes, const std::string& name) {
+    if (name.empty()) {
+        return true;
+    }
+    const std::string prefix = name + "/";
+    const auto it = nodes.lower_bound(prefix);
+    return it != nodes.end() && it->first.compare(0, prefix.size(), prefix) == 0;
+}
+
 std::string InputNode(const std::string& input) {
     const size_t begin = !input.empty() && input[0] == '^' ? 1 : 0;
     const size_t colon = input.find(':', begin);

@@ -19,7 +19,8 @@
 namespace tfvfs {
 
 // A refused change, with the errno for the file system: ENOENT, EEXIST,
-// EBUSY, EINVAL (TensorFlow refused it), EROFS (no runtime), EIO (no save).
+// EBUSY, ENOTEMPTY, EINVAL (TensorFlow refused it), EROFS (no runtime), EIO
+// (no save).
 struct ChangeError : std::runtime_error {
     ChangeError(int code, const std::string& message)
         : std::runtime_error(message), code(code) {}
@@ -54,6 +55,14 @@ public:
     void Remove(const std::string& name);
     void Rename(const std::string& from, const std::string& to);
     void RenameScope(const std::string& from, const std::string& to);
+    // Makes a scope with a NoOp "<scope>/.keep", as mkdir does. EEXIST when
+    // the scope has nodes.
+    void MakeScope(const std::string& scope);
+    // Removes a scope whose only node is its "<scope>/.keep", as rmdir does.
+    // ENOTEMPTY when it has other nodes.
+    void RemoveScope(const std::string& scope);
+    // Replaces the whole graph, functions included.
+    void PutGraph(const tensorflow::GraphDef& def);
 
 private:
     using Edit = std::function<void(tensorflow::GraphDef&)>;

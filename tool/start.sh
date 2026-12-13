@@ -4,7 +4,9 @@
 # and the log are next to the directory: <dir>.pid, <dir>.log. tool/stop.sh
 # stops it. The variables of tfvfsd work, such as TFVFS_PORT. Run it in the
 # container or on Linux.
-# usage: tool/start.sh [graph [dir]]    example/mul.pbtxt at /tmp/vfs by default
+# tfvfsd saves every change to the graph file. Without a graph, it starts on a
+# copy of example/mul.pbtxt at <dir>.pbtxt, made anew, so the example stays.
+# usage: tool/start.sh [graph [dir]]    a copy of example/mul.pbtxt at /tmp/vfs
 set -eu
 
 # The paths of the arguments are from here, before the cd.
@@ -20,9 +22,14 @@ if [ -f "$dir.pid" ] && kill -0 "$(cat "$dir.pid")" 2>/dev/null; then
     exit 1
 fi
 
+if [ -z "$graph" ]; then
+    graph=$dir.pbtxt
+    cp example/mul.pbtxt "$graph"
+fi
+
 make build
 # Its own session: the end of this terminal does not stop it.
-setsid build/bin/tfvfsd --graph "${graph:-example/mul.pbtxt}" --mountpoint "$dir" \
+setsid build/bin/tfvfsd --graph "$graph" --mountpoint "$dir" \
     </dev/null >"$dir.log" 2>&1 &
 pid=$!
 echo "$pid" >"$dir.pid"
@@ -36,4 +43,4 @@ while ! mountpoint -q "$dir"; do
     fi
     sleep 0.1
 done
-echo "tfvfsd $pid: $dir, grpc://localhost:${TFVFS_PORT:-2222}, log $dir.log"
+echo "tfvfsd $pid: $graph at $dir, grpc://localhost:${TFVFS_PORT:-2222}, log $dir.log"

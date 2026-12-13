@@ -6,28 +6,32 @@
 #include <algorithm>
 #include <cerrno>
 #include <cstring>
+#include <mutex>
 #include <optional>
+#include <string>
 
-#include "../fuse_api.h"
-#include "../model.h"
-#include "tree/tree.h"
+#include "../mount.h"
 
 namespace tfvfs {
 
-// The text is made anew for each piece: a change of the graph between two
-// pieces gives a mix of the two versions, as with a file rewritten while read.
-inline int Read(const char* path, char* buffer, size_t size, off_t offset, fuse_file_info*) {
-    const Model& model = *static_cast<const Model*>(fuse_get_context()->private_data);
-    const std::optional<tree::Entry> entry = model.Read(
-        [&](const graph::Graph& graph) { return tree::Resolve(graph, path, false); }
-    );
-    if (!entry) {
-        return -ENOENT;
+// A file open for writing reads what was written to it. Otherwise the text is
+// made anew for each piece: a change of the graph between two pieces gives a
+// mix of the two versions, as with a file rewritten while read.
+inline int Read(const char* path, char* buffer, size_t size, off_t offset, fuse_file_info* info) {
+    std::string text;
+    if (Handle* handle = GetHandle(info)) {
+        const std::lock_guard lock(handle->mutex);
+        text = handle->text;
+    } else {
+        const std::optional<tree::Entry> entry = Find(GetMount(), path);
+        if (!entry) {
+            return -ENOENT;
+        }
+        text = entry->content;
     }
-    const size_t length = entry->content.size();
-    const size_t from = std::min(static_cast<size_t>(offset), length);
-    const size_t n = std::min(size, length - from);
-    std::memcpy(buffer, entry->content.data() + from, n);
+    const size_t from = std::min(static_cast<size_t>(offset), text.size());
+    const size_t n = std::min(size, text.size() - from);
+    std::memcpy(buffer, text.data() + from, n);
     return static_cast<int>(n);
 }
 

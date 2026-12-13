@@ -46,6 +46,10 @@ void Reindex(Graph& graph);
 // std::runtime_error.
 void Save(const tensorflow::GraphDef& def, const std::string& path);
 
+// Whether `name` is a scope of `nodes`: some node is in it, such as
+// "dense/MatMul" in "dense". "" is the whole of `nodes`.
+bool IsScope(const NodeIndex& nodes, const std::string& name);
+
 // The node or argument of an input: "x" for "x", "x:1", "^x", and "mul" for
 // "mul:z:0" in the body of a function.
 std::string InputNode(const std::string& input);

@@ -3,6 +3,7 @@
 //
 //   graph.pbtxt                  the whole GraphDef
 //   nodes/<scope>/<name>.pbtxt   the node <scope>/<name>; a directory is a scope
+//   nodes/<scope>/.keep.pbtxt    the NoOp that mkdir makes, so the scope exists
 //   functions/<f>.pbtxt          the function f, without its body
 //   functions/<f>/...            the nodes of its body, as in nodes/
 
@@ -43,9 +44,11 @@ std::string NodePath(const std::string& function, const std::string& name);
 // The file name of a node: "mul.pbtxt" for "mul".
 std::string NodeFile(const std::string& last);
 
-// Whether a file name is of a node: it ends in ".pbtxt" and does not start
-// with a dot. Other files, such as the temporary files of editors, are not
-// nodes.
+// The last part of the name of the NoOp that keeps a scope: "<scope>/.keep".
+extern const char kKeep[];
+
+// Whether a file name is of a node: it ends in ".pbtxt". A hidden one, such
+// as ".keep.pbtxt", is a node too.
 bool IsNodeFile(const std::string& file);
 
 } // namespace tfvfs::layout

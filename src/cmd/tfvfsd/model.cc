@@ -3,6 +3,7 @@
 #include <cerrno>
 
 #include "graph/edit.h"
+#include "layout/layout.h"
 #include "tf/status.h"
 
 namespace tfvfs {
@@ -108,6 +109,47 @@ void Model::Rename(const std::string& from, const std::string& to) {
 
 void Model::RenameScope(const std::string& from, const std::string& to) {
     Commit([&](tensorflow::GraphDef& def) { graph::RenameScope(def, from, to); });
+}
+
+void Model::MakeScope(const std::string& scope) {
+    {
+        const std::lock_guard writer(writer_);
+        if (graph::IsScope(graph_.nodes, scope)) {
+            throw ChangeError(EEXIST, "the scope " + scope + " exists");
+        }
+    }
+    // Another change may come between the two: Put() checks the name again.
+    tensorflow::NodeDef keep;
+    keep.set_name(scope + "/" + layout::kKeep);
+    keep.set_op("NoOp");
+    Put(keep);
+}
+
+void Model::RemoveScope(const std::string& scope) {
+    const std::string keep = scope + "/" + layout::kKeep;
+    Commit([&](tensorflow::GraphDef& def) {
+        const std::string prefix = scope + "/";
+        bool found = false;
+        for (const tensorflow::NodeDef& node : def.node()) {
+            if (node.name().compare(0, prefix.size(), prefix) == 0) {
+                found = true;
+                if (node.name() != keep) {
+                    throw ChangeError(ENOTEMPTY, "the scope " + scope + " has " + node.name());
+                }
+            }
+        }
+        if (!found) {
+            throw ChangeError(ENOENT, "no scope " + scope);
+        }
+        graph::Remove(def, keep);
+    });
+}
+
+void Model::PutGraph(const tensorflow::GraphDef& def) {
+    Commit([&](tensorflow::GraphDef& current) {
+        graph::Check(def);
+        current = def;
+    });
 }
 
 void Model::Commit(const Edit& edit) {

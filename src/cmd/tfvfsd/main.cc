@@ -1,4 +1,4 @@
-// tfvfsd: a graph as a read-only file system, a file per node, and a server of
+// tfvfsd: a graph as a file system, a file per node, and a server of
 // TensorFlow for it. The layout of the tree is in layout/layout.h, the options
 // in settings.cc (tfvfsd --help).
 //
@@ -8,8 +8,8 @@
 // SIGINT, SIGTERM, SIGHUP or fusermount3 -u <dir> end the loop.
 //
 // The GraphDef is the only source of truth: it is in the model (model.h), which
-// the operations of FUSE, in operations/, get as private_data; they make the
-// tree from it on demand. Every change goes through the model, which has
+// the operations of FUSE, in operations/, get in the mount (mount.h) as
+// private_data; they make the tree from it on demand. Every change goes through the model, which has
 // TensorFlow check it and saves the graph to its file.
 
 #include <csignal>
@@ -22,9 +22,21 @@
 #include "cli/cli.h"
 #include "fuse_api.h"
 #include "model.h"
+#include "mount.h"
+#include "operations/create.h"
+#include "operations/flush.h"
 #include "operations/getattr.h"
+#include "operations/init.h"
+#include "operations/mkdir.h"
+#include "operations/open.h"
 #include "operations/read.h"
 #include "operations/readdir.h"
+#include "operations/release.h"
+#include "operations/rename.h"
+#include "operations/truncate.h"
+#include "operations/unlink.h"
+#include "operations/utimens.h"
+#include "operations/write.h"
 #include "settings.h"
 #include "tf/server.h"
 
@@ -49,11 +61,25 @@ TF_Server* StartServerWithoutSignals(int port) {
 
 // Mounts the graph of `model` and serves it until the unmount or a signal.
 // Returns the exit code.
-int Mount(tfvfs::Model& model, const tfvfs::Settings& settings) {
+int Serve(tfvfs::Model& model, const tfvfs::Settings& settings) {
     fuse_operations operations{};
+    operations.init = tfvfs::Init;
     operations.getattr = tfvfs::GetAttr;
     operations.read = tfvfs::Read;
     operations.readdir = tfvfs::ReadDir;
+    operations.create = tfvfs::Create;
+    operations.open = tfvfs::Open;
+    operations.write = tfvfs::Write;
+    operations.truncate = tfvfs::Truncate;
+    operations.flush = tfvfs::Flush;
+    operations.fsync = tfvfs::FSync;
+    operations.release = tfvfs::Release;
+    operations.unlink = tfvfs::Unlink;
+    operations.mkdir = tfvfs::MkDir;
+    operations.rmdir = tfvfs::RmDir;
+    operations.rename = tfvfs::Rename;
+    operations.utimens = tfvfs::UTimeNs;
+    tfvfs::Mount mount(model);
 
     // FUSE gets only the arguments made here from the settings.
     std::vector<char*> argv = {const_cast<char*>("tfvfsd")};
@@ -61,7 +87,7 @@ int Mount(tfvfs::Model& model, const tfvfs::Settings& settings) {
         argv.push_back(const_cast<char*>("-d"));
     }
     fuse_args args = FUSE_ARGS_INIT(static_cast<int>(argv.size()), argv.data());
-    fuse* fuse = fuse_new(&args, &operations, sizeof(operations), &model);
+    fuse* fuse = fuse_new(&args, &operations, sizeof(operations), &mount);
     fuse_opt_free_args(&args);
     if (!fuse) {
         return 1; // FUSE has printed why
@@ -107,5 +133,5 @@ int main(int argc, char* argv[]) {
     if (!why.empty()) {
         std::fprintf(stderr, "tfvfsd: the graph is read-only: %s\n", why.c_str());
     }
-    return Mount(*model, settings);
+    return Serve(*model, settings);
 }

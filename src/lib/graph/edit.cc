@@ -161,6 +161,23 @@ void RenameScope(GraphDef& def, const std::string& from, const std::string& to) 
     });
 }
 
+void Check(const GraphDef& def) {
+    std::set<std::string> names;
+    for (const NodeDef& node : def.node()) {
+        CheckName(node.name());
+        if (!names.insert(node.name()).second) {
+            throw EditError(Fault::kInvalid, "two nodes " + node.name());
+        }
+    }
+    for (const NodeDef& node : def.node()) {
+        for (const std::string& name : Referred(node)) {
+            if (!names.count(name)) {
+                throw EditError(Fault::kInvalid, node.name() + ": no node " + name);
+            }
+        }
+    }
+}
+
 bool IsValidName(const std::string& name) {
     if (name.empty() || !(std::isalnum(static_cast<unsigned char>(name[0])) || name[0] == '.')) {
         return false;

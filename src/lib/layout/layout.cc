@@ -52,6 +52,8 @@ Location InArea(const std::string& function, std::vector<std::string> parts, siz
 
 } // namespace
 
+const char kKeep[] = ".keep";
+
 std::optional<Location> Parse(const std::string& path) {
     const std::vector<std::string> parts = Split(path);
     if (parts.empty()) {
@@ -89,7 +91,7 @@ std::string NodeFile(const std::string& last) {
 }
 
 bool IsNodeFile(const std::string& file) {
-    return EndsWithExtension(file) && file[0] != '.';
+    return EndsWithExtension(file);
 }
 
 } // namespace tfvfs::layout

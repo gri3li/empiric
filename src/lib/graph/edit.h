@@ -44,6 +44,10 @@ void Rename(tensorflow::GraphDef& def, const std::string& from, const std::strin
 // follow, as in Rename(). The node named <from> itself, if any, stays.
 void RenameScope(tensorflow::GraphDef& def, const std::string& from, const std::string& to);
 
+// Checks a whole graph as Put() checks a node: good names, each once, and
+// inputs of nodes that exist.
+void Check(const tensorflow::GraphDef& def);
+
 // Whether `name` may name a node in TensorFlow: [A-Za-z0-9.][A-Za-z0-9_.\-/>]*,
 // with no empty scope.
 bool IsValidName(const std::string& name);

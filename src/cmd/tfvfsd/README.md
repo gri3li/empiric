@@ -2,8 +2,8 @@
 
 ## Purpose
 
-Mounts a graph as a read-only file system and runs a server of TensorFlow for
-it, in the foreground.
+Mounts a graph as a file system, where a change of a file is a change of the
+graph, and runs a server of TensorFlow for it, in the foreground.
 
 ## Subfolders
 
@@ -12,9 +12,10 @@ it, in the foreground.
 ## Rules
 
 - The files: `main.cc` starts the server and FUSE, `settings.cc` has the
-  options, `model.cc` holds the graph and changes it, `operations/` has an
-  operation of FUSE per header, named as the field of `fuse_operations`:
-  `getattr.h`, `read.h`, `readdir.h`.
+  options, `model.cc` holds the graph and changes it, `mount.cc` holds the
+  files open for writing, `operations/` has an operation of FUSE per header,
+  named as the field of `fuse_operations` (`flush.h` has `fsync` too,
+  `mkdir.h` has `rmdir`).
 - The graph is of [src/lib/graph/](../../lib/graph/README.md), the server of
   [src/lib/tf/](../../lib/tf/README.md); this command puts them together with
   FUSE.
@@ -66,6 +67,37 @@ it, in the foreground.
   means of [src/lib/layout/](../../lib/layout/README.md). It is not kept:
   `tree::Resolve()` makes the entry of a path from the graph at each request.
 - An operation reads the graph through `Model::Read()`, under a shared lock.
-- Nothing writes to the file system yet: the changes of the model have no
-  operation of FUSE.
+- Only the graph is kept. What the file system can change:
+
+  | Operation | Change of the graph | Refused with |
+  |---|---|---|
+  | write a `.pbtxt` in `nodes/`, new or not | `Put()` of the node at its close | `EINVAL`: not a `NodeDef`, or TensorFlow refused it |
+  | write `graph.pbtxt` | `PutGraph()` at its close | `EINVAL` |
+  | `rm` of a node | `Remove()` | `EBUSY`: an input of another node |
+  | `mv` of a node | `Rename()`, and the inputs follow | `EEXIST`: the name is taken |
+  | `mkdir` | `MakeScope()`: a `NoOp` `<scope>/.keep` | `EEXIST` |
+  | `rmdir` | `RemoveScope()`: its `.keep` | `ENOTEMPTY`: other nodes |
+  | `mv` of a directory | `RenameScope()` | `EEXIST` |
+  | any other file, a directory named `*.pbtxt` | — | `EPERM` |
+  | anything in `functions/` | — | `EROFS` |
+
+- The path is the name of a node: `name:` in a written text is not read, so
+  `cp x.pbtxt y.pbtxt` makes the node `y`.
+- A written node gets the attributes TensorFlow infers (`T`, `N`) and the
+  defaults; it reads back with them. `graph.pbtxt` is a whole `GraphDef` and
+  is imported as it is: its nodes need all their attributes.
+- A file open for writing keeps its text in its handle until close(): the
+  error of a refused change is the one close() gives, and the log of tfvfsd
+  has the message of TensorFlow. A shell does not tell of an error of close(),
+  so `printf ... > y.pbtxt` says nothing when refused; `cp` and editors do.
+- `flush` commits only a file written to: a shell opens `> file` and closes a
+  copy of the descriptor before it writes. A file only emptied by `O_TRUNC` is
+  committed at its last close (`release`).
+- A file being made by `create` is there for its opener until it is closed;
+  if the node is refused, it is gone.
+- The kernel caches no data, attributes or names (`init.h`): a node reads back
+  other than written, and the graph changes under the files.
+- Tools that write a temporary file and rename it over the file (`sed -i`, the
+  safe write of JetBrains) do not work: the temporary file is refused. Neovim
+  works with its defaults; Vim needs `set backupcopy=yes noswapfile`.
 - The gradients of the `library` are not read.

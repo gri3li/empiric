@@ -15,6 +15,8 @@ file and the names in a directory.
   keeps the graph from changing meanwhile.
 - No FUSE and no locks: an `Entry` is a mode, a text and names, and a command
   turns it into what it serves.
-- The tree is read-only: files are `0444`, directories `0555`.
+- What can be changed is writable: the nodes of the graph (`0644`), its scopes
+  (`0755`) and `graph.pbtxt`. The root and `functions/` are not (`0444`,
+  `0555`).
 - `functions/` has a directory and a file for each function, even with an
   empty body.

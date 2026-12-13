@@ -32,9 +32,11 @@ cat $(tfvfs inputs nodes/y.pbtxt)
 ## Status
 
 An early prototype. It mounts a `GraphDef` of TensorFlow, from a `.pbtxt` or a
-`.pb` file, as a read-only file system, and runs a server of TensorFlow at
-`grpc://localhost:2222` while mounted: `tfvfsd --help` lists the options. The
-file system does not run the graph yet.
+`.pb` file, as a file system, and runs a server of TensorFlow at
+`grpc://localhost:2222` while mounted: `tfvfsd --help` lists the options. A
+written node, `rm`, `mv`, `mkdir` and `rmdir` change the graph: TensorFlow
+checks each change, and the graph file is saved after it. The functions are
+read-only, and the file system does not run the graph yet.
 
 ## Try it
 
@@ -53,6 +55,17 @@ tool/start.sh
 ```
 ```bash
 cat /tmp/vfs/nodes/y.pbtxt
+```
+
+A new node is a new file; TensorFlow checks it and fills its attributes, and
+the graph is saved to `/tmp/vfs.pbtxt`, the copy of the example that
+`tool/start.sh` works on:
+
+```bash
+echo 'op: "AddN" input: "y" input: "w"' > /tmp/vfs/nodes/z.pbtxt
+```
+```bash
+cat /tmp/vfs/nodes/z.pbtxt
 ```
 ```bash
 tool/stop.sh
