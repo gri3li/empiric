@@ -1,0 +1,54 @@
+#!/bin/sh
+# Checks the C++ sources of src/ with clang-tidy and .clang-tidy. Run it in the
+# container, which has clang-tidy 21 of requirements.txt.
+# usage: tool/lint.sh [--fix] [file.cc...]    every src/**/*.cc without a file
+#
+# clang-tidy reads the flags of compile_flags.txt, as clangd does. A warning
+# in a header shows once, not once per file that includes it. Exit 1 when
+# there is a warning, or a file does not parse. --fix applies the fixes, one
+# file at a time so that a header is fixed once, then runs tool/format.sh.
+set -eu
+cd "$(dirname "$0")/.."
+
+fix=
+if [ "${1:-}" = --fix ]; then
+    fix=--fix
+    shift
+fi
+case "${1:-}" in
+-*) echo "usage: tool/lint.sh [--fix] [file.cc...]" >&2; exit 2 ;;
+esac
+command -v clang-tidy >/dev/null || { echo "$0: no clang-tidy: pip install -r requirements.txt" >&2; exit 1; }
+[ $# -gt 0 ] || set -- $(find src -name '*.cc' | sort)
+
+# The headers of TensorFlow: build/tensorflow, which compile_flags.txt names.
+make build/tensorflow >/dev/null
+
+out=$(mktemp -d)
+trap 'rm -rf "$out"' EXIT
+if [ -n "$fix" ]; then
+    for file in "$@"; do
+        clang-tidy --quiet --fix "$file" >"$out/$(echo "$file" | tr / _).log" 2>&1 || true
+    done
+else
+    printf '%s\n' "$@" | xargs -P "$(nproc)" -I{} sh -c \
+        'clang-tidy --quiet "$1" >"$2/$(echo "$1" | tr / _).log" 2>&1 || true' _ {} "$out"
+fi
+
+if grep -h ' error:' "$out"/*.log >&2; then
+    echo "$0: a file does not parse" >&2
+    exit 1
+fi
+# Each warning with its two lines of context, once.
+cat "$out"/*.log | awk '
+    / warning:/ { show = !seen[$0]++; left = 3; if (show) found = 1 }
+    left > 0 { if (show) print; left-- }
+    END { exit found }
+' && found=0 || found=1
+
+if [ -n "$fix" ]; then
+    tool/format.sh
+    echo "$0: fixes applied; build and test before committing" >&2
+    exit 0
+fi
+exit "$found"

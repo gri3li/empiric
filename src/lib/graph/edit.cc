@@ -4,6 +4,7 @@
 #include <functional>
 #include <set>
 #include <string_view>
+#include <utility>
 
 #include "graph/graph.h"
 
@@ -63,9 +64,13 @@ void Apply(GraphDef& def, const Renaming& rename) {
             const bool control = input.starts_with('^');
             const std::string target = rename(InputNode(input));
             if (!target.empty()) {
+                std::string renamed = control ? "^" : "";
+                renamed += target;
                 const size_t colon = input.find(':');
-                input = (control ? "^" : "") + target +
-                        (colon == std::string::npos ? "" : input.substr(colon));
+                if (colon != std::string::npos) {
+                    renamed.append(input, colon);
+                }
+                input = std::move(renamed);
             }
         }
         const auto it = node.mutable_attr()->find("_class");
@@ -180,13 +185,13 @@ void Check(const GraphDef& def) {
 }
 
 bool IsValidName(const std::string& name) {
-    if (name.empty() || !(std::isalnum(static_cast<unsigned char>(name[0])) || name[0] == '.')) {
+    if (name.empty() || (!std::isalnum(static_cast<unsigned char>(name[0])) && name[0] != '.')) {
         return false;
     }
     for (size_t i = 0; i < name.size(); ++i) {
         const char c = name[i];
         const bool ok = std::isalnum(static_cast<unsigned char>(c)) || c == '_' || c == '.' ||
-                        c == '-' || c == '/' || c == '>';
+            c == '-' || c == '/' || c == '>';
         if (!ok || (c == '/' && (i + 1 == name.size() || name[i + 1] == '/'))) {
             return false;
         }

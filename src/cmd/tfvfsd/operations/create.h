@@ -2,11 +2,10 @@
 
 #pragma once
 
-#include <sys/stat.h>
-
 #include <cerrno>
 #include <cstdint>
 #include <optional>
+#include <sys/stat.h>
 
 #include "../mount.h"
 

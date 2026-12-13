@@ -2,10 +2,9 @@
 
 #pragma once
 
-#include <fcntl.h>
-
 #include <cerrno>
 #include <cstdint>
+#include <fcntl.h>
 #include <optional>
 
 #include "../mount.h"

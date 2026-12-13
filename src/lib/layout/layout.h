@@ -15,20 +15,20 @@
 namespace tfvfs::layout {
 
 enum class Kind {
-    kRoot,      // the root of the mount
-    kGraph,     // graph.pbtxt
+    kRoot, // the root of the mount
+    kGraph, // graph.pbtxt
     kFunctions, // functions/
-    kFunction,  // functions/<f>.pbtxt
-    kScope,     // a directory in nodes/ or in functions/<f>/, or these two
-    kNode,      // a .pbtxt in them
+    kFunction, // functions/<f>.pbtxt
+    kScope, // a directory in nodes/ or in functions/<f>/, or these two
+    kNode, // a .pbtxt in them
 };
 
 // What a path means. A scope or a node is in an area: the graph, or the body of
 // a function.
 struct Location {
     Kind kind;
-    std::string function; // the function of the area; "" for nodes/
-    std::string name;     // the node, or the scope: "" for the area itself
+    std::string function{}; // the function of the area; "" for nodes/
+    std::string name{}; // the node, or the scope: "" for the area itself
 };
 
 // The meaning of `path`, relative to the root, with or without a leading "/":

@@ -6,6 +6,7 @@
 // nodes/y.pbtxt, one per line: `cat $(tfvfs inputs nodes/y.pbtxt)`. -r gives
 // the inputs of the inputs too. It reads the files of the mount only.
 
+#include <CLI/CLI.hpp>
 #include <cstdio>
 #include <deque>
 #include <filesystem>
@@ -15,8 +16,6 @@
 #include <stdexcept>
 #include <string>
 #include <vector>
-
-#include <CLI/CLI.hpp>
 
 #include "google/protobuf/text_format.h"
 #include "graph/graph.h"
@@ -36,7 +35,8 @@ struct NodeFile {
 
 bool IsRoot(const fs::path& dir) {
     std::error_code error;
-    return fs::is_regular_file(dir / "graph.pbtxt", error) && fs::is_directory(dir / "nodes", error);
+    return fs::is_regular_file(dir / "graph.pbtxt", error) &&
+        fs::is_directory(dir / "nodes", error);
 }
 
 // Finds the root of the mount above `file`: the directory with graph.pbtxt
@@ -57,7 +57,7 @@ NodeFile Locate(const fs::path& file) {
 }
 
 tensorflow::NodeDef ReadNode(const fs::path& file) {
-    std::ifstream in(file);
+    const std::ifstream in(file);
     std::stringstream text;
     text << in.rdbuf();
     tensorflow::NodeDef node;
@@ -130,7 +130,8 @@ int main(int argc, char* argv[]) {
     CLI::App* inputs = app.add_subcommand(
         "inputs",
         "the files of the inputs of a node, such as nodes/y.pbtxt, one per line;\n"
-        "an argument of a function has no file and is left out");
+        "an argument of a function has no file and is left out"
+    );
     inputs->add_flag("-r,--recursive", recursive, "the inputs of the inputs too, each once");
     inputs->add_option("node", files, "a node file of a mount")->type_name("<node>")->required();
     try {

@@ -14,14 +14,16 @@ namespace tfvfs::graph {
 // Why a change was refused.
 enum class Fault {
     kNotFound, // no such node or scope
-    kExists,   // the new name is taken
-    kInUse,    // other nodes take it as an input
-    kInvalid,  // a bad name, or an input of no node
+    kExists, // the new name is taken
+    kInUse, // other nodes take it as an input
+    kInvalid, // a bad name, or an input of no node
 };
 
 struct EditError : std::runtime_error {
     EditError(Fault fault, const std::string& message)
-        : std::runtime_error(message), fault(fault) {}
+        : std::runtime_error(message)
+        , fault(fault) {}
+
     Fault fault;
 };
 

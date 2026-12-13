@@ -51,32 +51,35 @@ std::optional<Entry> Resolve(const Graph& graph, const std::string& path, bool l
         return std::nullopt;
     }
     switch (location->kind) {
-    case Kind::kRoot:
-        return Dir(false, {"functions", "graph.pbtxt", "nodes"});
-    case Kind::kGraph:
-        return File(true, Text(graph.def));
-    case Kind::kFunctions: {
-        std::set<std::string> names;
-        for (const auto& [name, function] : graph.functions) {
-            names.insert(name);
-            names.insert(layout::NodeFile(name));
+        case Kind::kRoot:
+            return Dir(false, {"functions", "graph.pbtxt", "nodes"});
+        case Kind::kGraph:
+            return File(true, Text(graph.def));
+        case Kind::kFunctions: {
+            std::set<std::string> names;
+            for (const auto& [name, function] : graph.functions) {
+                names.insert(name);
+                names.insert(layout::NodeFile(name));
+            }
+            return Dir(
+                false,
+                list ? std::vector<std::string>(names.begin(), names.end())
+                     : std::vector<std::string>{}
+            );
         }
-        return Dir(false, list ? std::vector<std::string>(names.begin(), names.end())
-                               : std::vector<std::string>{});
-    }
-    case Kind::kFunction: {
-        const auto it = graph.functions.find(location->function);
-        if (it == graph.functions.end()) {
-            return std::nullopt;
+        case Kind::kFunction: {
+            const auto it = graph.functions.find(location->function);
+            if (it == graph.functions.end()) {
+                return std::nullopt;
+            }
+            // Without its body, which is in functions/<f>/.
+            tensorflow::FunctionDef def = *it->second.def;
+            def.clear_node_def();
+            return File(false, Text(def));
         }
-        // Without its body, which is in functions/<f>/.
-        tensorflow::FunctionDef def = *it->second.def;
-        def.clear_node_def();
-        return File(false, Text(def));
-    }
-    case Kind::kScope:
-    case Kind::kNode:
-        break;
+        case Kind::kScope:
+        case Kind::kNode:
+            break;
     }
 
     const NodeIndex* nodes = &graph.nodes;
@@ -97,8 +100,10 @@ std::optional<Entry> Resolve(const Graph& graph, const std::string& path, bool l
     if (!graph::IsScope(*nodes, location->name)) {
         return std::nullopt;
     }
-    return Dir(location->function.empty(),
-               list ? ScopeNames(*nodes, location->name) : std::vector<std::string>{});
+    return Dir(
+        location->function.empty(),
+        list ? ScopeNames(*nodes, location->name) : std::vector<std::string>{}
+    );
 }
 
 } // namespace tfvfs::tree

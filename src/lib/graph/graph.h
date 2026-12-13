@@ -25,6 +25,7 @@ struct Graph {
     Graph() = default;
     Graph(const Graph&) = delete;
     Graph& operator=(const Graph&) = delete;
+    ~Graph() = default;
 
     tensorflow::GraphDef def;
     NodeIndex nodes;

@@ -1,0 +1,71 @@
+# clang-tidy checks for tfvfs: real bugs and cheap wins, not taste.
+# Formatting is .clang-format's job. CLion and clangd read this file; from the
+# shell, in the container:
+#   tool/lint.sh          # report
+#   tool/lint.sh --fix    # apply the fixes
+#
+# For AI coding agents: every warning is a fix the agent may be asked to make,
+# and every noisy check is tokens spent on code that was fine. So only checks
+# with a clear, local fix are on, and the rest are listed off with a reason.
+Checks: >
+  -*,
+  bugprone-*,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-exception-escape,
+  -bugprone-unused-local-non-trivial-variable,
+  -bugprone-throwing-static-initialization,
+  cppcoreguidelines-init-variables,
+  cppcoreguidelines-special-member-functions,
+  misc-const-correctness,
+  misc-unused-parameters,
+  misc-unused-using-decls,
+  misc-redundant-expression,
+  modernize-use-nullptr,
+  modernize-use-override,
+  modernize-use-emplace,
+  modernize-use-equals-default,
+  modernize-use-equals-delete,
+  modernize-make-unique,
+  modernize-make-shared,
+  modernize-loop-convert,
+  modernize-pass-by-value,
+  performance-*,
+  -performance-enum-size,
+  readability-container-size-empty,
+  readability-else-after-return,
+  readability-redundant-string-init,
+  readability-redundant-smartptr-get,
+  readability-simplify-boolean-expr,
+  readability-inconsistent-declaration-parameter-name
+
+# Off, on purpose:
+#   bugprone-easily-swappable-parameters: fires on any f(int, int).
+#   bugprone-exception-escape: main() and callbacks catch on purpose.
+#   bugprone-unused-local-non-trivial-variable: misses use through a
+#     reference (CLI11 options, lambda captures): false alarms only.
+#   bugprone-throwing-static-initialization: fires on any static object with a
+#     std::string, which throws only when memory runs out.
+#   performance-enum-size: enums such as graph::Fault are int; a byte saves
+#     nothing.
+#   readability-make-member-function-const: "const" for methods that close
+#     files or sockets, which change state outside the object.
+#   cppcoreguidelines-pro-type-member-init: flags std::string and container
+#     members, which initialize themselves.
+#   modernize-use-trailing-return-type, readability-identifier-length,
+#   readability-magic-numbers: style, not bugs, and very noisy.
+
+CheckOptions:
+  # "(void) f()" says the result is ignored on purpose.
+  bugprone-unused-return-value.AllowCastToVoid: true
+  # const for values only: "T* const p" adds noise and nothing else.
+  misc-const-correctness.AnalyzePointers: false
+  misc-const-correctness.WarnPointersAsValues: false
+  misc-const-correctness.TransformPointersAsValues: false
+  # Rule of five, but "= delete" of copy alone is fine.
+  cppcoreguidelines-special-member-functions.AllowSoleDefaultDtor: true
+  cppcoreguidelines-special-member-functions.AllowMissingMoveFunctionsWhenCopyIsDeleted: true
+
+# Only our code: not TensorFlow, protobuf, FUSE or CLI11.
+HeaderFilterRegex: '^(\./)?src/.*\.h$'
+WarningsAsErrors: ''
+FormatStyle: file

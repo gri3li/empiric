@@ -98,6 +98,13 @@ functions and types, `kName` constants, `g_name` globals. Modules are in
 starts with `#pragma once` after its comment, with no include guard. A build
 must give no warnings.
 
+The layout of the code is `.clang-format`'s: `tool/format.sh` applies it, so
+there is no other style to keep by hand. `.clang-tidy` lists the checks of
+`tool/lint.sh`, each off one with its reason; a warning that is right in its
+place is silenced on its line with `// NOLINTNEXTLINE(<check>)` and why. Both
+are of version 21, from `requirements.txt`: an editor with another version may
+format otherwise. `tool/check.sh` runs both before the tests.
+
 ## Notes
 
 - `tool/shell.sh` gives the container `/dev/fuse` and `SYS_ADMIN`, which weakens

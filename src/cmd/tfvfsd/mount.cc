@@ -33,23 +33,25 @@ Mount& GetMount() {
 }
 
 std::optional<tree::Entry> Find(const Mount& mount, const char* path, bool list) {
-    return mount.model.Read(
-        [&](const graph::Graph& graph) { return tree::Resolve(graph, path, list); }
-    );
+    return mount.model.Read([&](const graph::Graph& graph) {
+        return tree::Resolve(graph, path, list);
+    });
 }
 
 Handle* GetHandle(const fuse_file_info* info) {
+    // FUSE keeps the handle of a file as an integer.
+    // NOLINTNEXTLINE(performance-no-int-to-ptr)
     return reinterpret_cast<Handle*>(info->fh);
 }
 
 bool IsWritable(const layout::Location& location) {
     return location.kind == layout::Kind::kGraph ||
-           (location.kind == layout::Kind::kNode && location.function.empty());
+        (location.kind == layout::Kind::kNode && location.function.empty());
 }
 
 bool InFunctions(const layout::Location& location) {
     return location.kind == layout::Kind::kFunctions || location.kind == layout::Kind::kFunction ||
-           !location.function.empty();
+        !location.function.empty();
 }
 
 int Change(const std::string& what, const std::string& path, const std::function<void()>& change) {

@@ -9,10 +9,10 @@
 namespace tfvfs {
 
 struct Settings {
-    std::string graph;      // the GraphDef: .pbtxt is text, binary otherwise
+    std::string graph; // the GraphDef: .pbtxt is text, binary otherwise
     std::string mountpoint; // a directory
-    int port = 0;           // of the server of TensorFlow
-    bool debug = false;     // FUSE logs every request
+    int port = 0; // of the server of TensorFlow
+    bool debug = false; // FUSE logs every request
 };
 
 // A wrong command line, with a message for the user: tfvfsd exits 2.

@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <charconv>
 #include <memory>
+#include <utility>
 #include <vector>
 
 #include "tensorflow/core/framework/op_def.pb.h"
@@ -44,16 +45,15 @@ TF_Output Output(TF_Graph* graph, const std::string& node_name, const std::strin
 // How many of the inputs of `node` each argument of `def` takes: 1, the size
 // of a list by its attribute, or the rest of the inputs for the one list
 // without its attribute, as in AddN(x, y, z).
-std::vector<int> ArgumentSizes(
-    const tensorflow::OpDef& def, const tensorflow::NodeDef& node, int inputs
-) {
+std::vector<int>
+ArgumentSizes(const tensorflow::OpDef& def, const tensorflow::NodeDef& node, int inputs) {
     std::vector<int> sizes(def.input_arg_size(), 1);
     int known = 0;
     int unknown = -1;
     for (int i = 0; i < def.input_arg_size(); ++i) {
         const tensorflow::OpDef::ArgDef& arg = def.input_arg(i);
-        const std::string& attr = !arg.number_attr().empty() ? arg.number_attr()
-                                                             : arg.type_list_attr();
+        const std::string& attr =
+            !arg.number_attr().empty() ? arg.number_attr() : arg.type_list_attr();
         if (attr.empty()) {
             known += 1;
             continue;
@@ -74,8 +74,10 @@ std::vector<int> ArgumentSizes(
         known = inputs;
     }
     if (known != inputs || (unknown >= 0 && sizes[unknown] < 0)) {
-        throw tf::Error(node.name() + ": " + node.op() + " takes " + std::to_string(known) +
-                        " inputs, the node has " + std::to_string(inputs));
+        throw tf::Error(
+            node.name() + ": " + node.op() + " takes " + std::to_string(known) +
+            " inputs, the node has " + std::to_string(inputs)
+        );
     }
     return sizes;
 }
@@ -130,13 +132,15 @@ tensorflow::NodeDef Add(TF_Graph* graph, const tensorflow::NodeDef& node) {
     }
     const std::vector<int> sizes = ArgumentSizes(def, node, static_cast<int>(data.size()));
     std::vector<std::vector<TF_Output>> arguments;
+    arguments.reserve(sizes.size());
     size_t next = 0;
-    for (int size : sizes) {
+    for (const int size : sizes) {
         std::vector<TF_Output> outputs;
+        outputs.reserve(static_cast<size_t>(size));
         for (int k = 0; k < size; ++k) {
             outputs.push_back(Output(graph, node.name(), data[next++]));
         }
-        arguments.push_back(outputs);
+        arguments.push_back(std::move(outputs));
     }
 
     TF_OperationDescription* description =
@@ -144,7 +148,11 @@ tensorflow::NodeDef Add(TF_Graph* graph, const tensorflow::NodeDef& node) {
     for (int i = 0; i < def.input_arg_size(); ++i) {
         const tensorflow::OpDef::ArgDef& arg = def.input_arg(i);
         if (!arg.number_attr().empty() || !arg.type_list_attr().empty()) {
-            TF_AddInputList(description, arguments[i].data(), static_cast<int>(arguments[i].size()));
+            TF_AddInputList(
+                description,
+                arguments[i].data(),
+                static_cast<int>(arguments[i].size())
+            );
         } else {
             TF_AddInput(description, arguments[i][0]);
         }
@@ -186,7 +194,9 @@ Runtime::Runtime(const tensorflow::GraphDef& def, const std::string& target)
         status.Check("graph");
 
         const std::unique_ptr<TF_SessionOptions, decltype(&TF_DeleteSessionOptions)> session(
-            TF_NewSessionOptions(), TF_DeleteSessionOptions);
+            TF_NewSessionOptions(),
+            TF_DeleteSessionOptions
+        );
         if (!target.empty()) {
             TF_SetTarget(session.get(), target.c_str());
         }
@@ -210,7 +220,10 @@ tensorflow::NodeDef Runtime::Extend(const tensorflow::NodeDef& node) {
 }
 
 tensorflow::NodeDef Runtime::Complete(const tensorflow::NodeDef& node) const {
-    const std::unique_ptr<TF_Graph, decltype(&TF_DeleteGraph)> scratch(TF_NewGraph(), TF_DeleteGraph);
+    const std::unique_ptr<TF_Graph, decltype(&TF_DeleteGraph)> scratch(
+        TF_NewGraph(),
+        TF_DeleteGraph
+    );
     tf::Status status;
     tensorflow::NodeDef copy = node;
     copy.clear_input();

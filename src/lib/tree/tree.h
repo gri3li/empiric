@@ -3,10 +3,9 @@
 
 #pragma once
 
-#include <sys/stat.h>
-
 #include <optional>
 #include <string>
+#include <sys/stat.h>
 #include <vector>
 
 #include "graph/graph.h"
@@ -16,7 +15,7 @@ namespace tfvfs::tree {
 // An entry of the tree: a directory or a file.
 struct Entry {
     mode_t mode;
-    std::string content;            // the text of a file
+    std::string content; // the text of a file
     std::vector<std::string> names; // in a directory, when asked for
 };
 

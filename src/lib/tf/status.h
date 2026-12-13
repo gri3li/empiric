@@ -17,8 +17,11 @@ struct Error : std::runtime_error {
 // A TF_Status that a call of the C API fills; Check() throws its error.
 class Status {
 public:
-    Status() : status_(TF_NewStatus()) {}
+    Status()
+        : status_(TF_NewStatus()) {}
+
     ~Status() { TF_DeleteStatus(status_); }
+
     Status(const Status&) = delete;
     Status& operator=(const Status&) = delete;
 

@@ -11,14 +11,14 @@ namespace {
 
 int Code(graph::Fault fault) {
     switch (fault) {
-    case graph::Fault::kNotFound:
-        return ENOENT;
-    case graph::Fault::kExists:
-        return EEXIST;
-    case graph::Fault::kInUse:
-        return EBUSY;
-    case graph::Fault::kInvalid:
-        break;
+        case graph::Fault::kNotFound:
+            return ENOENT;
+        case graph::Fault::kExists:
+            return EEXIST;
+        case graph::Fault::kInUse:
+            return EBUSY;
+        case graph::Fault::kInvalid:
+            break;
     }
     return EINVAL;
 }
@@ -34,7 +34,8 @@ void Structural(const std::function<void()>& edit) {
 
 } // namespace
 
-Model::Model(const std::string& path) : path_(path) {
+Model::Model(const std::string& path)
+    : path_(path) {
     graph::Load(graph_, path);
 }
 

@@ -23,7 +23,9 @@ namespace tfvfs {
 // (no save).
 struct ChangeError : std::runtime_error {
     ChangeError(int code, const std::string& message)
-        : std::runtime_error(message), code(code) {}
+        : std::runtime_error(message)
+        , code(code) {}
+
     int code;
 };
 

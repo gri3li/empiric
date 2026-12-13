@@ -1,6 +1,7 @@
 #!/bin/sh
 # Check before a commit: the build gives no warnings, clangd finds no errors in
-# the changed files, and the tests of test/ pass. Run it in the container.
+# the changed files, the code is formatted (tool/format.sh), clang-tidy finds
+# nothing (tool/lint.sh), and the tests of test/ pass. Run it in the container.
 # Without clangd, which tfvfs-base has not, that step is skipped.
 # usage: tool/check.sh
 set -eu
@@ -36,6 +37,11 @@ for file in $files; do
     fi
     echo "$file: 0 errors"
 done
+
+echo "== format"
+tool/format.sh --check
+echo "== lint"
+tool/lint.sh
 
 echo "== tests"
 tool/test.sh

@@ -1,0 +1,98 @@
+# Strict and predictable: one valid layout per piece of code, close to how
+# code is written by hand, so formatting rarely rewrites fresh edits.
+#
+# Why this matters for AI coding agents (Claude Code and the like):
+# an agent edits files by exact text replacement (old string -> new string)
+# and keeps a copy of what it wrote in its context. If the formatter then
+# rewrites lines the agent did not touch, or lays out its code in a way it
+# cannot predict, the next edit no longer matches and the agent must re-read
+# the file. Every re-read costs tokens and time. So these settings aim for:
+#   1. Local effect: an edit changes only its own lines, never its neighbours
+#      (no alignment columns, no comment reflow).
+#   2. Predictable output: code written in a plain style is already formatted
+#      (common width, attached braces, simple wrapping).
+#   3. One valid layout: no "either way is fine", so code by people, IDEs and
+#      agents converges (braces always, fixed blank lines, regrouped includes).
+# Before changing an option, ask: can it move lines the edit did not touch?
+BasedOnStyle: LLVM
+Language: Cpp
+Standard: c++20
+
+# Layout. Indents depend only on the start of the statement: predictable.
+IndentWidth: 4
+ContinuationIndentWidth: 4
+ColumnLimit: 100
+UseTab: Never
+NamespaceIndentation: None
+AccessModifierOffset: -4
+IndentCaseLabels: true
+
+# Braces: always attached, always present. One layout, and adding a second
+# line to an if body does not have to restructure it.
+BreakBeforeBraces: Attach
+InsertBraces: true
+RemoveSemicolon: true
+
+# Short forms: only trivial inline accessors stay on one line.
+AllowShortFunctionsOnASingleLine: Inline
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortBlocksOnASingleLine: Never
+AllowShortLambdasOnASingleLine: Inline
+AllowShortCaseLabelsOnASingleLine: false
+
+# Wrapping: no alignment columns. Alignment is the main cause of
+# re-reads: renaming one variable shifts every aligned line around it.
+# Penalty* options also tend to bring alignment back (e.g. a high
+# PenaltyBreakAssignment aligns call chains to the column after "="), so
+# keep the defaults.
+# Too long for one line: one argument per line, ")" on its own line. Simple
+# to predict, and adding or removing an argument changes only its own line.
+BinPackArguments: false
+BinPackParameters: OnePerLine
+AllowAllArgumentsOnNextLine: false
+AllowAllParametersOfDeclarationOnNextLine: false
+# BlockIndent: break after "(" and before ")". clang-format 22 replaces it
+# with a bool plus BreakAfterOpenBracket*/BreakBeforeCloseBracket* options;
+# clang-format 21 of requirements.txt knows only this form.
+AlignAfterOpenBracket: BlockIndent
+AlignOperands: DontAlign
+AlignTrailingComments: false
+AlignConsecutiveAssignments: false
+AlignConsecutiveDeclarations: false
+AlignEscapedNewlines: DontAlign
+BreakConstructorInitializers: BeforeComma
+PackConstructorInitializers: Never
+AlwaysBreakTemplateDeclarations: Yes
+# Comments stay as written: reflow rewrites text the edit did not change.
+ReflowComments: Never
+
+# Pointers and qualifiers: one spelling, "const T& x".
+PointerAlignment: Left
+DerivePointerAlignment: false
+QualifierAlignment: Left
+
+# Blank lines: fixed, so no edit is "almost formatted".
+MaxEmptyLinesToKeep: 1
+KeepEmptyLinesAtTheStartOfBlocks: false
+SeparateDefinitionBlocks: Always
+# An empty line after "namespace x {" and before its closing "}".
+WrapNamespaceBodyWithEmptyLines: Always
+
+# Includes: <system> first, then "project", sorted in each group. An added
+# include may move: check the include block after formatting.
+SortIncludes: CaseSensitive
+IncludeBlocks: Regroup
+IncludeCategories:
+  - Regex: '^<'
+    Priority: 1
+  - Regex: '.*'
+    Priority: 2
+
+FixNamespaceComments: true
+InsertNewlineAtEOF: true
+---
+Language: Proto
+BasedOnStyle: Google
+IndentWidth: 2
+ColumnLimit: 100

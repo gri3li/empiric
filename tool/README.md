@@ -11,7 +11,9 @@ The tasks that are not a build. Run them from any directory.
 | `dump.sh [dir]` | the container or Linux | prints a mounted tree as text, for `diff`: `/tmp/vfs` by default |
 | `compare.sh [ref [graph...]]` | the container or Linux | compares the trees of the working copy and of `ref` (`HEAD`) on the graphs (`example/*`) |
 | `test.sh [test...]` | the container or Linux | builds and runs the tests of [test/](../test/README.md), or the ones named, with the output of each that fails |
-| `check.sh` | the container or Linux | checks before a commit: no warnings, no errors of `clangd` in the changed files (if there is `clangd`), the tests of [test/](../test/README.md) pass |
+| `format.sh [--check]` | the container | formats `src/` with `clang-format` and `.clang-format`; `--check` only reports |
+| `lint.sh [--fix] [file.cc...]` | the container | checks `src/` with `clang-tidy` and `.clang-tidy`, each warning once; `--fix` applies the fixes and formats |
+| `check.sh` | the container | checks before a commit: no warnings, no errors of `clangd` in the changed files (if there is `clangd`), the code formatted, no warnings of `clang-tidy`, the tests of [test/](../test/README.md) pass |
 
 ## Rules
 

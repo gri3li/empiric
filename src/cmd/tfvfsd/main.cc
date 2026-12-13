@@ -51,11 +51,15 @@ TF_Server* StartServerWithoutSignals(int port) {
     sigaddset(&signals, SIGTERM);
     sigaddset(&signals, SIGHUP);
     pthread_sigmask(SIG_BLOCK, &signals, &old);
-    struct Restore {
-        sigset_t* old;
-        ~Restore() { pthread_sigmask(SIG_SETMASK, old, nullptr); }
-    } restore{&old};
-    return tfvfs::tf::StartServer(port);
+    TF_Server* server = nullptr;
+    try {
+        server = tfvfs::tf::StartServer(port);
+    } catch (...) {
+        pthread_sigmask(SIG_SETMASK, &old, nullptr);
+        throw;
+    }
+    pthread_sigmask(SIG_SETMASK, &old, nullptr);
+    return server;
 }
 
 // Mounts the graph of `model` and serves it until the unmount or a signal.

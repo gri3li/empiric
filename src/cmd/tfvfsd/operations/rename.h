@@ -2,9 +2,8 @@
 
 #pragma once
 
-#include <linux/fs.h>
-
 #include <cerrno>
+#include <linux/fs.h>
 #include <optional>
 
 #include "../mount.h"

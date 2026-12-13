@@ -30,14 +30,15 @@ struct Handle {
     mutable std::mutex mutex;
     std::string path;
     layout::Location location;
-    std::string text;     // the whole file as written so far
-    bool dirty = false;   // changed since the last commit, by O_TRUNC too
+    std::string text; // the whole file as written so far
+    bool dirty = false; // changed since the last commit, by O_TRUNC too
     bool written = false; // by write() or truncate(), not by O_TRUNC alone
 };
 
 class Mount {
 public:
-    explicit Mount(Model& model) : model(model) {}
+    explicit Mount(Model& model)
+        : model(model) {}
 
     Model& model;
 

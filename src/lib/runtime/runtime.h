@@ -41,6 +41,7 @@ public:
     tensorflow::NodeDef Canonical(const std::string& name) const;
 
     TF_Graph* graph() const { return graph_; }
+
     TF_Session* session() const { return session_; }
 
 private:
