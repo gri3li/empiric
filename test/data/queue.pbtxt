@@ -1,0 +1,34 @@
+# A queue of the server, shared by name: d waits for an element of it.
+node {
+  name: "q"
+  op: "FIFOQueueV2"
+  attr { key: "component_types" value { list { type: DT_FLOAT } } }
+  attr { key: "shared_name" value { s: "q" } }
+}
+# Takes an element of q; waits while q is empty.
+node {
+  name: "d"
+  op: "QueueDequeueV2"
+  input: "q"
+  attr { key: "component_types" value { list { type: DT_FLOAT } } }
+}
+node {
+  name: "one"
+  op: "Const"
+  attr { key: "dtype" value { type: DT_FLOAT } }
+  attr { key: "value" value { tensor { dtype: DT_FLOAT tensor_shape {} float_val: 1 } } }
+}
+# Puts 1 into q.
+node {
+  name: "e"
+  op: "QueueEnqueueV2"
+  input: "q"
+  input: "one"
+  attr { key: "Tcomponents" value { list { type: DT_FLOAT } } }
+}
+# The number of elements in q.
+node {
+  name: "s"
+  op: "QueueSizeV2"
+  input: "q"
+}

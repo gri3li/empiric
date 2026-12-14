@@ -34,8 +34,10 @@ not give.
   `x=@file`, `x=@-` for stdin. In zsh, brackets need quotes.
 - An error of TensorFlow, such as a placeholder with no value, exits 1; a
   wrong name or value exits 2, as a wrong command line.
-- `kill` stops the process; whether the server stops its step is not
-  checked yet.
+- `kill` stops the process, and the server stops its step: the connection
+  of gRPC closes, and the server cancels the call and its step, with
+  `Step ... cancelled` in the log of tfvfsd. `SIGKILL`, `SIGTERM` and `SIGINT`
+  do so alike, as the client cleans up nothing (`test/run-kill.test.sh`).
 - An input `x`, `x:1` or `^x` is the node `x`. In the body of a function,
   `mul:z:0` is the node `mul`, and an argument has no file: it is left out.
 - The names and paths are of [src/lib/layout/](../../lib/layout/README.md) and
