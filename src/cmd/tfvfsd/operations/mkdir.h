@@ -33,14 +33,14 @@ inline std::optional<std::string> Scope(const char* path, int& code) {
 inline int MkDir(const char* path, mode_t) {
     int code = 0;
     const std::optional<std::string> scope = detail::Scope(path, code);
-    return scope ? Change("mkdir", path, [&] { GetMount().model.MakeScope(*scope); }) : code;
+    return scope ? Change("mkdir", path, [&] { GetMount().schema.MakeScope(*scope); }) : code;
 }
 
 // ENOTEMPTY for a scope with nodes but its .keep.
 inline int RmDir(const char* path) {
     int code = 0;
     const std::optional<std::string> scope = detail::Scope(path, code);
-    return scope ? Change("rmdir", path, [&] { GetMount().model.RemoveScope(*scope); }) : code;
+    return scope ? Change("rmdir", path, [&] { GetMount().schema.RemoveScope(*scope); }) : code;
 }
 
 } // namespace tfvfs

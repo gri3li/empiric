@@ -24,12 +24,12 @@ inline int Rename(const char* from, const char* to, unsigned int flags) {
     if (!a || !b || a->kind != b->kind || a->name.empty() || b->name.empty()) {
         return -EPERM;
     }
-    Model& model = GetMount().model;
+    Schema& schema = GetMount().schema;
     if (a->kind == layout::Kind::kNode) {
-        return Change("mv", from, [&] { model.Rename(a->name, b->name); });
+        return Change("mv", from, [&] { schema.Rename(a->name, b->name); });
     }
     if (a->kind == layout::Kind::kScope) {
-        return Change("mv", from, [&] { model.RenameScope(a->name, b->name); });
+        return Change("mv", from, [&] { schema.RenameScope(a->name, b->name); });
     }
     return -EPERM;
 }

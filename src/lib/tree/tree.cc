@@ -8,9 +8,9 @@
 namespace tfvfs::tree {
 namespace {
 
-using graph::Graph;
-using graph::NodeIndex;
 using layout::Kind;
+using schema::Graph;
+using schema::NodeIndex;
 
 // A message as in a .pbtxt.
 std::string Text(const google::protobuf::Message& message) {
@@ -97,7 +97,7 @@ std::optional<Entry> Resolve(const Graph& graph, const std::string& path, bool l
         }
         return File(location->function.empty(), Text(*it->second));
     }
-    if (!graph::IsScope(*nodes, location->name)) {
+    if (!schema::IsScope(*nodes, location->name)) {
         return std::nullopt;
     }
     return Dir(

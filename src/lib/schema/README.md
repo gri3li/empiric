@@ -1,8 +1,9 @@
-# src/lib/graph/
+# src/lib/schema/
 
 ## Purpose
 
-A graph of TensorFlow as its `GraphDef`: indexes of names, loading and saving,
+The schema of [ARCHITECTURE.md](../../../ARCHITECTURE.md), what to compute:
+a graph of TensorFlow as its `GraphDef`, with indexes of names, loading and saving,
 the syntax of inputs, and the changes that keep its structure right. No
 runtime of TensorFlow: only protobuf.
 

@@ -7,11 +7,11 @@ The modules the commands share, a directory per module.
 ## Subfolders
 
 - [cli11](cli11/README.md) — CLI11, compiled once.
-- [graph](graph/README.md) — a `GraphDef` with indexes of names, the syntax of
-  inputs, and its changes.
 - [layout](layout/README.md) — what a path of a mount means, the path of a
   node.
 - [runtime](runtime/README.md) — a compiled graph and its session.
+- [schema](schema/README.md) — the schema: a `GraphDef` with indexes of
+  names, the syntax of inputs, and its changes.
 - [tf](tf/README.md) — the C API of TensorFlow: its errors, a server.
 - [tree](tree/README.md) — the tree of a mount, made from a graph.
 
@@ -19,7 +19,7 @@ The modules the commands share, a directory per module.
 
 - `make` puts all the modules into `build/libtf.a`, and a command gets only what
   it uses.
-- A header is included with the name of the module: `#include "graph/graph.h"`.
+- A header is included with the name of the module: `#include "schema/schema.h"`.
 - A module does not depend on [a command](../cmd/README.md). It may use other
   modules, without cycles.
 - The files are right in the directory of the module: `make` does not look

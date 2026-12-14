@@ -18,7 +18,7 @@ inline int Unlink(const char* path) {
     if (!location || location->kind != layout::Kind::kNode) {
         return -EPERM;
     }
-    return Change("rm", path, [&] { GetMount().model.Remove(location->name); });
+    return Change("rm", path, [&] { GetMount().schema.Remove(location->name); });
 }
 
 } // namespace tfvfs

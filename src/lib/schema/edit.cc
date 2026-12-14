@@ -1,4 +1,4 @@
-#include "graph/edit.h"
+#include "schema/edit.h"
 
 #include <cctype>
 #include <functional>
@@ -6,9 +6,9 @@
 #include <string_view>
 #include <utility>
 
-#include "graph/graph.h"
+#include "schema/schema.h"
 
-namespace tfvfs::graph {
+namespace tfvfs::schema {
 namespace {
 
 using tensorflow::GraphDef;
@@ -199,4 +199,4 @@ bool IsValidName(const std::string& name) {
     return true;
 }
 
-} // namespace tfvfs::graph
+} // namespace tfvfs::schema

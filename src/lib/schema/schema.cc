@@ -1,4 +1,4 @@
-#include "graph/graph.h"
+#include "schema/schema.h"
 
 #include <cerrno>
 #include <cstdio>
@@ -8,7 +8,7 @@
 
 #include "tsl/platform/env.h"
 
-namespace tfvfs::graph {
+namespace tfvfs::schema {
 namespace {
 
 bool IsText(const std::string& path) {
@@ -78,4 +78,4 @@ bool IsArgument(const std::string& input) {
     return !input.empty() && !input.starts_with('^') && input.find(':') == std::string::npos;
 }
 
-} // namespace tfvfs::graph
+} // namespace tfvfs::schema

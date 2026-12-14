@@ -33,7 +33,7 @@ Mount& GetMount() {
 }
 
 std::optional<tree::Entry> Find(const Mount& mount, const char* path, bool list) {
-    return mount.model.Read([&](const graph::Graph& graph) {
+    return mount.schema.Read([&](const schema::Graph& graph) {
         return tree::Resolve(graph, path, list);
     });
 }
@@ -81,7 +81,7 @@ int Commit(Mount& mount, Handle& handle, bool written_only) {
             if (!google::protobuf::TextFormat::ParseFromString(handle.text, &def)) {
                 throw ChangeError(EINVAL, "not a GraphDef in the text format");
             }
-            mount.model.PutGraph(def);
+            mount.schema.PutGraph(def);
             return;
         }
         tensorflow::NodeDef node;
@@ -90,7 +90,7 @@ int Commit(Mount& mount, Handle& handle, bool written_only) {
         }
         // The path is the name: `name:` in the text, if any, is not.
         node.set_name(handle.location.name);
-        mount.model.Put(node);
+        mount.schema.Put(node);
     });
 }
 

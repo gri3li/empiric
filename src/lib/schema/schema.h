@@ -1,5 +1,6 @@
-// A graph of TensorFlow: its GraphDef, with indexes of its nodes and functions
-// by name, and the syntax of the inputs of a node.
+// The schema, what to compute: a graph of TensorFlow as its GraphDef, with
+// indexes of its nodes and functions by name, and the syntax of the inputs of a
+// node.
 
 #pragma once
 
@@ -8,7 +9,7 @@
 
 #include "tensorflow/core/framework/graph.pb.h"
 
-namespace tfvfs::graph {
+namespace tfvfs::schema {
 
 // Nodes by name, with the scopes: "dense/MatMul". Sorted, so the nodes of a
 // scope are next to each other.
@@ -58,4 +59,4 @@ std::string InputNode(const std::string& input);
 // "mul:z:0" or "^x".
 bool IsArgument(const std::string& input);
 
-} // namespace tfvfs::graph
+} // namespace tfvfs::schema

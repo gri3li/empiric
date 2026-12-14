@@ -8,7 +8,7 @@
 #include <sys/stat.h>
 #include <vector>
 
-#include "graph/graph.h"
+#include "schema/schema.h"
 
 namespace tfvfs::tree {
 
@@ -22,6 +22,6 @@ struct Entry {
 // The entry at `path`, such as "/nodes/y.pbtxt"; none if there is no such
 // path. `list` asks for the names in a directory. The caller keeps `graph`
 // from changing meanwhile.
-std::optional<Entry> Resolve(const graph::Graph& graph, const std::string& path, bool list);
+std::optional<Entry> Resolve(const schema::Graph& graph, const std::string& path, bool list);
 
 } // namespace tfvfs::tree

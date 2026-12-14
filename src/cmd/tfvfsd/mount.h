@@ -1,4 +1,4 @@
-// What the operations of FUSE share: the model, and the files open for
+// What the operations of FUSE share: the schema, and the files open for
 // writing. fuse_new() passes the mount to them as private_data.
 //
 // A file open for writing keeps its text in its handle; close() commits it
@@ -20,7 +20,7 @@
 
 #include "fuse_api.h"
 #include "layout/layout.h"
-#include "model.h"
+#include "schema.h"
 #include "tree/tree.h"
 
 namespace tfvfs {
@@ -37,10 +37,10 @@ struct Handle {
 
 class Mount {
 public:
-    explicit Mount(Model& model)
-        : model(model) {}
+    explicit Mount(Schema& schema)
+        : schema(schema) {}
 
-    Model& model;
+    Schema& schema;
 
     // A file made by create() is there for its opener until release().
     void Creating(const std::string& path, const Handle* handle);
@@ -68,7 +68,7 @@ bool IsWritable(const layout::Location& location);
 // Whether a path is in functions/, which is read-only.
 bool InFunctions(const layout::Location& location);
 
-// Runs a change of the model. Returns 0, or -errno and logs why.
+// Runs a change of the schema. Returns 0, or -errno and logs why.
 int Change(const std::string& what, const std::string& path, const std::function<void()>& change);
 
 // Commits the text of `handle` if it changed: Put() of the node named by the

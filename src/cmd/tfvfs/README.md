@@ -22,7 +22,7 @@ not give.
 - An input `x`, `x:1` or `^x` is the node `x`. In the body of a function,
   `mul:z:0` is the node `mul`, and an argument has no file: it is left out.
 - The names and paths are of [src/lib/layout/](../../lib/layout/README.md) and
-  [src/lib/graph/](../../lib/graph/README.md), as in tfvfsd.
+  [src/lib/schema/](../../lib/schema/README.md), as in tfvfsd.
 - `main.cc` is the router: it builds the tree of commands, one call per node,
   parses the command line and turns errors into exit codes: 0 done, 1 an
   error of a command (a file that is not a node), 2 a wrong command line.

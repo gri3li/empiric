@@ -6,11 +6,11 @@
 // unmount.
 // SIGINT, SIGTERM, SIGHUP or fusermount3 -u <dir> end the loop.
 //
-// The GraphDef is the only source of truth: it is in the model (model.h), which
-// the operations of FUSE, in operations/, get in the mount (mount.h) as
-// private_data; they make the tree from it on demand. Every change goes
-// through the model, which has TensorFlow check it and saves the graph to its
-// file.
+// The GraphDef is the truth of the schema (ARCHITECTURE.md): it is in the
+// Schema (schema.h), which the operations of FUSE, in operations/, get in the
+// mount (mount.h) as private_data; they make the tree from it on demand. Every
+// change goes through the Schema, which has TensorFlow check it and saves the
+// graph to its file.
 
 #include <CLI/CLI.hpp>
 #include <csignal>
@@ -21,7 +21,6 @@
 #include <vector>
 
 #include "fuse_api.h"
-#include "model.h"
 #include "mount.h"
 #include "operations/create.h"
 #include "operations/flush.h"
@@ -37,6 +36,7 @@
 #include "operations/unlink.h"
 #include "operations/utimens.h"
 #include "operations/write.h"
+#include "schema.h"
 #include "tf/server.h"
 
 namespace {
@@ -62,9 +62,9 @@ TF_Server* StartServerWithoutSignals(int port) {
     return server;
 }
 
-// Mounts the graph of `model` at `mountpoint` and serves it until the unmount
+// Mounts the graph of `schema` at `mountpoint` and serves it until the unmount
 // or a signal; `debug` has FUSE log every request. Returns the exit code.
-int Serve(tfvfs::Model& model, const std::string& mountpoint, bool debug) {
+int Serve(tfvfs::Schema& schema, const std::string& mountpoint, bool debug) {
     fuse_operations operations{};
     operations.init = tfvfs::Init;
     operations.getattr = tfvfs::GetAttr;
@@ -82,7 +82,7 @@ int Serve(tfvfs::Model& model, const std::string& mountpoint, bool debug) {
     operations.rmdir = tfvfs::RmDir;
     operations.rename = tfvfs::Rename;
     operations.utimens = tfvfs::UTimeNs;
-    tfvfs::Mount mount(model);
+    tfvfs::Mount mount(schema);
 
     // FUSE gets only the arguments made here from the options of tfvfsd.
     std::vector<char*> argv = {const_cast<char*>("tfvfsd")};
@@ -167,18 +167,18 @@ int main(int argc, char* argv[]) {
     }
 
     // Lives until the unmount. The server is never freed: see tf/server.h.
-    std::unique_ptr<tfvfs::Model> model;
+    std::unique_ptr<tfvfs::Schema> schema;
     try {
-        model = std::make_unique<tfvfs::Model>(graph);
+        schema = std::make_unique<tfvfs::Schema>(graph);
         StartServerWithoutSignals(port);
     } catch (const std::exception& error) {
         std::fprintf(stderr, "tfvfsd: %s\n", error.what());
         return 1;
     }
     // The session runs on the server, so it shares variables with its clients.
-    const std::string why = model->Compile("grpc://localhost:" + std::to_string(port));
+    const std::string why = schema->Compile("grpc://localhost:" + std::to_string(port));
     if (!why.empty()) {
         std::fprintf(stderr, "tfvfsd: the graph is read-only: %s\n", why.c_str());
     }
-    return Serve(*model, mountpoint, debug);
+    return Serve(*schema, mountpoint, debug);
 }

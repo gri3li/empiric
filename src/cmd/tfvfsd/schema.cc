@@ -1,23 +1,23 @@
-#include "model.h"
+#include "schema.h"
 
 #include <cerrno>
 
-#include "graph/edit.h"
 #include "layout/layout.h"
+#include "schema/edit.h"
 #include "tf/status.h"
 
 namespace tfvfs {
 namespace {
 
-int Code(graph::Fault fault) {
+int Code(schema::Fault fault) {
     switch (fault) {
-        case graph::Fault::kNotFound:
+        case schema::Fault::kNotFound:
             return ENOENT;
-        case graph::Fault::kExists:
+        case schema::Fault::kExists:
             return EEXIST;
-        case graph::Fault::kInUse:
+        case schema::Fault::kInUse:
             return EBUSY;
-        case graph::Fault::kInvalid:
+        case schema::Fault::kInvalid:
             break;
     }
     return EINVAL;
@@ -27,19 +27,19 @@ int Code(graph::Fault fault) {
 void Structural(const std::function<void()>& edit) {
     try {
         edit();
-    } catch (const graph::EditError& error) {
+    } catch (const schema::EditError& error) {
         throw ChangeError(Code(error.fault), error.what());
     }
 }
 
 } // namespace
 
-Model::Model(const std::string& path)
+Schema::Schema(const std::string& path)
     : path_(path) {
-    graph::Load(graph_, path);
+    schema::Load(graph_, path);
 }
 
-std::string Model::Compile(const std::string& target) {
+std::string Schema::Compile(const std::string& target) {
     const std::lock_guard writer(writer_);
     target_ = target;
     try {
@@ -53,22 +53,22 @@ std::string Model::Compile(const std::string& target) {
     return read_only_;
 }
 
-std::shared_ptr<runtime::Runtime> Model::Runtime() const {
+std::shared_ptr<runtime::Runtime> Schema::Runtime() const {
     const std::shared_lock lock(mutex_);
     return runtime_;
 }
 
-void Model::RequireRuntime() const {
+void Schema::RequireRuntime() const {
     if (!runtime_) {
         throw ChangeError(EROFS, "the graph is read-only: " + read_only_);
     }
 }
 
-void Model::Put(const tensorflow::NodeDef& node) {
+void Schema::Put(const tensorflow::NodeDef& node) {
     const std::lock_guard writer(writer_);
     RequireRuntime();
     tensorflow::GraphDef def = graph_.def;
-    Structural([&] { graph::Put(def, node); });
+    Structural([&] { schema::Put(def, node); });
 
     std::shared_ptr<runtime::Runtime> next;
     tensorflow::NodeDef canonical;
@@ -89,33 +89,33 @@ void Model::Put(const tensorflow::NodeDef& node) {
         // A node in place of another: TensorFlow fills its attributes as for a
         // new one, then checks the whole graph in a new runtime.
         try {
-            Structural([&] { graph::Put(def, runtime_->Complete(node)); });
+            Structural([&] { schema::Put(def, runtime_->Complete(node)); });
             next = std::make_shared<runtime::Runtime>(def, target_);
             canonical = next->Canonical(node.name());
         } catch (const tf::Error& error) {
             throw ChangeError(EINVAL, error.what());
         }
     }
-    graph::Put(def, canonical);
+    schema::Put(def, canonical);
     Finish(def, std::move(next));
 }
 
-void Model::Remove(const std::string& name) {
-    Commit([&](tensorflow::GraphDef& def) { graph::Remove(def, name); });
+void Schema::Remove(const std::string& name) {
+    Commit([&](tensorflow::GraphDef& def) { schema::Remove(def, name); });
 }
 
-void Model::Rename(const std::string& from, const std::string& to) {
-    Commit([&](tensorflow::GraphDef& def) { graph::Rename(def, from, to); });
+void Schema::Rename(const std::string& from, const std::string& to) {
+    Commit([&](tensorflow::GraphDef& def) { schema::Rename(def, from, to); });
 }
 
-void Model::RenameScope(const std::string& from, const std::string& to) {
-    Commit([&](tensorflow::GraphDef& def) { graph::RenameScope(def, from, to); });
+void Schema::RenameScope(const std::string& from, const std::string& to) {
+    Commit([&](tensorflow::GraphDef& def) { schema::RenameScope(def, from, to); });
 }
 
-void Model::MakeScope(const std::string& scope) {
+void Schema::MakeScope(const std::string& scope) {
     {
         const std::lock_guard writer(writer_);
-        if (graph::IsScope(graph_.nodes, scope)) {
+        if (schema::IsScope(graph_.nodes, scope)) {
             throw ChangeError(EEXIST, "the scope " + scope + " exists");
         }
     }
@@ -126,7 +126,7 @@ void Model::MakeScope(const std::string& scope) {
     Put(keep);
 }
 
-void Model::RemoveScope(const std::string& scope) {
+void Schema::RemoveScope(const std::string& scope) {
     const std::string keep = scope + "/" + layout::kKeep;
     Commit([&](tensorflow::GraphDef& def) {
         const std::string prefix = scope + "/";
@@ -142,18 +142,18 @@ void Model::RemoveScope(const std::string& scope) {
         if (!found) {
             throw ChangeError(ENOENT, "no scope " + scope);
         }
-        graph::Remove(def, keep);
+        schema::Remove(def, keep);
     });
 }
 
-void Model::PutGraph(const tensorflow::GraphDef& def) {
+void Schema::PutGraph(const tensorflow::GraphDef& def) {
     Commit([&](tensorflow::GraphDef& current) {
-        graph::Check(def);
+        schema::Check(def);
         current = def;
     });
 }
 
-void Model::Commit(const Edit& edit) {
+void Schema::Commit(const Edit& edit) {
     const std::lock_guard writer(writer_);
     RequireRuntime();
     tensorflow::GraphDef def = graph_.def;
@@ -167,9 +167,9 @@ void Model::Commit(const Edit& edit) {
     Finish(def, std::move(next));
 }
 
-void Model::Finish(tensorflow::GraphDef& def, std::shared_ptr<runtime::Runtime> next) {
+void Schema::Finish(tensorflow::GraphDef& def, std::shared_ptr<runtime::Runtime> next) {
     try {
-        graph::Save(def, path_);
+        schema::Save(def, path_);
     } catch (const std::exception& error) {
         if (next == runtime_) {
             // Extend() put a node into the running graph: make it as saved.
@@ -181,7 +181,7 @@ void Model::Finish(tensorflow::GraphDef& def, std::shared_ptr<runtime::Runtime> 
     }
     const std::unique_lock lock(mutex_);
     graph_.def.Swap(&def); // `def` gets the old graph, freed after the lock
-    graph::Reindex(graph_);
+    schema::Reindex(graph_);
     runtime_ = std::move(next);
 }
 

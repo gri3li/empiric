@@ -1,7 +1,7 @@
-// The graph of a mount and what runs it: the GraphDef, the only source of
-// truth, and a compiled copy of it with a session. Every change goes through
-// one Commit(), which keeps the two and the file of the graph alike.
-// fuse_new() passes the model to the operations as private_data.
+// The schema of a mount: the GraphDef, the truth of what to compute
+// (ARCHITECTURE.md), and a compiled copy of it with a session. Every change
+// goes through one Commit(), which keeps the two and the file of the graph
+// alike. The mount (mount.h) gives it to the operations of FUSE.
 
 #pragma once
 
@@ -13,8 +13,8 @@
 #include <stdexcept>
 #include <string>
 
-#include "graph/graph.h"
 #include "runtime/runtime.h"
+#include "schema/schema.h"
 
 namespace tfvfs {
 
@@ -29,24 +29,24 @@ struct ChangeError : std::runtime_error {
     int code;
 };
 
-class Model {
+class Schema {
 public:
     // Reads the graph in `path`, where every change is saved too. Throws
     // std::runtime_error.
-    explicit Model(const std::string& path);
+    explicit Schema(const std::string& path);
 
     // Compiles the graph to run on `target`, such as "grpc://localhost:2222".
-    // Returns "", or why TensorFlow refused it: then the model is read-only.
+    // Returns "", or why TensorFlow refused it: then the schema is read-only.
     std::string Compile(const std::string& target);
 
     // Calls f(graph) with the graph kept from changing.
-    template <std::invocable<const graph::Graph&> F>
+    template <std::invocable<const schema::Graph&> F>
     auto Read(F&& f) const {
         const std::shared_lock lock(mutex_);
         return f(graph_);
     }
 
-    // The compiled graph; none for a read-only model. A run holds it, so a
+    // The compiled graph; none for a read-only schema. A run holds it, so a
     // change may make a new one meanwhile.
     std::shared_ptr<runtime::Runtime> Runtime() const;
 
@@ -85,7 +85,7 @@ private:
     std::mutex writer_;
     // Readers take it shared; a writer takes it alone to put a change in place.
     mutable std::shared_mutex mutex_;
-    graph::Graph graph_;
+    schema::Graph graph_;
     std::shared_ptr<runtime::Runtime> runtime_;
 };
 

@@ -45,7 +45,7 @@ Checks: >
 #     reference (CLI11 options, lambda captures): false alarms only.
 #   bugprone-throwing-static-initialization: fires on any static object with a
 #     std::string, which throws only when memory runs out.
-#   performance-enum-size: enums such as graph::Fault are int; a byte saves
+#   performance-enum-size: enums such as schema::Fault are int; a byte saves
 #     nothing.
 #   readability-make-member-function-const: "const" for methods that close
 #     files or sockets, which change state outside the object.
