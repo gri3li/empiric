@@ -1,4 +1,4 @@
-#include "runtime/runtime.h"
+#include "schema/check.h"
 
 #include <algorithm>
 #include <charconv>
@@ -9,7 +9,7 @@
 #include "tensorflow/core/framework/op_def.pb.h"
 #include "tf/status.h"
 
-namespace tfvfs::runtime {
+namespace tfvfs::schema {
 namespace {
 
 using Buffer = std::unique_ptr<TF_Buffer, decltype(&TF_DeleteBuffer)>;
@@ -182,7 +182,7 @@ tensorflow::NodeDef Add(TF_Graph* graph, const tensorflow::NodeDef& node) {
 
 } // namespace
 
-Runtime::Runtime(const tensorflow::GraphDef& def, const std::string& target)
+Checked::Checked(const tensorflow::GraphDef& def)
     : graph_(TF_NewGraph()) {
     try {
         const std::string bytes = def.SerializeAsString();
@@ -192,34 +192,21 @@ Runtime::Runtime(const tensorflow::GraphDef& def, const std::string& target)
         tf::Status status;
         TF_GraphImportGraphDef(graph_, buffer.get(), options.get(), status.get());
         status.Check("graph");
-
-        const std::unique_ptr<TF_SessionOptions, decltype(&TF_DeleteSessionOptions)> session(
-            TF_NewSessionOptions(),
-            TF_DeleteSessionOptions
-        );
-        if (!target.empty()) {
-            TF_SetTarget(session.get(), target.c_str());
-        }
-        session_ = TF_NewSession(graph_, session.get(), status.get());
-        status.Check("session");
     } catch (...) {
         TF_DeleteGraph(graph_);
         throw;
     }
 }
 
-Runtime::~Runtime() {
-    tf::Status status;
-    TF_CloseSession(session_, status.get());
-    TF_DeleteSession(session_, status.get());
+Checked::~Checked() {
     TF_DeleteGraph(graph_);
 }
 
-tensorflow::NodeDef Runtime::Extend(const tensorflow::NodeDef& node) {
+tensorflow::NodeDef Checked::Extend(const tensorflow::NodeDef& node) {
     return Add(graph_, node);
 }
 
-tensorflow::NodeDef Runtime::Complete(const tensorflow::NodeDef& node) const {
+tensorflow::NodeDef Checked::Complete(const tensorflow::NodeDef& node) const {
     const std::unique_ptr<TF_Graph, decltype(&TF_DeleteGraph)> scratch(
         TF_NewGraph(),
         TF_DeleteGraph
@@ -256,12 +243,12 @@ tensorflow::NodeDef Runtime::Complete(const tensorflow::NodeDef& node) const {
     return completed;
 }
 
-bool Runtime::Has(const std::string& name) const {
+bool Checked::Has(const std::string& name) const {
     return TF_GraphOperationByName(graph_, name.c_str()) != nullptr;
 }
 
-tensorflow::NodeDef Runtime::Canonical(const std::string& name) const {
+tensorflow::NodeDef Checked::Canonical(const std::string& name) const {
     return CanonicalOf(graph_, name);
 }
 
-} // namespace tfvfs::runtime
+} // namespace tfvfs::schema

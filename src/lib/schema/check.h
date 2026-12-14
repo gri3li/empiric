@@ -1,6 +1,7 @@
-// A compiled graph: a TF_Graph that TensorFlow checked, and a session on it.
-// It is made from a GraphDef and follows it; the GraphDef stays the source of
-// truth.
+// The check of a schema by TensorFlow: a TF_Graph made from a GraphDef, which
+// checks every node by the registry of operations and infers the shapes. No
+// session: tfvfsd does not run graphs. The GraphDef stays the truth; a checked
+// graph follows it.
 
 #pragma once
 
@@ -9,22 +10,21 @@
 #include "tensorflow/c/c_api.h"
 #include "tensorflow/core/framework/graph.pb.h"
 
-namespace tfvfs::runtime {
+namespace tfvfs::schema {
 
-class Runtime {
+class Checked {
 public:
-    // Imports `def` into a new TF_Graph, which checks every node, and opens a
-    // session on `target`: "grpc://localhost:<port>" for a server, "" for one
-    // in this process. Throws tf::Error.
-    Runtime(const tensorflow::GraphDef& def, const std::string& target);
-    ~Runtime();
-    Runtime(const Runtime&) = delete;
-    Runtime& operator=(const Runtime&) = delete;
+    // Imports `def` into a new TF_Graph, which checks every node. Throws
+    // tf::Error.
+    explicit Checked(const tensorflow::GraphDef& def);
+    ~Checked();
+    Checked(const Checked&) = delete;
+    Checked& operator=(const Checked&) = delete;
 
     // Adds `node` to the graph with TF_NewOperation: TensorFlow checks it by
     // the registry of operations, infers its shapes and fills the default
-    // attributes. The session runs it with no restart. Returns the node as
-    // TensorFlow keeps it. Throws tf::Error and leaves the graph as it was.
+    // attributes. Returns the node as TensorFlow keeps it. Throws tf::Error and
+    // leaves the graph as it was, unless Has() says the node got in.
     tensorflow::NodeDef Extend(const tensorflow::NodeDef& node);
 
     // `node` as Extend() would give it, but without adding it: TensorFlow
@@ -40,13 +40,8 @@ public:
     // The node `name` as TensorFlow keeps it. Throws tf::Error.
     tensorflow::NodeDef Canonical(const std::string& name) const;
 
-    TF_Graph* graph() const { return graph_; }
-
-    TF_Session* session() const { return session_; }
-
 private:
     TF_Graph* graph_;
-    TF_Session* session_ = nullptr;
 };
 
-} // namespace tfvfs::runtime
+} // namespace tfvfs::schema

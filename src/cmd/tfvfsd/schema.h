@@ -1,5 +1,5 @@
 // The schema of a mount: the GraphDef, the truth of what to compute
-// (ARCHITECTURE.md), and a compiled copy of it with a session. Every change
+// (ARCHITECTURE.md), and a copy of it that TensorFlow checked. Every change
 // goes through one Commit(), which keeps the two and the file of the graph
 // alike. The mount (mount.h) gives it to the operations of FUSE.
 
@@ -13,13 +13,13 @@
 #include <stdexcept>
 #include <string>
 
-#include "runtime/runtime.h"
+#include "schema/check.h"
 #include "schema/schema.h"
 
 namespace tfvfs {
 
 // A refused change, with the errno for the file system: ENOENT, EEXIST,
-// EBUSY, ENOTEMPTY, EINVAL (TensorFlow refused it), EROFS (no runtime), EIO
+// EBUSY, ENOTEMPTY, EINVAL (TensorFlow refused it), EROFS (read-only), EIO
 // (no save).
 struct ChangeError : std::runtime_error {
     ChangeError(int code, const std::string& message)
@@ -31,13 +31,12 @@ struct ChangeError : std::runtime_error {
 
 class Schema {
 public:
-    // Reads the graph in `path`, where every change is saved too. Throws
-    // std::runtime_error.
+    // Reads the graph in `path`, where every change is saved too, and has
+    // TensorFlow check it. Throws std::runtime_error when it cannot be read.
     explicit Schema(const std::string& path);
 
-    // Compiles the graph to run on `target`, such as "grpc://localhost:2222".
-    // Returns "", or why TensorFlow refused it: then the schema is read-only.
-    std::string Compile(const std::string& target);
+    // "", or why TensorFlow refused the graph: then the schema is read-only.
+    const std::string& ReadOnly() const { return read_only_; }
 
     // Calls f(graph) with the graph kept from changing.
     template <std::invocable<const schema::Graph&> F>
@@ -45,10 +44,6 @@ public:
         const std::shared_lock lock(mutex_);
         return f(graph_);
     }
-
-    // The compiled graph; none for a read-only schema. A run holds it, so a
-    // change may make a new one meanwhile.
-    std::shared_ptr<runtime::Runtime> Runtime() const;
 
     // The changes, each one Commit(); they throw ChangeError.
 
@@ -70,15 +65,15 @@ private:
     using Edit = std::function<void(tensorflow::GraphDef&)>;
 
     // Applies `edit` to a copy of the GraphDef, has TensorFlow check the result
-    // in a new runtime, saves it, then puts both in place.
+    // in a new checked graph, saves it, then puts both in place.
     void Commit(const Edit& edit);
-    // Saves `def`, then puts it and `next` in place.
-    void Finish(tensorflow::GraphDef& def, std::shared_ptr<runtime::Runtime> next);
-    void RequireRuntime() const;
+    // Saves `def`, then puts it and `next` in place. No `next`: checked_ took
+    // the change itself, by Extend().
+    void Finish(tensorflow::GraphDef& def, std::unique_ptr<schema::Checked> next);
+    void RequireChecked() const;
 
     const std::string path_;
-    std::string target_;
-    std::string read_only_; // why there is no runtime
+    std::string read_only_; // why there is no checked graph
 
     // Writers take it for a whole change, so changes come one by one; readers
     // do not, and only writers change the graph, so a writer reads it freely.
@@ -86,7 +81,9 @@ private:
     // Readers take it shared; a writer takes it alone to put a change in place.
     mutable std::shared_mutex mutex_;
     schema::Graph graph_;
-    std::shared_ptr<runtime::Runtime> runtime_;
+    // The graph as TensorFlow checked it; none for a read-only schema. Only
+    // writers use it, under writer_.
+    std::unique_ptr<schema::Checked> checked_;
 };
 
 } // namespace tfvfs

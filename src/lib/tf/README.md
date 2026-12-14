@@ -7,9 +7,9 @@ server.
 
 ## Rules
 
-- Only this module and [runtime/](../runtime/README.md) call the C API: this
-  one has what is not of a graph (errors, the server), `runtime` the graph and
-  its session. Other code gets the types through their headers. A command
+- Only this module and the check of [schema/](../schema/README.md)
+  (`check.h`) call the C API: this one has what is not of a graph (errors, the
+  server), `schema` the graph. Other code gets the types through their headers. A command
   with them links `libtensorflow_cc` and `libtensorflow_framework`.
 - A call fills a `Status`; `Status::Check("<what>")` throws `tf::Error` with
   `<what>: <message of TensorFlow>`.

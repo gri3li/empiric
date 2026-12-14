@@ -9,9 +9,8 @@ The modules the commands share, a directory per module.
 - [cli11](cli11/README.md) — CLI11, compiled once.
 - [layout](layout/README.md) — what a path of a mount means, the path of a
   node.
-- [runtime](runtime/README.md) — a compiled graph and its session.
 - [schema](schema/README.md) — the schema: a `GraphDef` with indexes of
-  names, the syntax of inputs, and its changes.
+  names, the syntax of inputs, its changes, and its check by TensorFlow.
 - [tf](tf/README.md) — the C API of TensorFlow: its errors, a server.
 - [tree](tree/README.md) — the tree of a mount, made from a graph.
 

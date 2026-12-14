@@ -3,9 +3,9 @@
 ## Purpose
 
 The schema of [ARCHITECTURE.md](../../../ARCHITECTURE.md), what to compute:
-a graph of TensorFlow as its `GraphDef`, with indexes of names, loading and saving,
-the syntax of inputs, and the changes that keep its structure right. No
-runtime of TensorFlow: only protobuf.
+a graph of TensorFlow as its `GraphDef`, with indexes of names, loading and
+saving, the syntax of inputs, the changes that keep its structure right, and
+the check of TensorFlow (`check.h`). Nothing here runs a graph: no session.
 
 ## Rules
 
@@ -32,8 +32,27 @@ runtime of TensorFlow: only protobuf.
     the colocations (`_class: "loc:@x"`) that name the nodes.
 - A scope is the names with its prefix: `RenameScope("a", "b")` moves `a/...`
   to `b/...`, and the node `a` itself stays.
-- Whether TensorFlow accepts a changed graph is for
-  [runtime/](../runtime/README.md).
-- Locks are of the code that shares a `Graph` between threads, not of this
-  module.
-- A command with this module links `libtensorflow_framework`.
+- Whether TensorFlow accepts a graph is for `Checked` (`check.h`), a
+  `TF_Graph` made from a `GraphDef`:
+  - `Checked(def)` imports the whole `GraphDef`, which checks every node by
+    the registry of operations and infers the shapes;
+  - `Extend(node)` adds a node with `TF_NewOperation`. TensorFlow fills the
+    attributes that follow from the inputs (`T`, `N`) and the defaults;
+  - a `TF_Graph` can only grow: a node is not removed or changed. For that, a
+    new `Checked` is made from the changed `GraphDef`. `Complete(node)` gives
+    the attributes for a node that replaces another, as `Extend()` would, in
+    a scratch graph whose inputs are placeholders of the types and shapes
+    here;
+  - `Canonical(name)` gives a node as TensorFlow keeps it, with all its
+    attributes.
+- Every check of ours comes before `TF_NewOperation`: a description is freed
+  only by `TF_FinishOperation`, which may add the node. `Has()` tells whether
+  a failed `Extend()` left the node in.
+- An attribute that the operation does not have is refused, except internal
+  ones such as `_class`; TensorFlow itself would only log it.
+- In a list of inputs, a list without its size attribute takes the inputs
+  left, as in `AddN(x, y, z)`; two such lists are refused.
+- Locks are of the code that shares a `Graph` or a `Checked` between threads,
+  not of this module.
+- A command with this module links `libtensorflow_framework`, and with
+  `check.h` `libtensorflow_cc` too.

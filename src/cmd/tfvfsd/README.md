@@ -47,21 +47,21 @@ graph, and runs a server of TensorFlow for it, in the foreground.
   it ends with the process.
 - The `GraphDef` is the truth of the schema, one of the two sources of truth
   of [ARCHITECTURE.md](../../../ARCHITECTURE.md). It is in the `Schema` with
-  indexes of names and a compiled copy of it (a `runtime::Runtime`) with a
-  session on the server of the mount; `fuse_new()` passes the schema to the
-  operations as `private_data`.
+  indexes of names and a copy of it that TensorFlow checked (a
+  `schema::Checked`, a `TF_Graph` with no session: tfvfsd runs no graph);
+  `fuse_new()` passes the schema to the operations as `private_data`.
 - A graph that TensorFlow does not accept, such as with an operation it does
   not know, is shown read-only: tfvfsd says why at the start, and a change
   gives `EROFS`.
 - Every change goes through one `Commit()`: the structural change of a copy of
   the `GraphDef` ([schema/edit.h](../../lib/schema/edit.h)), the check of
-  TensorFlow in a runtime, the save to the file of `--graph`, and then, under
-  the lock, the new graph and runtime in place. A refusal at any of them
+  TensorFlow in a checked graph, the save to the file of `--graph`, and then,
+  under the lock, the new graph in place, and the checked graph after it. A refusal at any of them
   changes nothing: `ChangeError` with `ENOENT`, `EEXIST`, `EBUSY`, `EINVAL`
   (TensorFlow refused) or `EIO` (no save).
-- A new node goes into the running graph (`Extend()`), so its session goes on.
-  A change of a node, a removal or a renaming makes a new runtime; a run
-  holds the old one until it ends.
+- A new node goes into the checked graph (`Extend()`): no new one is made. A
+  change of a node, a removal or a renaming makes a new checked graph, since
+  a `TF_Graph` only grows.
 - The saved file is the `GraphDef` as tfvfsd keeps it: the comments of a
   `.pbtxt` go, and a changed node has all its attributes.
 - Changes come one by one, under `Schema::writer_`; readers do not wait for the

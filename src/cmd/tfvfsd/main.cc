@@ -2,8 +2,8 @@
 // TensorFlow for it. The layout of the tree is in layout/layout.h.
 //
 // It runs in the foreground, from the start to the end, all in main():
-// command line → graph → server → compiled graph → mount → the loop of FUSE →
-// unmount.
+// command line → schema (read, checked by TensorFlow) → server → mount → the
+// loop of FUSE → unmount. tfvfsd runs no graph: clients run on its server.
 // SIGINT, SIGTERM, SIGHUP or fusermount3 -u <dir> end the loop.
 //
 // The GraphDef is the truth of the schema (ARCHITECTURE.md): it is in the
@@ -175,10 +175,8 @@ int main(int argc, char* argv[]) {
         std::fprintf(stderr, "tfvfsd: %s\n", error.what());
         return 1;
     }
-    // The session runs on the server, so it shares variables with its clients.
-    const std::string why = schema->Compile("grpc://localhost:" + std::to_string(port));
-    if (!why.empty()) {
-        std::fprintf(stderr, "tfvfsd: the graph is read-only: %s\n", why.c_str());
+    if (!schema->ReadOnly().empty()) {
+        std::fprintf(stderr, "tfvfsd: the graph is read-only: %s\n", schema->ReadOnly().c_str());
     }
     return Serve(*schema, mountpoint, debug);
 }

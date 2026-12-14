@@ -146,8 +146,8 @@ joins them, by the names the schema declares.
 
 | | Now | Target |
 |---|---|---|
-| schema | `lib/graph`, `lib/runtime`, `Model` in `cmd/tfvfsd/model.cc` | `lib/schema`, `cmd/tfvfsd/schema.cc` |
-| check | a `Runtime` with a session, made anew at each change | a `TF_Graph`, no session |
+| schema | done: `lib/schema`, `cmd/tfvfsd/schema.cc` | |
+| check | done: `schema::Checked`, a `TF_Graph`, no session | |
 | data | not shown | `lib/data`, `cmd/tfvfsd/data.cc`, `resources/` |
 | tensor as text | none | `lib/tensor` |
 | run | none | `tfvfs run`, shebang in node files |

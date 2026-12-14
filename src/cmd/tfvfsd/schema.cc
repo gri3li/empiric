@@ -37,60 +37,43 @@ void Structural(const std::function<void()>& edit) {
 Schema::Schema(const std::string& path)
     : path_(path) {
     schema::Load(graph_, path);
-}
-
-std::string Schema::Compile(const std::string& target) {
-    const std::lock_guard writer(writer_);
-    target_ = target;
     try {
-        auto compiled = std::make_shared<runtime::Runtime>(graph_.def, target_);
-        const std::unique_lock lock(mutex_);
-        runtime_ = std::move(compiled);
-        read_only_.clear();
+        checked_ = std::make_unique<schema::Checked>(graph_.def);
     } catch (const tf::Error& error) {
         read_only_ = error.what();
     }
-    return read_only_;
 }
 
-std::shared_ptr<runtime::Runtime> Schema::Runtime() const {
-    const std::shared_lock lock(mutex_);
-    return runtime_;
-}
-
-void Schema::RequireRuntime() const {
-    if (!runtime_) {
+void Schema::RequireChecked() const {
+    if (!checked_) {
         throw ChangeError(EROFS, "the graph is read-only: " + read_only_);
     }
 }
 
 void Schema::Put(const tensorflow::NodeDef& node) {
     const std::lock_guard writer(writer_);
-    RequireRuntime();
+    RequireChecked();
     tensorflow::GraphDef def = graph_.def;
     Structural([&] { schema::Put(def, node); });
 
-    std::shared_ptr<runtime::Runtime> next;
+    std::unique_ptr<schema::Checked> next;
     tensorflow::NodeDef canonical;
     if (!graph_.nodes.contains(node.name())) {
-        // A new node goes into the running graph, and its session goes on.
+        // A new node goes into the checked graph as it is: no new one is made.
         try {
-            canonical = runtime_->Extend(node);
+            canonical = checked_->Extend(node);
         } catch (const tf::Error& error) {
-            if (runtime_->Has(node.name())) {
-                auto clean = std::make_shared<runtime::Runtime>(graph_.def, target_);
-                const std::unique_lock lock(mutex_);
-                runtime_ = std::move(clean);
+            if (checked_->Has(node.name())) {
+                checked_ = std::make_unique<schema::Checked>(graph_.def);
             }
             throw ChangeError(EINVAL, error.what());
         }
-        next = runtime_;
     } else {
         // A node in place of another: TensorFlow fills its attributes as for a
-        // new one, then checks the whole graph in a new runtime.
+        // new one, then checks the whole graph in a new checked graph.
         try {
-            Structural([&] { schema::Put(def, runtime_->Complete(node)); });
-            next = std::make_shared<runtime::Runtime>(def, target_);
+            Structural([&] { schema::Put(def, checked_->Complete(node)); });
+            next = std::make_unique<schema::Checked>(def);
             canonical = next->Canonical(node.name());
         } catch (const tf::Error& error) {
             throw ChangeError(EINVAL, error.what());
@@ -155,34 +138,36 @@ void Schema::PutGraph(const tensorflow::GraphDef& def) {
 
 void Schema::Commit(const Edit& edit) {
     const std::lock_guard writer(writer_);
-    RequireRuntime();
+    RequireChecked();
     tensorflow::GraphDef def = graph_.def;
     Structural([&] { edit(def); });
-    std::shared_ptr<runtime::Runtime> next;
+    std::unique_ptr<schema::Checked> next;
     try {
-        next = std::make_shared<runtime::Runtime>(def, target_);
+        next = std::make_unique<schema::Checked>(def);
     } catch (const tf::Error& error) {
         throw ChangeError(EINVAL, error.what());
     }
     Finish(def, std::move(next));
 }
 
-void Schema::Finish(tensorflow::GraphDef& def, std::shared_ptr<runtime::Runtime> next) {
+void Schema::Finish(tensorflow::GraphDef& def, std::unique_ptr<schema::Checked> next) {
     try {
         schema::Save(def, path_);
     } catch (const std::exception& error) {
-        if (next == runtime_) {
-            // Extend() put a node into the running graph: make it as saved.
-            auto clean = std::make_shared<runtime::Runtime>(graph_.def, target_);
-            const std::unique_lock lock(mutex_);
-            runtime_ = std::move(clean);
+        if (!next) {
+            // Extend() put a node into the checked graph: make it as saved.
+            checked_ = std::make_unique<schema::Checked>(graph_.def);
         }
         throw ChangeError(EIO, std::string("save: ") + error.what());
     }
-    const std::unique_lock lock(mutex_);
-    graph_.def.Swap(&def); // `def` gets the old graph, freed after the lock
-    schema::Reindex(graph_);
-    runtime_ = std::move(next);
+    {
+        const std::unique_lock lock(mutex_);
+        graph_.def.Swap(&def); // `def` gets the old graph, freed after the lock
+        schema::Reindex(graph_);
+    }
+    if (next) {
+        checked_ = std::move(next);
+    }
 }
 
 } // namespace tfvfs
