@@ -39,14 +39,16 @@ fail() {
     exit 1
 }
 
-# start [graph]: starts empiricd on a copy of the graph, example/mul.pbtxt by
-# default, and waits for the mount.
+# start [graph [option...]]: starts empiricd on a copy of the graph,
+# example/mul.pbtxt by default, with the options, such as -vv, and waits for
+# the mount.
 start() {
     source=${1:-example/mul.pbtxt}
+    [ $# -gt 0 ] && shift
     GRAPH=$WORK/graph.${source##*.}
     cp "$source" "$GRAPH"
     mkdir -p "$VFS"
-    "$EMPIRICD" --graph "$GRAPH" --mountpoint "$VFS" --port "$PORT" >"$LOG" 2>&1 &
+    "$EMPIRICD" "$GRAPH" "$VFS" --port "$PORT" "$@" >"$LOG" 2>&1 &
     PID=$!
     while ! mountpoint -q "$VFS"; do
         kill -0 "$PID" 2>/dev/null || fail "empiricd did not start"

@@ -24,9 +24,21 @@ The commands of the project, a directory per command.
   codes there. `--help` and `--version` exit 0, a wrong command line 2, with
   `<command>: <message>` on stderr. `--help` is laid out by
   [src/lib/cli11/](../lib/cli11/README.md), set on the root before the commands.
-- A value of an option is checked in its callback (`add_option_function`),
-  not by `check()`: CLI11 drops in silence a variable of the environment whose
-  value fails a check, but reports a callback that throws.
+- The descriptions of options are in one style, as in `mount -h`: from a
+  small letter, with no period; a flag says what it does (`print this help and
+  exit`), an option names its value (`the directory to mount the graph at`).
+  The notes, such as the default, are the formatter's, and `-h` and
+  `--version` come last. Arguments follow known tools where there are some:
+  `empiricd source target`, as `mount source target`.
+- No variables of the environment: the command line is all there is, so a
+  variable left set never changes what runs. A value is checked by `check()`
+  of CLI11, such as `CLI::Range` for `--port`.
+- Messages are of [src/lib/log/](../lib/log/README.md), one format for both
+  commands, on stderr: `<command>: <message>`, `<command>: warning:
+  <message>`. Without `-v` only errors and warnings; `-v` adds what is done,
+  `-vv` the warnings of TensorFlow, `-vvv` all of it, and in empiricd every
+  request of FUSE. Errors are printed whole. A command sets the level right
+  after parsing, before TensorFlow logs anything.
 - Commands do not include code of each other.
 - A library that only one command needs is named in the `Makefile`:
 

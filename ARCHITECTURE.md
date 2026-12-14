@@ -9,7 +9,7 @@ empiric keeps two kinds of facts, and each kind has one owner.
 
 - **Definition**: what to compute, as it is written. The nodes, their inputs
   and attributes, the values of constants. The owner is the `GraphDef`, the
-  graph definition of TensorFlow, in the file of `--graph`.
+  graph definition of TensorFlow, in the graph file, `source` of empiricd.
 - **Resources**: what a run has made, and holds now. Variables, lookup
   tables, iterators, queues. The owner is the resource manager of the
   TensorFlow server of the mount.
@@ -32,7 +32,7 @@ flowchart TB
         end
     end
 
-    file[("file of --graph")]
+    file[("graph file, source of empiricd")]
 
     person -->|files| fs
     fs -->|"nodes/, functions/, graph.pbtxt"| definition
@@ -48,7 +48,7 @@ The two halves differ in everything, so they are apart in the code too:
 
 | | definition | resources |
 |---|---|---|
-| owner | `GraphDef`, file of `--graph` | resource manager of the server |
+| owner | `GraphDef`, the graph file | resource manager of the server |
 | who writes | a person, through files | runs, step by step |
 | how often | seldom | all the time |
 | after a restart | kept | lost |
@@ -96,7 +96,7 @@ its old binary.
 
 **An edit.** `echo ... > nodes/z.pbtxt`: the write is kept in the handle of
 the file; at close, `Commit()` puts the node into a copy of the `GraphDef`,
-TensorFlow checks it, the file of `--graph` is saved, and the new graph takes
+TensorFlow checks it, the graph file is saved, and the new graph takes
 the place of the old one.
 
 **A run.** `./y.pbtxt -i x=3`: the kernel starts `empiric run ./y.pbtxt -i x=3`

@@ -26,6 +26,7 @@
 
 #include "client/client.h"
 #include "google/protobuf/text_format.h"
+#include "log/log.h"
 #include "tensor/tensor.h"
 #include "tensorflow/c/c_api.h"
 #include "tensorflow/core/framework/graph.pb.h"
@@ -299,7 +300,9 @@ inline void EmpiricRun(CLI::App& empiric) {
         }
         // Before TensorFlow makes its threads, which take the mask.
         run::BlockSignals();
-        run::Run run(def, client::Server(node.root));
+        const std::string server = client::Server(node.root);
+        log::Info(log::kDone, "run " + node.location.name + " on " + server);
+        run::Run run(def, server);
         run::WatchSignals(run.session());
 
         std::vector<TF_Output> fetches;

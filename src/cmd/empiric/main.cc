@@ -4,7 +4,6 @@
 // commands/, one per file; see README.md.
 
 #include <CLI/CLI.hpp>
-#include <cstdio>
 #include <exception>
 #include <memory>
 
@@ -12,6 +11,7 @@
 #include "commands/empiric.h"
 #include "commands/empiric_inputs.h"
 #include "commands/empiric_run.h"
+#include "log/log.h"
 
 int main(int argc, char* argv[]) {
     CLI::App app("The client of a mount of empiricd.", "empiric");
@@ -28,11 +28,11 @@ int main(int argc, char* argv[]) {
         if (error.get_exit_code() == static_cast<int>(CLI::ExitCodes::Success)) {
             return app.exit(error);
         }
-        std::fprintf(stderr, "empiric: %s\n", error.what());
+        empiric::log::Error(error.what());
         return 2;
     } catch (const std::exception& error) {
         // An error of a command, such as a file that is not a node.
-        std::fprintf(stderr, "empiric: %s\n", error.what());
+        empiric::log::Error(error.what());
         return 1;
     }
     return 0;

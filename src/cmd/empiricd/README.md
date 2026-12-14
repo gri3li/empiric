@@ -21,14 +21,16 @@ graph, and runs a server of TensorFlow for it, in the foreground.
   FUSE.
 - `FUSE_USE_VERSION` is set in `fuse_api.h` only; other files include
   it instead of `fuse.h`.
-- The options are in `main()`, as [src/cmd/](../README.md) says: each has a
-  flag, a variable `EMPIRIC_*` and a default, and `empiricd --help` is made from
-  them. A flag wins over its variable, a variable over the default; an empty
-  variable counts as not set. Their values are plain variables of `main()`,
-  which passes them on: `Serve()` knows nothing of CLI11.
+- The arguments and options are in `main()`, as [src/cmd/](../README.md)
+  says: `empiricd [--port <n>] [-v...] source target`, with no variables of
+  the environment, and `empiricd --help` is made from them. Their values are
+  plain variables of `main()`, which passes them on: `Serve()` knows nothing
+  of CLI11.
 - FUSE gets no arguments of the user: `Serve()` makes them from the options,
-  such as `-d` for `--debug`. A new option of FUSE is a new option in
-  `main()`.
+  such as `-d` for `-vvv`. A new option of FUSE is a new option in `main()`.
+- With `-v` it says what it does, a line each: `loaded <graph>`, `mounted at
+  <dir>, server grpc://localhost:<port>`, and each change, as `write
+  /nodes/z.pbtxt` or `rm /resources/w`.
 - A graph is a `GraphDef` of TensorFlow: text if its name ends in `.pbtxt`,
   binary otherwise. `definition::Load()` reads it and makes the indexes; an error is
   the message of TensorFlow, which names the file.
@@ -55,7 +57,7 @@ graph, and runs a server of TensorFlow for it, in the foreground.
   gives `EROFS`.
 - Every change goes through one `Commit()`: the structural change of a copy of
   the `GraphDef` ([definition/edit.h](../../lib/definition/edit.h)), the check of
-  TensorFlow in a checked graph, the save to the file of `--graph`, and then,
+  TensorFlow in a checked graph, the save to the graph file, `source`, and then,
   under the lock, the new graph in place, and the checked graph after it. A refusal at any of them
   changes nothing: `ChangeError` with `ENOENT`, `EEXIST`, `EBUSY`, `EINVAL`
   (TensorFlow refused) or `EIO` (no save).

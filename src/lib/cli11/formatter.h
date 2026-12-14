@@ -6,6 +6,7 @@
 #pragma once
 
 #include <CLI/CLI.hpp>
+#include <algorithm>
 #include <string>
 #include <utility>
 #include <vector>
@@ -88,8 +89,8 @@ public:
 
     /**
      * @brief The description, then whether it is repeatable, the choices, the default and the
-     * environment variable, e.g. "the port of the server (default: 2222, env:
-     * EMPIRIC_PORT)": in the name column
+     * environment variable, e.g. "the port of the server (default: 2222)": in
+     * the name column
      * they made it too wide for the rest.
      */
     std::string make_option_desc(const CLI::Option* opt) const override {
@@ -162,6 +163,10 @@ public:
         if (group == "OPTIONS") {
             group = "Options";
         }
+        // -h and --version last: what a command does comes first.
+        std::stable_partition(opts.begin(), opts.end(), [](const CLI::Option* opt) {
+            return !opt->check_lname("help") && !opt->check_lname("version");
+        });
         return CLI::Formatter::make_group(std::move(group), is_positional, std::move(opts));
     }
 

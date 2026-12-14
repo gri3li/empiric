@@ -1,9 +1,13 @@
-# empiricd --help lists the options with their variables, and exits 0.
+# empiricd --help lists the arguments and the options, and exits 0. There are
+# no variables of the environment: the command line is all there is.
 . "$(dirname "$0")/lib.sh"
 out=$("$EMPIRICD" --help)
-for text in --graph EMPIRIC_GRAPH --mountpoint --port EMPIRIC_PORT --debug TF_CPP_MIN_LOG_LEVEL; do
+for text in 'source <path>' 'target <dir>' '--port <n>' '-v, --verbose'; do
     case $out in
     *"$text"*) ;;
     *) fail "--help has no $text" ;;
     esac
 done
+case $out in
+*"env:"* | *EMPIRIC_* | *--debug*) fail "--help names a variable or --debug: $out" ;;
+esac

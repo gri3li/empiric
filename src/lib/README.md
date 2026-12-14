@@ -14,6 +14,7 @@ The modules the commands share, a directory per module.
   by TensorFlow.
 - [layout](layout/README.md) — what a path of a mount means, the path of a
   node.
+- [log](log/README.md) — the messages of a command on stderr, and `-v`.
 - [resources](resources/README.md) — the resources of the server, read and
   destroyed there.
 - [tensor](tensor/README.md) — a tensor as text, both ways.

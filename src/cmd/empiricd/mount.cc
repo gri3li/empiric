@@ -1,11 +1,11 @@
 #include "mount.h"
 
 #include <cerrno>
-#include <cstdio>
 #include <exception>
 #include <stdexcept>
 
 #include "definition/text.h"
+#include "log/log.h"
 #include "resources/resources.h"
 
 namespace empiric {
@@ -69,17 +69,19 @@ bool InFunctions(const layout::Location& location) {
 }
 
 int Change(const std::string& what, const std::string& path, const std::function<void()>& change) {
+    const std::string done = what + " " + path;
     try {
         change();
+        log::Info(log::kDone, done);
         return 0;
     } catch (const ChangeError& error) {
-        std::fprintf(stderr, "empiricd: %s %s: %s\n", what.c_str(), path.c_str(), error.what());
+        log::Error(done + ": " + error.what());
         return -error.code;
     } catch (const resources::Refused& error) {
-        std::fprintf(stderr, "empiricd: %s %s: %s\n", what.c_str(), path.c_str(), error.what());
+        log::Error(done + ": " + error.what());
         return -EPERM;
     } catch (const std::exception& error) {
-        std::fprintf(stderr, "empiricd: %s %s: %s\n", what.c_str(), path.c_str(), error.what());
+        log::Error(done + ": " + error.what());
         return -EIO;
     }
 }

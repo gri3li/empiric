@@ -23,6 +23,7 @@
 #include "cli11/formatter.h"
 #include "definition.h"
 #include "fuse_api.h"
+#include "log/log.h"
 #include "mount.h"
 #include "operations/create.h"
 #include "operations/flush.h"
@@ -64,13 +65,12 @@ TF_Server* StartServerWithoutSignals(int port) {
 }
 
 // Mounts the graph of `definition`, and the resources of the server at `target`, at
-// `mountpoint` and serves them until the unmount or a signal; `debug` has FUSE
-// log every request. Returns the exit code.
+// `mountpoint` and serves them until the unmount or a signal; with -vvv FUSE
+// logs every request. Returns the exit code.
 int Serve(
     empiric::Definition& definition,
     const std::string& target,
-    const std::string& mountpoint,
-    bool debug
+    const std::string& mountpoint
 ) {
     fuse_operations operations{};
     operations.init = empiric::Init;
@@ -93,7 +93,7 @@ int Serve(
 
     // FUSE gets only the arguments made here from the options of empiricd.
     std::vector<char*> argv = {const_cast<char*>("empiricd")};
-    if (debug) {
+    if (empiric::log::Enabled(empiric::log::kDebug)) {
         argv.push_back(const_cast<char*>("-d"));
     }
     fuse_args args = FUSE_ARGS_INIT(static_cast<int>(argv.size()), argv.data());
@@ -104,6 +104,7 @@ int Serve(
     }
     int code = 1;
     if (fuse_mount(fuse, mountpoint.c_str()) == 0) {
+        empiric::log::Info(empiric::log::kDone, "mounted at " + mountpoint + ", server " + target);
         fuse_session* session = fuse_get_session(fuse);
         if (fuse_set_signal_handlers(session) == 0) {
             // The API of FUSE 3.1: no clone of /dev/fuse per thread.
@@ -120,8 +121,9 @@ int Serve(
 } // namespace
 
 int main(int argc, char* argv[]) {
-    // The command line: a flag wins over its variable, a variable over the
-    // default; an empty variable counts as not set.
+    // The command line, with no variables of the environment: what it says is
+    // all there is. source and target are positional, as those of mount(8):
+    // empiricd graph.pbtxt /mnt/graph.
     CLI::App app(
         "Mounts a graph of TensorFlow as a read-only file system and runs a\n"
         "server of TensorFlow at grpc://localhost:<port>, in the foreground.\n"
@@ -129,40 +131,35 @@ int main(int argc, char* argv[]) {
         "empiricd"
     );
     app.formatter(std::make_shared<empiric::cli11::Formatter>());
-    app.set_version_flag("--version", "empiricd 0.1.0");
-    app.footer(
-        "variables of TensorFlow:\n"
-        "  TF_CPP_MIN_LOG_LEVEL   0 shows all its logs, 1 hides INFO, 2 WARNING too, 3 ERROR too"
-    );
+    // A flag says what it does; an option names its value. Both start with a
+    // small letter and have no period, as in mount -h.
+    app.set_help_flag("-h,--help", "print this help and exit");
+    app.set_version_flag("--version", "empiricd 0.1.0", "print the version and exit");
     std::string graph;
     std::string mountpoint;
     int port = 2222;
-    bool debug = false;
-    app.add_option("--graph", graph, "the GraphDef: .pbtxt is text, any other name binary")
-        ->envname("EMPIRIC_GRAPH")
+    int verbosity = 0;
+    app.add_option(
+           "source",
+           graph,
+           "the file of the graph to mount, a GraphDef: .pbtxt is text, any other name binary"
+    )
         ->type_name("<path>")
         ->required();
-    app.add_option("--mountpoint", mountpoint, "the directory to mount the graph at")
-        ->envname("EMPIRIC_MOUNTPOINT")
+    app.add_option("target", mountpoint, "the directory to mount the graph at")
         ->type_name("<dir>")
         ->required();
-    // The range is checked in the callback, not by check(): CLI11 silently
-    // drops a variable whose value fails a check, but reports a callback that
-    // throws, for the flag and the variable alike.
-    app.add_option_function<int>(
-           "--port",
-           [&port](const int& value) {
-               if (value < 1 || value > 65535) {
-                   throw CLI::ValidationError("--port", std::to_string(value) + " not in 1..65535");
-               }
-               port = value;
-           },
-           "the port of the server of TensorFlow, on all the interfaces"
-    )
-        ->envname("EMPIRIC_PORT")
+    app.add_option("--port", port, "the port of the server of TensorFlow, on all the interfaces")
         ->type_name("<n>")
-        ->default_str(std::to_string(port));
-    app.add_flag("--debug", debug, "log every request of FUSE")->envname("EMPIRIC_DEBUG");
+        ->check(CLI::Range(1, 65535).description("")) // the range is in its errors
+        ->capture_default_str();
+    app.add_flag(
+           "-v,--verbose",
+           verbosity,
+           "print more: -v what is done, -vv the warnings of TensorFlow too,\n"
+           "-vvv every request of FUSE and all the logs of TensorFlow"
+    )
+        ->default_str(""); // a count: its default 0 says nothing
     try {
         app.parse(argc, argv);
     } catch (const CLI::ParseError& error) {
@@ -170,9 +167,12 @@ int main(int argc, char* argv[]) {
         if (error.get_exit_code() == static_cast<int>(CLI::ExitCodes::Success)) {
             return app.exit(error);
         }
-        std::fprintf(stderr, "empiricd: %s\n", error.what());
+        empiric::log::Setup("empiricd", 0);
+        empiric::log::Error(error.what());
         return 2;
     }
+    // Before TensorFlow logs anything.
+    empiric::log::Setup("empiricd", verbosity);
 
     // Lives until the unmount. The server is never freed: see tf/server.h.
     std::unique_ptr<empiric::Definition> definition;
@@ -180,15 +180,12 @@ int main(int argc, char* argv[]) {
         definition = std::make_unique<empiric::Definition>(graph);
         StartServerWithoutSignals(port);
     } catch (const std::exception& error) {
-        std::fprintf(stderr, "empiricd: %s\n", error.what());
+        empiric::log::Error(error.what());
         return 1;
     }
+    empiric::log::Info(empiric::log::kDone, "loaded " + graph);
     if (!definition->ReadOnly().empty()) {
-        std::fprintf(
-            stderr,
-            "empiricd: the graph is read-only: %s\n",
-            definition->ReadOnly().c_str()
-        );
+        empiric::log::Warning("the graph is read-only: " + definition->ReadOnly());
     }
-    return Serve(*definition, "grpc://localhost:" + std::to_string(port), mountpoint, debug);
+    return Serve(*definition, "grpc://localhost:" + std::to_string(port), mountpoint);
 }

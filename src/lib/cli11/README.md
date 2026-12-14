@@ -22,7 +22,8 @@ of `--help` that empiric and empiricd share (`formatter.h`).
   in place of absl. A change of the layout goes to both. Here it also does
   what CLI11 2.6 does not: the default out of the name column (2.7 has
   `enable_option_defaults()`), `Positionals:` and `Commands:` as titles, no
-  spaces at the ends of lines.
+  spaces at the ends of lines. And one thing of its own: `-h` and `--version`
+  come last in their group, after what the command does.
 - The layout, as docker's: `Usage:` first, the description, then
   `Positionals:`, `Options:`, `Commands:`; short aliases of one letter, long
   names in one column after `-x, `; descriptions are not wrapped. The notes of
