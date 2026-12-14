@@ -3,19 +3,25 @@
 // `#!/usr/bin/env -S tfvfs run`, so `./y.pbtxt -i x=3` is the same.
 //
 // A run is this process: it reads graph.pbtxt once, opens its own session on
-// the server of the mount and runs there. ps shows it, kill stops it.
+// the server of the mount and runs there. ps shows it, kill stops it. On
+// SIGINT, SIGTERM or SIGHUP it closes its session first, as the server keeps
+// the session of a client that is gone; SIGKILL leaves it there.
 
 #pragma once
 
 #include <CLI/CLI.hpp>
 #include <charconv>
+#include <csignal>
 #include <cstdio>
 #include <filesystem>
 #include <iostream>
 #include <iterator>
 #include <memory>
+#include <mutex>
+#include <pthread.h>
 #include <stdexcept>
 #include <string>
+#include <thread>
 #include <vector>
 
 #include "client/client.h"
@@ -29,6 +35,88 @@ namespace tfvfs {
 
 // What only tfvfs run uses.
 namespace run {
+
+// A session on the server, closed once: by the end of the run, or by a
+// signal on another thread while the run goes on.
+class Session {
+public:
+    explicit Session(TF_Session* session)
+        : session_(session) {}
+
+    ~Session() {
+        const std::lock_guard lock(mutex_);
+        Close();
+        tf::Status status;
+        TF_DeleteSession(session_, status.get());
+    }
+
+    Session(const Session&) = delete;
+    Session& operator=(const Session&) = delete;
+
+    TF_Session* get() const { return session_; }
+
+    // Closes the session, and so cancels its step, then calls `then` with the
+    // session closed for good: nothing runs on it after.
+    template <class Then>
+    void CloseAnd(const Then& then) {
+        const std::lock_guard lock(mutex_);
+        Close();
+        then();
+    }
+
+private:
+    void Close() {
+        if (!closed_) {
+            tf::Status status;
+            TF_CloseSession(session_, status.get());
+            closed_ = true;
+        }
+    }
+
+    std::mutex mutex_;
+    TF_Session* session_;
+    bool closed_ = false;
+};
+
+// The signals that end a run: Ctrl+C, kill, the close of a terminal.
+inline sigset_t EndSignals() {
+    sigset_t set;
+    sigemptyset(&set);
+    sigaddset(&set, SIGINT);
+    sigaddset(&set, SIGTERM);
+    sigaddset(&set, SIGHUP);
+    return set;
+}
+
+// Blocks the signals that end a run, in this thread and the threads it makes
+// after, such as those of TensorFlow: they wait for WatchSignals(). A signal
+// ignored by the parent, as SIGINT of a job in the background, stays ignored.
+inline void BlockSignals() {
+    const sigset_t set = EndSignals();
+    pthread_sigmask(SIG_BLOCK, &set, nullptr);
+}
+
+// On a signal of BlockSignals(), closes the session and ends the process with
+// that signal, as it would have ended without this. A second signal ends it
+// at once, if closing waits for a server that does not answer. The watcher
+// does not own the session: the run closes it at its end, as without signals.
+inline void WatchSignals(const std::shared_ptr<Session>& run) {
+    std::thread([weak = std::weak_ptr<Session>(run)] {
+        const sigset_t set = EndSignals();
+        int signal = 0;
+        if (sigwait(&set, &signal) != 0) {
+            return;
+        }
+        std::signal(SIGINT, SIG_DFL);
+        std::signal(SIGTERM, SIG_DFL);
+        std::signal(SIGHUP, SIG_DFL);
+        pthread_sigmask(SIG_UNBLOCK, &set, nullptr);
+        if (const std::shared_ptr<Session> session = weak.lock()) {
+            session->CloseAnd([signal] { std::raise(signal); });
+        }
+        std::raise(signal);
+    }).detach();
+}
 
 // The graph of the mount, imported once, and a session on its server.
 class Run {
@@ -50,16 +138,20 @@ public:
             TF_DeleteSessionOptions
         );
         TF_SetTarget(session.get(), server.c_str());
-        session_ = TF_NewSession(graph_, session.get(), status.get());
+        TF_Session* made = TF_NewSession(graph_, session.get(), status.get());
         status.Check("session");
+        session_ = std::make_shared<Session>(made);
     }
 
     ~Run() {
-        tf::Status status;
-        TF_CloseSession(session_, status.get());
-        TF_DeleteSession(session_, status.get());
+        // Under the lock of the session: while a signal closes it, the run
+        // waits here and says nothing of its cancelled step.
+        session_->CloseAnd([] {});
+        session_.reset();
         TF_DeleteGraph(graph_);
     }
+
+    const std::shared_ptr<Session>& session() const { return session_; }
 
     Run(const Run&) = delete;
     Run& operator=(const Run&) = delete;
@@ -119,7 +211,7 @@ public:
         std::vector<TF_Tensor*> results(outputs.size(), nullptr);
         tf::Status status;
         TF_SessionRun(
-            session_,
+            session_->get(),
             nullptr,
             inputs.data(),
             values.data(),
@@ -143,7 +235,7 @@ public:
 
 private:
     TF_Graph* graph_;
-    TF_Session* session_ = nullptr;
+    std::shared_ptr<Session> session_;
 };
 
 // The text of a value: as it is, from the file after @, or from stdin for @-.
@@ -205,7 +297,10 @@ inline void TfvfsRun(CLI::App& tfvfs) {
             )) {
             throw std::runtime_error((node.root / "graph.pbtxt").string() + ": not a GraphDef");
         }
+        // Before TensorFlow makes its threads, which take the mask.
+        run::BlockSignals();
         run::Run run(def, client::Server(node.root));
+        run::WatchSignals(run.session());
 
         std::vector<TF_Output> fetches;
         std::vector<TF_Operation*> targets;

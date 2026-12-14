@@ -150,7 +150,7 @@ joins them, by the names the schema declares.
 | check | done: `schema::Checked`, a `TF_Graph`, no session | |
 | data | done: variables, tables and iterators in `lib/data` and `resources/`; no `data.cc` in tfvfsd, which keeps only the address of the server | queues, if needed |
 | tensor as text | done, both ways: `lib/tensor` | |
-| run | done: `tfvfs run`, the shebang in node files, the file `server` at the root; a killed run stops its step on the server | |
+| run | done: `tfvfs run`, the shebang in node files, the file `server` at the root; a killed run stops its step on the server, and closes its session unless killed with `SIGKILL` | |
 | read of a file | done: one text per open, a snapshot in the handle; a resource gives one value per open | |
 
 The steps, each checked with `tool/compare.sh`:

@@ -36,8 +36,17 @@ not give.
   wrong name or value exits 2, as a wrong command line.
 - `kill` stops the process, and the server stops its step: the connection
   of gRPC closes, and the server cancels the call and its step, with
-  `Step ... cancelled` in the log of tfvfsd. `SIGKILL`, `SIGTERM` and `SIGINT`
-  do so alike, as the client cleans up nothing (`test/run-kill.test.sh`).
+  `Step ... cancelled` in the log of tfvfsd (`test/run-kill.test.sh`).
+- The session is another matter: the server of TensorFlow keeps a session
+  until its client closes it, and collects none of a client that is gone
+  (`GrpcServer` makes its master with `session_gc_seconds` 0). So on
+  `SIGINT`, `SIGTERM` or `SIGHUP` (Ctrl+C, `kill`, the close of a terminal)
+  the run closes its session, then dies of the signal, with the exit code of
+  the shell: 130, 143, 129. A second signal ends it at once, if the server
+  does not answer. A thread waits for these signals, blocked in the others,
+  TensorFlow's too (`test/run-signal-closes.test.sh`).
+- `SIGKILL` or a crash leaves the session and its graph on the server until
+  tfvfsd stops, as `kill -9` leaves a lock file.
 - An input `x`, `x:1` or `^x` is the node `x`. In the body of a function,
   `mul:z:0` is the node `mul`, and an argument has no file: it is left out.
 - The names and paths are of [src/lib/layout/](../../lib/layout/README.md) and

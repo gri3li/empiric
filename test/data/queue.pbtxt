@@ -32,3 +32,41 @@ node {
   op: "QueueSizeV2"
   input: "q"
 }
+# 40 MB, held by the kernel of the Const while a session has its graph: the
+# memory of the server shows whether a session is gone.
+node {
+  name: "big"
+  op: "Const"
+  attr { key: "dtype" value { type: DT_FLOAT } }
+  attr {
+    key: "value"
+    value { tensor { dtype: DT_FLOAT tensor_shape { dim { size: 10000000 } } float_val: 1 } }
+  }
+}
+node {
+  name: "x"
+  op: "Placeholder"
+  attr { key: "dtype" value { type: DT_FLOAT } }
+}
+# big + x: x keeps big from being folded away.
+node {
+  name: "a"
+  op: "AddV2"
+  input: "big"
+  input: "x"
+  attr { key: "T" value { type: DT_FLOAT } }
+}
+node {
+  name: "axis"
+  op: "Const"
+  attr { key: "dtype" value { type: DT_INT32 } }
+  attr { key: "value" value { tensor { dtype: DT_INT32 tensor_shape {} int_val: 0 } } }
+}
+node {
+  name: "m"
+  op: "Max"
+  input: "a"
+  input: "axis"
+  attr { key: "T" value { type: DT_FLOAT } }
+  attr { key: "Tidx" value { type: DT_INT32 } }
+}
