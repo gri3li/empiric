@@ -20,8 +20,8 @@ not give.
   the mount, and the address of its server, are of
   [src/lib/client/](../../lib/client/README.md).
 - `tfvfs run <node> [-i name=value]... [-o name]...` runs a node of `nodes/`
-  on the server of the mount, as the run of ARCHITECTURE.md: it reads
-  `graph.pbtxt` once, opens its own session at the address in `server`, and
+  on the server of the mount, as the run of ARCHITECTURE.md: it reads one
+  version of `graph.pbtxt`, opens its own session at the address in `server`, and
   prints the outputs of the node, then those of `-o`. One output alone is
   its value; more are `<name>:<n> = <value>`. A node with no outputs runs
   and prints nothing.

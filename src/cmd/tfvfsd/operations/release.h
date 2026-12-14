@@ -14,6 +14,10 @@ inline int Release(const char*, fuse_file_info* info) {
     if (!handle) {
         return 0;
     }
+    if (handle->reading) {
+        delete handle;
+        return 0;
+    }
     Mount& mount = GetMount();
     Commit(mount, *handle);
     mount.Created(handle->path);

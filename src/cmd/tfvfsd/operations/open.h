@@ -1,5 +1,6 @@
-// The operation open of FUSE: for writing, a handle with the text of the file;
-// for reading a resource, a handle with its value.
+// The operation open of FUSE: a handle with the text of the file, made once.
+// For reading it is the text at open(), or the value of a resource; for
+// writing, the text to change.
 
 #pragma once
 
@@ -16,6 +17,25 @@
 
 namespace tfvfs {
 namespace detail {
+
+// A handle open for reading `text`. The file is read with direct_io: the
+// kernel reads to the end of the text and not to the size of getattr, which
+// is of the graph as it is now, or 0 for a resource, as in /proc.
+inline int OpenReading(
+    const char* path,
+    const layout::Location& location,
+    std::string text,
+    fuse_file_info* info
+) {
+    Handle* handle = new Handle;
+    handle->path = path;
+    handle->location = location;
+    handle->text = std::move(text);
+    handle->reading = true;
+    info->fh = reinterpret_cast<uint64_t>(handle);
+    info->direct_io = 1;
+    return 0;
+}
 
 // The value of the resource `name`, read from the data once, for this open.
 // ENODATA when the server has no value.
@@ -35,14 +55,7 @@ inline int OpenResource(const char* path, const layout::Location& location, fuse
     if (!value) {
         return -ENODATA;
     }
-    Handle* handle = new Handle;
-    handle->path = path;
-    handle->location = location;
-    handle->text = std::move(*value);
-    info->fh = reinterpret_cast<uint64_t>(handle);
-    // The size of the file is 0, as in /proc: the kernel reads it to the end.
-    info->direct_io = 1;
-    return 0;
+    return OpenReading(path, location, std::move(*value), info);
 }
 
 } // namespace detail
@@ -58,7 +71,13 @@ inline int Open(const char* path, fuse_file_info* info) {
         if (location && location->kind == layout::Kind::kResources && S_ISREG(entry->mode)) {
             return detail::OpenResource(path, *location, info);
         }
-        return 0;
+        // A snapshot: a change of the graph while the file is read is not in it.
+        return detail::OpenReading(
+            path,
+            location.value_or(layout::Location{}),
+            entry->content,
+            info
+        );
     }
     if (!location || !IsWritable(*location)) {
         return -EROFS;

@@ -27,13 +27,15 @@
 
 namespace tfvfs {
 
-// A file open for writing, or a resource open for reading: its text, from
-// the open on, as a run of a resource gives one value.
+// An open file: its text, from the open on. A file open for reading keeps
+// the text it had at open(), so one read sees one version of the graph, as a
+// file replaced by rename() keeps its text for those who opened it.
 struct Handle {
     mutable std::mutex mutex;
     std::string path;
     layout::Location location;
-    std::string text; // the whole file as written so far
+    std::string text; // the whole file: as at open(), or as written so far
+    bool reading = false; // open for reading: nothing to commit
     bool dirty = false; // changed since the last commit, by O_TRUNC too
     bool written = false; // by write() or truncate(), not by O_TRUNC alone
 };
@@ -64,7 +66,7 @@ Mount& GetMount();
 // The entry of the tree at `path`, from the graph as it is now.
 std::optional<tree::Entry> Find(const Mount& mount, const char* path, bool list = false);
 
-// The handle of a file open for writing; none for one open for reading.
+// The handle of an open file; none for a directory.
 Handle* GetHandle(const fuse_file_info* info);
 
 // Whether a file of the tree may be written: a node of the graph, not of a

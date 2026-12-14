@@ -151,7 +151,7 @@ joins them, by the names the schema declares.
 | data | done: variables, tables and iterators in `lib/data` and `resources/`; no `data.cc` in tfvfsd, which keeps only the address of the server | queues, if needed |
 | tensor as text | done, both ways: `lib/tensor` | |
 | run | done: `tfvfs run`, the shebang in node files, the file `server` at the root | stop a step on the server when its run is killed |
-| read of a file | a resource: one value per open; a node or `graph.pbtxt`: made anew per piece, so a change between pieces mixes two versions | one text per open |
+| read of a file | done: one text per open, a snapshot in the handle; a resource gives one value per open | |
 
 The steps, each checked with `tool/compare.sh`:
 

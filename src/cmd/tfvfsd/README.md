@@ -108,6 +108,11 @@ graph, and runs a server of TensorFlow for it, in the foreground.
   committed at its last close (`release`).
 - A file being made by `create` is there for its opener until it is closed;
   if the node is refused, it is gone.
+- A file open for reading keeps the text it had at open(), in its handle: a
+  change of the graph while it is read is not in it, as a file replaced by
+  `rename()` keeps its text for those who opened it. The next open has the
+  change. The file is read with `direct_io`, to the end of that text and not
+  to the size of `getattr`, which is of the graph as it is now.
 - The kernel caches no data, attributes or names (`init.h`): a node reads back
   other than written, and the graph changes under the files.
 - Tools that write a temporary file and rename it over the file (`sed -i`, the
