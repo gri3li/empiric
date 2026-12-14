@@ -6,7 +6,8 @@ The commands of the project, a directory per command.
 
 ## Subfolders
 
-- [tfvfs](tfvfs/README.md) — the client of a mount: the inputs of a node.
+- [tfvfs](tfvfs/README.md) — the client of a mount: the inputs of a node,
+  and a run of a node.
 - [tfvfsd](tfvfsd/README.md) — mounts a graph as a file system and serves it.
 
 ## Rules

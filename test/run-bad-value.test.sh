@@ -1,0 +1,7 @@
+# A value that is not of the type of its output is a wrong command line: exit 2.
+. "$(dirname "$0")/lib.sh"
+start
+expect_error "not a number" "$TFVFS" run "$VFS/nodes/y.pbtxt" -i x=abc
+code=0
+"$TFVFS" run "$VFS/nodes/y.pbtxt" -i x=abc >/dev/null 2>&1 || code=$?
+expect "$code" "2" "the exit code"

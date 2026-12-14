@@ -17,8 +17,25 @@ not give.
 - A relative path gives relative paths, from the current directory; an
   absolute one gives absolute paths.
 - It reads the files of the mount only: no connection to tfvfsd. The root of
-  the mount is the nearest directory above the node with `graph.pbtxt` and
-  `nodes/`.
+  the mount, and the address of its server, are of
+  [src/lib/client/](../../lib/client/README.md).
+- `tfvfs run <node> [-i name=value]... [-o name]...` runs a node of `nodes/`
+  on the server of the mount, as the run of ARCHITECTURE.md: it reads
+  `graph.pbtxt` once, opens its own session at the address in `server`, and
+  prints the outputs of the node, then those of `-o`. One output alone is
+  its value; more are `<name>:<n> = <value>`. A node with no outputs runs
+  and prints nothing.
+- A node file starts with `#!/usr/bin/env -S tfvfs run`, so `./y.pbtxt -i x=3`
+  is `tfvfs run ./y.pbtxt -i x=3`; tfvfs must be in `PATH`.
+- Names are as the inputs of a `NodeDef`: `x` is all the outputs of `x`
+  (`x:0` for `-i`), `x:1` one, `^x` runs `x` and prints nothing.
+- A value of `-i` is text of [src/lib/tensor/](../../lib/tensor/README.md),
+  of the type of the output it feeds: `x=3`, `x=1,2,3`, `x='[[1 2] [3 4]]'`,
+  `x=@file`, `x=@-` for stdin. In zsh, brackets need quotes.
+- An error of TensorFlow, such as a placeholder with no value, exits 1; a
+  wrong name or value exits 2, as a wrong command line.
+- `kill` stops the process; whether the server stops its step is not
+  checked yet.
 - An input `x`, `x:1` or `^x` is the node `x`. In the body of a function,
   `mul:z:0` is the node `mul`, and an argument has no file: it is left out.
 - The names and paths are of [src/lib/layout/](../../lib/layout/README.md) and

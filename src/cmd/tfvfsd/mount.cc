@@ -35,7 +35,7 @@ Mount& GetMount() {
 
 std::optional<tree::Entry> Find(const Mount& mount, const char* path, bool list) {
     return mount.schema.Read([&](const schema::Graph& graph) {
-        return tree::Resolve(graph, path, list);
+        return tree::Resolve(graph, mount.target, path, list);
     });
 }
 

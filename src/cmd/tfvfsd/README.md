@@ -70,6 +70,8 @@ graph, and runs a server of TensorFlow for it, in the foreground.
   means of [src/lib/layout/](../../lib/layout/README.md). It is not kept:
   `tree::Resolve()` makes the entry of a path from the graph at each request.
 - An operation reads the graph through `Schema::Read()`, under a shared lock.
+- `server` at the root has `grpc://localhost:<port>`, for the clients of
+  the mount, such as `tfvfs run`.
 - The data is of [src/lib/data/](../../lib/data/README.md): `resources/` has
   the resources that the schema declares, and tfvfsd keeps none of their
   values. `open` of a resource reads its value from the server into the

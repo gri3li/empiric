@@ -99,7 +99,7 @@ the place of the old one.
 
 **A run.** `./y.pbtxt -i x=3`: the kernel starts `tfvfs run ./y.pbtxt -i x=3`
 by the shebang. The client finds the root of the mount, reads `graph.pbtxt`
-once, and runs `y` on the server. A change of the graph meanwhile does not
+once and the address in the file `server`, and runs `y` on the server. A change of the graph meanwhile does not
 reach it: it has its own copy.
 
 **Data.** `cat resources/w`: tfvfsd finds `w` among the resources the schema
@@ -149,8 +149,8 @@ joins them, by the names the schema declares.
 | schema | done: `lib/schema`, `cmd/tfvfsd/schema.cc` | |
 | check | done: `schema::Checked`, a `TF_Graph`, no session | |
 | data | done: variables, tables and iterators in `lib/data` and `resources/`; no `data.cc` in tfvfsd, which keeps only the address of the server | queues, if needed |
-| tensor as text | done, tensor to text: `lib/tensor` | text to tensor, for `tfvfs run` |
-| run | none | `tfvfs run`, shebang in node files |
+| tensor as text | done, both ways: `lib/tensor` | |
+| run | done: `tfvfs run`, the shebang in node files, the file `server` at the root | stop a step on the server when its run is killed |
 | read of a file | a resource: one value per open; a node or `graph.pbtxt`: made anew per piece, so a change between pieces mixes two versions | one text per open |
 
 The steps, each checked with `tool/compare.sh`:

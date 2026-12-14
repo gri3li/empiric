@@ -9,11 +9,13 @@
 
 #include "commands/tfvfs.h"
 #include "commands/tfvfs_inputs.h"
+#include "commands/tfvfs_run.h"
 
 int main(int argc, char* argv[]) {
     CLI::App app("The client of a mount of tfvfsd.", "tfvfs");
     tfvfs::Tfvfs(app);
     tfvfs::TfvfsInputs(app);
+    tfvfs::TfvfsRun(app);
 
     try {
         app.parse(argc, argv);

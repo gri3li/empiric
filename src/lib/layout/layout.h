@@ -2,6 +2,7 @@
 // Only the text of paths: whether a node or a scope exists is the graph's.
 //
 //   graph.pbtxt                  the whole GraphDef
+//   server                       the address of the server, grpc://localhost:<port>
 //   nodes/<scope>/<name>.pbtxt   the node <scope>/<name>; a directory is a scope
 //   nodes/<scope>/.keep.pbtxt    the NoOp that mkdir makes, so the scope exists
 //   functions/<f>.pbtxt          the function f, without its body
@@ -18,6 +19,7 @@ namespace tfvfs::layout {
 enum class Kind {
     kRoot, // the root of the mount
     kGraph, // graph.pbtxt
+    kServer, // server
     kFunctions, // functions/
     kFunction, // functions/<f>.pbtxt
     kScope, // a directory in nodes/ or in functions/<f>/, or these two
@@ -41,6 +43,10 @@ std::optional<Location> Parse(const std::string& path);
 // The path of a node relative to the root: "nodes/layer/mul.pbtxt", or
 // "functions/f/mul.pbtxt" in the body of the function f.
 std::string NodePath(const std::string& function, const std::string& name);
+
+// The first line of a node file of nodes/: a comment of the text format, and
+// for the kernel the interpreter of the file, so that ./y.pbtxt runs the node.
+extern const char kShebang[];
 
 // The file name of a node: "mul.pbtxt" for "mul".
 std::string NodeFile(const std::string& last);

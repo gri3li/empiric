@@ -1,0 +1,5 @@
+# A node with no outputs runs and prints nothing; its change is in the data.
+. "$(dirname "$0")/lib.sh"
+start test/data/variables.pbtxt
+expect "$("$TFVFS" run "$VFS/nodes/w/assign.pbtxt" 2>/dev/null)" "" "w/assign"
+expect "$(cat "$VFS/resources/w")" "[1 2]" "w"

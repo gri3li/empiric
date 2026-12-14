@@ -8,6 +8,7 @@
 
 #pragma once
 
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -25,5 +26,16 @@ std::string Text(const TF_Tensor* tensor);
 // and without a line feed: [[1 2] [3 4]] gives "[1 2]" and "[3 4]", and a
 // vector gives its elements. As Text() for the rest. A scalar gives itself.
 std::vector<std::string> Rows(const TF_Tensor* tensor);
+
+// A tensor owned: freed with TF_DeleteTensor.
+using Tensor = std::unique_ptr<TF_Tensor, decltype(&TF_DeleteTensor)>;
+
+// The tensor of `type` that `text` writes, in the format of Text() or with
+// commas: "3", "1,2,3", "[1 2 3]", "[[1,2],[3,4]]". Its shape is the one of
+// the brackets; a text with commas but no brackets is a vector. A string is in
+// double quotes, with the escapes of Text(), or, alone and not in brackets,
+// the text as it is: hello world. A bool is true, false, 1 or 0. Throws
+// std::invalid_argument for a text that is not one.
+Tensor Parse(const std::string& text, TF_DataType type);
 
 } // namespace tfvfs::tensor

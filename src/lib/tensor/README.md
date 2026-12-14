@@ -2,8 +2,8 @@
 
 ## Purpose
 
-A tensor as text, in one format for all that tfvfs shows: a value in
-`resources/` now, the result of `tfvfs run` later.
+A tensor as text, in one format for all that tfvfs shows and reads: a value
+in `resources/`, the inputs and outputs of `tfvfs run`.
 
 ## Rules
 
@@ -26,7 +26,10 @@ A tensor as text, in one format for all that tfvfs shows: a value in
   vector. For the lines of a table, a key and its value.
 - A type it cannot show, such as `DT_HALF` or `DT_RESOURCE`, throws
   `tf::Error` that names the type.
-- Only text from a tensor for now: a tensor from text comes with the inputs of
-  `tfvfs run`.
+- `Parse(text, type)` reads what `Text()` writes, and commas too: `3`,
+  `1,2,3`, `[1 2 3]`, `[[1,2],[3,4]]`. The brackets give the shape; commas
+  without brackets give a vector. A string is in double quotes, or alone
+  and not in brackets the text as it is. A bool is `true`, `false`, `1` or
+  `0`. A bad text throws `std::invalid_argument`, with where it is.
 - A command with this module links `libtensorflow_cc` and
   `libtensorflow_framework`.

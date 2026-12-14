@@ -29,6 +29,11 @@ Entry File(bool writable, std::string text) {
     return {static_cast<mode_t>(S_IFREG | (writable ? 0644 : 0444)), std::move(text), {}};
 }
 
+// A node of nodes/: writable, and run by its first line, the shebang.
+Entry Runnable(const google::protobuf::Message& node) {
+    return {static_cast<mode_t>(S_IFREG | 0755), layout::kShebang + Text(node), {}};
+}
+
 // What is right in the scope: "mul.pbtxt" for a node, "layer" for a scope.
 // A node and a scope may have one name: "dense.pbtxt" and "dense".
 std::vector<std::string> ScopeNames(const NodeIndex& nodes, const std::string& scope) {
@@ -70,16 +75,19 @@ std::optional<Entry> Resource(const Graph& graph, const std::string& name, bool 
 
 } // namespace
 
-std::optional<Entry> Resolve(const Graph& graph, const std::string& path, bool list) {
+std::optional<Entry>
+Resolve(const Graph& graph, const std::string& server, const std::string& path, bool list) {
     const std::optional<layout::Location> location = layout::Parse(path);
     if (!location) {
         return std::nullopt;
     }
     switch (location->kind) {
         case Kind::kRoot:
-            return Dir(false, {"functions", "graph.pbtxt", "nodes", "resources"});
+            return Dir(false, {"functions", "graph.pbtxt", "nodes", "resources", "server"});
         case Kind::kGraph:
             return File(true, Text(graph.def));
+        case Kind::kServer:
+            return File(false, server + "\n");
         case Kind::kFunctions: {
             std::set<std::string> names;
             for (const auto& [name, function] : graph.functions) {
@@ -122,7 +130,8 @@ std::optional<Entry> Resolve(const Graph& graph, const std::string& path, bool l
         if (it == nodes->end()) {
             return std::nullopt;
         }
-        return File(location->function.empty(), Text(*it->second));
+        // A node of a function is not run alone.
+        return location->function.empty() ? Runnable(*it->second) : File(false, Text(*it->second));
     }
     if (!schema::IsScope(*nodes, location->name)) {
         return std::nullopt;

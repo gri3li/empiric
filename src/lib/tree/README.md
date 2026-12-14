@@ -15,7 +15,10 @@ file and the names in a directory.
   keeps the graph from changing meanwhile.
 - No FUSE and no locks: an `Entry` is a mode, a text and names, and a command
   turns it into what it serves.
-- What can be changed is writable: the nodes of the graph (`0644`), its scopes
+- A node of the graph starts with the shebang of layout and is executable
+  (`0755`), so `./y.pbtxt` runs it; a node of a function is not (`0444`).
+- `server` is the text that the command gives (`Resolve(graph, server, ...)`).
+- What can be changed is writable: the nodes of the graph, its scopes
   (`0755`) and `graph.pbtxt`. The root and `functions/` are not (`0444`,
   `0555`).
 - `functions/` has a directory and a file for each function, even with an

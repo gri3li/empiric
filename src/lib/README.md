@@ -7,13 +7,15 @@ The modules the commands share, a directory per module.
 ## Subfolders
 
 - [cli11](cli11/README.md) — CLI11, compiled once.
+- [client](client/README.md) — what a client of a mount needs from its
+  files: the root, a node file, the address of the server.
 - [data](data/README.md) — the data: the resources of the server, read and
   destroyed there.
 - [layout](layout/README.md) — what a path of a mount means, the path of a
   node.
 - [schema](schema/README.md) — the schema: a `GraphDef` with indexes of
   names, the syntax of inputs, its changes, and its check by TensorFlow.
-- [tensor](tensor/README.md) — a tensor as text.
+- [tensor](tensor/README.md) — a tensor as text, both ways.
 - [tf](tf/README.md) — the C API of TensorFlow: its errors, a server.
 - [tree](tree/README.md) — the tree of a mount, made from a graph.
 

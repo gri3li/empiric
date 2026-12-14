@@ -35,6 +35,13 @@ The client `tfvfs` gives what files alone do not, such as the inputs of a node:
 cat $(tfvfs inputs nodes/y.pbtxt)
 ```
 
+A node file runs its node on the server of the mount, by its first line
+`#!/usr/bin/env -S tfvfs run`, a comment of the text format:
+
+```bash
+./nodes/y.pbtxt -i x=3 -o w
+```
+
 ## Status
 
 An early prototype. It mounts a `GraphDef` of TensorFlow, from a `.pbtxt` or a
@@ -42,7 +49,7 @@ An early prototype. It mounts a `GraphDef` of TensorFlow, from a `.pbtxt` or a
 `grpc://localhost:2222` while mounted: `tfvfsd --help` lists the options. A
 written node, `rm`, `mv`, `mkdir` and `rmdir` change the graph: TensorFlow
 checks each change, and the graph file is saved after it. The functions are
-read-only, and the file system does not run the graph yet.
+read-only. `tfvfs run`, or a node file itself, runs a node on the server.
 
 ## Try it
 

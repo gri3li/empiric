@@ -11,6 +11,7 @@ For the daemon and the client alike.
 
   ```
   graph.pbtxt                  the whole GraphDef
+  server                       the address of the server: grpc://localhost:<port>
   nodes/<scope>/<name>.pbtxt   the node <scope>/<name>
   nodes/<scope>/.keep.pbtxt    the NoOp that mkdir makes, so the scope exists
   functions/<f>.pbtxt          the function f, without its body
@@ -28,6 +29,8 @@ For the daemon and the client alike.
   the layout.
 - A scope named `<something>.pbtxt` cannot be shown: its directory would look
   like a node.
+- A node file of `nodes/` starts with `kShebang`, `#!/usr/bin/env -S tfvfs
+  run`: a comment of the text format, and for the kernel what runs the file.
 - A resource has no extension, as a file of `/proc`: `cat resources/w`. So
   the text of its path does not tell it from a scope: `Parse()` gives
   `kResources` with the rest of the path, and the code that has the graph

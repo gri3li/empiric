@@ -53,6 +53,7 @@ Location InArea(const std::string& function, std::vector<std::string> parts, siz
 } // namespace
 
 const char kKeep[] = ".keep";
+const char kShebang[] = "#!/usr/bin/env -S tfvfs run\n";
 
 std::optional<Location> Parse(const std::string& path) {
     const std::vector<std::string> parts = Split(path);
@@ -61,6 +62,9 @@ std::optional<Location> Parse(const std::string& path) {
     }
     if (parts[0] == "graph.pbtxt" && parts.size() == 1) {
         return Location{.kind = Kind::kGraph};
+    }
+    if (parts[0] == "server" && parts.size() == 1) {
+        return Location{.kind = Kind::kServer};
     }
     if (parts[0] == "nodes") {
         return InArea("", parts, 1);

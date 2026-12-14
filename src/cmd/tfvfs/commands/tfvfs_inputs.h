@@ -11,14 +11,13 @@
 #include <filesystem>
 #include <fstream>
 #include <memory>
-#include <optional>
 #include <set>
 #include <sstream>
 #include <stdexcept>
 #include <string>
-#include <system_error>
 #include <vector>
 
+#include "client/client.h"
 #include "google/protobuf/text_format.h"
 #include "layout/layout.h"
 #include "schema/schema.h"
@@ -30,35 +29,6 @@ namespace tfvfs {
 namespace inputs {
 
 namespace fs = std::filesystem;
-
-// A node file of a mount: the root of the mount, and where in it the node is.
-struct NodeFile {
-    fs::path root;
-    layout::Location location;
-};
-
-inline bool IsRoot(const fs::path& dir) {
-    std::error_code error;
-    return fs::is_regular_file(dir / "graph.pbtxt", error) &&
-        fs::is_directory(dir / "nodes", error);
-}
-
-// Finds the root of the mount above `file`: the directory with graph.pbtxt
-// and nodes/.
-inline NodeFile Locate(const fs::path& file) {
-    const fs::path absolute = fs::absolute(file).lexically_normal();
-    for (fs::path dir = absolute.parent_path(); dir != dir.parent_path(); dir = dir.parent_path()) {
-        if (IsRoot(dir)) {
-            const std::optional<layout::Location> location =
-                layout::Parse(absolute.lexically_relative(dir).generic_string());
-            if (!location || location->kind != layout::Kind::kNode) {
-                break;
-            }
-            return {dir, *location};
-        }
-    }
-    throw std::runtime_error(file.string() + ": not a node of a mount of tfvfsd");
-}
 
 inline tensorflow::NodeDef ReadNode(const fs::path& file) {
     const std::ifstream in(file);
@@ -74,7 +44,7 @@ inline tensorflow::NodeDef ReadNode(const fs::path& file) {
 // The paths of the inputs of the node in `file`, absolute, in their order,
 // each once.
 inline std::vector<fs::path> Inputs(const fs::path& file) {
-    const NodeFile node = Locate(file);
+    const client::NodeFile node = client::Locate(file);
     const bool in_function = !node.location.function.empty();
     std::vector<fs::path> paths;
     std::set<std::string> seen;
