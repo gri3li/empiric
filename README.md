@@ -50,8 +50,8 @@ An early prototype. It mounts a `GraphDef` of TensorFlow, from a `.pbtxt` or a
 written node, `rm`, `mv`, `mkdir` and `rmdir` change the graph: TensorFlow
 checks each change, and the graph file is saved after it. The functions are
 read-only. `tfvfs run`, or a node file itself, runs a node on the server.
-The lines of `#` at the top of a node file are the comment of the node, kept
-in the graph.
+The lines of `#` at the top of a node file, or above a node in
+`graph.pbtxt`, are the comment of the node, kept in the graph and in its file.
 
 ## Try it
 

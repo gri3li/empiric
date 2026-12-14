@@ -29,23 +29,30 @@ the check of TensorFlow (`check.h`). Nothing here runs a graph: no session.
 
   Two nodes may declare one resource: the first wins.
 - `Load()` reads text if the name ends in `.pbtxt`, binary otherwise, and
-  throws `std::runtime_error` with the message of TensorFlow.
+  throws `std::runtime_error`: `<file>:<line>:<column>: <message>` for text.
+  A text file is read as `graph.pbtxt` (`text.h`), so the lines of `#` above
+  a node are its comment. A binary file keeps the comment as the attribute.
+  A binary file that is not a `GraphDef`, such as a `saved_model.pb`, is
+  refused.
 - An input is as in the `GraphDef`: `x`, `x:1`, `^x`, and `mul:z:0` in the body
   of a function, where `x` is an argument. `InputNode()` gives the node or the
   argument, `IsArgument()` tells them apart.
 - `Save()` writes as `Load()` reads, through a temporary file next to the
-  graph and a rename: the file has the old graph or the new one.
+  graph and a rename: the file has the old graph or the new one. A saved
+  `.pbtxt` is the text of `graph.pbtxt`, byte for byte. The graph is saved
+  only after a change: tfvfsd does not rewrite the file at its start.
 - The text of the files (`text.h`) shows the comment of a node, its
   attribute `_comment`, as the lines of `#` above it, and reads it back:
   - in a node, the lines of `#` at the top, after a shebang; a text with none
     keeps a `_comment` written as an attribute;
   - in `graph.pbtxt`, the lines of `#` right above `node {`; a blank line parts
-    a comment from the node below it;
+    a comment from the node below it, as for a comment of the whole file,
+    which is not kept;
   - other comments are lost, as the text format of protobuf has no place for
     them. So are the comments of the nodes of functions in `graph.pbtxt`,
     which keep `_comment` as an attribute;
-  - `Load()` and `Save()` keep the attribute as it is: the graph file has no
-    lines of `#` for it.
+  - a text that is not a message throws `std::invalid_argument` with the
+    first error of protobuf, `line:column: message`.
   TensorFlow does not check the attributes that start with `_` and keeps them,
   and `data` does not copy them into its actions.
 - The changes (`edit.h`) are of the nodes of the graph, not of the bodies of

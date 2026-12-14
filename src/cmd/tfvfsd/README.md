@@ -99,6 +99,11 @@ graph, and runs a server of TensorFlow for it, in the foreground.
 - The lines of `#` at the top of a node, and right above `node {` in
   `graph.pbtxt`, are the comment of the node: its attribute `_comment`, of
   [src/lib/schema/](../../lib/schema/README.md). A text with none drops it.
+  The graph file, if `.pbtxt`, is read and saved as `graph.pbtxt`; a `.pb`
+  keeps the comment as the attribute.
+- A refused text is logged with its first error, as
+  `write /nodes/e.pbtxt: 1:5: Message type "tensorflow.NodeDef" has no field
+  named "not".`
 - A written node gets the attributes TensorFlow infers (`T`, `N`) and the
   defaults; it reads back with them. `graph.pbtxt` is a whole `GraphDef` and
   is imported as it is: its nodes need all their attributes.

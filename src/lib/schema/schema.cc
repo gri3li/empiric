@@ -7,6 +7,7 @@
 #include <stdexcept>
 #include <unistd.h>
 
+#include "schema/text.h"
 #include "tsl/platform/env.h"
 
 namespace tfvfs::schema {
@@ -19,12 +20,27 @@ bool IsText(const std::string& path) {
 } // namespace
 
 void Load(Graph& graph, const std::string& path) {
-    const bool text = IsText(path);
     tsl::Env* env = tsl::Env::Default();
-    const absl::Status status = text ? tsl::ReadTextProto(env, path, &graph.def)
-                                     : tsl::ReadBinaryProto(env, path, &graph.def);
-    if (!status.ok()) {
-        throw std::runtime_error(std::string(status.message()));
+    if (IsText(path)) {
+        // As graph.pbtxt: the comments of the nodes are lines of #.
+        std::string text;
+        const absl::Status status = tsl::ReadFileToString(env, path, &text);
+        if (!status.ok()) {
+            throw std::runtime_error(std::string(status.message()));
+        }
+        try {
+            graph.def = ParseGraph(text);
+        } catch (const std::invalid_argument& error) {
+            throw std::runtime_error(path + ":" + error.what());
+        }
+    } else {
+        // A SavedModel, saved_model.pb, is refused here too.
+        const absl::Status status = tsl::ReadBinaryProto(env, path, &graph.def);
+        if (!status.ok()) {
+            throw std::runtime_error(
+                path + ": not a GraphDef in the binary format: " + std::string(status.message())
+            );
+        }
     }
     Reindex(graph);
 }
@@ -82,8 +98,9 @@ std::optional<std::string> ResourceName(const tensorflow::NodeDef& node) {
 void Save(const tensorflow::GraphDef& def, const std::string& path) {
     const std::string temporary = path + ".tmp-" + std::to_string(getpid());
     tsl::Env* env = tsl::Env::Default();
-    const absl::Status status = IsText(path) ? tsl::WriteTextProto(env, temporary, def)
-                                             : tsl::WriteBinaryProto(env, temporary, def);
+    const absl::Status status = IsText(path)
+        ? tsl::WriteStringToFile(env, temporary, GraphText(def))
+        : tsl::WriteBinaryProto(env, temporary, def);
     if (!status.ok()) {
         std::remove(temporary.c_str());
         throw std::runtime_error(std::string(status.message()));

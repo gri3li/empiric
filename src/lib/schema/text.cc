@@ -1,9 +1,11 @@
 #include "schema/text.h"
 
 #include <cstddef>
+#include <stdexcept>
 #include <string_view>
 #include <vector>
 
+#include "google/protobuf/io/tokenizer.h"
 #include "google/protobuf/text_format.h"
 
 namespace tfvfs::schema {
@@ -15,6 +17,43 @@ namespace {
 using google::protobuf::TextFormat;
 using tensorflow::GraphDef;
 using tensorflow::NodeDef;
+
+// The first error of the parser, as "line:column: message", counted from 1.
+class FirstError : public google::protobuf::io::ErrorCollector {
+public:
+    void RecordError(
+        int line,
+        google::protobuf::io::ColumnNumber column,
+        absl::string_view message
+    ) override {
+        if (text.empty()) {
+            text = std::to_string(line + 1) + ":" + std::to_string(column + 1) + ": " +
+                std::string(message);
+        }
+    }
+
+    std::string text;
+};
+
+// Parses `text` into `message`, with the places of its fields if asked.
+// Throws std::invalid_argument with the first error.
+void Parse(
+    const std::string& text,
+    google::protobuf::Message& message,
+    TextFormat::ParseInfoTree* locations = nullptr
+) {
+    FirstError error;
+    TextFormat::Parser parser;
+    parser.RecordErrorsTo(&error);
+    parser.WriteLocationsTo(locations);
+    if (!parser.ParseFromString(text, &message)) {
+        throw std::invalid_argument(
+            error.text.empty()
+                ? "not a " + std::string(message.GetTypeName()) + " in the text format"
+                : error.text
+        );
+    }
+}
 
 std::vector<std::string_view> Lines(std::string_view text) {
     std::vector<std::string_view> lines;
@@ -100,11 +139,9 @@ std::string NodeText(const NodeDef& node) {
     return CommentLines(node) + Print(WithoutComment(node));
 }
 
-std::optional<NodeDef> ParseNode(const std::string& text) {
+NodeDef ParseNode(const std::string& text) {
     NodeDef node;
-    if (!TextFormat::ParseFromString(text, &node)) {
-        return std::nullopt;
-    }
+    Parse(text, node);
     std::vector<std::string_view> comment;
     const std::vector<std::string_view> lines = Lines(text);
     for (size_t i = 0; i < lines.size(); ++i) {
@@ -136,14 +173,10 @@ std::string GraphText(const GraphDef& def) {
     return text + Print(rest);
 }
 
-std::optional<GraphDef> ParseGraph(const std::string& text) {
+GraphDef ParseGraph(const std::string& text) {
     GraphDef def;
     TextFormat::ParseInfoTree locations;
-    TextFormat::Parser parser;
-    parser.WriteLocationsTo(&locations);
-    if (!parser.ParseFromString(text, &def)) {
-        return std::nullopt;
-    }
+    Parse(text, def, &locations);
     const google::protobuf::FieldDescriptor* field =
         GraphDef::descriptor()->FindFieldByName("node");
     const std::vector<std::string_view> lines = Lines(text);

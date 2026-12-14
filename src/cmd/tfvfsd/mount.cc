@@ -3,6 +3,7 @@
 #include <cerrno>
 #include <cstdio>
 #include <exception>
+#include <stdexcept>
 
 #include "data/data.h"
 #include "schema/text.h"
@@ -81,6 +82,20 @@ int Change(const std::string& what, const std::string& path, const std::function
     }
 }
 
+namespace {
+
+// The message of a written text; a text that is none is refused with EINVAL.
+template <class Parse>
+auto Parsed(const Parse& parse) {
+    try {
+        return parse();
+    } catch (const std::invalid_argument& error) {
+        throw ChangeError(EINVAL, error.what());
+    }
+}
+
+} // namespace
+
 int Commit(Mount& mount, Handle& handle, bool written_only) {
     const std::lock_guard lock(handle.mutex);
     if (!handle.dirty || (written_only && !handle.written)) {
@@ -91,20 +106,13 @@ int Commit(Mount& mount, Handle& handle, bool written_only) {
     handle.written = false;
     return Change("write", handle.path, [&] {
         if (handle.location.kind == layout::Kind::kGraph) {
-            const std::optional<tensorflow::GraphDef> def = schema::ParseGraph(handle.text);
-            if (!def) {
-                throw ChangeError(EINVAL, "not a GraphDef in the text format");
-            }
-            mount.schema.PutGraph(*def);
+            mount.schema.PutGraph(Parsed([&] { return schema::ParseGraph(handle.text); }));
             return;
         }
-        std::optional<tensorflow::NodeDef> node = schema::ParseNode(handle.text);
-        if (!node) {
-            throw ChangeError(EINVAL, "not a NodeDef in the text format");
-        }
+        tensorflow::NodeDef node = Parsed([&] { return schema::ParseNode(handle.text); });
         // The path is the name: `name:` in the text, if any, is not.
-        node->set_name(handle.location.name);
-        mount.schema.Put(*node);
+        node.set_name(handle.location.name);
+        mount.schema.Put(node);
     });
 }
 
