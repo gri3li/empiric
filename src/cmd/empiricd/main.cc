@@ -125,9 +125,7 @@ int main(int argc, char* argv[]) {
     // all there is. source and target are positional, as those of mount(8):
     // empiricd graph.pbtxt /mnt/graph.
     CLI::App app(
-        "Mounts a graph of TensorFlow as a read-only file system and runs a\n"
-        "server of TensorFlow at grpc://localhost:<port>, in the foreground.\n"
-        "SIGINT or SIGTERM unmounts and exits; so does fusermount3 -u.",
+        "Runs a runtime of TensorFlow in the foreground and exposes it as a virtual filesystem.",
         "empiricd"
     );
     app.formatter(std::make_shared<empiric::cli11::Formatter>());
