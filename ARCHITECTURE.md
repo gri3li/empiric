@@ -7,14 +7,16 @@ How tfvfs is built, and why. This is the target the code moves to: the table
 
 tfvfs keeps two kinds of facts, and each kind has one owner.
 
-- **Schema**: what to compute. The nodes, their inputs and attributes. The
-  owner is the `GraphDef` in the file of `--graph`.
-- **Data**: what the values are now. Variables, lookup tables, iterators,
-  queues. The owner is the resource manager of the TensorFlow server of the
-  mount.
+- **Definition**: what to compute, as it is written. The nodes, their inputs
+  and attributes, the values of constants. The owner is the `GraphDef`, the
+  graph definition of TensorFlow, in the file of `--graph`.
+- **Resources**: what a run has made, and holds now. Variables, lookup
+  tables, iterators, queues. The owner is the resource manager of the
+  TensorFlow server of the mount.
 
-Unlike the schema of a database, this schema does not own its data: an edit of
-the schema never migrates or deletes data. See [the rules](#the-rules).
+Unlike the schema of a database, the definition does not own the resources:
+an edit of the definition never migrates or deletes a resource. See
+[the rules](#the-rules).
 
 ```mermaid
 flowchart TB
@@ -23,8 +25,8 @@ flowchart TB
 
     subgraph tfvfsd["tfvfsd: one process"]
         fs["file system (FUSE)<br/>nodes/ functions/ graph.pbtxt | resources/"]
-        schema["<b>schema</b><br/>GraphDef + indexes<br/>Commit(): edit, check, save"]
-        data["<b>data</b><br/>no copy, no cache<br/>Read(), Destroy()"]
+        definition["<b>definition</b><br/>GraphDef + indexes<br/>Commit(): edit, check, save"]
+        resources["<b>resources</b><br/>no copy, no cache<br/>Read(), Destroy()"]
         subgraph server["TensorFlow server, grpc://localhost:port"]
             rm[("resource manager")]
         end
@@ -33,18 +35,18 @@ flowchart TB
     file[("file of --graph")]
 
     person -->|files| fs
-    fs -->|"nodes/, functions/, graph.pbtxt"| schema
-    fs -->|"resources/"| data
-    schema <-->|load, save| file
-    schema -.->|"declares resources by name<br/>(one way)"| data
-    data -->|small graph per action| rm
+    fs -->|"nodes/, functions/, graph.pbtxt"| definition
+    fs -->|"resources/"| resources
+    definition <-->|load, save| file
+    definition -.->|"declares resources by name<br/>(one way)"| resources
+    resources -->|small graph per action| rm
     runs -->|"own session,<br/>snapshot of graph.pbtxt"| rm
     runs -->|read graph.pbtxt| fs
 ```
 
 The two halves differ in everything, so they are apart in the code too:
 
-| | schema | data |
+| | definition | resources |
 |---|---|---|
 | owner | `GraphDef`, file of `--graph` | resource manager of the server |
 | who writes | a person, through files | runs, step by step |
@@ -54,27 +56,27 @@ The two halves differ in everything, so they are apart in the code too:
 
 ## The rules
 
-1. **Schema.** Only `Commit()` changes the `GraphDef`: a structural edit of a
+1. **Definition.** Only `Commit()` changes the `GraphDef`: a structural edit of a
    copy, the check of TensorFlow, the save, then the swap under the lock. A
    refusal changes nothing.
-2. **Data.** tfvfsd keeps no copy of the data: every read goes to the server.
-   Runs change the data; tfvfsd only reads it and, when asked, destroys a
-   resource.
-3. **They do not touch each other.** An edit of the schema never changes the
-   data. `rm nodes/w.pbtxt` removes the node, the value of `w` stays.
+2. **Resources.** tfvfsd keeps no copy of a resource: every read goes to the
+   server. Runs change the resources; tfvfsd only reads them and, when asked,
+   destroys one.
+3. **They do not touch each other.** An edit of the definition never changes a
+   resource. `rm nodes/w.pbtxt` removes the node, the value of `w` stays.
    `rm resources/w` removes the value, the node stays.
-4. **One link, one way.** The schema *declares* resources: a node with the
+4. **One link, one way.** The definition *declares* resources: a node with the
    attribute `shared_name` names one, with its type and shape. This is one
-   function of the schema. The data knows nothing of the schema.
+   function of the definition. The resources know nothing of the definition.
 5. **A run is a process.** `tfvfs run` reads `graph.pbtxt` once, opens its own
    session on the server and runs there. `ps` shows it, `kill` stops it.
    tfvfsd does not run graphs and does not see runs.
 
-When the two disagree, such as a variable whose shape in the schema is not the
+When the two disagree, such as a variable whose shape in the definition is not the
 shape of its value, TensorFlow reports it at the run. To start the value anew:
 `rm resources/w`, then run the initializer.
 
-## Lifetimes of data
+## Lifetimes of resources
 
 | Lifetime | Where it lives | It ends | Examples | In `resources/` |
 |---|---|---|---|---|
@@ -82,11 +84,11 @@ shape of its value, TensorFlow reports it at the run. To start the value anew:
 | session | the kernel of an operation | when the run ends | a resource without `shared_name`, an anonymous iterator, the generator of `RandomUniform` | no |
 | server | the resource manager | at `rm` or a restart | variables, tables and iterators with `shared_name`; queues | yes; queues not yet |
 
-A run is a new session, so data of the session starts anew at each run: a
+A run is a new session, so a resource of the session starts anew at each run: a
 seeded `RandomUniform` gives the same numbers every time.
 
-A dataset is schema, not data: its nodes are values made at each step. Its
-iterator is data, and it keeps the pipeline it was made with: an edit of the
+A dataset is definition, not a resource: its nodes are values made at each
+step. Its iterator is a resource, and it keeps the pipeline it was made with: an edit of the
 dataset reaches it only at the next `MakeIterator`, as a running process keeps
 its old binary.
 
@@ -102,7 +104,7 @@ by the shebang. The client finds the root of the mount, reads `graph.pbtxt`
 once and the address in the file `server`, and runs `y` on the server. A change of the graph meanwhile does not
 reach it: it has its own copy.
 
-**Data.** `cat resources/w`: tfvfsd finds `w` among the resources the schema
+**A resource.** `cat resources/w`: tfvfsd finds `w` among the resources the definition
 declares, builds a small graph for it (`VarHandleOp` → `ReadVariableOp`) and
 runs it on the server. `rm resources/w` runs `DestroyResourceOp`. The text of
 a tensor is of `tensor/`, the same as `tfvfs run` prints.
@@ -113,42 +115,42 @@ a tensor is of `tensor/`, the same as `tfvfs run` prints.
 flowchart BT
     tf["tf<br/>C API: status, server"]
     tensor["tensor<br/>tensor ↔ text"]
-    schema["schema<br/>GraphDef, edits, load, save,<br/>check by TensorFlow, declared resources"]
-    data["data<br/>read, destroy a resource"]
+    definition["definition<br/>GraphDef, edits, load, save,<br/>check by TensorFlow, declared resources"]
+    resources["resources<br/>read, destroy a resource"]
     layout["layout<br/>path ↔ name"]
     tree["tree<br/>the tree of a mount"]
-    tfvfsd["cmd/tfvfsd<br/>FUSE, schema store, data access"]
+    tfvfsd["cmd/tfvfsd<br/>FUSE, definition store, resource access"]
     tfvfs["cmd/tfvfs<br/>inputs, run"]
 
-    schema --> tf
-    data --> tf
-    data --> tensor
-    tree --> schema
+    definition --> tf
+    resources --> tf
+    resources --> tensor
+    tree --> definition
     tree --> layout
     tfvfsd --> tree
-    tfvfsd --> schema
-    tfvfsd --> data
-    tfvfs --> schema
+    tfvfsd --> definition
+    tfvfsd --> resources
+    tfvfs --> definition
     tfvfs --> layout
     tfvfs --> tensor
 ```
 
-An arrow is "uses". There is no arrow between `schema` and `data`: the daemon
-joins them, by the names the schema declares.
+An arrow is "uses". There is no arrow between `definition` and `resources`: the daemon
+joins them, by the names the definition declares.
 
-- `schema` checks a graph with a `TF_Graph` only: no session.
-- `data` builds a small graph per action and runs it in a session on the
-  server; it does not need the graph of the schema.
-- If TensorFlow refuses the schema, it is read-only, and `resources/` works
+- `definition` checks a graph with a `TF_Graph` only: no session.
+- `resources` builds a small graph per action and runs it in a session on the
+  server; it does not need the graph of the definition.
+- If TensorFlow refuses the definition, it is read-only, and `resources/` works
   all the same.
 
 ## Now and target
 
 | | Now | Target |
 |---|---|---|
-| schema | done: `lib/schema`, `cmd/tfvfsd/schema.cc` | |
-| check | done: `schema::Checked`, a `TF_Graph`, no session | |
-| data | done: variables, tables and iterators in `lib/data` and `resources/`; no `data.cc` in tfvfsd, which keeps only the address of the server | queues, if needed |
+| definition | done: `lib/definition`, `cmd/tfvfsd/definition.cc` | |
+| check | done: `definition::Checked`, a `TF_Graph`, no session | |
+| resources | done: variables, tables and iterators in `lib/resources` and `resources/`; no `resources.cc` in tfvfsd, which keeps only the address of the server | queues, if needed |
 | tensor as text | done, both ways: `lib/tensor` | |
 | run | done: `tfvfs run`, the shebang in node files, the file `server` at the root; a killed run stops its step on the server, and closes its session unless killed with `SIGKILL` | |
 | read of a file | done: one text per open, a snapshot in the handle; a resource gives one value per open | |
@@ -160,6 +162,7 @@ The steps, each checked with `tool/compare.sh`:
 3. `tensor/`, `data/` for variables, `resources/` in `layout` and `tree`.
 4. Tables and iterators in `data/`.
 5. `tfvfs run`.
+6. Rename: `schema` → `definition`, `data` → `resources`.
 
 ## Not done on purpose
 
@@ -167,6 +170,6 @@ The steps, each checked with `tool/compare.sh`:
   daemon, one address.
 - **One interface for both sources.** They share a name, not a behavior: one
   has `Commit()` and a file, the other neither.
-- **A cache of the data.** It would be a second owner.
+- **A cache of the resources.** It would be a second owner.
 - **Runs in tfvfsd.** The daemon is the mechanism; how to run and what to
   print is the client's.

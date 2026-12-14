@@ -8,12 +8,12 @@
 #include <sys/stat.h>
 
 #include "../mount.h"
-#include "data/data.h"
+#include "resources/resources.h"
 
 namespace tfvfs {
 
 // EBUSY for a node that is an input of another. A resource stays in
-// resources/ while the schema declares it: then it has no value, and its open
+// resources/ while the definition declares it: then it has no value, and its open
 // gives ENODATA.
 inline int Unlink(const char* path) {
     const std::optional<layout::Location> location = layout::Parse(path);
@@ -31,13 +31,13 @@ inline int Unlink(const char* path) {
             return -ENOENT;
         }
         return Change("rm", path, [&] {
-            data::Destroy(mount.target, location->name, *declaration);
+            resources::Destroy(mount.target, location->name, *declaration);
         });
     }
     if (!location || location->kind != layout::Kind::kNode) {
         return -EPERM;
     }
-    return Change("rm", path, [&] { GetMount().schema.Remove(location->name); });
+    return Change("rm", path, [&] { GetMount().definition.Remove(location->name); });
 }
 
 } // namespace tfvfs

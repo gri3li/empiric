@@ -18,9 +18,9 @@
 #include <vector>
 
 #include "client/client.h"
+#include "definition/definition.h"
 #include "google/protobuf/text_format.h"
 #include "layout/layout.h"
-#include "schema/schema.h"
 #include "tensorflow/core/framework/node_def.pb.h"
 
 namespace tfvfs {
@@ -50,11 +50,11 @@ inline std::vector<fs::path> Inputs(const fs::path& file) {
     std::set<std::string> seen;
     const tensorflow::NodeDef def = ReadNode(file);
     for (const std::string& input : def.input()) {
-        if (in_function && tfvfs::schema::IsArgument(input)) {
+        if (in_function && tfvfs::definition::IsArgument(input)) {
             continue;
         }
         const std::string path =
-            layout::NodePath(node.location.function, tfvfs::schema::InputNode(input));
+            layout::NodePath(node.location.function, tfvfs::definition::InputNode(input));
         if (seen.insert(path).second) {
             paths.push_back(node.root / path);
         }

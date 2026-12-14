@@ -5,8 +5,8 @@
 #include <exception>
 #include <stdexcept>
 
-#include "data/data.h"
-#include "schema/text.h"
+#include "definition/text.h"
+#include "resources/resources.h"
 
 namespace tfvfs {
 
@@ -35,19 +35,21 @@ Mount& GetMount() {
 }
 
 std::optional<tree::Entry> Find(const Mount& mount, const char* path, bool list) {
-    return mount.schema.Read([&](const schema::Graph& graph) {
+    return mount.definition.Read([&](const definition::Graph& graph) {
         return tree::Resolve(graph, mount.target, path, list);
     });
 }
 
 std::optional<tensorflow::NodeDef> Declaration(const Mount& mount, const std::string& name) {
-    return mount.schema.Read([&](const schema::Graph& graph) -> std::optional<tensorflow::NodeDef> {
-        const auto it = graph.resources.find(name);
-        if (it == graph.resources.end()) {
-            return std::nullopt;
+    return mount.definition.Read(
+        [&](const definition::Graph& graph) -> std::optional<tensorflow::NodeDef> {
+            const auto it = graph.declarations.find(name);
+            if (it == graph.declarations.end()) {
+                return std::nullopt;
+            }
+            return *it->second; // a copy: the server is asked without the lock
         }
-        return *it->second; // a copy: the data is asked without the lock
-    });
+    );
 }
 
 Handle* GetHandle(const fuse_file_info* info) {
@@ -73,7 +75,7 @@ int Change(const std::string& what, const std::string& path, const std::function
     } catch (const ChangeError& error) {
         std::fprintf(stderr, "tfvfsd: %s %s: %s\n", what.c_str(), path.c_str(), error.what());
         return -error.code;
-    } catch (const data::Refused& error) {
+    } catch (const resources::Refused& error) {
         std::fprintf(stderr, "tfvfsd: %s %s: %s\n", what.c_str(), path.c_str(), error.what());
         return -EPERM;
     } catch (const std::exception& error) {
@@ -106,13 +108,13 @@ int Commit(Mount& mount, Handle& handle, bool written_only) {
     handle.written = false;
     return Change("write", handle.path, [&] {
         if (handle.location.kind == layout::Kind::kGraph) {
-            mount.schema.PutGraph(Parsed([&] { return schema::ParseGraph(handle.text); }));
+            mount.definition.PutGraph(Parsed([&] { return definition::ParseGraph(handle.text); }));
             return;
         }
-        tensorflow::NodeDef node = Parsed([&] { return schema::ParseNode(handle.text); });
+        tensorflow::NodeDef node = Parsed([&] { return definition::ParseNode(handle.text); });
         // The path is the name: `name:` in the text, if any, is not.
         node.set_name(handle.location.name);
-        mount.schema.Put(node);
+        mount.definition.Put(node);
     });
 }
 

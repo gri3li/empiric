@@ -1,5 +1,5 @@
 # A comment as the attribute _comment, written as it is, survives the check of
-# the schema: TensorFlow does not check the attributes that start with _. The
+# the definition: TensorFlow does not check the attributes that start with _. The
 # file shows it as lines of # above the node.
 . "$(dirname "$0")/lib.sh"
 start

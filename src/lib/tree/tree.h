@@ -8,7 +8,7 @@
 #include <sys/stat.h>
 #include <vector>
 
-#include "schema/schema.h"
+#include "definition/definition.h"
 
 namespace tfvfs::tree {
 
@@ -23,7 +23,11 @@ struct Entry {
 // path. `list` asks for the names in a directory. `server` is the text of the
 // file server, the address of the server of the mount. The caller keeps
 // `graph` from changing meanwhile.
-std::optional<Entry>
-Resolve(const schema::Graph& graph, const std::string& server, const std::string& path, bool list);
+std::optional<Entry> Resolve(
+    const definition::Graph& graph,
+    const std::string& server,
+    const std::string& path,
+    bool list
+);
 
 } // namespace tfvfs::tree

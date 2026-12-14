@@ -13,7 +13,7 @@
 #include <utility>
 
 #include "../mount.h"
-#include "data/data.h"
+#include "resources/resources.h"
 
 namespace tfvfs {
 namespace detail {
@@ -37,7 +37,7 @@ inline int OpenReading(
     return 0;
 }
 
-// The value of the resource `name`, read from the data once, for this open.
+// The value of the resource `name`, read from the server once, for this open.
 // ENODATA when the server has no value.
 inline int OpenResource(const char* path, const layout::Location& location, fuse_file_info* info) {
     Mount& mount = GetMount();
@@ -47,7 +47,7 @@ inline int OpenResource(const char* path, const layout::Location& location, fuse
     }
     std::optional<std::string> value;
     const int code = Change("read", path, [&] {
-        value = data::Read(mount.target, location.name, *declaration);
+        value = resources::Read(mount.target, location.name, *declaration);
     });
     if (code != 0) {
         return code;

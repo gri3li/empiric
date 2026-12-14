@@ -2,14 +2,14 @@
 // TensorFlow for it. The layout of the tree is in layout/layout.h.
 //
 // It runs in the foreground, from the start to the end, all in main():
-// command line → schema (read, checked by TensorFlow) → server → mount → the
+// command line → definition (read, checked by TensorFlow) → server → mount → the
 // loop of FUSE → unmount. tfvfsd runs no graph: clients run on its server.
 // SIGINT, SIGTERM, SIGHUP or fusermount3 -u <dir> end the loop.
 //
-// The GraphDef is the truth of the schema (ARCHITECTURE.md): it is in the
-// Schema (schema.h), which the operations of FUSE, in operations/, get in the
+// The GraphDef is the truth of the definition (ARCHITECTURE.md): it is in the
+// Definition (definition.h), which the operations of FUSE, in operations/, get in the
 // mount (mount.h) as private_data; they make the tree from it on demand. Every
-// change goes through the Schema, which has TensorFlow check it and saves the
+// change goes through the Definition, which has TensorFlow check it and saves the
 // graph to its file.
 
 #include <CLI/CLI.hpp>
@@ -20,6 +20,7 @@
 #include <string>
 #include <vector>
 
+#include "definition.h"
 #include "fuse_api.h"
 #include "mount.h"
 #include "operations/create.h"
@@ -36,7 +37,6 @@
 #include "operations/unlink.h"
 #include "operations/utimens.h"
 #include "operations/write.h"
-#include "schema.h"
 #include "tf/server.h"
 
 namespace {
@@ -62,11 +62,11 @@ TF_Server* StartServerWithoutSignals(int port) {
     return server;
 }
 
-// Mounts the graph of `schema`, and the data of the server at `target`, at
+// Mounts the graph of `definition`, and the resources of the server at `target`, at
 // `mountpoint` and serves them until the unmount or a signal; `debug` has FUSE
 // log every request. Returns the exit code.
 int Serve(
-    tfvfs::Schema& schema,
+    tfvfs::Definition& definition,
     const std::string& target,
     const std::string& mountpoint,
     bool debug
@@ -88,7 +88,7 @@ int Serve(
     operations.rmdir = tfvfs::RmDir;
     operations.rename = tfvfs::Rename;
     operations.utimens = tfvfs::UTimeNs;
-    tfvfs::Mount mount(schema, target);
+    tfvfs::Mount mount(definition, target);
 
     // FUSE gets only the arguments made here from the options of tfvfsd.
     std::vector<char*> argv = {const_cast<char*>("tfvfsd")};
@@ -173,16 +173,20 @@ int main(int argc, char* argv[]) {
     }
 
     // Lives until the unmount. The server is never freed: see tf/server.h.
-    std::unique_ptr<tfvfs::Schema> schema;
+    std::unique_ptr<tfvfs::Definition> definition;
     try {
-        schema = std::make_unique<tfvfs::Schema>(graph);
+        definition = std::make_unique<tfvfs::Definition>(graph);
         StartServerWithoutSignals(port);
     } catch (const std::exception& error) {
         std::fprintf(stderr, "tfvfsd: %s\n", error.what());
         return 1;
     }
-    if (!schema->ReadOnly().empty()) {
-        std::fprintf(stderr, "tfvfsd: the graph is read-only: %s\n", schema->ReadOnly().c_str());
+    if (!definition->ReadOnly().empty()) {
+        std::fprintf(
+            stderr,
+            "tfvfsd: the graph is read-only: %s\n",
+            definition->ReadOnly().c_str()
+        );
     }
-    return Serve(*schema, "grpc://localhost:" + std::to_string(port), mountpoint, debug);
+    return Serve(*definition, "grpc://localhost:" + std::to_string(port), mountpoint, debug);
 }

@@ -1,4 +1,4 @@
-# A node with no outputs runs and prints nothing; its change is in the data.
+# A node with no outputs runs and prints nothing; its change is in the resources.
 . "$(dirname "$0")/lib.sh"
 start test/data/variables.pbtxt
 expect "$("$TFVFS" run "$VFS/nodes/w/assign.pbtxt" 2>/dev/null)" "" "w/assign"

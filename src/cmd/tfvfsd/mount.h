@@ -1,5 +1,5 @@
-// What the operations of FUSE share: the schema, the address of the server
-// that has the data, and the open files. fuse_new() passes the mount to them
+// What the operations of FUSE share: the definition, the address of the server
+// that has the resources, and the open files. fuse_new() passes the mount to them
 // as private_data.
 //
 // A file open for writing keeps its text in its handle; close() commits it
@@ -20,9 +20,9 @@
 #include <string>
 #include <utility>
 
+#include "definition.h"
 #include "fuse_api.h"
 #include "layout/layout.h"
-#include "schema.h"
 #include "tree/tree.h"
 
 namespace tfvfs {
@@ -42,12 +42,12 @@ struct Handle {
 
 class Mount {
 public:
-    Mount(Schema& schema, std::string target)
-        : schema(schema)
+    Mount(Definition& definition, std::string target)
+        : definition(definition)
         , target(std::move(target)) {}
 
-    Schema& schema;
-    // The server of the data, "grpc://localhost:<port>".
+    Definition& definition;
+    // The server of the resources, "grpc://localhost:<port>".
     const std::string target;
 
     // A file made by create() is there for its opener until release().
@@ -77,10 +77,10 @@ bool IsWritable(const layout::Location& location);
 bool InFunctions(const layout::Location& location);
 
 // The resource `name` of resources/ and the node that declares it; none if
-// the schema declares no such resource.
+// the definition declares no such resource.
 std::optional<tensorflow::NodeDef> Declaration(const Mount& mount, const std::string& name);
 
-// Runs a change of the schema or the data. Returns 0, or -errno and logs why.
+// Runs a change of the definition or the resources. Returns 0, or -errno and logs why.
 int Change(const std::string& what, const std::string& path, const std::function<void()>& change);
 
 // Commits the text of `handle` if it changed: Put() of the node named by the

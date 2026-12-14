@@ -69,7 +69,7 @@ std::optional<Location> Parse(const std::string& path) {
     if (parts[0] == "nodes") {
         return InArea("", parts, 1);
     }
-    // A resource has no extension: only the data tells a resource from a scope.
+    // A resource has no extension: only the declarations tell it from a scope.
     if (parts[0] == "resources") {
         return Location{.kind = Kind::kResources, .name = Join(parts, 1)};
     }

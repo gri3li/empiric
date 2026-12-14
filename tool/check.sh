@@ -28,8 +28,10 @@ fi
 for file in $files; do
     [ -f "$file" ] || continue
     out=$(clangd --check="$file" 2>&1 || true)
-    # A failed tweak, such as DefineOutline in a header, is no error.
-    errors=$(echo "$out" | grep -E '^E\[' | grep -v 'tweak:' || true)
+    # A failed tweak, such as DefineOutline in a header, is no error, nor is
+    # the URI it fails to resolve first: a header with no implementation file.
+    errors=$(echo "$out" | grep -E '^E\[' | grep -v -e 'tweak:' \
+        -e 'Failed to resolve URI : Scheme must be provided in URI: $' || true)
     if [ -n "$errors" ]; then
         echo "$file:" >&2
         echo "$errors" >&2

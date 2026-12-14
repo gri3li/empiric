@@ -1,4 +1,4 @@
-// The check of a schema by TensorFlow: a TF_Graph made from a GraphDef, which
+// The check of a definition by TensorFlow: a TF_Graph made from a GraphDef, which
 // checks every node by the registry of operations and infers the shapes. No
 // session: tfvfsd does not run graphs. The GraphDef stays the truth; a checked
 // graph follows it.
@@ -10,7 +10,7 @@
 #include "tensorflow/c/c_api.h"
 #include "tensorflow/core/framework/graph.pb.h"
 
-namespace tfvfs::schema {
+namespace tfvfs::definition {
 
 class Checked {
 public:
@@ -44,4 +44,4 @@ private:
     TF_Graph* graph_;
 };
 
-} // namespace tfvfs::schema
+} // namespace tfvfs::definition

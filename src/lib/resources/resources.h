@@ -1,11 +1,11 @@
-// The data, one of the two sources of truth (ARCHITECTURE.md): the resources
-// of a server of TensorFlow, such as the values of variables. Nothing is kept
+// The resources, one of the two sources of truth (ARCHITECTURE.md): what a
+// server of TensorFlow holds, such as the values of variables. Nothing is kept
 // here: each call makes a small graph for its action and runs it in a session
 // of its own on the server.
 //
 // A resource is given by its name and the node that declares it, as the
-// schema has them: a NodeDef of VarHandleOp or VariableV2. This module needs
-// only the two, not the schema.
+// definition has them: a NodeDef of VarHandleOp or VariableV2. This module needs
+// only the two, not the definition.
 
 #pragma once
 
@@ -15,7 +15,7 @@
 
 #include "tensorflow/core/framework/node_def.pb.h"
 
-namespace tfvfs::data {
+namespace tfvfs::resources {
 
 // An action that the resource does not have, such as destroying a VariableV2.
 struct Refused : std::runtime_error {
@@ -38,4 +38,4 @@ void Destroy(
     const tensorflow::NodeDef& declaration
 );
 
-} // namespace tfvfs::data
+} // namespace tfvfs::resources

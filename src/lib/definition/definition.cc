@@ -1,4 +1,4 @@
-#include "schema/schema.h"
+#include "definition/definition.h"
 
 #include <cerrno>
 #include <cstdio>
@@ -7,10 +7,10 @@
 #include <stdexcept>
 #include <unistd.h>
 
-#include "schema/text.h"
+#include "definition/text.h"
 #include "tsl/platform/env.h"
 
-namespace tfvfs::schema {
+namespace tfvfs::definition {
 namespace {
 
 bool IsText(const std::string& path) {
@@ -59,10 +59,10 @@ void Reindex(Graph& graph) {
         }
     }
     // The first node wins when two declare one resource.
-    graph.resources.clear();
+    graph.declarations.clear();
     for (const tensorflow::NodeDef& node : graph.def.node()) {
         if (const std::optional<std::string> name = ResourceName(node)) {
-            graph.resources.emplace(*name, &node);
+            graph.declarations.emplace(*name, &node);
         }
     }
 }
@@ -131,4 +131,4 @@ bool IsArgument(const std::string& input) {
     return !input.empty() && !input.starts_with('^') && input.find(':') == std::string::npos;
 }
 
-} // namespace tfvfs::schema
+} // namespace tfvfs::definition

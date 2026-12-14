@@ -2,16 +2,16 @@
 
 #include <set>
 
+#include "definition/text.h"
 #include "google/protobuf/text_format.h"
 #include "layout/layout.h"
-#include "schema/text.h"
 
 namespace tfvfs::tree {
 namespace {
 
+using definition::Graph;
+using definition::NodeIndex;
 using layout::Kind;
-using schema::Graph;
-using schema::NodeIndex;
 
 // A message as in a .pbtxt.
 std::string Text(const google::protobuf::Message& message) {
@@ -32,7 +32,7 @@ Entry File(bool writable, std::string text) {
 
 // A node of nodes/: writable, and run by its first line, the shebang.
 Entry Runnable(const tensorflow::NodeDef& node) {
-    return {static_cast<mode_t>(S_IFREG | 0755), layout::kShebang + schema::NodeText(node), {}};
+    return {static_cast<mode_t>(S_IFREG | 0755), layout::kShebang + definition::NodeText(node), {}};
 }
 
 // What is right in the scope: "mul.pbtxt" for a node, "layer" for a scope.
@@ -50,16 +50,16 @@ std::vector<std::string> ScopeNames(const NodeIndex& nodes, const std::string& s
 }
 
 // An entry of resources/: a scope of resources, or a resource, whose file is
-// empty here, since its value is of the data, not of the schema. A scope wins
+// empty here, since its value is of the resources, not of the definition. A scope wins
 // over a resource of its name.
 std::optional<Entry> Resource(const Graph& graph, const std::string& name, bool list) {
-    if (schema::IsScope(graph.resources, name)) {
+    if (definition::IsScope(graph.declarations, name)) {
         std::vector<std::string> names;
         if (list) {
             const std::string prefix = name.empty() ? "" : name + "/";
             std::set<std::string> unique;
-            for (auto it = graph.resources.lower_bound(prefix);
-                 it != graph.resources.end() && it->first.starts_with(prefix);
+            for (auto it = graph.declarations.lower_bound(prefix);
+                 it != graph.declarations.end() && it->first.starts_with(prefix);
                  ++it) {
                 const std::string rest = it->first.substr(prefix.size());
                 unique.insert(rest.substr(0, rest.find('/')));
@@ -68,7 +68,7 @@ std::optional<Entry> Resource(const Graph& graph, const std::string& name, bool 
         }
         return Dir(false, std::move(names));
     }
-    if (graph.resources.contains(name)) {
+    if (graph.declarations.contains(name)) {
         return File(false, "");
     }
     return std::nullopt;
@@ -86,7 +86,7 @@ Resolve(const Graph& graph, const std::string& server, const std::string& path, 
         case Kind::kRoot:
             return Dir(false, {"functions", "graph.pbtxt", "nodes", "resources", "server"});
         case Kind::kGraph:
-            return File(true, schema::GraphText(graph.def));
+            return File(true, definition::GraphText(graph.def));
         case Kind::kServer:
             return File(false, server + "\n");
         case Kind::kFunctions: {
@@ -133,9 +133,9 @@ Resolve(const Graph& graph, const std::string& server, const std::string& path, 
         }
         // A node of a function is not run alone.
         return location->function.empty() ? Runnable(*it->second)
-                                          : File(false, schema::NodeText(*it->second));
+                                          : File(false, definition::NodeText(*it->second));
     }
-    if (!schema::IsScope(*nodes, location->name)) {
+    if (!definition::IsScope(*nodes, location->name)) {
         return std::nullopt;
     }
     return Dir(

@@ -1,4 +1,4 @@
-// The schema, what to compute: a graph of TensorFlow as its GraphDef, with
+// The definition, what to compute: a graph of TensorFlow as its GraphDef, with
 // indexes of its nodes and functions by name, and the syntax of the inputs of a
 // node.
 
@@ -10,7 +10,7 @@
 
 #include "tensorflow/core/framework/graph.pb.h"
 
-namespace tfvfs::schema {
+namespace tfvfs::definition {
 
 // Nodes by name, with the scopes: "dense/MatMul". Sorted, so the nodes of a
 // scope are next to each other.
@@ -32,9 +32,9 @@ struct Graph {
     tensorflow::GraphDef def;
     NodeIndex nodes;
     std::map<std::string, FunctionIndex> functions; // by the name of the signature
-    // The resources of the data that the graph declares, by the name of the
-    // resource (ResourceName()), each with the node that declares it.
-    NodeIndex resources;
+    // The declarations: the resources that the graph declares, by the name of
+    // the resource (ResourceName()), each with the node that declares it.
+    NodeIndex declarations;
 };
 
 // Reads the GraphDef in `path` into graph.def, then calls Reindex(): text if
@@ -51,7 +51,7 @@ void Reindex(Graph& graph);
 // std::runtime_error.
 void Save(const tensorflow::GraphDef& def, const std::string& path);
 
-// The name of the resource of the data that `node` declares, one that lives
+// The name of the resource that `node` declares, one that lives
 // on the server until it is destroyed: its shared_name, or without one the
 // name of the node for a variable (VarHandleOp, VariableV2) and for a table
 // with use_node_name_sharing (HashTableV2, MutableHashTableV2,
@@ -72,4 +72,4 @@ std::string InputNode(const std::string& input);
 // "mul:z:0" or "^x".
 bool IsArgument(const std::string& input);
 
-} // namespace tfvfs::schema
+} // namespace tfvfs::definition

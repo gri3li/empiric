@@ -9,12 +9,13 @@ The modules the commands share, a directory per module.
 - [cli11](cli11/README.md) — CLI11, compiled once.
 - [client](client/README.md) — what a client of a mount needs from its
   files: the root, a node file, the address of the server.
-- [data](data/README.md) — the data: the resources of the server, read and
-  destroyed there.
+- [definition](definition/README.md) — the definition: a `GraphDef` with
+  indexes of names, the syntax of inputs, its changes, its text, and its check
+  by TensorFlow.
 - [layout](layout/README.md) — what a path of a mount means, the path of a
   node.
-- [schema](schema/README.md) — the schema: a `GraphDef` with indexes of
-  names, the syntax of inputs, its changes, and its check by TensorFlow.
+- [resources](resources/README.md) — the resources of the server, read and
+  destroyed there.
 - [tensor](tensor/README.md) — a tensor as text, both ways.
 - [tf](tf/README.md) — the C API of TensorFlow: its errors, a server.
 - [tree](tree/README.md) — the tree of a mount, made from a graph.
@@ -23,7 +24,8 @@ The modules the commands share, a directory per module.
 
 - `make` puts all the modules into `build/libtf.a`, and a command gets only what
   it uses.
-- A header is included with the name of the module: `#include "schema/schema.h"`.
+- A header is included with the name of the module:
+  `#include "definition/definition.h"`.
 - A module does not depend on [a command](../cmd/README.md). It may use other
   modules, without cycles.
 - The files are right in the directory of the module: `make` does not look

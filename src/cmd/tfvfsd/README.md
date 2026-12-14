@@ -12,11 +12,11 @@ graph, and runs a server of TensorFlow for it, in the foreground.
 ## Rules
 
 - The files: `main.cc` reads the command line and starts the server and
-  FUSE, `schema.cc` holds the schema and changes it, `mount.cc` holds the
+  FUSE, `definition.cc` holds the definition and changes it, `mount.cc` holds the
   files open for writing, `operations/` has an operation of FUSE per header,
   named as the field of `fuse_operations` (`flush.h` has `fsync` too,
   `mkdir.h` has `rmdir`).
-- The schema is of [src/lib/schema/](../../lib/schema/README.md), the server of
+- The definition is of [src/lib/definition/](../../lib/definition/README.md), the server of
   [src/lib/tf/](../../lib/tf/README.md); this command puts them together with
   FUSE.
 - `FUSE_USE_VERSION` is set in `fuse_api.h` only; other files include
@@ -30,7 +30,7 @@ graph, and runs a server of TensorFlow for it, in the foreground.
   such as `-d` for `--debug`. A new option of FUSE is a new option in
   `main()`.
 - A graph is a `GraphDef` of TensorFlow: text if its name ends in `.pbtxt`,
-  binary otherwise. `schema::Load()` reads it and makes the indexes; an error is
+  binary otherwise. `definition::Load()` reads it and makes the indexes; an error is
   the message of TensorFlow, which names the file.
 - tfvfsd runs in the foreground, as a service in a container does, and never
   forks. `main()` goes straight through: command line, graph, server, mount, the
@@ -45,16 +45,16 @@ graph, and runs a server of TensorFlow for it, in the foreground.
   at `grpc://localhost:<port>`; it listens on all the interfaces, and a client
   can run any operation, reading and writing files included. Nothing stops it:
   it ends with the process.
-- The `GraphDef` is the truth of the schema, one of the two sources of truth
-  of [ARCHITECTURE.md](../../../ARCHITECTURE.md). It is in the `Schema` with
+- The `GraphDef` is the truth of the definition, one of the two sources of truth
+  of [ARCHITECTURE.md](../../../ARCHITECTURE.md). It is in the `Definition` with
   indexes of names and a copy of it that TensorFlow checked (a
-  `schema::Checked`, a `TF_Graph` with no session: tfvfsd runs no graph);
-  `fuse_new()` passes the schema to the operations as `private_data`.
+  `definition::Checked`, a `TF_Graph` with no session: tfvfsd runs no graph);
+  `fuse_new()` passes the definition to the operations as `private_data`.
 - A graph that TensorFlow does not accept, such as with an operation it does
   not know, is shown read-only: tfvfsd says why at the start, and a change
   gives `EROFS`.
 - Every change goes through one `Commit()`: the structural change of a copy of
-  the `GraphDef` ([schema/edit.h](../../lib/schema/edit.h)), the check of
+  the `GraphDef` ([definition/edit.h](../../lib/definition/edit.h)), the check of
   TensorFlow in a checked graph, the save to the file of `--graph`, and then,
   under the lock, the new graph in place, and the checked graph after it. A refusal at any of them
   changes nothing: `ChangeError` with `ENOENT`, `EEXIST`, `EBUSY`, `EINVAL`
@@ -64,16 +64,16 @@ graph, and runs a server of TensorFlow for it, in the foreground.
   a `TF_Graph` only grows.
 - The saved file is the `GraphDef` as tfvfsd keeps it: the comments of a
   `.pbtxt` go, and a changed node has all its attributes.
-- Changes come one by one, under `Schema::writer_`; readers do not wait for the
+- Changes come one by one, under `Definition::writer_`; readers do not wait for the
   check of TensorFlow, only for the moment the change is put in place.
 - The tree is of [src/lib/tree/](../../lib/tree/README.md), and what a path
   means of [src/lib/layout/](../../lib/layout/README.md). It is not kept:
   `tree::Resolve()` makes the entry of a path from the graph at each request.
-- An operation reads the graph through `Schema::Read()`, under a shared lock.
+- An operation reads the graph through `Definition::Read()`, under a shared lock.
 - `server` at the root has `grpc://localhost:<port>`, for the clients of
   the mount, such as `tfvfs run`.
-- The data is of [src/lib/data/](../../lib/data/README.md): `resources/` has
-  the resources that the schema declares, and tfvfsd keeps none of their
+- The resources are of [src/lib/resources/](../../lib/resources/README.md): `resources/` has
+  the resources that the definition declares, and tfvfsd keeps none of their
   values. `open` of a resource reads its value from the server into the
   handle, once; the file has the size 0, as in `/proc`, and is read with
   `direct_io`. A resource with no value on the server gives `ENODATA`.
@@ -90,15 +90,15 @@ graph, and runs a server of TensorFlow for it, in the foreground.
   | `mv` of a directory | `RenameScope()` | `EEXIST` |
   | any other file, a directory named `*.pbtxt` | — | `EPERM` |
   | anything in `functions/` | — | `EROFS` |
-  | `rm` of a resource | none: `data::Destroy()` of it; the file stays while declared | `EPERM`: a `VariableV2` |
-  | `cat` of a resource | none: `data::Read()` at open | `ENODATA`: no value; `EPERM`: an iterator |
+  | `rm` of a resource | none: `resources::Destroy()` of it; the file stays while declared | `EPERM`: a `VariableV2` |
+  | `cat` of a resource | none: `resources::Read()` at open | `ENODATA`: no value; `EPERM`: an iterator |
   | anything else in `resources/` | — | `EPERM`, `EROFS` |
 
 - The path is the name of a node: `name:` in a written text is not read, so
   `cp x.pbtxt y.pbtxt` makes the node `y`.
 - The lines of `#` at the top of a node, and right above `node {` in
   `graph.pbtxt`, are the comment of the node: its attribute `_comment`, of
-  [src/lib/schema/](../../lib/schema/README.md). A text with none drops it.
+  [src/lib/definition/](../../lib/definition/README.md). A text with none drops it.
   The graph file, if `.pbtxt`, is read and saved as `graph.pbtxt`; a `.pb`
   keeps the comment as the attribute.
 - A refused text is logged with its first error, as

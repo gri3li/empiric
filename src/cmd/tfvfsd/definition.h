@@ -1,4 +1,4 @@
-// The schema of a mount: the GraphDef, the truth of what to compute
+// The definition of a mount: the GraphDef, the truth of what to compute
 // (ARCHITECTURE.md), and a copy of it that TensorFlow checked. Every change
 // goes through one Commit(), which keeps the two and the file of the graph
 // alike. The mount (mount.h) gives it to the operations of FUSE.
@@ -13,8 +13,8 @@
 #include <stdexcept>
 #include <string>
 
-#include "schema/check.h"
-#include "schema/schema.h"
+#include "definition/check.h"
+#include "definition/definition.h"
 
 namespace tfvfs {
 
@@ -29,17 +29,17 @@ struct ChangeError : std::runtime_error {
     int code;
 };
 
-class Schema {
+class Definition {
 public:
     // Reads the graph in `path`, where every change is saved too, and has
     // TensorFlow check it. Throws std::runtime_error when it cannot be read.
-    explicit Schema(const std::string& path);
+    explicit Definition(const std::string& path);
 
-    // "", or why TensorFlow refused the graph: then the schema is read-only.
+    // "", or why TensorFlow refused the graph: then the definition is read-only.
     const std::string& ReadOnly() const { return read_only_; }
 
     // Calls f(graph) with the graph kept from changing.
-    template <std::invocable<const schema::Graph&> F>
+    template <std::invocable<const definition::Graph&> F>
     auto Read(F&& f) const {
         const std::shared_lock lock(mutex_);
         return f(graph_);
@@ -69,7 +69,7 @@ private:
     void Commit(const Edit& edit);
     // Saves `def`, then puts it and `next` in place. No `next`: checked_ took
     // the change itself, by Extend().
-    void Finish(tensorflow::GraphDef& def, std::unique_ptr<schema::Checked> next);
+    void Finish(tensorflow::GraphDef& def, std::unique_ptr<definition::Checked> next);
     void RequireChecked() const;
 
     const std::string path_;
@@ -80,10 +80,10 @@ private:
     std::mutex writer_;
     // Readers take it shared; a writer takes it alone to put a change in place.
     mutable std::shared_mutex mutex_;
-    schema::Graph graph_;
-    // The graph as TensorFlow checked it; none for a read-only schema. Only
+    definition::Graph graph_;
+    // The graph as TensorFlow checked it; none for a read-only definition. Only
     // writers use it, under writer_.
-    std::unique_ptr<schema::Checked> checked_;
+    std::unique_ptr<definition::Checked> checked_;
 };
 
 } // namespace tfvfs

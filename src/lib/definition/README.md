@@ -1,8 +1,8 @@
-# src/lib/schema/
+# src/lib/definition/
 
 ## Purpose
 
-The schema of [ARCHITECTURE.md](../../../ARCHITECTURE.md), what to compute:
+The definition of [ARCHITECTURE.md](../../../ARCHITECTURE.md), what to compute:
 a graph of TensorFlow as its `GraphDef`, with indexes of names, loading and
 saving, the syntax of inputs, the changes that keep its structure right, and
 the check of TensorFlow (`check.h`). Nothing here runs a graph: no session.
@@ -16,9 +16,9 @@ the check of TensorFlow (`check.h`). Nothing here runs a graph: no session.
 - The indexes are sorted by name, so the nodes of a scope (`dense/MatMul` in
   `dense`) are next to each other. A function is indexed by the name of its
   signature, with the nodes of its body.
-- `Graph::resources` indexes the resources of the data that the graph
-  declares (ARCHITECTURE.md), by `ResourceName()`. This is the one link from
-  the schema to the data. Only resources that live on the server until they
+- `Graph::declarations` indexes the resources that the graph declares
+  (ARCHITECTURE.md), by `ResourceName()`. This is the one link from the
+  definition to the resources. Only resources that live on the server until they
   are destroyed are declared, not those of a session:
 
   | Operations | Name |
@@ -54,7 +54,7 @@ the check of TensorFlow (`check.h`). Nothing here runs a graph: no session.
   - a text that is not a message throws `std::invalid_argument` with the
     first error of protobuf, `line:column: message`.
   TensorFlow does not check the attributes that start with `_` and keeps them,
-  and `data` does not copy them into its actions.
+  and `resources` does not copy them into its actions.
 - The changes (`edit.h`) are of the nodes of the graph, not of the bodies of
   functions. Each changes a `GraphDef` or throws `EditError` with a `Fault` and
   leaves it as it was:

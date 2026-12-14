@@ -1,4 +1,4 @@
-#include "schema/text.h"
+#include "definition/text.h"
 
 #include <cstddef>
 #include <stdexcept>
@@ -8,7 +8,7 @@
 #include "google/protobuf/io/tokenizer.h"
 #include "google/protobuf/text_format.h"
 
-namespace tfvfs::schema {
+namespace tfvfs::definition {
 
 const char kComment[] = "_comment";
 
@@ -196,4 +196,4 @@ GraphDef ParseGraph(const std::string& text) {
     return def;
 }
 
-} // namespace tfvfs::schema
+} // namespace tfvfs::definition

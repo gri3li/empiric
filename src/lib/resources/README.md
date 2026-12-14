@@ -1,10 +1,10 @@
-# src/lib/data/
+# src/lib/resources/
 
 ## Purpose
 
-The data of [ARCHITECTURE.md](../../../ARCHITECTURE.md), what the values are
-now: the resources of the server of TensorFlow (variables, tables,
-iterators), read and destroyed there.
+The resources of [ARCHITECTURE.md](../../../ARCHITECTURE.md), what a run has
+made and the server of TensorFlow holds now (variables, tables, iterators):
+read and destroyed there.
 
 ## Rules
 
@@ -12,12 +12,12 @@ iterators), read and destroyed there.
   server is the truth, and each call asks it.
 - A call makes a small graph for its action and runs it in a session of its
   own on the server at `target` (`grpc://localhost:<port>`), then frees both.
-  It does not need the graph of the schema.
+  It does not need the graph of the definition.
 - A resource is given by its name and the `NodeDef` that declares it, both
-  from the schema. The graph of the action makes that node again with its
+  from the definition. The graph of the action makes that node again with its
   attributes (but internal ones, such as `_class`) and device, and with the
   name as `shared_name`, so the server finds the same resource. How a
-  resource is named, and which nodes declare one, is of the schema, not of
+  resource is named, and which nodes declare one, is of the definition, not of
   this module.
 - The kinds, by the operation of the declaration:
 

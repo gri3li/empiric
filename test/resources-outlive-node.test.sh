@@ -1,4 +1,4 @@
-# An edit of the schema leaves the data: a value outlives the removal of its
+# An edit of the definition leaves the resources: a value outlives the removal of its
 # node, and a node that declares it again finds it.
 . "$(dirname "$0")/lib.sh"
 start test/data/variables.pbtxt

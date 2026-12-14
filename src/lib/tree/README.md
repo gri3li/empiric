@@ -17,7 +17,7 @@ file and the names in a directory.
   turns it into what it serves.
 - A node of the graph starts with the shebang of layout and is executable
   (`0755`), so `./y.pbtxt` runs it; a node of a function is not (`0444`).
-- The text of a node and of `graph.pbtxt` is of `schema/text.h`: the comment
+- The text of a node and of `graph.pbtxt` is of `definition/text.h`: the comment
   of a node is the lines of `#` above it.
 - `server` is the text that the command gives (`Resolve(graph, server, ...)`).
 - What can be changed is writable: the nodes of the graph, its scopes
@@ -26,6 +26,6 @@ file and the names in a directory.
 - `functions/` has a directory and a file for each function, even with an
   empty body.
 - `resources/` has a file for each resource that the graph declares
-  (`Graph::resources`), in directories by scope. The file is empty here: its
-  value is of the data, which the command reads at open. A scope wins over a
+  (`Graph::declarations`), in directories by scope. The file is empty here: its
+  value is of the resources, which the command reads at open. A scope wins over a
   resource of its name. All of it is read-only (`0444`, `0555`).
