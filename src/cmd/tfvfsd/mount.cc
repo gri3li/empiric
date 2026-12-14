@@ -4,6 +4,7 @@
 #include <cstdio>
 #include <exception>
 
+#include "data/data.h"
 #include "google/protobuf/text_format.h"
 
 namespace tfvfs {
@@ -38,6 +39,16 @@ std::optional<tree::Entry> Find(const Mount& mount, const char* path, bool list)
     });
 }
 
+std::optional<tensorflow::NodeDef> Declaration(const Mount& mount, const std::string& name) {
+    return mount.schema.Read([&](const schema::Graph& graph) -> std::optional<tensorflow::NodeDef> {
+        const auto it = graph.resources.find(name);
+        if (it == graph.resources.end()) {
+            return std::nullopt;
+        }
+        return *it->second; // a copy: the data is asked without the lock
+    });
+}
+
 Handle* GetHandle(const fuse_file_info* info) {
     // FUSE keeps the handle of a file as an integer.
     // NOLINTNEXTLINE(performance-no-int-to-ptr)
@@ -61,6 +72,9 @@ int Change(const std::string& what, const std::string& path, const std::function
     } catch (const ChangeError& error) {
         std::fprintf(stderr, "tfvfsd: %s %s: %s\n", what.c_str(), path.c_str(), error.what());
         return -error.code;
+    } catch (const data::Refused& error) {
+        std::fprintf(stderr, "tfvfsd: %s %s: %s\n", what.c_str(), path.c_str(), error.what());
+        return -EPERM;
     } catch (const std::exception& error) {
         std::fprintf(stderr, "tfvfsd: %s %s: %s\n", what.c_str(), path.c_str(), error.what());
         return -EIO;

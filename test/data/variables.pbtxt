@@ -1,0 +1,75 @@
+# Variables, and the nodes that set them:
+#   w = [1 2]                  VarHandleOp, set by w/assign
+#   dense/kernel = [[1 2] [3 4]]  VarHandleOp in a scope, set by dense/kernel/assign
+#   v = 5                      VariableV2, set by v/assign
+node {
+  name: "w"
+  op: "VarHandleOp"
+  attr { key: "dtype" value { type: DT_FLOAT } }
+  attr { key: "shape" value { shape { dim { size: 2 } } } }
+  attr { key: "shared_name" value { s: "w" } }
+}
+node {
+  name: "w/value"
+  op: "Const"
+  attr { key: "dtype" value { type: DT_FLOAT } }
+  attr {
+    key: "value"
+    value { tensor { dtype: DT_FLOAT tensor_shape { dim { size: 2 } } float_val: 1 float_val: 2 } }
+  }
+}
+node {
+  name: "w/assign"
+  op: "AssignVariableOp"
+  input: "w"
+  input: "w/value"
+  attr { key: "dtype" value { type: DT_FLOAT } }
+}
+node {
+  name: "dense/kernel"
+  op: "VarHandleOp"
+  attr { key: "dtype" value { type: DT_FLOAT } }
+  attr { key: "shape" value { shape { dim { size: 2 } dim { size: 2 } } } }
+  attr { key: "shared_name" value { s: "dense/kernel" } }
+}
+node {
+  name: "dense/kernel/value"
+  op: "Const"
+  attr { key: "dtype" value { type: DT_FLOAT } }
+  attr {
+    key: "value"
+    value {
+      tensor {
+        dtype: DT_FLOAT
+        tensor_shape { dim { size: 2 } dim { size: 2 } }
+        float_val: 1 float_val: 2 float_val: 3 float_val: 4
+      }
+    }
+  }
+}
+node {
+  name: "dense/kernel/assign"
+  op: "AssignVariableOp"
+  input: "dense/kernel"
+  input: "dense/kernel/value"
+  attr { key: "dtype" value { type: DT_FLOAT } }
+}
+node {
+  name: "v"
+  op: "VariableV2"
+  attr { key: "dtype" value { type: DT_FLOAT } }
+  attr { key: "shape" value { shape {} } }
+}
+node {
+  name: "v/value"
+  op: "Const"
+  attr { key: "dtype" value { type: DT_FLOAT } }
+  attr { key: "value" value { tensor { dtype: DT_FLOAT tensor_shape {} float_val: 5 } } }
+}
+node {
+  name: "v/assign"
+  op: "Assign"
+  input: "v"
+  input: "v/value"
+  attr { key: "T" value { type: DT_FLOAT } }
+}

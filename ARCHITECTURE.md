@@ -148,10 +148,10 @@ joins them, by the names the schema declares.
 |---|---|---|
 | schema | done: `lib/schema`, `cmd/tfvfsd/schema.cc` | |
 | check | done: `schema::Checked`, a `TF_Graph`, no session | |
-| data | not shown | `lib/data`, `cmd/tfvfsd/data.cc`, `resources/` |
-| tensor as text | none | `lib/tensor` |
+| data | done for variables: `lib/data`, `resources/`; no `data.cc` in tfvfsd, which keeps only the address of the server | tables, iterators |
+| tensor as text | done, tensor to text: `lib/tensor` | text to tensor, for `tfvfs run` |
 | run | none | `tfvfs run`, shebang in node files |
-| read of a file | made anew per piece: a change between pieces mixes two versions | one text per open |
+| read of a file | a resource: one value per open; a node or `graph.pbtxt`: made anew per piece, so a change between pieces mixes two versions | one text per open |
 
 The steps, each checked with `tool/compare.sh`:
 

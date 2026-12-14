@@ -5,6 +5,7 @@
 #pragma once
 
 #include <map>
+#include <optional>
 #include <string>
 
 #include "tensorflow/core/framework/graph.pb.h"
@@ -31,6 +32,9 @@ struct Graph {
     tensorflow::GraphDef def;
     NodeIndex nodes;
     std::map<std::string, FunctionIndex> functions; // by the name of the signature
+    // The resources of the data that the graph declares, by the name of the
+    // resource (ResourceName()), each with the node that declares it.
+    NodeIndex resources;
 };
 
 // Reads the GraphDef in `path` into graph.def, then calls Reindex(): text if
@@ -46,6 +50,11 @@ void Reindex(Graph& graph);
 // renames it, so `path` has the old graph or the new one. Throws
 // std::runtime_error.
 void Save(const tensorflow::GraphDef& def, const std::string& path);
+
+// The name of the resource of the data that `node` declares: its shared_name,
+// or the name of the node without one. None if it declares none: only a node
+// of VarHandleOp or VariableV2 does, in the graph, not in a function.
+std::optional<std::string> ResourceName(const tensorflow::NodeDef& node);
 
 // Whether `name` is a scope of `nodes`: some node is in it, such as
 // "dense/MatMul" in "dense". "" is the whole of `nodes`.

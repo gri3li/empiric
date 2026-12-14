@@ -43,6 +43,31 @@ std::vector<std::string> ScopeNames(const NodeIndex& nodes, const std::string& s
     return {names.begin(), names.end()};
 }
 
+// An entry of resources/: a scope of resources, or a resource, whose file is
+// empty here, since its value is of the data, not of the schema. A scope wins
+// over a resource of its name.
+std::optional<Entry> Resource(const Graph& graph, const std::string& name, bool list) {
+    if (schema::IsScope(graph.resources, name)) {
+        std::vector<std::string> names;
+        if (list) {
+            const std::string prefix = name.empty() ? "" : name + "/";
+            std::set<std::string> unique;
+            for (auto it = graph.resources.lower_bound(prefix);
+                 it != graph.resources.end() && it->first.starts_with(prefix);
+                 ++it) {
+                const std::string rest = it->first.substr(prefix.size());
+                unique.insert(rest.substr(0, rest.find('/')));
+            }
+            names.assign(unique.begin(), unique.end());
+        }
+        return Dir(false, std::move(names));
+    }
+    if (graph.resources.contains(name)) {
+        return File(false, "");
+    }
+    return std::nullopt;
+}
+
 } // namespace
 
 std::optional<Entry> Resolve(const Graph& graph, const std::string& path, bool list) {
@@ -52,7 +77,7 @@ std::optional<Entry> Resolve(const Graph& graph, const std::string& path, bool l
     }
     switch (location->kind) {
         case Kind::kRoot:
-            return Dir(false, {"functions", "graph.pbtxt", "nodes"});
+            return Dir(false, {"functions", "graph.pbtxt", "nodes", "resources"});
         case Kind::kGraph:
             return File(true, Text(graph.def));
         case Kind::kFunctions: {
@@ -77,6 +102,8 @@ std::optional<Entry> Resolve(const Graph& graph, const std::string& path, bool l
             def.clear_node_def();
             return File(false, Text(def));
         }
+        case Kind::kResources:
+            return Resource(graph, location->name, list);
         case Kind::kScope:
         case Kind::kNode:
             break;

@@ -70,6 +70,11 @@ graph, and runs a server of TensorFlow for it, in the foreground.
   means of [src/lib/layout/](../../lib/layout/README.md). It is not kept:
   `tree::Resolve()` makes the entry of a path from the graph at each request.
 - An operation reads the graph through `Schema::Read()`, under a shared lock.
+- The data is of [src/lib/data/](../../lib/data/README.md): `resources/` has
+  the resources that the schema declares, and tfvfsd keeps none of their
+  values. `open` of a resource reads its value from the server into the
+  handle, once; the file has the size 0, as in `/proc`, and is read with
+  `direct_io`. A resource with no value on the server gives `ENODATA`.
 - Only the graph is kept. What the file system can change:
 
   | Operation | Change of the graph | Refused with |
@@ -83,6 +88,8 @@ graph, and runs a server of TensorFlow for it, in the foreground.
   | `mv` of a directory | `RenameScope()` | `EEXIST` |
   | any other file, a directory named `*.pbtxt` | — | `EPERM` |
   | anything in `functions/` | — | `EROFS` |
+  | `rm` of a resource | none: `data::Destroy()` of its value; the file stays while declared | `EPERM`: a `VariableV2` |
+  | anything else in `resources/` | — | `EPERM`, `EROFS` |
 
 - The path is the name of a node: `name:` in a written text is not read, so
   `cp x.pbtxt y.pbtxt` makes the node `y`.

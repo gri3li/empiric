@@ -62,9 +62,15 @@ TF_Server* StartServerWithoutSignals(int port) {
     return server;
 }
 
-// Mounts the graph of `schema` at `mountpoint` and serves it until the unmount
-// or a signal; `debug` has FUSE log every request. Returns the exit code.
-int Serve(tfvfs::Schema& schema, const std::string& mountpoint, bool debug) {
+// Mounts the graph of `schema`, and the data of the server at `target`, at
+// `mountpoint` and serves them until the unmount or a signal; `debug` has FUSE
+// log every request. Returns the exit code.
+int Serve(
+    tfvfs::Schema& schema,
+    const std::string& target,
+    const std::string& mountpoint,
+    bool debug
+) {
     fuse_operations operations{};
     operations.init = tfvfs::Init;
     operations.getattr = tfvfs::GetAttr;
@@ -82,7 +88,7 @@ int Serve(tfvfs::Schema& schema, const std::string& mountpoint, bool debug) {
     operations.rmdir = tfvfs::RmDir;
     operations.rename = tfvfs::Rename;
     operations.utimens = tfvfs::UTimeNs;
-    tfvfs::Mount mount(schema);
+    tfvfs::Mount mount(schema, target);
 
     // FUSE gets only the arguments made here from the options of tfvfsd.
     std::vector<char*> argv = {const_cast<char*>("tfvfsd")};
@@ -178,5 +184,5 @@ int main(int argc, char* argv[]) {
     if (!schema->ReadOnly().empty()) {
         std::fprintf(stderr, "tfvfsd: the graph is read-only: %s\n", schema->ReadOnly().c_str());
     }
-    return Serve(*schema, mountpoint, debug);
+    return Serve(*schema, "grpc://localhost:" + std::to_string(port), mountpoint, debug);
 }

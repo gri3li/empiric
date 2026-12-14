@@ -20,3 +20,7 @@ file and the names in a directory.
   `0555`).
 - `functions/` has a directory and a file for each function, even with an
   empty body.
+- `resources/` has a file for each resource that the graph declares
+  (`Graph::resources`), in directories by scope. The file is empty here: its
+  value is of the data, which the command reads at open. A scope wins over a
+  resource of its name. All of it is read-only (`0444`, `0555`).

@@ -16,6 +16,11 @@ the check of TensorFlow (`check.h`). Nothing here runs a graph: no session.
 - The indexes are sorted by name, so the nodes of a scope (`dense/MatMul` in
   `dense`) are next to each other. A function is indexed by the name of its
   signature, with the nodes of its body.
+- `Graph::resources` indexes the resources of the data that the graph
+  declares (ARCHITECTURE.md): a node of `VarHandleOp` or `VariableV2`, by
+  `ResourceName()`, its `shared_name` or its own name without one. This is the
+  one link from the schema to the data. Two nodes may declare one resource:
+  the first wins.
 - `Load()` reads text if the name ends in `.pbtxt`, binary otherwise, and
   throws `std::runtime_error` with the message of TensorFlow.
 - An input is as in the `GraphDef`: `x`, `x:1`, `^x`, and `mul:z:0` in the body

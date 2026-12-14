@@ -107,3 +107,23 @@ names() {
 field() {
     sed -n "s/^$2: \"\\(.*\\)\"\$/\\1/p" "$1" | tr '\n' ' ' | sed 's/ $//'
 }
+
+# on_server <node...>: runs the nodes of the graph of the mount on its server,
+# as a client of TensorFlow does, such as to set a variable.
+on_server() {
+    python3 - "$VFS/graph.pbtxt" "$PORT" "$@" >"$WORK/on_server.log" 2>&1 <<'PY' ||
+import sys
+
+import tensorflow as tf
+from google.protobuf import text_format
+
+tf.compat.v1.disable_eager_execution()
+graph = tf.compat.v1.GraphDef()
+with open(sys.argv[1]) as file:
+    text_format.Parse(file.read(), graph)
+tf.compat.v1.import_graph_def(graph, name="")
+with tf.compat.v1.Session("grpc://localhost:" + sys.argv[2]) as session:
+    session.run(sys.argv[3:])
+PY
+        fail "on_server $*: $(tail -n 3 "$WORK/on_server.log")"
+}

@@ -15,6 +15,7 @@ For the daemon and the client alike.
   nodes/<scope>/.keep.pbtxt    the NoOp that mkdir makes, so the scope exists
   functions/<f>.pbtxt          the function f, without its body
   functions/<f>/...            the nodes of its body, as in nodes/
+  resources/<scope>/<name>     the value of the resource <scope>/<name>
   ```
 
 - A directory is a scope, as TensorBoard groups nodes, and nothing else. A
@@ -27,3 +28,7 @@ For the daemon and the client alike.
   the layout.
 - A scope named `<something>.pbtxt` cannot be shown: its directory would look
   like a node.
+- A resource has no extension, as a file of `/proc`: `cat resources/w`. So
+  the text of its path does not tell it from a scope: `Parse()` gives
+  `kResources` with the rest of the path, and the code that has the graph
+  tells which it is.

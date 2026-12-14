@@ -19,6 +19,8 @@ The tests of the commands, as a user sees them: a mount, files, exit codes.
 - A test checks with the helpers of `lib.sh`: `expect`, `expect_ok`,
   `expect_error <text>` (such as `Device or resource busy`), `expect_log`. On a
   failure it prints why and the log of tfvfsd.
+- `on_server <node...>` runs nodes of the graph of the mount on its server, as
+  a client of TensorFlow does, such as to set a variable.
 - A file is written with `put`, as `cp` does: a shell does not tell of an
   error of `close()`, where a refused change shows.
 - A test of a fix fails without the fix: check it once by undoing the fix.

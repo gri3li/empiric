@@ -41,6 +41,22 @@ void Reindex(Graph& graph) {
             index.nodes[node.name()] = &node;
         }
     }
+    // The first node wins when two declare one resource.
+    graph.resources.clear();
+    for (const tensorflow::NodeDef& node : graph.def.node()) {
+        if (const std::optional<std::string> name = ResourceName(node)) {
+            graph.resources.emplace(*name, &node);
+        }
+    }
+}
+
+std::optional<std::string> ResourceName(const tensorflow::NodeDef& node) {
+    if (node.op() != "VarHandleOp" && node.op() != "VariableV2") {
+        return std::nullopt;
+    }
+    const auto it = node.attr().find("shared_name");
+    const bool shared = it != node.attr().end() && !it->second.s().empty();
+    return shared ? it->second.s() : node.name();
 }
 
 void Save(const tensorflow::GraphDef& def, const std::string& path) {

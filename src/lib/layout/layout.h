@@ -6,6 +6,7 @@
 //   nodes/<scope>/.keep.pbtxt    the NoOp that mkdir makes, so the scope exists
 //   functions/<f>.pbtxt          the function f, without its body
 //   functions/<f>/...            the nodes of its body, as in nodes/
+//   resources/<scope>/<name>     the value of the resource <scope>/<name>
 
 #pragma once
 
@@ -21,6 +22,7 @@ enum class Kind {
     kFunction, // functions/<f>.pbtxt
     kScope, // a directory in nodes/ or in functions/<f>/, or these two
     kNode, // a .pbtxt in them
+    kResources, // resources/ or a path in it: a resource or a scope of them
 };
 
 // What a path means. A scope or a node is in an area: the graph, or the body of
@@ -28,7 +30,7 @@ enum class Kind {
 struct Location {
     Kind kind;
     std::string function{}; // the function of the area; "" for nodes/
-    std::string name{}; // the node, or the scope: "" for the area itself
+    std::string name{}; // the node, the resource, or the scope: "" for the area
 };
 
 // The meaning of `path`, relative to the root, with or without a leading "/":
