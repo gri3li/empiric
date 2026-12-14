@@ -10,7 +10,7 @@
 #include "tensorflow/core/framework/attr_value.pb.h"
 #include "tf/status.h"
 
-namespace tfvfs::resources {
+namespace empiric::resources {
 namespace {
 
 using Tensor = std::unique_ptr<TF_Tensor, decltype(&TF_DeleteTensor)>;
@@ -273,4 +273,4 @@ void Destroy(
     action.Run(target, {}, {destroy});
 }
 
-} // namespace tfvfs::resources
+} // namespace empiric::resources

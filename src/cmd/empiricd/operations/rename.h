@@ -8,7 +8,7 @@
 
 #include "../mount.h"
 
-namespace tfvfs {
+namespace empiric {
 
 // A node to a node, or a scope to a scope, in the graph. A taken name gives
 // EEXIST: nothing is replaced.
@@ -34,4 +34,4 @@ inline int Rename(const char* from, const char* to, unsigned int flags) {
     return -EPERM;
 }
 
-} // namespace tfvfs
+} // namespace empiric

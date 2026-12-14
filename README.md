@@ -1,7 +1,9 @@
-# Tensorflow Virtual Filesystem
+# empiric
 
 A computational graph execution environment that uses the file system as its
-primary interface.
+primary interface: a graph of TensorFlow as files, to look into, run and change
+by hand. Its name is of the empirical way to work with a model, by looking and
+trying, not only by reading its code.
 
 ## The idea
 
@@ -29,14 +31,14 @@ declares, read from the server at each open, such as `cat resources/dense/kernel
 the value; an edit of the graph never touches values. See
 [ARCHITECTURE.md](ARCHITECTURE.md).
 
-The client `tfvfs` gives what files alone do not, such as the inputs of a node:
+The client `empiric` gives what files alone do not, such as the inputs of a node:
 
 ```bash
-cat $(tfvfs inputs nodes/y.pbtxt)
+cat $(empiric inputs nodes/y.pbtxt)
 ```
 
 A node file runs its node on the server of the mount, by its first line
-`#!/usr/bin/env -S tfvfs run`, a comment of the text format:
+`#!/usr/bin/env -S empiric run`, a comment of the text format:
 
 ```bash
 ./nodes/y.pbtxt -i x=3 -o w
@@ -46,22 +48,22 @@ A node file runs its node on the server of the mount, by its first line
 
 An early prototype. It mounts a `GraphDef` of TensorFlow, from a `.pbtxt` or a
 `.pb` file, as a file system, and runs a server of TensorFlow at
-`grpc://localhost:2222` while mounted: `tfvfsd --help` lists the options. A
+`grpc://localhost:2222` while mounted: `empiricd --help` lists the options. A
 written node, `rm`, `mv`, `mkdir` and `rmdir` change the graph: TensorFlow
 checks each change, and the graph file is saved after it. The functions are
-read-only. `tfvfs run`, or a node file itself, runs a node on the server.
+read-only. `empiric run`, or a node file itself, runs a node on the server.
 The lines of `#` at the top of a node file, or above a node in
 `graph.pbtxt`, are the comment of the node, kept in the graph and in its file.
 
 ## Try it
 
-You need Docker: FUSE exists on Linux only, so tfvfs runs in a container.
+You need Docker: FUSE exists on Linux only, so empiric runs in a container.
 
 ```bash
 tool/shell.sh
 ```
 
-In the container, start `tfvfsd` with the example `y = x * w` of
+In the container, start `empiricd` with the example `y = x * w` of
 `example/mul.pbtxt` (`example/square.pbtxt` has a function). It mounts the
 graph at `/tmp/vfs` and runs a server of TensorFlow:
 

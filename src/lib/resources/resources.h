@@ -15,7 +15,7 @@
 
 #include "tensorflow/core/framework/node_def.pb.h"
 
-namespace tfvfs::resources {
+namespace empiric::resources {
 
 // An action that the resource does not have, such as destroying a VariableV2.
 struct Refused : std::runtime_error {
@@ -38,4 +38,4 @@ void Destroy(
     const tensorflow::NodeDef& declaration
 );
 
-} // namespace tfvfs::resources
+} // namespace empiric::resources

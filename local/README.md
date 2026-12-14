@@ -12,8 +12,8 @@ settings. Git keeps only this README; everything else here is yours.
   with `cd "$(dirname "$0")/../.."`. A script that everyone needs moves to
   `tool/`.
 - An environment of your own is a wrapper of `tool/shell.sh` in `local/tool/`:
-  it sets `TFVFS_BUILD` (a directory with a Dockerfile `FROM tfvfs-base`),
-  `TFVFS_IMAGE` and `TFVFS_RUN_ARGS`, then runs `tool/shell.sh "$@"`.
+  it sets `EMPIRIC_BUILD` (a directory with a Dockerfile `FROM empiric-base`),
+  `EMPIRIC_IMAGE` and `EMPIRIC_RUN_ARGS`, then runs `tool/shell.sh "$@"`.
 - An image of an editor or IDE goes to its own directory, such as
   `local/nvim/`, with its Dockerfile.
 - Files whose place a program decides stay where it wants them: `.idea/`,

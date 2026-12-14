@@ -2,17 +2,17 @@
 # checks one thing. Run the tests with tool/test.sh.
 #
 # A test gets a work directory, $WORK, with a copy of its graph ($GRAPH), the
-# mount point ($VFS) and the log of tfvfsd ($LOG); all of it goes at the end.
+# mount point ($VFS) and the log of empiricd ($LOG); all of it goes at the end.
 
 set -eu
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 cd "$ROOT"
-TFVFSD=$ROOT/build/bin/tfvfsd
-TFVFS=$ROOT/build/bin/tfvfs
+EMPIRICD=$ROOT/build/bin/empiricd
+EMPIRIC=$ROOT/build/bin/empiric
 PORT=${TEST_PORT:-2700}
 WORK=$(mktemp -d)
 VFS=$WORK/vfs
-LOG=$WORK/tfvfsd.log
+LOG=$WORK/empiricd.log
 GRAPH=
 PID=
 
@@ -33,28 +33,28 @@ trap cleanup EXIT
 fail() {
     echo "FAIL: $*" >&2
     if [ -s "$LOG" ]; then
-        echo "-- the log of tfvfsd:" >&2
+        echo "-- the log of empiricd:" >&2
         grep -v -e '^WARNING: All log' -e '^I0000' "$LOG" >&2 || true
     fi
     exit 1
 }
 
-# start [graph]: starts tfvfsd on a copy of the graph, example/mul.pbtxt by
+# start [graph]: starts empiricd on a copy of the graph, example/mul.pbtxt by
 # default, and waits for the mount.
 start() {
     source=${1:-example/mul.pbtxt}
     GRAPH=$WORK/graph.${source##*.}
     cp "$source" "$GRAPH"
     mkdir -p "$VFS"
-    "$TFVFSD" --graph "$GRAPH" --mountpoint "$VFS" --port "$PORT" >"$LOG" 2>&1 &
+    "$EMPIRICD" --graph "$GRAPH" --mountpoint "$VFS" --port "$PORT" >"$LOG" 2>&1 &
     PID=$!
     while ! mountpoint -q "$VFS"; do
-        kill -0 "$PID" 2>/dev/null || fail "tfvfsd did not start"
+        kill -0 "$PID" 2>/dev/null || fail "empiricd did not start"
         sleep 0.05
     done
 }
 
-# stop: stops tfvfsd with SIGTERM and gives its exit code.
+# stop: stops empiricd with SIGTERM and gives its exit code.
 stop() {
     kill "$PID"
     code=0
@@ -93,7 +93,7 @@ expect_error() {
     esac
 }
 
-# expect_log <text>: tfvfsd has logged <text>.
+# expect_log <text>: empiricd has logged <text>.
 expect_log() {
     grep -qF -- "$1" "$LOG" || fail "the log has no '$1'"
 }

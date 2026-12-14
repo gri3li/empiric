@@ -1,11 +1,11 @@
 # Architecture
 
-How tfvfs is built, and why. This is the target the code moves to: the table
+How empiric is built, and why. This is the target the code moves to: the table
 [Now and target](#now-and-target) says what is done.
 
 ## Two sources of truth
 
-tfvfs keeps two kinds of facts, and each kind has one owner.
+empiric keeps two kinds of facts, and each kind has one owner.
 
 - **Definition**: what to compute, as it is written. The nodes, their inputs
   and attributes, the values of constants. The owner is the `GraphDef`, the
@@ -21,9 +21,9 @@ an edit of the definition never migrates or deletes a resource. See
 ```mermaid
 flowchart TB
     person([a person: ls, cat, echo, rm, mv])
-    runs([runs: tfvfs run, ./node.pbtxt, other clients])
+    runs([runs: empiric run, ./node.pbtxt, other clients])
 
-    subgraph tfvfsd["tfvfsd: one process"]
+    subgraph empiricd["empiricd: one process"]
         fs["file system (FUSE)<br/>nodes/ functions/ graph.pbtxt | resources/"]
         definition["<b>definition</b><br/>GraphDef + indexes<br/>Commit(): edit, check, save"]
         resources["<b>resources</b><br/>no copy, no cache<br/>Read(), Destroy()"]
@@ -59,8 +59,8 @@ The two halves differ in everything, so they are apart in the code too:
 1. **Definition.** Only `Commit()` changes the `GraphDef`: a structural edit of a
    copy, the check of TensorFlow, the save, then the swap under the lock. A
    refusal changes nothing.
-2. **Resources.** tfvfsd keeps no copy of a resource: every read goes to the
-   server. Runs change the resources; tfvfsd only reads them and, when asked,
+2. **Resources.** empiricd keeps no copy of a resource: every read goes to the
+   server. Runs change the resources; empiricd only reads them and, when asked,
    destroys one.
 3. **They do not touch each other.** An edit of the definition never changes a
    resource. `rm nodes/w.pbtxt` removes the node, the value of `w` stays.
@@ -68,9 +68,9 @@ The two halves differ in everything, so they are apart in the code too:
 4. **One link, one way.** The definition *declares* resources: a node with the
    attribute `shared_name` names one, with its type and shape. This is one
    function of the definition. The resources know nothing of the definition.
-5. **A run is a process.** `tfvfs run` reads `graph.pbtxt` once, opens its own
+5. **A run is a process.** `empiric run` reads `graph.pbtxt` once, opens its own
    session on the server and runs there. `ps` shows it, `kill` stops it.
-   tfvfsd does not run graphs and does not see runs.
+   empiricd does not run graphs and does not see runs.
 
 When the two disagree, such as a variable whose shape in the definition is not the
 shape of its value, TensorFlow reports it at the run. To start the value anew:
@@ -99,15 +99,15 @@ the file; at close, `Commit()` puts the node into a copy of the `GraphDef`,
 TensorFlow checks it, the file of `--graph` is saved, and the new graph takes
 the place of the old one.
 
-**A run.** `./y.pbtxt -i x=3`: the kernel starts `tfvfs run ./y.pbtxt -i x=3`
+**A run.** `./y.pbtxt -i x=3`: the kernel starts `empiric run ./y.pbtxt -i x=3`
 by the shebang. The client finds the root of the mount, reads `graph.pbtxt`
 once and the address in the file `server`, and runs `y` on the server. A change of the graph meanwhile does not
 reach it: it has its own copy.
 
-**A resource.** `cat resources/w`: tfvfsd finds `w` among the resources the definition
+**A resource.** `cat resources/w`: empiricd finds `w` among the resources the definition
 declares, builds a small graph for it (`VarHandleOp` → `ReadVariableOp`) and
 runs it on the server. `rm resources/w` runs `DestroyResourceOp`. The text of
-a tensor is of `tensor/`, the same as `tfvfs run` prints.
+a tensor is of `tensor/`, the same as `empiric run` prints.
 
 ## Modules
 
@@ -119,20 +119,20 @@ flowchart BT
     resources["resources<br/>read, destroy a resource"]
     layout["layout<br/>path ↔ name"]
     tree["tree<br/>the tree of a mount"]
-    tfvfsd["cmd/tfvfsd<br/>FUSE, definition store, resource access"]
-    tfvfs["cmd/tfvfs<br/>inputs, run"]
+    empiricd["cmd/empiricd<br/>FUSE, definition store, resource access"]
+    empiric["cmd/empiric<br/>inputs, run"]
 
     definition --> tf
     resources --> tf
     resources --> tensor
     tree --> definition
     tree --> layout
-    tfvfsd --> tree
-    tfvfsd --> definition
-    tfvfsd --> resources
-    tfvfs --> definition
-    tfvfs --> layout
-    tfvfs --> tensor
+    empiricd --> tree
+    empiricd --> definition
+    empiricd --> resources
+    empiric --> definition
+    empiric --> layout
+    empiric --> tensor
 ```
 
 An arrow is "uses". There is no arrow between `definition` and `resources`: the daemon
@@ -148,11 +148,11 @@ joins them, by the names the definition declares.
 
 | | Now | Target |
 |---|---|---|
-| definition | done: `lib/definition`, `cmd/tfvfsd/definition.cc` | |
+| definition | done: `lib/definition`, `cmd/empiricd/definition.cc` | |
 | check | done: `definition::Checked`, a `TF_Graph`, no session | |
-| resources | done: variables, tables and iterators in `lib/resources` and `resources/`; no `resources.cc` in tfvfsd, which keeps only the address of the server | queues, if needed |
+| resources | done: variables, tables and iterators in `lib/resources` and `resources/`; no `resources.cc` in empiricd, which keeps only the address of the server | queues, if needed |
 | tensor as text | done, both ways: `lib/tensor` | |
-| run | done: `tfvfs run`, the shebang in node files, the file `server` at the root; a killed run stops its step on the server, and closes its session unless killed with `SIGKILL` | |
+| run | done: `empiric run`, the shebang in node files, the file `server` at the root; a killed run stops its step on the server, and closes its session unless killed with `SIGKILL` | |
 | read of a file | done: one text per open, a snapshot in the handle; a resource gives one value per open | |
 
 The steps, each checked with `tool/compare.sh`:
@@ -161,7 +161,7 @@ The steps, each checked with `tool/compare.sh`:
 2. `runtime/` → the check in `schema/`, with no session.
 3. `tensor/`, `data/` for variables, `resources/` in `layout` and `tree`.
 4. Tables and iterators in `data/`.
-5. `tfvfs run`.
+5. `empiric run`.
 6. Rename: `schema` → `definition`, `data` → `resources`.
 
 ## Not done on purpose
@@ -171,5 +171,5 @@ The steps, each checked with `tool/compare.sh`:
 - **One interface for both sources.** They share a name, not a behavior: one
   has `Commit()` and a file, the other neither.
 - **A cache of the resources.** It would be a second owner.
-- **Runs in tfvfsd.** The daemon is the mechanism; how to run and what to
+- **Runs in empiricd.** The daemon is the mechanism; how to run and what to
   print is the client's.

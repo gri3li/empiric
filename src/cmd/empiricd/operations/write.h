@@ -8,7 +8,7 @@
 
 #include "../mount.h"
 
-namespace tfvfs {
+namespace empiric {
 
 inline int Write(const char*, const char* data, size_t size, off_t offset, fuse_file_info* info) {
     Handle* handle = GetHandle(info);
@@ -26,4 +26,4 @@ inline int Write(const char*, const char* data, size_t size, off_t offset, fuse_
     return static_cast<int>(size);
 }
 
-} // namespace tfvfs
+} // namespace empiric

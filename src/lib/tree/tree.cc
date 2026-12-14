@@ -6,7 +6,7 @@
 #include "google/protobuf/text_format.h"
 #include "layout/layout.h"
 
-namespace tfvfs::tree {
+namespace empiric::tree {
 namespace {
 
 using definition::Graph;
@@ -144,4 +144,4 @@ Resolve(const Graph& graph, const std::string& server, const std::string& path, 
     );
 }
 
-} // namespace tfvfs::tree
+} // namespace empiric::tree

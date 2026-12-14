@@ -37,7 +37,7 @@ wrapper of `tool/shell.sh` in [local/](local/README.md).
 TensorBoard, at http://localhost:6006 on the host:
 
 ```bash
-TFVFS_RUN_ARGS="-p 127.0.0.1:6006:6006" tool/shell.sh tensorboard --logdir runs --host 0.0.0.0
+EMPIRIC_RUN_ARGS="-p 127.0.0.1:6006:6006" tool/shell.sh tensorboard --logdir runs --host 0.0.0.0
 ```
 
 Without Docker, on Debian 13 or a system close to it, install `make` first,
@@ -95,7 +95,7 @@ tool/compare.sh
 
 Follow the existing code: C++20 without its modules, 4 spaces, `PascalCase`
 functions and types, `kName` constants, `g_name` globals. Modules are in
-`namespace tfvfs`, the private code of a file in an unnamed namespace. A header
+`namespace empiric`, the private code of a file in an unnamed namespace. A header
 starts with `#pragma once` after its comment, with no include guard. A build
 must give no warnings.
 

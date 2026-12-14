@@ -8,7 +8,7 @@
 
 #include "definition/definition.h"
 
-namespace tfvfs::definition {
+namespace empiric::definition {
 namespace {
 
 using tensorflow::GraphDef;
@@ -199,4 +199,4 @@ bool IsValidName(const std::string& name) {
     return true;
 }
 
-} // namespace tfvfs::definition
+} // namespace empiric::definition

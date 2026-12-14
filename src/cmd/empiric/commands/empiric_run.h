@@ -1,6 +1,6 @@
-// tfvfs run <node> [-i name=value]... [-o name]...: runs a node of a mount on
+// empiric run <node> [-i name=value]... [-o name]...: runs a node of a mount on
 // its server and prints its outputs. A node file starts with the shebang
-// `#!/usr/bin/env -S tfvfs run`, so `./y.pbtxt -i x=3` is the same.
+// `#!/usr/bin/env -S empiric run`, so `./y.pbtxt -i x=3` is the same.
 //
 // A run is this process: it reads graph.pbtxt once, opens its own session on
 // the server of the mount and runs there. ps shows it, kill stops it. On
@@ -31,9 +31,9 @@
 #include "tensorflow/core/framework/graph.pb.h"
 #include "tf/status.h"
 
-namespace tfvfs {
+namespace empiric {
 
-// What only tfvfs run uses.
+// What only empiric run uses.
 namespace run {
 
 // A session on the server, closed once: by the end of the run, or by a
@@ -256,8 +256,8 @@ inline std::string OutputName(TF_Output output) {
 
 } // namespace run
 
-inline void TfvfsRun(CLI::App& tfvfs) {
-    CLI::App* command = tfvfs.add_subcommand(
+inline void EmpiricRun(CLI::App& empiric) {
+    CLI::App* command = empiric.add_subcommand(
         "run",
         "runs a node of a mount on its server and prints its outputs:\n"
         "one alone as its value, more as <name>:<n> = <value>"
@@ -350,4 +350,4 @@ inline void TfvfsRun(CLI::App& tfvfs) {
     });
 }
 
-} // namespace tfvfs
+} // namespace empiric

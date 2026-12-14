@@ -1,9 +1,9 @@
-// tfvfsd: a graph as a file system, a file per node, and a server of
+// empiricd: a graph as a file system, a file per node, and a server of
 // TensorFlow for it. The layout of the tree is in layout/layout.h.
 //
 // It runs in the foreground, from the start to the end, all in main():
 // command line → definition (read, checked by TensorFlow) → server → mount → the
-// loop of FUSE → unmount. tfvfsd runs no graph: clients run on its server.
+// loop of FUSE → unmount. empiricd runs no graph: clients run on its server.
 // SIGINT, SIGTERM, SIGHUP or fusermount3 -u <dir> end the loop.
 //
 // The GraphDef is the truth of the definition (ARCHITECTURE.md): it is in the
@@ -53,7 +53,7 @@ TF_Server* StartServerWithoutSignals(int port) {
     pthread_sigmask(SIG_BLOCK, &signals, &old);
     TF_Server* server = nullptr;
     try {
-        server = tfvfs::tf::StartServer(port);
+        server = empiric::tf::StartServer(port);
     } catch (...) {
         pthread_sigmask(SIG_SETMASK, &old, nullptr);
         throw;
@@ -66,32 +66,32 @@ TF_Server* StartServerWithoutSignals(int port) {
 // `mountpoint` and serves them until the unmount or a signal; `debug` has FUSE
 // log every request. Returns the exit code.
 int Serve(
-    tfvfs::Definition& definition,
+    empiric::Definition& definition,
     const std::string& target,
     const std::string& mountpoint,
     bool debug
 ) {
     fuse_operations operations{};
-    operations.init = tfvfs::Init;
-    operations.getattr = tfvfs::GetAttr;
-    operations.read = tfvfs::Read;
-    operations.readdir = tfvfs::ReadDir;
-    operations.create = tfvfs::Create;
-    operations.open = tfvfs::Open;
-    operations.write = tfvfs::Write;
-    operations.truncate = tfvfs::Truncate;
-    operations.flush = tfvfs::Flush;
-    operations.fsync = tfvfs::FSync;
-    operations.release = tfvfs::Release;
-    operations.unlink = tfvfs::Unlink;
-    operations.mkdir = tfvfs::MkDir;
-    operations.rmdir = tfvfs::RmDir;
-    operations.rename = tfvfs::Rename;
-    operations.utimens = tfvfs::UTimeNs;
-    tfvfs::Mount mount(definition, target);
+    operations.init = empiric::Init;
+    operations.getattr = empiric::GetAttr;
+    operations.read = empiric::Read;
+    operations.readdir = empiric::ReadDir;
+    operations.create = empiric::Create;
+    operations.open = empiric::Open;
+    operations.write = empiric::Write;
+    operations.truncate = empiric::Truncate;
+    operations.flush = empiric::Flush;
+    operations.fsync = empiric::FSync;
+    operations.release = empiric::Release;
+    operations.unlink = empiric::Unlink;
+    operations.mkdir = empiric::MkDir;
+    operations.rmdir = empiric::RmDir;
+    operations.rename = empiric::Rename;
+    operations.utimens = empiric::UTimeNs;
+    empiric::Mount mount(definition, target);
 
-    // FUSE gets only the arguments made here from the options of tfvfsd.
-    std::vector<char*> argv = {const_cast<char*>("tfvfsd")};
+    // FUSE gets only the arguments made here from the options of empiricd.
+    std::vector<char*> argv = {const_cast<char*>("empiricd")};
     if (debug) {
         argv.push_back(const_cast<char*>("-d"));
     }
@@ -125,9 +125,9 @@ int main(int argc, char* argv[]) {
         "Mounts a graph of TensorFlow as a read-only file system and runs a\n"
         "server of TensorFlow at grpc://localhost:<port>, in the foreground.\n"
         "SIGINT or SIGTERM unmounts and exits; so does fusermount3 -u.",
-        "tfvfsd"
+        "empiricd"
     );
-    app.set_version_flag("--version", "tfvfsd 0.1.0");
+    app.set_version_flag("--version", "empiricd 0.1.0");
     app.footer(
         "variables of TensorFlow:\n"
         "  TF_CPP_MIN_LOG_LEVEL   0 shows all its logs, 1 hides INFO, 2 WARNING too, 3 ERROR too"
@@ -137,11 +137,11 @@ int main(int argc, char* argv[]) {
     int port = 2222;
     bool debug = false;
     app.add_option("--graph", graph, "the GraphDef: .pbtxt is text, any other name binary")
-        ->envname("TFVFS_GRAPH")
+        ->envname("EMPIRIC_GRAPH")
         ->type_name("<path>")
         ->required();
     app.add_option("--mountpoint", mountpoint, "the directory to mount the graph at")
-        ->envname("TFVFS_MOUNTPOINT")
+        ->envname("EMPIRIC_MOUNTPOINT")
         ->type_name("<dir>")
         ->required();
     // The range is checked in the callback, not by check(): CLI11 silently
@@ -157,10 +157,10 @@ int main(int argc, char* argv[]) {
            },
            "the port of the server of TensorFlow, on all the interfaces"
     )
-        ->envname("TFVFS_PORT")
+        ->envname("EMPIRIC_PORT")
         ->type_name("<n>")
         ->default_str(std::to_string(port));
-    app.add_flag("--debug", debug, "log every request of FUSE")->envname("TFVFS_DEBUG");
+    app.add_flag("--debug", debug, "log every request of FUSE")->envname("EMPIRIC_DEBUG");
     try {
         app.parse(argc, argv);
     } catch (const CLI::ParseError& error) {
@@ -168,23 +168,23 @@ int main(int argc, char* argv[]) {
         if (error.get_exit_code() == static_cast<int>(CLI::ExitCodes::Success)) {
             return app.exit(error);
         }
-        std::fprintf(stderr, "tfvfsd: %s\n", error.what());
+        std::fprintf(stderr, "empiricd: %s\n", error.what());
         return 2;
     }
 
     // Lives until the unmount. The server is never freed: see tf/server.h.
-    std::unique_ptr<tfvfs::Definition> definition;
+    std::unique_ptr<empiric::Definition> definition;
     try {
-        definition = std::make_unique<tfvfs::Definition>(graph);
+        definition = std::make_unique<empiric::Definition>(graph);
         StartServerWithoutSignals(port);
     } catch (const std::exception& error) {
-        std::fprintf(stderr, "tfvfsd: %s\n", error.what());
+        std::fprintf(stderr, "empiricd: %s\n", error.what());
         return 1;
     }
     if (!definition->ReadOnly().empty()) {
         std::fprintf(
             stderr,
-            "tfvfsd: the graph is read-only: %s\n",
+            "empiricd: the graph is read-only: %s\n",
             definition->ReadOnly().c_str()
         );
     }

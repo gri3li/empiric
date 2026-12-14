@@ -2,13 +2,13 @@
 
 ## Purpose
 
-What a client of a mount of tfvfsd needs from the files alone: the root of
+What a client of a mount of empiricd needs from the files alone: the root of
 the mount, the node of a file, the address of the server. For the commands of
-[tfvfs](../../cmd/tfvfs/README.md).
+[empiric](../../cmd/empiric/README.md).
 
 ## Rules
 
-- No connection to tfvfsd: only the files of the mount.
+- No connection to empiricd: only the files of the mount.
 - The root of a mount is the nearest directory above a file with
   `graph.pbtxt` and `nodes/` (`Locate()`); what a path means there is of
   [layout/](../layout/README.md).

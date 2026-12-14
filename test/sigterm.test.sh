@@ -1,4 +1,4 @@
-# SIGTERM unmounts, and tfvfsd exits 0.
+# SIGTERM unmounts, and empiricd exits 0.
 . "$(dirname "$0")/lib.sh"
 start
 code=0

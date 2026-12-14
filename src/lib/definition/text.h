@@ -9,7 +9,7 @@
 #include "tensorflow/core/framework/graph.pb.h"
 #include "tensorflow/core/framework/node_def.pb.h"
 
-namespace tfvfs::definition {
+namespace empiric::definition {
 
 // The attribute of a node that holds its comment, a string.
 extern const char kComment[];
@@ -31,4 +31,4 @@ std::string GraphText(const tensorflow::GraphDef& def);
 // ParseNode().
 tensorflow::GraphDef ParseGraph(const std::string& text);
 
-} // namespace tfvfs::definition
+} // namespace empiric::definition

@@ -1,4 +1,4 @@
-// What a client of a mount of tfvfsd needs from the files alone: where the
+// What a client of a mount of empiricd needs from the files alone: where the
 // root of the mount is, which node a file is, and the address of the server.
 
 #pragma once
@@ -8,7 +8,7 @@
 
 #include "layout/layout.h"
 
-namespace tfvfs::client {
+namespace empiric::client {
 
 // A node file of a mount: the root of the mount, and where in it the node is.
 struct NodeFile {
@@ -29,4 +29,4 @@ std::string ReadFile(const std::filesystem::path& root, const std::string& name)
 // "grpc://localhost:<port>". Throws std::runtime_error.
 std::string Server(const std::filesystem::path& root);
 
-} // namespace tfvfs::client
+} // namespace empiric::client

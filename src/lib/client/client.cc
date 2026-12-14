@@ -6,7 +6,7 @@
 #include <stdexcept>
 #include <system_error>
 
-namespace tfvfs::client {
+namespace empiric::client {
 namespace {
 
 namespace fs = std::filesystem;
@@ -31,7 +31,7 @@ NodeFile Locate(const fs::path& file) {
             return {dir, *location};
         }
     }
-    throw std::runtime_error(file.string() + ": not a node of a mount of tfvfsd");
+    throw std::runtime_error(file.string() + ": not a node of a mount of empiricd");
 }
 
 std::string ReadFile(const fs::path& root, const std::string& name) {
@@ -53,4 +53,4 @@ std::string Server(const fs::path& root) {
     return text;
 }
 
-} // namespace tfvfs::client
+} // namespace empiric::client

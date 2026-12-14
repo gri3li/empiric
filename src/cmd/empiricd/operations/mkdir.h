@@ -9,7 +9,7 @@
 
 #include "../mount.h"
 
-namespace tfvfs {
+namespace empiric {
 
 namespace detail {
 
@@ -43,4 +43,4 @@ inline int RmDir(const char* path) {
     return scope ? Change("rmdir", path, [&] { GetMount().definition.RemoveScope(*scope); }) : code;
 }
 
-} // namespace tfvfs
+} // namespace empiric

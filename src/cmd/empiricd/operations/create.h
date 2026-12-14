@@ -9,7 +9,7 @@
 
 #include "../mount.h"
 
-namespace tfvfs {
+namespace empiric {
 
 // Only a node of the graph is made: a .pbtxt in nodes/. Any other file is
 // refused, as the graph has no place for it.
@@ -30,4 +30,4 @@ inline int Create(const char* path, mode_t, fuse_file_info* info) {
     return 0;
 }
 
-} // namespace tfvfs
+} // namespace empiric

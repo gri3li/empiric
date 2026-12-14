@@ -7,7 +7,7 @@
 
 #include "tensorflow/c/c_api.h"
 
-namespace tfvfs::tf {
+namespace empiric::tf {
 
 // An error of TensorFlow: "<what>: <message of TensorFlow>".
 struct Error : std::runtime_error {
@@ -34,4 +34,4 @@ private:
     TF_Status* status_;
 };
 
-} // namespace tfvfs::tf
+} // namespace empiric::tf

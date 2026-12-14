@@ -5,7 +5,7 @@
 #include "tensorflow/core/protobuf/tensorflow_server.pb.h"
 #include "tf/status.h"
 
-namespace tfvfs::tf {
+namespace empiric::tf {
 
 TF_Server* StartServer(int port) {
     // The job "localhost" of one task, as tf.distribute.Server makes it.
@@ -26,4 +26,4 @@ TF_Server* StartServer(int port) {
     return server;
 }
 
-} // namespace tfvfs::tf
+} // namespace empiric::tf

@@ -25,7 +25,7 @@
 #include "layout/layout.h"
 #include "tree/tree.h"
 
-namespace tfvfs {
+namespace empiric {
 
 // An open file: its text, from the open on. A file open for reading keeps
 // the text it had at open(), so one read sees one version of the graph, as a
@@ -88,4 +88,4 @@ int Change(const std::string& what, const std::string& path, const std::function
 // written to. Returns 0 or -errno.
 int Commit(Mount& mount, Handle& handle, bool written_only = false);
 
-} // namespace tfvfs
+} // namespace empiric

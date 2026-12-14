@@ -5,9 +5,9 @@ The tasks that are not a build. Run them from any directory.
 | Script | Where to run | What it does |
 |---|---|---|
 | `deps.sh [system\|python]` | Debian or Ubuntu, without Docker | installs the dependencies |
-| `shell.sh [command...]` | the host | builds the image `tfvfs-base` and opens a shell in its container, or runs a command there. A second call goes into the running container and sees its mounts |
-| `start.sh [graph [dir]]` | the container or Linux | builds `tfvfsd` and starts it in the background with `graph` at `dir`: a copy of `example/mul.pbtxt` at `<dir>.pbtxt`, made anew, and `/tmp/vfs` by default. Changes are saved to `graph`. The pid and the log are `<dir>.pid` and `<dir>.log` |
-| `stop.sh [dir]` | the container or Linux | stops `tfvfsd` of `start.sh`: it unmounts and exits |
+| `shell.sh [command...]` | the host | builds the image `empiric-base` and opens a shell in its container, or runs a command there. A second call goes into the running container and sees its mounts |
+| `start.sh [graph [dir]]` | the container or Linux | builds `empiricd` and starts it in the background with `graph` at `dir`: a copy of `example/mul.pbtxt` at `<dir>.pbtxt`, made anew, and `/tmp/vfs` by default. Changes are saved to `graph`. The pid and the log are `<dir>.pid` and `<dir>.log` |
+| `stop.sh [dir]` | the container or Linux | stops `empiricd` of `start.sh`: it unmounts and exits |
 | `dump.sh [dir]` | the container or Linux | prints a mounted tree as text, for `diff`: `/tmp/vfs` by default |
 | `compare.sh [ref [graph...]]` | the container or Linux | compares the trees of the working copy and of `ref` (`HEAD`) on the graphs (`example/*`) |
 | `test.sh [test...]` | the container or Linux | builds and runs the tests of [test/](../test/README.md), or the ones named, with the output of each that fails |
@@ -22,8 +22,8 @@ The tasks that are not a build. Run them from any directory.
 - A script that needs files of the project goes to its root first:
   `cd "$(dirname "$0")/.."`.
 - A script that mounts for a check uses a port of its own, so it works next to
-  `tfvfsd` of `start.sh` on 2222: `compare.sh` 2481 and 2482, the tests from
+  `empiricd` of `start.sh` on 2222: `compare.sh` 2481 and 2482, the tests from
   2700.
-- `shell.sh` takes `TFVFS_BUILD`, `TFVFS_IMAGE` and `TFVFS_RUN_ARGS` from a
+- `shell.sh` takes `EMPIRIC_BUILD`, `EMPIRIC_IMAGE` and `EMPIRIC_RUN_ARGS` from a
   personal wrapper: see [local/](../local/README.md).
 - Personal scripts go to [local/tool/](../local/README.md), which git ignores.

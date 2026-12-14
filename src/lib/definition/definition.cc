@@ -10,7 +10,7 @@
 #include "definition/text.h"
 #include "tsl/platform/env.h"
 
-namespace tfvfs::definition {
+namespace empiric::definition {
 namespace {
 
 bool IsText(const std::string& path) {
@@ -131,4 +131,4 @@ bool IsArgument(const std::string& input) {
     return !input.empty() && !input.starts_with('^') && input.find(':') == std::string::npos;
 }
 
-} // namespace tfvfs::definition
+} // namespace empiric::definition

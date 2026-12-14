@@ -6,7 +6,7 @@
 #include "layout/layout.h"
 #include "tf/status.h"
 
-namespace tfvfs {
+namespace empiric {
 namespace {
 
 int Code(definition::Fault fault) {
@@ -170,4 +170,4 @@ void Definition::Finish(tensorflow::GraphDef& def, std::unique_ptr<definition::C
     }
 }
 
-} // namespace tfvfs
+} // namespace empiric

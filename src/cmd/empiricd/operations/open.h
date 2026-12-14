@@ -15,7 +15,7 @@
 #include "../mount.h"
 #include "resources/resources.h"
 
-namespace tfvfs {
+namespace empiric {
 namespace detail {
 
 // A handle open for reading `text`. The file is read with direct_io: the
@@ -94,4 +94,4 @@ inline int Open(const char* path, fuse_file_info* info) {
     return 0;
 }
 
-} // namespace tfvfs
+} // namespace empiric

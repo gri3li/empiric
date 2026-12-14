@@ -17,13 +17,19 @@ cd "$(dirname "$0")/.."
 
 commit=$(git rev-parse --verify "$ref^{commit}")
 old=build/compare/$commit
-if [ ! -x "$old/build/bin/tfvfsd" ]; then
+# The daemon of the commit: tfvfsd before the project was named empiric.
+daemon() {
+    for name in empiricd tfvfsd; do
+        [ -x "$old/build/bin/$name" ] && { echo "$old/build/bin/$name"; return; }
+    done
+}
+if [ -z "$(daemon)" ]; then
     echo "building $ref ($commit) in $old"
     rm -rf "$old"
     mkdir -p "$old"
     git archive "$commit" | tar -x -C "$old"
     make -C "$old" build >/dev/null
-    [ -x "$old/build/bin/tfvfsd" ] || { echo "$0: $ref has no tfvfsd" >&2; exit 2; }
+    [ -n "$(daemon)" ] || { echo "$0: $ref has no empiricd" >&2; exit 2; }
 fi
 make build >/dev/null
 
@@ -36,7 +42,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
-# start <tfvfsd> <graph> <dir> <port>: starts it and waits for the mount.
+# start <empiricd> <graph> <dir> <port>: starts it and waits for the mount.
 start() {
     mkdir -p "$3"
     "$1" --graph "$2" --mountpoint "$3" --port "$4" 2>"$3.log" &
@@ -51,8 +57,8 @@ start() {
 status=0
 for graph in $graphs; do
     pids=
-    start "$old/build/bin/tfvfsd" "$graph" "$work/old" 2481
-    start build/bin/tfvfsd "$graph" "$work/new" 2482
+    start "$(daemon)" "$graph" "$work/old" 2481
+    start build/bin/empiricd "$graph" "$work/new" 2482
     tool/dump.sh "$work/old" >"$work/old.txt"
     tool/dump.sh "$work/new" >"$work/new.txt"
     for pid in $pids; do kill "$pid"; wait "$pid"; done

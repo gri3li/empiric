@@ -8,7 +8,7 @@
 #include "google/protobuf/io/tokenizer.h"
 #include "google/protobuf/text_format.h"
 
-namespace tfvfs::definition {
+namespace empiric::definition {
 
 const char kComment[] = "_comment";
 
@@ -196,4 +196,4 @@ GraphDef ParseGraph(const std::string& text) {
     return def;
 }
 
-} // namespace tfvfs::definition
+} // namespace empiric::definition

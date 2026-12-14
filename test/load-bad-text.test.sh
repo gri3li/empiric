@@ -3,6 +3,6 @@
 printf '%s\n' 'node {' '  nam: "x"' '}' >"$WORK/bad.pbtxt"
 mkdir -p "$VFS"
 code=0
-"$TFVFSD" --graph "$WORK/bad.pbtxt" --mountpoint "$VFS" --port "$PORT" >"$LOG" 2>&1 || code=$?
+"$EMPIRICD" --graph "$WORK/bad.pbtxt" --mountpoint "$VFS" --port "$PORT" >"$LOG" 2>&1 || code=$?
 expect "$code" "1" "the exit code"
 expect_log "$WORK/bad.pbtxt:2:6: Message type \"tensorflow.NodeDef\" has no field named \"nam\""

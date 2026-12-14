@@ -14,7 +14,7 @@
 #include <optional>
 #include <string>
 
-namespace tfvfs::layout {
+namespace empiric::layout {
 
 enum class Kind {
     kRoot, // the root of the mount
@@ -58,4 +58,4 @@ extern const char kKeep[];
 // as ".keep.pbtxt", is a node too.
 bool IsNodeFile(const std::string& file);
 
-} // namespace tfvfs::layout
+} // namespace empiric::layout

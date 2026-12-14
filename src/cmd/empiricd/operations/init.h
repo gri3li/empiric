@@ -4,7 +4,7 @@
 
 #include "../fuse_api.h"
 
-namespace tfvfs {
+namespace empiric {
 
 inline void* Init(fuse_conn_info* conn, fuse_config* config) {
     // The text of a file is made from the graph and changes with it, and a
@@ -24,4 +24,4 @@ inline void* Init(fuse_conn_info* conn, fuse_config* config) {
     return fuse_get_context()->private_data;
 }
 
-} // namespace tfvfs
+} // namespace empiric

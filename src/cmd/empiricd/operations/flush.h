@@ -4,7 +4,7 @@
 
 #include "../mount.h"
 
-namespace tfvfs {
+namespace empiric {
 
 // At each close(): its error is the one close() gives. Only what was written
 // to is committed here; see mount.h.
@@ -19,4 +19,4 @@ inline int FSync(const char*, int, fuse_file_info* info) {
     return handle ? Commit(GetMount(), *handle) : 0;
 }
 
-} // namespace tfvfs
+} // namespace empiric

@@ -29,7 +29,7 @@ For the daemon and the client alike.
   the layout.
 - A scope named `<something>.pbtxt` cannot be shown: its directory would look
   like a node.
-- A node file of `nodes/` starts with `kShebang`, `#!/usr/bin/env -S tfvfs
+- A node file of `nodes/` starts with `kShebang`, `#!/usr/bin/env -S empiric
   run`: a comment of the text format, and for the kernel what runs the file.
 - A resource has no extension, as a file of `/proc`: `cat resources/w`. So
   the text of its path does not tell it from a scope: `Parse()` gives

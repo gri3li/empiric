@@ -8,7 +8,7 @@
 
 #include "../mount.h"
 
-namespace tfvfs {
+namespace empiric {
 
 inline int Truncate(const char* path, off_t size, fuse_file_info* info) {
     if (Handle* handle = info ? GetHandle(info) : nullptr) {
@@ -37,4 +37,4 @@ inline int Truncate(const char* path, off_t size, fuse_file_info* info) {
     return Commit(mount, handle);
 }
 
-} // namespace tfvfs
+} // namespace empiric

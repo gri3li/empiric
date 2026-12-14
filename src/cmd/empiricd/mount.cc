@@ -8,7 +8,7 @@
 #include "definition/text.h"
 #include "resources/resources.h"
 
-namespace tfvfs {
+namespace empiric {
 
 void Mount::Creating(const std::string& path, const Handle* handle) {
     const std::lock_guard lock(mutex_);
@@ -73,13 +73,13 @@ int Change(const std::string& what, const std::string& path, const std::function
         change();
         return 0;
     } catch (const ChangeError& error) {
-        std::fprintf(stderr, "tfvfsd: %s %s: %s\n", what.c_str(), path.c_str(), error.what());
+        std::fprintf(stderr, "empiricd: %s %s: %s\n", what.c_str(), path.c_str(), error.what());
         return -error.code;
     } catch (const resources::Refused& error) {
-        std::fprintf(stderr, "tfvfsd: %s %s: %s\n", what.c_str(), path.c_str(), error.what());
+        std::fprintf(stderr, "empiricd: %s %s: %s\n", what.c_str(), path.c_str(), error.what());
         return -EPERM;
     } catch (const std::exception& error) {
-        std::fprintf(stderr, "tfvfsd: %s %s: %s\n", what.c_str(), path.c_str(), error.what());
+        std::fprintf(stderr, "empiricd: %s %s: %s\n", what.c_str(), path.c_str(), error.what());
         return -EIO;
     }
 }
@@ -118,4 +118,4 @@ int Commit(Mount& mount, Handle& handle, bool written_only) {
     });
 }
 
-} // namespace tfvfs
+} // namespace empiric

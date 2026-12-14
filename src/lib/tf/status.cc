@@ -1,6 +1,6 @@
 #include "tf/status.h"
 
-namespace tfvfs::tf {
+namespace empiric::tf {
 
 void Status::Check(const std::string& what) const {
     if (TF_GetCode(status_) != TF_OK) {
@@ -8,4 +8,4 @@ void Status::Check(const std::string& what) const {
     }
 }
 
-} // namespace tfvfs::tf
+} // namespace empiric::tf

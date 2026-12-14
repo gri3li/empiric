@@ -5,7 +5,7 @@
 
 #include "tensorflow/c/c_api.h"
 
-namespace tfvfs::tf {
+namespace empiric::tf {
 
 // Makes and starts the server; its threads run until the process ends. gRPC
 // listens on all the interfaces: TensorFlow binds 0.0.0.0:<port>. Throws
@@ -16,4 +16,4 @@ namespace tfvfs::tf {
 // nothing frees the result: the server ends with the process.
 TF_Server* StartServer(int port);
 
-} // namespace tfvfs::tf
+} // namespace empiric::tf

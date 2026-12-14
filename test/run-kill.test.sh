@@ -2,7 +2,7 @@
 # waited on an empty queue is cancelled, and takes nothing put in later.
 . "$(dirname "$0")/lib.sh"
 start test/data/queue.pbtxt
-timeout 60 "$TFVFS" run "$VFS/nodes/d.pbtxt" >"$WORK/d.out" 2>&1 &
+timeout 60 "$EMPIRIC" run "$VFS/nodes/d.pbtxt" >"$WORK/d.out" 2>&1 &
 D=$!
 sleep 1 # the step waits on the server
 # timeout is the parent of the run: the signal goes to the run itself.
@@ -15,6 +15,6 @@ until grep -q 'cancelled' "$LOG" || [ $tries -ge 100 ]; do
     sleep 0.1
 done
 expect_log "cancelled"
-expect_ok "$TFVFS" run "$VFS/nodes/e.pbtxt"
+expect_ok "$EMPIRIC" run "$VFS/nodes/e.pbtxt"
 sleep 0.5
-expect "$("$TFVFS" run "$VFS/nodes/s.pbtxt" 2>/dev/null)" "1" "the size of q"
+expect "$("$EMPIRIC" run "$VFS/nodes/s.pbtxt" 2>/dev/null)" "1" "the size of q"

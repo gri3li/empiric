@@ -9,7 +9,7 @@
 
 #include "tensorflow/core/framework/graph.pb.h"
 
-namespace tfvfs::definition {
+namespace empiric::definition {
 
 // Why a change was refused.
 enum class Fault {
@@ -53,4 +53,4 @@ void Check(const tensorflow::GraphDef& def);
 // with no empty scope.
 bool IsValidName(const std::string& name);
 
-} // namespace tfvfs::definition
+} // namespace empiric::definition

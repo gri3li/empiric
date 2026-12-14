@@ -40,7 +40,7 @@ the check of TensorFlow (`check.h`). Nothing here runs a graph: no session.
 - `Save()` writes as `Load()` reads, through a temporary file next to the
   graph and a rename: the file has the old graph or the new one. A saved
   `.pbtxt` is the text of `graph.pbtxt`, byte for byte. The graph is saved
-  only after a change: tfvfsd does not rewrite the file at its start.
+  only after a change: empiricd does not rewrite the file at its start.
 - The text of the files (`text.h`) shows the comment of a node, its
   attribute `_comment`, as the lines of `#` above it, and reads it back:
   - in a node, the lines of `#` at the top, after a shebang; a text with none

@@ -9,7 +9,7 @@ rss() { echo $(($(ps -o rss= -p "$PID") / 1024)); }
 # it with the signal; the run dies of it, with the code of the shell.
 end() {
     python3 -c 'import os, signal, sys; signal.signal(signal.SIGINT, signal.SIG_DFL); os.execvp(sys.argv[1], sys.argv[1:])' \
-        timeout 60 "$TFVFS" run "$VFS/nodes/d.pbtxt" -o m -i x=0 >"$WORK/d.out" 2>&1 &
+        timeout 60 "$EMPIRIC" run "$VFS/nodes/d.pbtxt" -o m -i x=0 >"$WORK/d.out" 2>&1 &
     D=$!
     sleep 2 # the step waits on the server
     # timeout is the parent of the run: the signal goes to the run itself.

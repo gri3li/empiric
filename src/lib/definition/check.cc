@@ -9,7 +9,7 @@
 #include "tensorflow/core/framework/op_def.pb.h"
 #include "tf/status.h"
 
-namespace tfvfs::definition {
+namespace empiric::definition {
 namespace {
 
 using Buffer = std::unique_ptr<TF_Buffer, decltype(&TF_DeleteBuffer)>;
@@ -251,4 +251,4 @@ tensorflow::NodeDef Checked::Canonical(const std::string& name) const {
     return CanonicalOf(graph_, name);
 }
 
-} // namespace tfvfs::definition
+} // namespace empiric::definition

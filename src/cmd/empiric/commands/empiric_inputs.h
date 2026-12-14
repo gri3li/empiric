@@ -1,5 +1,5 @@
-// tfvfs inputs [-r] <node>...: the files of the inputs of a node, such as
-// nodes/y.pbtxt, one per line, so that `cat $(tfvfs inputs nodes/y.pbtxt)`
+// empiric inputs [-r] <node>...: the files of the inputs of a node, such as
+// nodes/y.pbtxt, one per line, so that `cat $(empiric inputs nodes/y.pbtxt)`
 // works. -r gives the inputs of the inputs too. It reads the files of the
 // mount only.
 
@@ -23,9 +23,9 @@
 #include "layout/layout.h"
 #include "tensorflow/core/framework/node_def.pb.h"
 
-namespace tfvfs {
+namespace empiric {
 
-// What only tfvfs inputs uses.
+// What only empiric inputs uses.
 namespace inputs {
 
 namespace fs = std::filesystem;
@@ -50,11 +50,11 @@ inline std::vector<fs::path> Inputs(const fs::path& file) {
     std::set<std::string> seen;
     const tensorflow::NodeDef def = ReadNode(file);
     for (const std::string& input : def.input()) {
-        if (in_function && tfvfs::definition::IsArgument(input)) {
+        if (in_function && empiric::definition::IsArgument(input)) {
             continue;
         }
         const std::string path =
-            layout::NodePath(node.location.function, tfvfs::definition::InputNode(input));
+            layout::NodePath(node.location.function, empiric::definition::InputNode(input));
         if (seen.insert(path).second) {
             paths.push_back(node.root / path);
         }
@@ -69,8 +69,8 @@ inline std::string Show(const fs::path& path, bool relative) {
 
 } // namespace inputs
 
-inline void TfvfsInputs(CLI::App& tfvfs) {
-    CLI::App* command = tfvfs.add_subcommand(
+inline void EmpiricInputs(CLI::App& empiric) {
+    CLI::App* command = empiric.add_subcommand(
         "inputs",
         "the files of the inputs of a node, such as nodes/y.pbtxt, one per line;\n"
         "an argument of a function has no file and is left out"
@@ -107,4 +107,4 @@ inline void TfvfsInputs(CLI::App& tfvfs) {
     });
 }
 
-} // namespace tfvfs
+} // namespace empiric

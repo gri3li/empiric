@@ -4,7 +4,7 @@
 
 #include "../mount.h"
 
-namespace tfvfs {
+namespace empiric {
 
 // flush() has committed what was written; what is left, such as a file only
 // emptied by O_TRUNC, is committed here, with no one to tell of an error but
@@ -25,4 +25,4 @@ inline int Release(const char*, fuse_file_info* info) {
     return 0;
 }
 
-} // namespace tfvfs
+} // namespace empiric

@@ -10,7 +10,7 @@
 #include "../mount.h"
 #include "resources/resources.h"
 
-namespace tfvfs {
+namespace empiric {
 
 // EBUSY for a node that is an input of another. A resource stays in
 // resources/ while the definition declares it: then it has no value, and its open
@@ -40,4 +40,4 @@ inline int Unlink(const char* path) {
     return Change("rm", path, [&] { GetMount().definition.Remove(location->name); });
 }
 
-} // namespace tfvfs
+} // namespace empiric

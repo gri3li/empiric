@@ -1,4 +1,4 @@
-# clang-tidy checks for tfvfs: real bugs and cheap wins, not taste.
+# clang-tidy checks for empiric: real bugs and cheap wins, not taste.
 # Formatting is .clang-format's job. CLion and clangd read this file; from the
 # shell, in the container:
 #   tool/lint.sh          # report

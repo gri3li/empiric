@@ -10,7 +10,7 @@
 
 #include "tensorflow/core/framework/graph.pb.h"
 
-namespace tfvfs::definition {
+namespace empiric::definition {
 
 // Nodes by name, with the scopes: "dense/MatMul". Sorted, so the nodes of a
 // scope are next to each other.
@@ -72,4 +72,4 @@ std::string InputNode(const std::string& input);
 // "mul:z:0" or "^x".
 bool IsArgument(const std::string& input);
 
-} // namespace tfvfs::definition
+} // namespace empiric::definition

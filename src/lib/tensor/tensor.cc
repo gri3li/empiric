@@ -14,7 +14,7 @@
 #include "tensorflow/core/framework/types.h"
 #include "tf/status.h"
 
-namespace tfvfs::tensor {
+namespace empiric::tensor {
 namespace {
 
 // The text of the element i of a tensor.
@@ -170,9 +170,9 @@ std::vector<std::string> Rows(const TF_Tensor* tensor) {
     return rows;
 }
 
-} // namespace tfvfs::tensor
+} // namespace empiric::tensor
 
-namespace tfvfs::tensor {
+namespace empiric::tensor {
 namespace {
 
 // A text parsed: an element, or a list of them in brackets.
@@ -423,4 +423,4 @@ Tensor Parse(const std::string& text, TF_DataType type) {
     return tensor;
 }
 
-} // namespace tfvfs::tensor
+} // namespace empiric::tensor

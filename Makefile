@@ -1,5 +1,5 @@
 # Building the commands of src/cmd/ with the modules of src/lib/, in C++, in a
-# container or without Docker. tfvfsd needs libfuse3 and its headers:
+# container or without Docker. empiricd needs libfuse3 and its headers:
 # libfuse3-dev on Debian, fuse3-devel on Fedora, and TensorFlow. Linux only.
 # The compiler flags are in compile_flags.txt, which clangd reads too.
 # Other tasks are in tool/.
@@ -49,9 +49,9 @@ endef
 $(foreach c,$(CMDS),$(eval $(call command,$(c))))
 
 # Libraries of one command only.
-build/bin/tfvfsd: LDLIBS += $(shell pkg-config --libs fuse3)
-build/bin/tfvfsd: LDLIBS += -L$(TF) -l:libtensorflow_cc.so.2 -l:libtensorflow_framework.so.2 -Wl,-rpath,$$(readlink -f $(TF))
-build/bin/tfvfs: LDLIBS += -L$(TF) -l:libtensorflow_cc.so.2 -l:libtensorflow_framework.so.2 -Wl,-rpath,$$(readlink -f $(TF))
+build/bin/empiricd: LDLIBS += $(shell pkg-config --libs fuse3)
+build/bin/empiricd: LDLIBS += -L$(TF) -l:libtensorflow_cc.so.2 -l:libtensorflow_framework.so.2 -Wl,-rpath,$$(readlink -f $(TF))
+build/bin/empiric: LDLIBS += -L$(TF) -l:libtensorflow_cc.so.2 -l:libtensorflow_framework.so.2 -Wl,-rpath,$$(readlink -f $(TF))
 
 # Rebuild after a change of a header.
 -include $(wildcard build/obj/*/*/*.d)

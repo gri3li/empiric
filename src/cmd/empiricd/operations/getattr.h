@@ -8,7 +8,7 @@
 
 #include "../mount.h"
 
-namespace tfvfs {
+namespace empiric {
 
 inline int GetAttr(const char* path, struct stat* st, fuse_file_info*) {
     const Mount& mount = GetMount();
@@ -31,4 +31,4 @@ inline int GetAttr(const char* path, struct stat* st, fuse_file_info*) {
     return 0;
 }
 
-} // namespace tfvfs
+} // namespace empiric

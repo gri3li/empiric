@@ -10,7 +10,7 @@
 
 #include "../mount.h"
 
-namespace tfvfs {
+namespace empiric {
 
 // Each open file has a handle (open.h): a file open for reading reads the
 // text it had at open(), one open for writing what was written to it.
@@ -27,4 +27,4 @@ inline int Read(const char*, char* buffer, size_t size, off_t offset, fuse_file_
     return static_cast<int>(n);
 }
 
-} // namespace tfvfs
+} // namespace empiric

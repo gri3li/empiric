@@ -9,7 +9,7 @@
 
 #include "../mount.h"
 
-namespace tfvfs {
+namespace empiric {
 
 inline int ReadDir(
     const char* path,
@@ -31,4 +31,4 @@ inline int ReadDir(
     return 0;
 }
 
-} // namespace tfvfs
+} // namespace empiric

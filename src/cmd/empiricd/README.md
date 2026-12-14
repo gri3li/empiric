@@ -1,4 +1,4 @@
-# src/cmd/tfvfsd/
+# src/cmd/empiricd/
 
 ## Purpose
 
@@ -22,7 +22,7 @@ graph, and runs a server of TensorFlow for it, in the foreground.
 - `FUSE_USE_VERSION` is set in `fuse_api.h` only; other files include
   it instead of `fuse.h`.
 - The options are in `main()`, as [src/cmd/](../README.md) says: each has a
-  flag, a variable `TFVFS_*` and a default, and `tfvfsd --help` is made from
+  flag, a variable `EMPIRIC_*` and a default, and `empiricd --help` is made from
   them. A flag wins over its variable, a variable over the default; an empty
   variable counts as not set. Their values are plain variables of `main()`,
   which passes them on: `Serve()` knows nothing of CLI11.
@@ -32,11 +32,11 @@ graph, and runs a server of TensorFlow for it, in the foreground.
 - A graph is a `GraphDef` of TensorFlow: text if its name ends in `.pbtxt`,
   binary otherwise. `definition::Load()` reads it and makes the indexes; an error is
   the message of TensorFlow, which names the file.
-- tfvfsd runs in the foreground, as a service in a container does, and never
+- empiricd runs in the foreground, as a service in a container does, and never
   forks. `main()` goes straight through: command line, graph, server, mount, the
   loop of FUSE, unmount. A graph that cannot be read, a taken port or a bad
   mount point exits 1 before anything is mounted.
-- SIGINT, SIGTERM, SIGHUP or `fusermount3 -u` end the loop; tfvfsd unmounts
+- SIGINT, SIGTERM, SIGHUP or `fusermount3 -u` end the loop; empiricd unmounts
   and exits 0. A signal that the parent ignores, such as SIGINT of `cmd &` in
   a shell without job control, stays ignored.
 - The server starts with these signals blocked, so its threads keep them
@@ -48,10 +48,10 @@ graph, and runs a server of TensorFlow for it, in the foreground.
 - The `GraphDef` is the truth of the definition, one of the two sources of truth
   of [ARCHITECTURE.md](../../../ARCHITECTURE.md). It is in the `Definition` with
   indexes of names and a copy of it that TensorFlow checked (a
-  `definition::Checked`, a `TF_Graph` with no session: tfvfsd runs no graph);
+  `definition::Checked`, a `TF_Graph` with no session: empiricd runs no graph);
   `fuse_new()` passes the definition to the operations as `private_data`.
 - A graph that TensorFlow does not accept, such as with an operation it does
-  not know, is shown read-only: tfvfsd says why at the start, and a change
+  not know, is shown read-only: empiricd says why at the start, and a change
   gives `EROFS`.
 - Every change goes through one `Commit()`: the structural change of a copy of
   the `GraphDef` ([definition/edit.h](../../lib/definition/edit.h)), the check of
@@ -62,7 +62,7 @@ graph, and runs a server of TensorFlow for it, in the foreground.
 - A new node goes into the checked graph (`Extend()`): no new one is made. A
   change of a node, a removal or a renaming makes a new checked graph, since
   a `TF_Graph` only grows.
-- The saved file is the `GraphDef` as tfvfsd keeps it: the comments of a
+- The saved file is the `GraphDef` as empiricd keeps it: the comments of a
   `.pbtxt` go, and a changed node has all its attributes.
 - Changes come one by one, under `Definition::writer_`; readers do not wait for the
   check of TensorFlow, only for the moment the change is put in place.
@@ -71,9 +71,9 @@ graph, and runs a server of TensorFlow for it, in the foreground.
   `tree::Resolve()` makes the entry of a path from the graph at each request.
 - An operation reads the graph through `Definition::Read()`, under a shared lock.
 - `server` at the root has `grpc://localhost:<port>`, for the clients of
-  the mount, such as `tfvfs run`.
+  the mount, such as `empiric run`.
 - The resources are of [src/lib/resources/](../../lib/resources/README.md): `resources/` has
-  the resources that the definition declares, and tfvfsd keeps none of their
+  the resources that the definition declares, and empiricd keeps none of their
   values. `open` of a resource reads its value from the server into the
   handle, once; the file has the size 0, as in `/proc`, and is read with
   `direct_io`. A resource with no value on the server gives `ENODATA`.
@@ -108,7 +108,7 @@ graph, and runs a server of TensorFlow for it, in the foreground.
   defaults; it reads back with them. `graph.pbtxt` is a whole `GraphDef` and
   is imported as it is: its nodes need all their attributes.
 - A file open for writing keeps its text in its handle until close(): the
-  error of a refused change is the one close() gives, and the log of tfvfsd
+  error of a refused change is the one close() gives, and the log of empiricd
   has the message of TensorFlow. A shell does not tell of an error of close(),
   so `printf ... > y.pbtxt` says nothing when refused; `cp` and editors do.
 - `flush` commits only a file written to: a shell opens `> file` and closes a

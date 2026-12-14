@@ -1,10 +1,10 @@
 #!/bin/sh
-# Build tfvfsd and start it in the background: it mounts a graph at a directory
+# Build empiricd and start it in the background: it mounts a graph at a directory
 # and runs a server of TensorFlow. Returns when the graph is mounted. The pid
 # and the log are next to the directory: <dir>.pid, <dir>.log. tool/stop.sh
-# stops it. The variables of tfvfsd work, such as TFVFS_PORT. Run it in the
+# stops it. The variables of empiricd work, such as EMPIRIC_PORT. Run it in the
 # container or on Linux.
-# tfvfsd saves every change to the graph file. Without a graph, it starts on a
+# empiricd saves every change to the graph file. Without a graph, it starts on a
 # copy of example/mul.pbtxt at <dir>.pbtxt, made anew, so the example stays.
 # usage: tool/start.sh [graph [dir]]    a copy of example/mul.pbtxt at /tmp/vfs
 set -eu
@@ -18,7 +18,7 @@ dir=$(realpath "$dir")
 cd "$(dirname "$0")/.."
 
 if [ -f "$dir.pid" ] && kill -0 "$(cat "$dir.pid")" 2>/dev/null; then
-    echo "$0: tfvfsd $(cat "$dir.pid") already runs at $dir" >&2
+    echo "$0: empiricd $(cat "$dir.pid") already runs at $dir" >&2
     exit 1
 fi
 
@@ -29,7 +29,7 @@ fi
 
 make build
 # Its own session: the end of this terminal does not stop it.
-setsid build/bin/tfvfsd --graph "$graph" --mountpoint "$dir" \
+setsid build/bin/empiricd --graph "$graph" --mountpoint "$dir" \
     </dev/null >"$dir.log" 2>&1 &
 pid=$!
 echo "$pid" >"$dir.pid"
@@ -38,9 +38,9 @@ while ! mountpoint -q "$dir"; do
     if ! kill -0 "$pid" 2>/dev/null; then
         rm -f "$dir.pid"
         cat "$dir.log" >&2
-        echo "$0: tfvfsd did not start" >&2
+        echo "$0: empiricd did not start" >&2
         exit 1
     fi
     sleep 0.1
 done
-echo "tfvfsd $pid: $graph at $dir, grpc://localhost:${TFVFS_PORT:-2222}, log $dir.log"
+echo "empiricd $pid: $graph at $dir, grpc://localhost:${EMPIRIC_PORT:-2222}, log $dir.log"

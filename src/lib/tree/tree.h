@@ -10,7 +10,7 @@
 
 #include "definition/definition.h"
 
-namespace tfvfs::tree {
+namespace empiric::tree {
 
 // An entry of the tree: a directory or a file.
 struct Entry {
@@ -30,4 +30,4 @@ std::optional<Entry> Resolve(
     bool list
 );
 
-} // namespace tfvfs::tree
+} // namespace empiric::tree
