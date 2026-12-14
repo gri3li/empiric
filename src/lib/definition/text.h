@@ -6,6 +6,7 @@
 
 #include <string>
 
+#include "google/protobuf/message.h"
 #include "tensorflow/core/framework/graph.pb.h"
 #include "tensorflow/core/framework/node_def.pb.h"
 
@@ -14,15 +15,27 @@ namespace empiric::definition {
 // The attribute of a node that holds its comment, a string.
 extern const char kComment[];
 
-// A node in the text format, its comment first, as lines of #.
+// The text format of the files: as TextFormat, but a message goes on one line
+// when the line fits in 80 columns, with its indent; otherwise it is open, and
+// so on for its fields.
+//
+//   attr { key: "T" value { type: DT_FLOAT } }
+
+// The fields of a message in that format, such as a FunctionDef.
+std::string MessageText(const google::protobuf::Message& message);
+
+// A node in that format, as in graph.pbtxt: its comment as lines of #, then
+// `node { ... }`, always open.
 std::string NodeText(const tensorflow::NodeDef& node);
 
-// A node from its text. The lines of # at the top, after a shebang, are its
+// A node from its text: `node { ... }`, as NodeText() gives, or the fields of
+// a NodeDef alone. The lines of # at the top, after a shebang, are its
 // comment; with none, the node has the _comment of the text, if any. Throws
-// std::invalid_argument, "line:column: message", if the text is not a NodeDef.
+// std::invalid_argument, "line:column: message", if the text is neither, or
+// has more than one node.
 tensorflow::NodeDef ParseNode(const std::string& text);
 
-// A graph in the text format, the comment of each node right above it.
+// A graph in that format, the comment of each node right above it.
 std::string GraphText(const tensorflow::GraphDef& def);
 
 // A graph from its text. The lines of # right above `node {` are the comment

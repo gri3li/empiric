@@ -16,7 +16,8 @@ not give.
   inputs of the inputs too. Each file is printed once.
 - A relative path gives relative paths, from the current directory; an
   absolute one gives absolute paths.
-- It reads the files of the mount only: no connection to empiricd. The root of
+- It reads the files of the mount only: no connection to empiricd. A node file
+  is read as empiricd reads it, by `definition::ParseNode()`. The root of
   the mount, and the address of its server, are of
   [src/lib/client/](../../lib/client/README.md).
 - `empiric run <node> [-i name=value]... [-o name]...` runs a node of `nodes/`

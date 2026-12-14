@@ -4,6 +4,6 @@
 . "$(dirname "$0")/lib.sh"
 start
 expect_ok put "$VFS/nodes/y.pbtxt" 'op: "Mul" input: "x" input: "w" attr { key: "_comment" value { s: "y is x times w" } }'
-expect "$(sed -n 2p "$VFS/nodes/y.pbtxt")" "# y is x times w" "the comment of y"
+expect "$(sed -n 3p "$VFS/nodes/y.pbtxt")" "# y is x times w" "the comment of y"
 expect_ok put "$VFS/nodes/z.pbtxt" 'op: "AddV2" input: "y" input: "w" attr { key: "_comment" value { s: "new" } }'
-expect "$(sed -n 2p "$VFS/nodes/z.pbtxt")" "# new" "the comment of z"
+expect "$(sed -n 3p "$VFS/nodes/z.pbtxt")" "# new" "the comment of z"

@@ -8,9 +8,21 @@ trying, not only by reading its code.
 ## The idea
 
 A graph is a directory tree: every node is a file with its `NodeDef` in the
-text format of protobuf, and a directory is a scope, as TensorBoard groups
-nodes. So the usual tools (`ls`, `cat`, `grep`, `find`) are enough to look into
-a graph.
+text format of protobuf, as in `graph.pbtxt`, and a directory is a scope, as
+TensorBoard groups nodes. So the usual tools (`ls`, `cat`, `grep`, `find`) are
+enough to look into a graph, and `cat nodes/*.pbtxt` is a graph of its own.
+
+```
+#!/usr/bin/env -S empiric run
+
+node {
+  name: "y"
+  op: "Mul"
+  input: "x"
+  input: "w"
+  attr { key: "T" value { type: DT_FLOAT } }
+}
+```
 
 For `y = x * w`:
 

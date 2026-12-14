@@ -41,7 +41,17 @@ the check of TensorFlow (`check.h`). Nothing here runs a graph: no session.
   graph and a rename: the file has the old graph or the new one. A saved
   `.pbtxt` is the text of `graph.pbtxt`, byte for byte. The graph is saved
   only after a change: empiricd does not rewrite the file at its start.
-- The text of the files (`text.h`) shows the comment of a node, its
+- The text of the files (`text.h`) is the text format of protobuf, laid out
+  as by hand: a message goes on one line if the line, with its indent, fits in
+  80 columns (`attr { key: "T" value { type: DT_FLOAT } }`); if not, it is
+  open, and so are its fields by the same rule. A node is always open, as
+  `node { ... }`, in its file as in `graph.pbtxt`. A long string, such as
+  `tensor_content`, stays on its line. Fields come in the order of
+  TextFormat: by number, and the entries of a map by key.
+- A node file is read as `node { ... }`, or as the fields of a `NodeDef`
+  alone, as `printf 'op: "NoOp"' > z.pbtxt` writes. A text whose first word is
+  `node` is a `GraphDef`, which must have one node and nothing else.
+- The text of the files shows the comment of a node, its
   attribute `_comment`, as the lines of `#` above it, and reads it back:
   - in a node, the lines of `#` at the top, after a shebang; a text with none
     keeps a `_comment` written as an attribute;

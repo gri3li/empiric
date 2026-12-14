@@ -19,7 +19,7 @@
 
 #include "client/client.h"
 #include "definition/definition.h"
-#include "google/protobuf/text_format.h"
+#include "definition/text.h"
 #include "layout/layout.h"
 #include "tensorflow/core/framework/node_def.pb.h"
 
@@ -30,15 +30,19 @@ namespace inputs {
 
 namespace fs = std::filesystem;
 
+// The node in `file`, read as empiricd reads it (definition/text.h).
 inline tensorflow::NodeDef ReadNode(const fs::path& file) {
     const std::ifstream in(file);
     std::stringstream text;
     text << in.rdbuf();
-    tensorflow::NodeDef node;
-    if (!in || !google::protobuf::TextFormat::ParseFromString(text.str(), &node)) {
+    if (!in) {
         throw std::runtime_error(file.string() + ": cannot read the node");
     }
-    return node;
+    try {
+        return definition::ParseNode(text.str());
+    } catch (const std::invalid_argument& error) {
+        throw std::runtime_error(file.string() + ": " + error.what());
+    }
 }
 
 // The paths of the inputs of the node in `file`, absolute, in their order,

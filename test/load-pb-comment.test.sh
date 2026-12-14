@@ -15,4 +15,4 @@ stop
 "$EMPIRICD" --graph "$GRAPH" --mountpoint "$VFS" --port "$PORT" >"$LOG" 2>&1 &
 PID=$!
 while ! mountpoint -q "$VFS"; do sleep 0.05; done
-expect "$(sed -n 2p "$VFS/nodes/y.pbtxt")" "# y is x times w." "the comment of y after a restart"
+expect "$(sed -n 3p "$VFS/nodes/y.pbtxt")" "# y is x times w." "the comment of y after a restart"

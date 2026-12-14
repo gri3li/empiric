@@ -94,6 +94,9 @@ graph, and runs a server of TensorFlow for it, in the foreground.
   | `cat` of a resource | none: `resources::Read()` at open | `ENODATA`: no value; `EPERM`: an iterator |
   | anything else in `resources/` | — | `EPERM`, `EROFS` |
 
+- A node reads as a block of `graph.pbtxt`, `node { ... }`, and is written as
+  that or as the fields of a `NodeDef` alone (`printf 'op: "NoOp"' > z.pbtxt`).
+  A text with more than one node is refused with `EINVAL`.
 - The path is the name of a node: `name:` in a written text is not read, so
   `cp x.pbtxt y.pbtxt` makes the node `y`.
 - The lines of `#` at the top of a node, and right above `node {` in

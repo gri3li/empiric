@@ -8,15 +8,17 @@ file and the names in a directory.
 ## Rules
 
 - The layout is of [layout/](../layout/README.md); this module gives what is
-  there: a node is its `NodeDef` in the text format of protobuf, `graph.pbtxt`
-  the whole `GraphDef`, `functions/<f>.pbtxt` the `FunctionDef` without
-  `node_def`.
+  there: a node is its `NodeDef` in the text format of protobuf, as a block
+  `node { ... }` of `graph.pbtxt`; `graph.pbtxt` the whole `GraphDef`;
+  `functions/<f>.pbtxt` the `FunctionDef` without `node_def`. All of it is of
+  `definition/text.h`.
 - Nothing is kept: `Resolve()` makes the entry at each request. The caller
   keeps the graph from changing meanwhile.
 - No FUSE and no locks: an `Entry` is a mode, a text and names, and a command
   turns it into what it serves.
-- A node of the graph starts with the shebang of layout and is executable
-  (`0755`), so `./y.pbtxt` runs it; a node of a function is not (`0444`).
+- A node of the graph starts with the shebang of layout and a blank line,
+  and is executable (`0755`), so `./y.pbtxt` runs it; a node of a function is
+  not (`0444`) and has no shebang.
 - The text of a node and of `graph.pbtxt` is of `definition/text.h`: the comment
   of a node is the lines of `#` above it.
 - `server` is the text that the command gives (`Resolve(graph, server, ...)`).

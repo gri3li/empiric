@@ -103,9 +103,10 @@ names() {
     ls -A "$1" | tr '\n' ' ' | sed 's/ $//'
 }
 
-# field <file> <field>: the value of a field of a node, such as op: Mul.
+# field <file> <field>: the value of a field of a node, such as op: Mul. The
+# fields of a node are indented in its block, `node {`.
 field() {
-    sed -n "s/^$2: \"\\(.*\\)\"\$/\\1/p" "$1" | tr '\n' ' ' | sed 's/ $//'
+    sed -n "s/^  $2: \"\\(.*\\)\"\$/\\1/p" "$1" | tr '\n' ' ' | sed 's/ $//'
 }
 
 # on_server <node...>: runs the nodes of the graph of the mount on its server,

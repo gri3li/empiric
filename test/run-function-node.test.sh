@@ -3,4 +3,4 @@
 start example/square.pbtxt
 file=$(find "$VFS/functions" -name '*.pbtxt' -path '*/functions/*/*' | head -n 1)
 expect_error "not run alone" "$EMPIRIC" run "$file"
-expect "$(head -c 2 "$file")" "na" "the first line"
+expect "$(head -n 1 "$file")" "node {" "the first line"

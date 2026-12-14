@@ -1,10 +1,13 @@
 #include "definition/text.h"
 
+#include <algorithm>
 #include <cstddef>
+#include <numeric>
 #include <stdexcept>
 #include <string_view>
 #include <vector>
 
+#include "google/protobuf/descriptor.h"
 #include "google/protobuf/io/tokenizer.h"
 #include "google/protobuf/text_format.h"
 
@@ -14,9 +17,15 @@ const char kComment[] = "_comment";
 
 namespace {
 
+using google::protobuf::FieldDescriptor;
+using google::protobuf::Message;
+using google::protobuf::Reflection;
 using google::protobuf::TextFormat;
 using tensorflow::GraphDef;
 using tensorflow::NodeDef;
+
+// A message goes on one line when the line, with its indent, has no more.
+constexpr size_t kWidth = 80;
 
 // The first error of the parser, as "line:column: message", counted from 1.
 class FirstError : public google::protobuf::io::ErrorCollector {
@@ -116,10 +125,104 @@ NodeDef WithoutComment(const NodeDef& node) {
     return shown;
 }
 
-std::string Print(const google::protobuf::Message& message) {
+// A message on one line, without braces: "key: \"T\" value { type: DT_FLOAT }".
+std::string OneLine(const Message& message) {
+    static const TextFormat::Printer printer = [] {
+        TextFormat::Printer one_line;
+        one_line.SetSingleLineMode(true);
+        return one_line;
+    }();
     std::string text;
-    TextFormat::PrintToString(message, &text);
+    printer.PrintToString(message, &text);
+    while (!text.empty() && text.back() == ' ') {
+        text.pop_back();
+    }
     return text;
+}
+
+// Whether the entry `a` of a map comes before `b`, by key, as TextFormat
+// orders them.
+bool KeyLess(const Message& a, const Message& b) {
+    const FieldDescriptor* key = a.GetDescriptor()->map_key();
+    const Reflection* reflection = a.GetReflection();
+    switch (key->cpp_type()) {
+        case FieldDescriptor::CPPTYPE_INT32:
+            return reflection->GetInt32(a, key) < reflection->GetInt32(b, key);
+        case FieldDescriptor::CPPTYPE_INT64:
+            return reflection->GetInt64(a, key) < reflection->GetInt64(b, key);
+        case FieldDescriptor::CPPTYPE_UINT32:
+            return reflection->GetUInt32(a, key) < reflection->GetUInt32(b, key);
+        case FieldDescriptor::CPPTYPE_UINT64:
+            return reflection->GetUInt64(a, key) < reflection->GetUInt64(b, key);
+        case FieldDescriptor::CPPTYPE_BOOL:
+            return reflection->GetBool(a, key) < reflection->GetBool(b, key);
+        default:
+            return reflection->GetString(a, key) < reflection->GetString(b, key);
+    }
+}
+
+// The fields of `message`, one per line at `indent`, in the order of
+// TextFormat. A message field is on one line if it fits in kWidth; if not, it
+// is open, and the same holds for its fields.
+void AppendFields(const Message& message, size_t indent, std::string& text) {
+    static const TextFormat::Printer printer;
+    const Reflection* reflection = message.GetReflection();
+    std::vector<const FieldDescriptor*> fields;
+    reflection->ListFields(message, &fields);
+    const std::string pad(indent, ' ');
+    for (const FieldDescriptor* field : fields) {
+        const int count = field->is_repeated() ? reflection->FieldSize(message, field) : 1;
+        std::vector<int> order(static_cast<size_t>(count));
+        std::iota(order.begin(), order.end(), 0);
+        if (field->is_map()) {
+            std::stable_sort(order.begin(), order.end(), [&](int a, int b) {
+                return KeyLess(
+                    reflection->GetRepeatedMessage(message, field, a),
+                    reflection->GetRepeatedMessage(message, field, b)
+                );
+            });
+        }
+        for (const int i : order) {
+            const int index = field->is_repeated() ? i : -1;
+            if (field->cpp_type() != FieldDescriptor::CPPTYPE_MESSAGE) {
+                std::string value;
+                printer.PrintFieldValueToString(message, field, index, &value);
+                text.append(pad).append(field->name()).append(": ").append(value).append("\n");
+                continue;
+            }
+            const Message& value = field->is_repeated()
+                ? reflection->GetRepeatedMessage(message, field, i)
+                : reflection->GetMessage(message, field);
+            const std::string inside = OneLine(value);
+            const std::string line = pad + std::string(field->name()) +
+                (inside.empty() ? " { }" : " { " + inside + " }");
+            if (line.size() <= kWidth) {
+                text.append(line).append("\n");
+                continue;
+            }
+            text.append(pad).append(field->name()).append(" {\n");
+            AppendFields(value, indent + 2, text);
+            text.append(pad).append("}\n");
+        }
+    }
+}
+
+// A node, always open: "node {", its fields, "}".
+std::string NodeBlock(const NodeDef& node) {
+    std::string text = "node {\n";
+    AppendFields(WithoutComment(node), 2, text);
+    return text + "}\n";
+}
+
+// The first word of a text, past its comments and blank lines.
+std::string_view FirstWord(std::string_view text) {
+    for (const std::string_view line : Lines(text)) {
+        const std::string_view trimmed = TrimLeft(line);
+        if (!trimmed.empty() && !trimmed.starts_with('#')) {
+            return trimmed.substr(0, trimmed.find_first_of(" \t\r{:"));
+        }
+    }
+    return {};
 }
 
 void SetComment(NodeDef& node, const std::vector<std::string_view>& lines) {
@@ -135,13 +238,29 @@ void SetComment(NodeDef& node, const std::vector<std::string_view>& lines) {
 
 } // namespace
 
+std::string MessageText(const google::protobuf::Message& message) {
+    std::string text;
+    AppendFields(message, 0, text);
+    return text;
+}
+
 std::string NodeText(const NodeDef& node) {
-    return CommentLines(node) + Print(WithoutComment(node));
+    return CommentLines(node) + NodeBlock(node);
 }
 
 NodeDef ParseNode(const std::string& text) {
     NodeDef node;
-    Parse(text, node);
+    // NodeDef has no field `node`: a text that starts with it is a GraphDef.
+    if (FirstWord(text) == "node") {
+        GraphDef def;
+        Parse(text, def);
+        if (def.node_size() != 1 || def.has_library() || def.has_versions()) {
+            throw std::invalid_argument("a node file has one node and nothing else");
+        }
+        node.Swap(def.mutable_node(0));
+    } else {
+        Parse(text, node);
+    }
     std::vector<std::string_view> comment;
     const std::vector<std::string_view> lines = Lines(text);
     for (size_t i = 0; i < lines.size(); ++i) {
@@ -161,16 +280,12 @@ NodeDef ParseNode(const std::string& text) {
 std::string GraphText(const GraphDef& def) {
     std::string text;
     for (const NodeDef& node : def.node()) {
-        text.append(CommentLines(node)).append("node {\n");
-        const std::string body = Print(WithoutComment(node)); // the lines point into it
-        for (const std::string_view line : Lines(body)) {
-            text.append("  ").append(line).append("\n");
-        }
-        text.append("}\n");
+        text.append(CommentLines(node)).append(NodeBlock(node));
     }
     GraphDef rest = def;
     rest.clear_node();
-    return text + Print(rest);
+    AppendFields(rest, 0, text);
+    return text;
 }
 
 GraphDef ParseGraph(const std::string& text) {

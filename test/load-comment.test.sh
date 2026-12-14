@@ -2,7 +2,7 @@
 # its comment. A change saves it as graph.pbtxt reads, comments and all.
 . "$(dirname "$0")/lib.sh"
 start
-expect "$(sed -n 2p "$VFS/nodes/x.pbtxt")" "# y = x * w" "the comment of x, from the file"
+expect "$(sed -n 3p "$VFS/nodes/x.pbtxt")" "# y = x * w" "the comment of x, from the file"
 printf '%s\n' '# y is x times w.' 'op: "Mul" input: "x" input: "w"' >"$WORK/y"
 expect_ok cp "$WORK/y" "$VFS/nodes/y.pbtxt"
 cmp -s "$GRAPH" "$VFS/graph.pbtxt" || fail "the saved file is not graph.pbtxt: $(diff "$GRAPH" "$VFS/graph.pbtxt")"

@@ -3,7 +3,6 @@
 #include <set>
 
 #include "definition/text.h"
-#include "google/protobuf/text_format.h"
 #include "layout/layout.h"
 
 namespace empiric::tree {
@@ -12,13 +11,6 @@ namespace {
 using definition::Graph;
 using definition::NodeIndex;
 using layout::Kind;
-
-// A message as in a .pbtxt.
-std::string Text(const google::protobuf::Message& message) {
-    std::string text;
-    google::protobuf::TextFormat::PrintToString(message, &text);
-    return text;
-}
 
 // What can be changed is writable: the nodes of the graph, its scopes, and
 // graph.pbtxt. The root and the functions are not.
@@ -30,9 +22,14 @@ Entry File(bool writable, std::string text) {
     return {static_cast<mode_t>(S_IFREG | (writable ? 0644 : 0444)), std::move(text), {}};
 }
 
-// A node of nodes/: writable, and run by its first line, the shebang.
+// A node of nodes/: writable, and run by its first line, the shebang, which a
+// blank line parts from the rest.
 Entry Runnable(const tensorflow::NodeDef& node) {
-    return {static_cast<mode_t>(S_IFREG | 0755), layout::kShebang + definition::NodeText(node), {}};
+    return {
+        static_cast<mode_t>(S_IFREG | 0755),
+        layout::kShebang + std::string("\n") + definition::NodeText(node),
+        {}
+    };
 }
 
 // What is right in the scope: "mul.pbtxt" for a node, "layer" for a scope.
@@ -109,7 +106,7 @@ Resolve(const Graph& graph, const std::string& server, const std::string& path, 
             // Without its body, which is in functions/<f>/.
             tensorflow::FunctionDef def = *it->second.def;
             def.clear_node_def();
-            return File(false, Text(def));
+            return File(false, definition::MessageText(def));
         }
         case Kind::kResources:
             return Resource(graph, location->name, list);
