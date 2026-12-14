@@ -96,6 +96,9 @@ graph, and runs a server of TensorFlow for it, in the foreground.
 
 - The path is the name of a node: `name:` in a written text is not read, so
   `cp x.pbtxt y.pbtxt` makes the node `y`.
+- The lines of `#` at the top of a node, and right above `node {` in
+  `graph.pbtxt`, are the comment of the node: its attribute `_comment`, of
+  [src/lib/schema/](../../lib/schema/README.md). A text with none drops it.
 - A written node gets the attributes TensorFlow infers (`T`, `N`) and the
   defaults; it reads back with them. `graph.pbtxt` is a whole `GraphDef` and
   is imported as it is: its nodes need all their attributes.

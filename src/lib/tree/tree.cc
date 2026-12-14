@@ -4,6 +4,7 @@
 
 #include "google/protobuf/text_format.h"
 #include "layout/layout.h"
+#include "schema/text.h"
 
 namespace tfvfs::tree {
 namespace {
@@ -30,8 +31,8 @@ Entry File(bool writable, std::string text) {
 }
 
 // A node of nodes/: writable, and run by its first line, the shebang.
-Entry Runnable(const google::protobuf::Message& node) {
-    return {static_cast<mode_t>(S_IFREG | 0755), layout::kShebang + Text(node), {}};
+Entry Runnable(const tensorflow::NodeDef& node) {
+    return {static_cast<mode_t>(S_IFREG | 0755), layout::kShebang + schema::NodeText(node), {}};
 }
 
 // What is right in the scope: "mul.pbtxt" for a node, "layer" for a scope.
@@ -85,7 +86,7 @@ Resolve(const Graph& graph, const std::string& server, const std::string& path, 
         case Kind::kRoot:
             return Dir(false, {"functions", "graph.pbtxt", "nodes", "resources", "server"});
         case Kind::kGraph:
-            return File(true, Text(graph.def));
+            return File(true, schema::GraphText(graph.def));
         case Kind::kServer:
             return File(false, server + "\n");
         case Kind::kFunctions: {
@@ -131,7 +132,8 @@ Resolve(const Graph& graph, const std::string& server, const std::string& path, 
             return std::nullopt;
         }
         // A node of a function is not run alone.
-        return location->function.empty() ? Runnable(*it->second) : File(false, Text(*it->second));
+        return location->function.empty() ? Runnable(*it->second)
+                                          : File(false, schema::NodeText(*it->second));
     }
     if (!schema::IsScope(*nodes, location->name)) {
         return std::nullopt;

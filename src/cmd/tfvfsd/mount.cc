@@ -5,7 +5,7 @@
 #include <exception>
 
 #include "data/data.h"
-#include "google/protobuf/text_format.h"
+#include "schema/text.h"
 
 namespace tfvfs {
 
@@ -91,20 +91,20 @@ int Commit(Mount& mount, Handle& handle, bool written_only) {
     handle.written = false;
     return Change("write", handle.path, [&] {
         if (handle.location.kind == layout::Kind::kGraph) {
-            tensorflow::GraphDef def;
-            if (!google::protobuf::TextFormat::ParseFromString(handle.text, &def)) {
+            const std::optional<tensorflow::GraphDef> def = schema::ParseGraph(handle.text);
+            if (!def) {
                 throw ChangeError(EINVAL, "not a GraphDef in the text format");
             }
-            mount.schema.PutGraph(def);
+            mount.schema.PutGraph(*def);
             return;
         }
-        tensorflow::NodeDef node;
-        if (!google::protobuf::TextFormat::ParseFromString(handle.text, &node)) {
+        std::optional<tensorflow::NodeDef> node = schema::ParseNode(handle.text);
+        if (!node) {
             throw ChangeError(EINVAL, "not a NodeDef in the text format");
         }
         // The path is the name: `name:` in the text, if any, is not.
-        node.set_name(handle.location.name);
-        mount.schema.Put(node);
+        node->set_name(handle.location.name);
+        mount.schema.Put(*node);
     });
 }
 

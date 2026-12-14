@@ -17,6 +17,8 @@ file and the names in a directory.
   turns it into what it serves.
 - A node of the graph starts with the shebang of layout and is executable
   (`0755`), so `./y.pbtxt` runs it; a node of a function is not (`0444`).
+- The text of a node and of `graph.pbtxt` is of `schema/text.h`: the comment
+  of a node is the lines of `#` above it.
 - `server` is the text that the command gives (`Resolve(graph, server, ...)`).
 - What can be changed is writable: the nodes of the graph, its scopes
   (`0755`) and `graph.pbtxt`. The root and `functions/` are not (`0444`,

@@ -35,6 +35,19 @@ the check of TensorFlow (`check.h`). Nothing here runs a graph: no session.
   argument, `IsArgument()` tells them apart.
 - `Save()` writes as `Load()` reads, through a temporary file next to the
   graph and a rename: the file has the old graph or the new one.
+- The text of the files (`text.h`) shows the comment of a node, its
+  attribute `_comment`, as the lines of `#` above it, and reads it back:
+  - in a node, the lines of `#` at the top, after a shebang; a text with none
+    keeps a `_comment` written as an attribute;
+  - in `graph.pbtxt`, the lines of `#` right above `node {`; a blank line parts
+    a comment from the node below it;
+  - other comments are lost, as the text format of protobuf has no place for
+    them. So are the comments of the nodes of functions in `graph.pbtxt`,
+    which keep `_comment` as an attribute;
+  - `Load()` and `Save()` keep the attribute as it is: the graph file has no
+    lines of `#` for it.
+  TensorFlow does not check the attributes that start with `_` and keeps them,
+  and `data` does not copy them into its actions.
 - The changes (`edit.h`) are of the nodes of the graph, not of the bodies of
   functions. Each changes a `GraphDef` or throws `EditError` with a `Fault` and
   leaves it as it was:
