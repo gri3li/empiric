@@ -22,7 +22,8 @@ The commands of the project, a directory per command.
 - `main()` is the router: the whole command line is parsed there, with
   [CLI11](https://github.com/CLIUtils/CLI11), and its errors become exit
   codes there. `--help` and `--version` exit 0, a wrong command line 2, with
-  `<command>: <message>` on stderr.
+  `<command>: <message>` on stderr. `--help` is laid out by
+  [src/lib/cli11/](../lib/cli11/README.md), set on the root before the commands.
 - A value of an option is checked in its callback (`add_option_function`),
   not by `check()`: CLI11 drops in silence a variable of the environment whose
   value fails a check, but reports a callback that throws.

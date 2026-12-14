@@ -3,7 +3,8 @@
 ## Purpose
 
 The implementation of [CLI11](https://github.com/CLIUtils/CLI11), compiled
-once, so that a file with `#include <CLI/CLI.hpp>` builds fast.
+once, so that a file with `#include <CLI/CLI.hpp>` builds fast; and the layout
+of `--help` that empiric and empiricd share (`formatter.h`).
 
 ## Rules
 
@@ -14,3 +15,19 @@ once, so that a file with `#include <CLI/CLI.hpp>` builds fast.
   about 8, once.
 - Nothing of ours is here: a new version of CLI11 with a new `impl/` file is a
   new line in `cli11.cc`.
+- CLI11 is 2.5 or newer, which `formatter.h` checks: Debian trixie has 2.4.1,
+  so the `Dockerfile` takes `libcli11-dev` from forky, pinned to that one
+  package. Without Docker, a system with an older CLI11 needs a newer one.
+- `formatter.h` comes from tensord (`src/utils/cli11/formatter.h`), with `std`
+  in place of absl. A change of the layout goes to both. Here it also does
+  what CLI11 2.6 does not: the default out of the name column (2.7 has
+  `enable_option_defaults()`), `Positionals:` and `Commands:` as titles, no
+  spaces at the ends of lines.
+- The layout, as docker's: `Usage:` first, the description, then
+  `Positionals:`, `Options:`, `Commands:`; short aliases of one letter, long
+  names in one column after `-x, `; descriptions are not wrapped. The notes of
+  an option go to the end of its description, `(repeatable; one of: ...;
+  default: ...; env: ...)`, so a description does not write them. An option in
+  the group `kHiddenGroup` works but is not listed.
+- A command sets it on the root, before it adds commands, which take it from
+  their parent: `app.formatter(std::make_shared<empiric::cli11::Formatter>())`.

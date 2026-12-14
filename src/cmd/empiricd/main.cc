@@ -20,6 +20,7 @@
 #include <string>
 #include <vector>
 
+#include "cli11/formatter.h"
 #include "definition.h"
 #include "fuse_api.h"
 #include "mount.h"
@@ -127,6 +128,7 @@ int main(int argc, char* argv[]) {
         "SIGINT or SIGTERM unmounts and exits; so does fusermount3 -u.",
         "empiricd"
     );
+    app.formatter(std::make_shared<empiric::cli11::Formatter>());
     app.set_version_flag("--version", "empiricd 0.1.0");
     app.footer(
         "variables of TensorFlow:\n"

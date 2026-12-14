@@ -6,7 +6,7 @@ The modules the commands share, a directory per module.
 
 ## Subfolders
 
-- [cli11](cli11/README.md) — CLI11, compiled once.
+- [cli11](cli11/README.md) — CLI11, compiled once, and the layout of `--help`.
 - [client](client/README.md) — what a client of a mount needs from its
   files: the root, a node file, the address of the server.
 - [definition](definition/README.md) — the definition: a `GraphDef` with

@@ -1,0 +1,36 @@
+# --help is laid out by src/lib/cli11/formatter.h: "Usage:" first, long names
+# in one column after "-x, ", the notes of an option in its description, no
+# spaces at the ends of lines.
+. "$(dirname "$0")/lib.sh"
+out=$("$EMPIRIC" run --help)
+expect "$(printf '%s\n' "$out" | head -n 1)" "Usage: empiric run [OPTIONS] node" "the first line"
+for text in "
+Positionals:
+" "
+Options:
+" "  -i, --input <name>=<value> " "(repeatable)"; do
+    case $out in
+    *"$text"*) ;;
+    *) fail "empiric run --help has no '$text': $out" ;;
+    esac
+done
+out=$("$EMPIRICD" --help)
+for text in "      --port <n>  " "(default: 2222; env: EMPIRIC_PORT)"; do
+    case $out in
+    *"$text"*) ;;
+    *) fail "empiricd --help has no '$text': $out" ;;
+    esac
+done
+case $out in
+*"[2222]"* | *"(Env:"*) fail "empiricd --help has its notes in the name column: $out" ;;
+esac
+out=$("$EMPIRIC" --help)
+case $out in
+*"
+Commands:
+"*) ;;
+*) fail "empiric --help has no Commands: $out" ;;
+esac
+if printf '%s\n' "$out" | grep -q ' $'; then
+    fail "empiric --help has spaces at the ends of lines"
+fi
