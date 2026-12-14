@@ -17,10 +17,17 @@ the check of TensorFlow (`check.h`). Nothing here runs a graph: no session.
   `dense`) are next to each other. A function is indexed by the name of its
   signature, with the nodes of its body.
 - `Graph::resources` indexes the resources of the data that the graph
-  declares (ARCHITECTURE.md): a node of `VarHandleOp` or `VariableV2`, by
-  `ResourceName()`, its `shared_name` or its own name without one. This is the
-  one link from the schema to the data. Two nodes may declare one resource:
-  the first wins.
+  declares (ARCHITECTURE.md), by `ResourceName()`. This is the one link from
+  the schema to the data. Only resources that live on the server until they
+  are destroyed are declared, not those of a session:
+
+  | Operations | Name |
+  |---|---|
+  | `VarHandleOp`, `VariableV2` | `shared_name`, or the name of the node |
+  | `HashTableV2`, `MutableHashTableV2`, `MutableHashTableOfTensorsV2` | `shared_name`, or the name of the node with `use_node_name_sharing` |
+  | `IteratorV2`, `Iterator` | `shared_name` only |
+
+  Two nodes may declare one resource: the first wins.
 - `Load()` reads text if the name ends in `.pbtxt`, binary otherwise, and
   throws `std::runtime_error` with the message of TensorFlow.
 - An input is as in the `GraphDef`: `x`, `x:1`, `^x`, and `mul:z:0` in the body

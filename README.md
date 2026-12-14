@@ -24,8 +24,8 @@ are in `functions/`: `functions/f.pbtxt` without its body, and the nodes of the
 body in `functions/f/`.
 
 The values are apart from the graph, on the server of TensorFlow of the mount:
-`resources/` has a file for each variable the graph declares, read from the
-server at each open, such as `cat resources/dense/kernel`. `rm` of it destroys
+`resources/` has a file for each variable, table and iterator the graph
+declares, read from the server at each open, such as `cat resources/dense/kernel`. `rm` of it destroys
 the value; an edit of the graph never touches values. See
 [ARCHITECTURE.md](ARCHITECTURE.md).
 

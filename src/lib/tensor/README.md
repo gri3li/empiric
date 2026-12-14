@@ -21,6 +21,9 @@ A tensor as text, in one format for all that tfvfs shows: a value in
   `false`. A string is in double quotes, with `\"`, `\\`, `\n`, `\t` and
   `\xNN` for a byte that is not printable.
 - The text ends with a line feed, as a file of text does.
+- `Rows(tensor)` gives each slice along the first dimension on one line,
+  without a line feed: `[1 2]` and `[3 4]` for a matrix, the elements for a
+  vector. For the lines of a table, a key and its value.
 - A type it cannot show, such as `DT_HALF` or `DT_RESOURCE`, throws
   `tf::Error` that names the type.
 - Only text from a tensor for now: a tensor from text comes with the inputs of

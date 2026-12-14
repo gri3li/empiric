@@ -9,6 +9,7 @@
 #pragma once
 
 #include <string>
+#include <vector>
 
 #include "tensorflow/c/c_api.h"
 
@@ -19,5 +20,10 @@ namespace tfvfs::tensor {
 // is in double quotes, with the escapes of C. Throws tf::Error for a type it
 // cannot show, such as DT_HALF.
 std::string Text(const TF_Tensor* tensor);
+
+// The text of each slice of `tensor` along its first dimension, on one line
+// and without a line feed: [[1 2] [3 4]] gives "[1 2]" and "[3 4]", and a
+// vector gives its elements. As Text() for the rest. A scalar gives itself.
+std::vector<std::string> Rows(const TF_Tensor* tensor);
 
 } // namespace tfvfs::tensor

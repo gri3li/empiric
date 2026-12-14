@@ -1,0 +1,59 @@
+# An iterator over 0, 1, 2:
+#   it        IteratorV2, shared_name; it/make makes it over range, it/next moves it
+#   private   IteratorV2 of its session only: not a resource of the server
+node {
+  name: "range/start"
+  op: "Const"
+  attr { key: "dtype" value { type: DT_INT64 } }
+  attr { key: "value" value { tensor { dtype: DT_INT64 tensor_shape {} int64_val: 0 } } }
+}
+node {
+  name: "range/stop"
+  op: "Const"
+  attr { key: "dtype" value { type: DT_INT64 } }
+  attr { key: "value" value { tensor { dtype: DT_INT64 tensor_shape {} int64_val: 3 } } }
+}
+node {
+  name: "range/step"
+  op: "Const"
+  attr { key: "dtype" value { type: DT_INT64 } }
+  attr { key: "value" value { tensor { dtype: DT_INT64 tensor_shape {} int64_val: 1 } } }
+}
+node {
+  name: "range"
+  op: "RangeDataset"
+  input: "range/start"
+  input: "range/stop"
+  input: "range/step"
+  attr { key: "output_types" value { list { type: DT_INT64 } } }
+  attr { key: "output_shapes" value { list { shape {} } } }
+}
+node {
+  name: "it"
+  op: "IteratorV2"
+  attr { key: "shared_name" value { s: "it" } }
+  attr { key: "container" value { s: "" } }
+  attr { key: "output_types" value { list { type: DT_INT64 } } }
+  attr { key: "output_shapes" value { list { shape {} } } }
+}
+node {
+  name: "it/make"
+  op: "MakeIterator"
+  input: "range"
+  input: "it"
+}
+node {
+  name: "it/next"
+  op: "IteratorGetNext"
+  input: "it"
+  attr { key: "output_types" value { list { type: DT_INT64 } } }
+  attr { key: "output_shapes" value { list { shape {} } } }
+}
+node {
+  name: "private"
+  op: "IteratorV2"
+  attr { key: "shared_name" value { s: "" } }
+  attr { key: "container" value { s: "" } }
+  attr { key: "output_types" value { list { type: DT_INT64 } } }
+  attr { key: "output_shapes" value { list { shape {} } } }
+}

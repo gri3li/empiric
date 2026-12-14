@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <functional>
+#include <utility>
 #include <vector>
 
 #include "tensorflow/c/tf_tstring.h"
@@ -92,13 +93,15 @@ Element ElementOf(const TF_Tensor* tensor) {
 }
 
 // Appends the elements from `first` of the dimension `d` and those under it,
-// as nested brackets. A line of a matrix starts under the one above it.
+// as nested brackets. A line of a matrix starts under the one above it, unless
+// `one_line`.
 void Append(
     std::string& text,
     const Element& element,
     const std::vector<int64_t>& dims,
     size_t d,
-    int64_t first
+    int64_t first,
+    bool one_line
 ) {
     int64_t step = 1;
     for (size_t k = d + 1; k < dims.size(); ++k) {
@@ -107,32 +110,61 @@ void Append(
     text += '[';
     for (int64_t i = 0; i < dims[d]; ++i) {
         if (i > 0) {
-            text += d + 1 == dims.size() ? " " : "\n" + std::string(d + 1, ' ');
+            text += d + 1 == dims.size() || one_line ? " " : "\n" + std::string(d + 1, ' ');
         }
         if (d + 1 == dims.size()) {
             text += element(first + i);
         } else {
-            Append(text, element, dims, d + 1, first + i * step);
+            Append(text, element, dims, d + 1, first + i * step, one_line);
         }
     }
     text += ']';
+}
+
+std::vector<int64_t> Dims(const TF_Tensor* tensor) {
+    std::vector<int64_t> dims(static_cast<size_t>(TF_NumDims(tensor)));
+    for (size_t d = 0; d < dims.size(); ++d) {
+        dims[d] = TF_Dim(tensor, static_cast<int>(d));
+    }
+    return dims;
 }
 
 } // namespace
 
 std::string Text(const TF_Tensor* tensor) {
     const Element element = ElementOf(tensor);
-    std::vector<int64_t> dims(static_cast<size_t>(TF_NumDims(tensor)));
-    for (size_t d = 0; d < dims.size(); ++d) {
-        dims[d] = TF_Dim(tensor, static_cast<int>(d));
-    }
+    const std::vector<int64_t> dims = Dims(tensor);
     std::string text;
     if (dims.empty()) {
         text = element(0);
     } else {
-        Append(text, element, dims, 0, 0);
+        Append(text, element, dims, 0, 0, false);
     }
     return text + "\n";
+}
+
+std::vector<std::string> Rows(const TF_Tensor* tensor) {
+    const Element element = ElementOf(tensor);
+    const std::vector<int64_t> dims = Dims(tensor);
+    if (dims.empty()) {
+        return {element(0)};
+    }
+    const std::vector<int64_t> row(dims.begin() + 1, dims.end());
+    int64_t step = 1;
+    for (const int64_t dim : row) {
+        step *= dim;
+    }
+    std::vector<std::string> rows;
+    for (int64_t i = 0; i < dims[0]; ++i) {
+        std::string text;
+        if (row.empty()) {
+            text = element(i);
+        } else {
+            Append(text, element, row, 0, i * step, true);
+        }
+        rows.push_back(std::move(text));
+    }
+    return rows;
 }
 
 } // namespace tfvfs::tensor

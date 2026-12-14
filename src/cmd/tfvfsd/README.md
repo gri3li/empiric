@@ -88,7 +88,8 @@ graph, and runs a server of TensorFlow for it, in the foreground.
   | `mv` of a directory | `RenameScope()` | `EEXIST` |
   | any other file, a directory named `*.pbtxt` | — | `EPERM` |
   | anything in `functions/` | — | `EROFS` |
-  | `rm` of a resource | none: `data::Destroy()` of its value; the file stays while declared | `EPERM`: a `VariableV2` |
+  | `rm` of a resource | none: `data::Destroy()` of it; the file stays while declared | `EPERM`: a `VariableV2` |
+  | `cat` of a resource | none: `data::Read()` at open | `ENODATA`: no value; `EPERM`: an iterator |
   | anything else in `resources/` | — | `EPERM`, `EROFS` |
 
 - The path is the name of a node: `name:` in a written text is not read, so

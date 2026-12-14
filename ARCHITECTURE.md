@@ -80,7 +80,7 @@ shape of its value, TensorFlow reports it at the run. To start the value anew:
 |---|---|---|---|---|
 | step | the container of a step | at the end of a step | `TensorArray`, `Stack` | no |
 | session | the kernel of an operation | when the run ends | a resource without `shared_name`, an anonymous iterator, the generator of `RandomUniform` | no |
-| server | the resource manager | at `rm` or a restart | variables, tables and iterators with `shared_name`, queues | yes |
+| server | the resource manager | at `rm` or a restart | variables, tables and iterators with `shared_name`; queues | yes; queues not yet |
 
 A run is a new session, so data of the session starts anew at each run: a
 seeded `RandomUniform` gives the same numbers every time.
@@ -148,7 +148,7 @@ joins them, by the names the schema declares.
 |---|---|---|
 | schema | done: `lib/schema`, `cmd/tfvfsd/schema.cc` | |
 | check | done: `schema::Checked`, a `TF_Graph`, no session | |
-| data | done for variables: `lib/data`, `resources/`; no `data.cc` in tfvfsd, which keeps only the address of the server | tables, iterators |
+| data | done: variables, tables and iterators in `lib/data` and `resources/`; no `data.cc` in tfvfsd, which keeps only the address of the server | queues, if needed |
 | tensor as text | done, tensor to text: `lib/tensor` | text to tensor, for `tfvfs run` |
 | run | none | `tfvfs run`, shebang in node files |
 | read of a file | a resource: one value per open; a node or `graph.pbtxt`: made anew per piece, so a change between pieces mixes two versions | one text per open |

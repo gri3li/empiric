@@ -51,9 +51,13 @@ void Reindex(Graph& graph);
 // std::runtime_error.
 void Save(const tensorflow::GraphDef& def, const std::string& path);
 
-// The name of the resource of the data that `node` declares: its shared_name,
-// or the name of the node without one. None if it declares none: only a node
-// of VarHandleOp or VariableV2 does, in the graph, not in a function.
+// The name of the resource of the data that `node` declares, one that lives
+// on the server until it is destroyed: its shared_name, or without one the
+// name of the node for a variable (VarHandleOp, VariableV2) and for a table
+// with use_node_name_sharing (HashTableV2, MutableHashTableV2,
+// MutableHashTableOfTensorsV2). An iterator (IteratorV2, Iterator) needs a
+// shared_name. None for other nodes, and for a resource of its session only,
+// such as a table or an iterator with no shared_name.
 std::optional<std::string> ResourceName(const tensorflow::NodeDef& node);
 
 // Whether `name` is a scope of `nodes`: some node is in it, such as

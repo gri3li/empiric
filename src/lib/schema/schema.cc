@@ -3,6 +3,7 @@
 #include <cerrno>
 #include <cstdio>
 #include <cstring>
+#include <set>
 #include <stdexcept>
 #include <unistd.h>
 
@@ -51,12 +52,31 @@ void Reindex(Graph& graph) {
 }
 
 std::optional<std::string> ResourceName(const tensorflow::NodeDef& node) {
-    if (node.op() != "VarHandleOp" && node.op() != "VariableV2") {
+    static const std::set<std::string> kVariables = {"VarHandleOp", "VariableV2"};
+    static const std::set<std::string> kTables = {
+        "HashTableV2",
+        "MutableHashTableV2",
+        "MutableHashTableOfTensorsV2",
+    };
+    static const std::set<std::string> kIterators = {"IteratorV2", "Iterator"};
+    const auto attr = [&](const std::string& name) {
+        const auto it = node.attr().find(name);
+        return it == node.attr().end() ? tensorflow::AttrValue() : it->second;
+    };
+    if (!attr("shared_name").s().empty()) {
+        const std::string& op = node.op();
+        if (kVariables.contains(op) || kTables.contains(op) || kIterators.contains(op)) {
+            return attr("shared_name").s();
+        }
         return std::nullopt;
     }
-    const auto it = node.attr().find("shared_name");
-    const bool shared = it != node.attr().end() && !it->second.s().empty();
-    return shared ? it->second.s() : node.name();
+    // Without a shared_name: a variable takes the name of its node, and so does
+    // a table with use_node_name_sharing; the others are of their session.
+    if (kVariables.contains(node.op()) ||
+        (kTables.contains(node.op()) && attr("use_node_name_sharing").b())) {
+        return node.name();
+    }
+    return std::nullopt;
 }
 
 void Save(const tensorflow::GraphDef& def, const std::string& path) {
