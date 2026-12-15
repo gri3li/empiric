@@ -3,5 +3,5 @@
 start
 cd "$VFS"
 expect_ok "$EMPIRIC" node mk nodes/c.pbtxt Const --attr 'value=1'
-expect_error "passed int32 expected float" "$EMPIRIC" node mk nodes/z.pbtxt AddN -i y -i c
+expect_error "z: inputs disagree on T: y is float, c is int32" "$EMPIRIC" node mk nodes/z.pbtxt AddN -i y -i c
 [ ! -e nodes/z.pbtxt ] || fail "a refused node has a file"

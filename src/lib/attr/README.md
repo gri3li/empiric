@@ -16,6 +16,13 @@ The attributes of a node from short text, as a command line gives them:
   line. Its `hint:` names up to 5 ops of `SimilarOps()`, by the edit distance
   of their names in lower case (`matmul` gives `MatMul`), or else those that
   have the name in them; internal ops, `_Send` and the like, are left out.
+- `Set()` returns the type it guessed for a tensor, so a command can note an
+  int32 that the user may not want. A `dtype` it changes, with no tensor
+  given, converts the tensors of the node by `Convert()`: TensorFlow does not
+  check a `Const` whose `dtype` is not that of its value when it builds the
+  graph, only when it runs. `Convert()` keeps the shape and the values,
+  reads `tensor_content` too, and refuses a value that is not one of the new
+  type, such as 1.5 as int32.
 - A tensor is text of [tensor/](../tensor/README.md), of the type of `dtype`;
   without `dtype`, of a type guessed as Python does, which sets `dtype` too.
   Its values go into `int_val`, `float_val`..., so the file stays readable.

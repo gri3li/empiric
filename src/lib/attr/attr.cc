@@ -2,7 +2,10 @@
 
 #include <algorithm>
 #include <cctype>
+#include <charconv>
+#include <cmath>
 #include <cstdint>
+#include <cstring>
 #include <memory>
 #include <stdexcept>
 #include <utility>
@@ -275,6 +278,13 @@ const tensorflow::OpDef::AttrDef* Find(const tensorflow::OpDef& def, const std::
     return nullptr;
 }
 
+// `v` as the shortest text that reads back as it: 1.5, not 1.500000.
+std::string Shortest(double v) {
+    char buffer[32];
+    const auto [end, error] = std::to_chars(buffer, buffer + sizeof(buffer), v);
+    return error == std::errc() ? std::string(buffer, end) : std::to_string(v);
+}
+
 // `text` in lower case.
 std::string Lower(std::string text) {
     std::transform(text.begin(), text.end(), text.begin(), [](unsigned char c) {
@@ -369,11 +379,15 @@ std::vector<std::string> SimilarOps(const std::string& op) {
     return names;
 }
 
-void Set(
-    tensorflow::NodeDef& node,
+tensorflow::DataType
+Set(tensorflow::NodeDef& node,
     const tensorflow::OpDef& def,
-    const std::vector<std::string>& pairs
-) {
+    const std::vector<std::string>& pairs) {
+    tensorflow::DataType guessed = tensorflow::DT_INVALID;
+    // The type a tensor had, to see whether --attr dtype changes it.
+    const auto before = node.attr().find("dtype");
+    const tensorflow::DataType had =
+        before != node.attr().end() ? before->second.type() : tensorflow::DT_INVALID;
     // A tensor comes after the others, so that its dtype is known.
     std::vector<std::pair<const tensorflow::OpDef::AttrDef*, std::string>> tensors;
     for (const std::string& pair : pairs) {
@@ -415,9 +429,146 @@ void Set(
         if (value.has_tensor() && dtype && dtype->type() == "type" &&
             !node.attr().contains("dtype")) {
             (*node.mutable_attr())["dtype"].set_type(value.tensor().dtype());
+            guessed = value.tensor().dtype();
         }
         (*node.mutable_attr())[attr->name()] = value;
     }
+    // A new dtype without a new value: the value of the node becomes of it,
+    // or the node would say one type and hold another.
+    const auto now = node.attr().find("dtype");
+    if (now == node.attr().end() || now->second.value_case() != tensorflow::AttrValue::kType ||
+        now->second.type() == had) {
+        return guessed;
+    }
+    for (auto& [name, value] : *node.mutable_attr()) {
+        const bool given = std::any_of(tensors.begin(), tensors.end(), [&](const auto& tensor) {
+            return tensor.first->name() == name;
+        });
+        if (value.has_tensor() && !given && value.tensor().dtype() != now->second.type()) {
+            try {
+                *value.mutable_tensor() = Convert(value.tensor(), now->second.type());
+            } catch (const std::invalid_argument& error) {
+                throw std::invalid_argument("dtype: " + std::string(error.what()));
+            }
+        }
+    }
+    return guessed;
+}
+
+tensorflow::TensorProto Convert(const tensorflow::TensorProto& tensor, tensorflow::DataType type) {
+    using tensorflow::DataType;
+    const std::string from = tensorflow::DataTypeString(tensor.dtype());
+    const std::string to = tensorflow::DataTypeString(type);
+    std::string cannot = "cannot convert a tensor of ";
+    cannot += from;
+    cannot += " to ";
+    cannot += to;
+    int64_t count = 1;
+    for (const tensorflow::TensorShapeProto::Dim& dim : tensor.tensor_shape().dim()) {
+        count *= dim.size();
+    }
+    // The values as doubles, from the field of the type or the bytes of
+    // tensor_content. A field shorter than the tensor repeats its last value,
+    // as TensorFlow reads it; an empty one is zeros.
+    std::vector<double> values;
+    const auto take = [&](const auto& field) {
+        for (const auto v : field) {
+            values.push_back(static_cast<double>(v));
+        }
+    };
+    const auto bytes = [&]<typename T>(T) {
+        const std::string& content = tensor.tensor_content();
+        for (size_t at = 0; at + sizeof(T) <= content.size(); at += sizeof(T)) {
+            T v;
+            std::memcpy(&v, content.data() + at, sizeof(T));
+            values.push_back(static_cast<double>(v));
+        }
+    };
+    const bool content = !tensor.tensor_content().empty();
+    switch (tensor.dtype()) {
+        case tensorflow::DT_FLOAT:
+            content ? bytes(float{}) : take(tensor.float_val());
+            break;
+        case tensorflow::DT_DOUBLE:
+            content ? bytes(double{}) : take(tensor.double_val());
+            break;
+        case tensorflow::DT_INT8:
+            content ? bytes(int8_t{}) : take(tensor.int_val());
+            break;
+        case tensorflow::DT_INT16:
+            content ? bytes(int16_t{}) : take(tensor.int_val());
+            break;
+        case tensorflow::DT_INT32:
+            content ? bytes(int32_t{}) : take(tensor.int_val());
+            break;
+        case tensorflow::DT_UINT8:
+            content ? bytes(uint8_t{}) : take(tensor.int_val());
+            break;
+        case tensorflow::DT_UINT16:
+            content ? bytes(uint16_t{}) : take(tensor.int_val());
+            break;
+        case tensorflow::DT_INT64:
+            content ? bytes(int64_t{}) : take(tensor.int64_val());
+            break;
+        case tensorflow::DT_UINT32:
+            content ? bytes(uint32_t{}) : take(tensor.uint32_val());
+            break;
+        case tensorflow::DT_UINT64:
+            content ? bytes(uint64_t{}) : take(tensor.uint64_val());
+            break;
+        case tensorflow::DT_BOOL:
+            content ? bytes(bool{}) : take(tensor.bool_val());
+            break;
+        default:
+            throw std::invalid_argument(cannot);
+    }
+    while (static_cast<int64_t>(values.size()) < count) {
+        values.push_back(values.empty() ? 0.0 : values.back());
+    }
+    tensorflow::TensorProto out;
+    out.set_dtype(type);
+    *out.mutable_tensor_shape() = tensor.tensor_shape();
+    const bool integer = type != tensorflow::DT_FLOAT && type != tensorflow::DT_DOUBLE &&
+        type != tensorflow::DT_BOOL;
+    for (int64_t i = 0; i < count; ++i) {
+        const double v = values[static_cast<size_t>(i)];
+        if (integer && v != std::trunc(v)) {
+            std::string message = "the value " + Shortest(v);
+            message += " of the tensor of " + from;
+            message += " is not an " + to;
+            throw std::invalid_argument(message);
+        }
+        switch (type) {
+            case tensorflow::DT_FLOAT:
+                out.add_float_val(static_cast<float>(v));
+                break;
+            case tensorflow::DT_DOUBLE:
+                out.add_double_val(v);
+                break;
+            case tensorflow::DT_INT8:
+            case tensorflow::DT_INT16:
+            case tensorflow::DT_INT32:
+            case tensorflow::DT_UINT8:
+            case tensorflow::DT_UINT16:
+                out.add_int_val(static_cast<int>(v));
+                break;
+            case tensorflow::DT_INT64:
+                out.add_int64_val(static_cast<int64_t>(v));
+                break;
+            case tensorflow::DT_UINT32:
+                out.add_uint32_val(static_cast<uint32_t>(v));
+                break;
+            case tensorflow::DT_UINT64:
+                out.add_uint64_val(static_cast<uint64_t>(v));
+                break;
+            case tensorflow::DT_BOOL:
+                out.add_bool_val(v != 0);
+                break;
+            default:
+                throw std::invalid_argument(cannot);
+        }
+    }
+    return out;
 }
 
 std::vector<std::string> Inferred(const tensorflow::OpDef& def) {

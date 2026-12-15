@@ -2,12 +2,15 @@
 
 #include <algorithm>
 #include <charconv>
+#include <map>
 #include <memory>
 #include <utility>
 #include <vector>
 
 #include "definition/edit.h"
+#include "layout/layout.h"
 #include "tensorflow/core/framework/op_def.pb.h"
+#include "tensorflow/core/framework/types.h"
 #include "tf/status.h"
 
 namespace empiric::definition {
@@ -97,9 +100,105 @@ tensorflow::NodeDef CanonicalOf(TF_Graph* graph, const std::string& name) {
     return node;
 }
 
+// The operations of the graph for those of a scratch graph that stand in
+// for them, as Complete() makes: a placeholder for each input.
+using Real = std::map<TF_Operation*, TF_Operation*>;
+
+TF_Operation* RealOf(const Real& real, TF_Operation* op) {
+    const auto it = real.find(op);
+    return it == real.end() ? op : it->second;
+}
+
+// The name of a type as a user writes it: float, int32.
+std::string TypeName(TF_DataType type) {
+    return tensorflow::DataTypeString(static_cast<tensorflow::DataType>(type));
+}
+
+// What to do about the input `op` of the wrong type, `want`: a node with a
+// dtype of its own, such as a Const or a Placeholder, takes another; the
+// output of another op needs a Cast.
+std::string TypeHint(TF_Operation* op, TF_DataType want) {
+    const std::string name = TF_OperationName(op);
+    const std::string type = TypeName(want);
+    tf::Status status;
+    const TF_AttrMetadata dtype = TF_OperationGetAttrMetadata(op, "dtype", status.get());
+    if (TF_GetCode(status.get()) == TF_OK && dtype.type == TF_ATTR_TYPE && dtype.is_list == 0) {
+        return "hint: empiric node set " + layout::NodePath("", name) + " -a dtype=" + type;
+    }
+    return "hint: a Cast of it: empiric node mk " + layout::NodePath("", name + "_" + type) +
+        " Cast -i " + name + " -a DstT=" + type;
+}
+
+// Checks that the inputs of `node` agree on the types of `def`, before
+// TensorFlow does, which names the whole OpDef: a type of an argument, an
+// attribute given, or else the first input of an attribute, sets it.
+void CheckTypes(
+    const tensorflow::OpDef& def,
+    const tensorflow::NodeDef& node,
+    const std::vector<std::vector<TF_Output>>& arguments,
+    const Real& real
+) {
+    // By attribute: its type, and the input that set it, if one did.
+    std::map<std::string, std::pair<TF_DataType, TF_Operation*>> set;
+    for (const auto& [name, value] : node.attr()) {
+        if (value.value_case() == tensorflow::AttrValue::kType) {
+            set[name] = {static_cast<TF_DataType>(value.type()), nullptr};
+        }
+    }
+    for (int i = 0; i < def.input_arg_size(); ++i) {
+        const tensorflow::OpDef::ArgDef& arg = def.input_arg(i);
+        for (const TF_Output& output : arguments[i]) {
+            TF_DataType type = TF_OperationOutputType(output);
+            // A reference of a VariableV2 is of its type.
+            if (type > 100) {
+                type = static_cast<TF_DataType>(type - 100);
+            }
+            TF_Operation* op = RealOf(real, output.oper);
+            const std::string input = TF_OperationName(op);
+            if (arg.type() != tensorflow::DT_INVALID) {
+                const auto want = static_cast<TF_DataType>(arg.type());
+                if (type != want) {
+                    throw tf::Error(
+                        node.name() + ": " + node.op() + " takes " + TypeName(want) + " as " +
+                        arg.name() + ", " + input + " is " + TypeName(type) + "\n" +
+                        TypeHint(op, want)
+                    );
+                }
+                continue;
+            }
+            const std::string& attr = arg.type_attr();
+            if (attr.empty()) {
+                continue; // a list of types: TensorFlow checks it
+            }
+            const auto it = set.find(attr);
+            if (it == set.end()) {
+                set[attr] = {type, op};
+                continue;
+            }
+            const auto& [want, by] = it->second;
+            if (type == want) {
+                continue;
+            }
+            const std::string first = by
+                ? std::string(TF_OperationName(by)) + " is " + TypeName(want)
+                : attr + " is " + TypeName(want) + " (--attr)";
+            // A Const is the one to change: its type is guessed from its
+            // value, where a placeholder says the type of what it is fed.
+            const bool first_const = by && std::string(TF_OperationOpType(by)) == "Const" &&
+                std::string(TF_OperationOpType(op)) != "Const";
+            std::string message = node.name() + ": inputs disagree on " + attr;
+            message += ": " + first;
+            message += ", " + input;
+            message += " is " + TypeName(type);
+            message += "\n" + (first_const ? TypeHint(by, type) : TypeHint(op, want));
+            throw tf::Error(message);
+        }
+    }
+}
+
 // Adds `node` to `graph` with TF_NewOperation and returns it as TensorFlow
 // keeps it. Throws tf::Error.
-tensorflow::NodeDef Add(TF_Graph* graph, const tensorflow::NodeDef& node) {
+tensorflow::NodeDef Add(TF_Graph* graph, const tensorflow::NodeDef& node, const Real& real = {}) {
     // Every check of ours comes before TF_NewOperation: a description is freed
     // only by TF_FinishOperation, which may add the node.
     tf::Status status;
@@ -143,6 +242,8 @@ tensorflow::NodeDef Add(TF_Graph* graph, const tensorflow::NodeDef& node) {
         }
         arguments.push_back(std::move(outputs));
     }
+
+    CheckTypes(def, node, arguments, real);
 
     TF_OperationDescription* description =
         TF_NewOperation(graph, node.op().c_str(), node.name().c_str());
@@ -214,6 +315,7 @@ tensorflow::NodeDef Checked::Complete(const tensorflow::NodeDef& node) const {
     );
     tf::Status status;
     tensorflow::NodeDef copy = node;
+    Real real;
     copy.clear_input();
     int k = 0;
     for (const std::string& input : node.input()) {
@@ -231,11 +333,12 @@ tensorflow::NodeDef Checked::Complete(const tensorflow::NodeDef& node) const {
             TF_NewOperation(scratch.get(), "Placeholder", name.c_str());
         TF_SetAttrType(placeholder, "dtype", TF_OperationOutputType(output));
         TF_SetAttrShape(placeholder, "shape", dims.data(), rank);
-        TF_FinishOperation(placeholder, status.get());
+        TF_Operation* made = TF_FinishOperation(placeholder, status.get());
         status.Check(node.name() + ": the input " + input);
+        real[made] = output.oper;
         copy.add_input(name);
     }
-    tensorflow::NodeDef completed = Add(scratch.get(), copy);
+    tensorflow::NodeDef completed = Add(scratch.get(), copy, real);
     completed.clear_input();
     for (const std::string& input : node.input()) {
         completed.add_input(input);

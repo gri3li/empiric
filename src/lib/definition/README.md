@@ -110,6 +110,14 @@ the check of TensorFlow (`check.h`). Nothing here runs a graph: no session.
 - Every check of ours comes before `TF_NewOperation`: a description is freed
   only by `TF_FinishOperation`, which may add the node. `Has()` tells whether
   a failed `Extend()` left the node in.
+- One of them is of the types of the inputs (`CheckTypes()`): an argument of a
+  fixed type, an attribute given, or else the first input of an attribute
+  sets the type, and an input of another is refused with the names of both,
+  `m: inputs disagree on T: p is float, c is int32`, and a line `hint:`: to
+  set the `dtype` of a node that has one (a `Const` first, as its type is
+  guessed from its value), or to `Cast` the output of another. TensorFlow
+  would say it with the whole `OpDef`. In the scratch graph of `Complete()`,
+  each placeholder stands for its input, whose name is the one told.
 - An attribute that the operation does not have is refused, except internal
   ones such as `_class`; TensorFlow itself would only log it.
 - In a list of inputs, a list without its size attribute takes the inputs

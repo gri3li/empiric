@@ -21,6 +21,7 @@
 #include "definition/text.h"
 #include "layout/layout.h"
 #include "tensorflow/core/framework/node_def.pb.h"
+#include "tensorflow/core/framework/types.pb.h"
 
 namespace empiric {
 
@@ -118,12 +119,21 @@ inline void EmpiricNodeMk(CLI::App& node) {
         // An op TensorFlow does not know is refused as a node is, not as
         // a command line.
         const tensorflow::OpDef op_def = attr::OpDefOf(*op);
+        tensorflow::DataType guessed = tensorflow::DT_INVALID;
         try {
-            attr::Set(def, op_def, *attrs);
+            guessed = attr::Set(def, op_def, *attrs);
         } catch (const std::invalid_argument& error) {
             throw CLI::ValidationError("--attr", error.what());
         }
         mk::Finish(located, path, def, true, *dry_run);
+        if (guessed == tensorflow::DT_INT32) {
+            // As Python does, and a trap for a graph of floats.
+            std::fprintf(
+                stderr,
+                "note: %s is int32, guessed from the value; --attr dtype=float makes it float\n",
+                located.location.name.c_str()
+            );
+        }
     });
 }
 

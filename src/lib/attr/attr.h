@@ -8,6 +8,8 @@
 
 #include "tensorflow/core/framework/node_def.pb.h"
 #include "tensorflow/core/framework/op_def.pb.h"
+#include "tensorflow/core/framework/tensor.pb.h"
+#include "tensorflow/core/framework/types.pb.h"
 
 namespace empiric::attr {
 
@@ -37,11 +39,17 @@ std::vector<std::string> SimilarOps(const std::string& op);
 // float, bool, string), which sets dtype too, if the op has it. Its values are
 // int_val, float_val..., not the bytes of tensor_content. Throws
 // std::invalid_argument, "name: why", and leaves the attributes before it set.
-void Set(
-    tensorflow::NodeDef& node,
-    const tensorflow::OpDef& def,
-    const std::vector<std::string>& pairs
-);
+//
+// A dtype that changes, with no tensor given, converts the tensors of the
+// node to it (Convert()), so a Const does not say one type and hold another.
+// Returns the type it guessed for a tensor, DT_INVALID if none.
+tensorflow::DataType
+Set(tensorflow::NodeDef& node, const tensorflow::OpDef& def, const std::vector<std::string>& pairs);
+
+// `tensor` of the type `type`, its shape and values kept: int32 [1 2] gives
+// float [1 2]. Numbers and bools only; a value that is not one of `type`,
+// such as 1.5 to int32, throws std::invalid_argument.
+tensorflow::TensorProto Convert(const tensorflow::TensorProto& tensor, tensorflow::DataType type);
 
 // The attributes of `def` that TensorFlow infers from the inputs: the types
 // and the sizes of its arguments, such as T and N of AddN.

@@ -93,7 +93,26 @@ std::string Clean(const std::string& message) {
         if (trimmed.starts_with("[type.googleapis.com/")) {
             continue;
         }
-        lines.push_back(trimmed);
+        // The whole OpDef, hundreds of characters, after the error of a node:
+        // " while building NodeDef 'm' using Op<...>" or "; NodeDef: ...".
+        if (trimmed.starts_with("; NodeDef:")) {
+            continue;
+        }
+        std::string kept = trimmed;
+        const size_t node_def = kept.find("; NodeDef:");
+        if (node_def != std::string::npos) {
+            kept.erase(node_def);
+        }
+        const size_t building = kept.find(" while building NodeDef");
+        if (building != std::string::npos) {
+            kept.erase(building);
+            // "2 errors while building ...": the errors are on the next lines.
+            if (kept.find_first_not_of("0123456789") == kept.find(" errors") &&
+                kept.ends_with(" errors")) {
+                continue;
+            }
+        }
+        lines.push_back(kept);
     }
     std::string clean;
     for (const std::string& kept : lines) {

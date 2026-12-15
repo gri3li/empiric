@@ -63,6 +63,16 @@ not give.
 - An op TensorFlow does not know is refused as a node is, exit 1, with the
   ops near its name: `no op matmul in TensorFlow`, `hint: did you mean
   MatMul?`.
+- A tensor of no `dtype` is int32 when its text has integers, as in Python,
+  and a trap in a graph of floats: `mk` notes it on stderr, `note: c is int32,
+  guessed from the value; --attr dtype=float makes it float`, and still
+  makes the node.
+- Inputs that disagree on a type are told by their names, before TensorFlow
+  would tell it with its whole `OpDef`: `m: inputs disagree on T: p is float,
+  c is int32`, then how to change the one at fault: a `Const` before a
+  placeholder, as its type is guessed, with `hint: empiric node set
+  nodes/c.pbtxt -a dtype=float`; the output of an op with no `dtype` with a
+  `Cast`. `set --attr dtype=float` of a `Const` converts its value too.
 - `empiric node set <node> [-i n=input]... [--add-input input]...
   [--rm-input n]... [--attr name=value]... [--rm-attr name]...
   [--device device] [--dry-run]` changes fields of a node file and keeps the

@@ -3,5 +3,5 @@
 start
 cd "$VFS"
 expect_ok "$EMPIRIC" node mk nodes/c.pbtxt Const --attr value=1
-expect_error "Inconsistent values for attr 'T'" "$EMPIRIC" node set nodes/y.pbtxt --input 1=c
+expect_error "y: inputs disagree on T: x is float, c is int32" "$EMPIRIC" node set nodes/y.pbtxt --input 1=c
 expect "$(field nodes/y.pbtxt input)" "x w" "the inputs of y"

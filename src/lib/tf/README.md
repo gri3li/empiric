@@ -21,6 +21,9 @@ server.
   lines of its code. Both go, as the task `From /job:...:` and the other root
   errors but the first; `[[{{node y}}]]` becomes `(node y)`, and goes for a
   node of TensorFlow's own, such as `_send_v_0`.
+  So does the `OpDef` that TensorFlow puts after an error of a node, `while
+  building NodeDef 'm' using Op<...>` or `; NodeDef: ... Op<...>`, hundreds
+  of characters; `2 errors while building ...` keeps only the errors.
 - An object of the C API has one owner that frees it, except a running
   `TF_Server`: TensorFlow cannot stop one and aborts on `TF_DeleteServer`, so
   it ends with the process.
