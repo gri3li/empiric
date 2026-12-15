@@ -112,37 +112,70 @@ a tensor is of `tensor/`, the same as `empiric run` prints.
 ## Modules
 
 ```mermaid
-flowchart BT
-    tf["tf<br/>C API: status, server"]
-    tensor["tensor<br/>tensor ↔ text"]
-    definition["definition<br/>GraphDef, edits, load, save,<br/>check by TensorFlow, declared resources"]
-    resources["resources<br/>read, destroy a resource"]
-    layout["layout<br/>path ↔ name"]
-    tree["tree<br/>the tree of a mount"]
-    empiricd["cmd/empiricd<br/>FUSE, definition store, resource access"]
-    empiric["cmd/empiric<br/>inputs, run"]
+flowchart TB
+    subgraph external["external"]
+        tensorflow["TensorFlow<br/>C API, protobuf, absl"]
+        fuse["libfuse3"]
+        cli["CLI11"]
+    end
 
+    subgraph lib["lib"]
+        tf["tf<br/>status, server"]
+        tensor["tensor<br/>tensor ↔ text"]
+        definition["definition<br/>GraphDef, edits, load, save,<br/>check, declared resources"]
+        resources["resources<br/>read, destroy a resource"]
+        layout["layout<br/>path ↔ name"]
+        tree["tree<br/>the tree of a mount"]
+        client["client<br/>the root of a mount"]
+        log["log<br/>messages, -v"]
+        version["version<br/>-V"]
+        cli11["cli11<br/>--help"]
+    end
+
+    subgraph cmd["cmd"]
+        empiricd["empiricd<br/>FUSE, definition store,<br/>resource access"]
+        empiric["empiric<br/>inputs, run"]
+    end
+
+    tf --> tensorflow
+    tensor --> tf
     definition --> tf
     resources --> tf
     resources --> tensor
+    version --> tensorflow
+    log --> tensorflow
+    cli11 --> cli
     tree --> definition
     tree --> layout
+    client --> layout
+
     empiricd --> tree
     empiricd --> definition
     empiricd --> resources
+    empiricd --> fuse
+    empiricd --> log & version & cli11
     empiric --> definition
-    empiric --> layout
+    empiric --> client
     empiric --> tensor
+    empiric --> log & version & cli11
+    empiric -.->|"session: to move to lib"| tensorflow
 ```
 
-An arrow is "uses". There is no arrow between `definition` and `resources`: the daemon
-joins them, by the names the definition declares.
+An arrow is "uses". The scopes are the folders: `cmd` is `src/cmd/`, the
+programs; `lib` is `src/lib/`, the modules; `external` is what is not ours.
+A module that calls the C API through `tf` has no arrow of its own to
+TensorFlow; `log` uses absl, not the C API. The dashed arrow is a debt:
+`empiric run` opens its session with the C API itself, which belongs in `lib`.
+
+There is no arrow between `definition` and `resources`: the daemon joins them,
+by the names the definition declares.
 
 - `definition` checks a graph with a `TF_Graph` only: no session.
 - `resources` builds a small graph per action and runs it in a session on the
   server; it does not need the graph of the definition.
 - If TensorFlow refuses the definition, it is read-only, and `resources/` works
   all the same.
+- FUSE is of empiricd only: the modules know nothing of it.
 
 ## Now and target
 
