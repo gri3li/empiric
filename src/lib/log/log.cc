@@ -6,6 +6,7 @@
 #include <ctime>
 #include <string>
 #include <string_view>
+#include <unistd.h>
 
 #include "absl/base/log_severity.h"
 #include "absl/log/globals.h"
@@ -26,9 +27,11 @@ struct State {
 
 State state;
 
-// The widths of the columns of empiricd: "2026-12-15 14:03:07.123 ", the
-// longest level, WARNING, and the longest scope, TENSORFLOW.
+// The widths of the columns of empiricd: "2026-12-15 14:03:07.123 ", the pid
+// of 7 digits in brackets, as Linux has at most 4194304, the longest level,
+// WARNING, and the longest scope, TENSORFLOW.
 constexpr std::size_t kTimeWidth = 23;
+constexpr std::size_t kPidWidth = 9;
 constexpr std::size_t kLevelWidth = 7;
 constexpr std::size_t kScopeWidth = 10;
 
@@ -161,10 +164,15 @@ void Write(Scope scope, Level level, std::string_view message) {
     }
     std::string text;
     if (state.format == Format::kDaemon) {
-        text = Now() + " " + Padded(LevelName(level), kLevelWidth) + " " +
-            Padded(ScopeName(scope), kScopeWidth) + " ";
+        // The pid tells the lines of two empiricd in one log apart.
+        text = Now() + " " + Padded("[" + std::to_string(getpid()) + "]", kPidWidth) + " " +
+            Padded(LevelName(level), kLevelWidth) + " " + Padded(ScopeName(scope), kScopeWidth) +
+            " ";
         // The next lines start under the first.
-        const std::string indent(kTimeWidth + 1 + kLevelWidth + 1 + kScopeWidth + 1, ' ');
+        const std::string indent(
+            kTimeWidth + 1 + kPidWidth + 1 + kLevelWidth + 1 + kScopeWidth + 1,
+            ' '
+        );
         for (std::size_t start = 0;;) {
             const std::size_t end = message.find('\n', start);
             text += message.substr(start, end - start);

@@ -65,6 +65,8 @@ says otherwise: `empiricd --help` lists the options. A
 written node, `rm`, `mv`, `mkdir` and `rmdir` change the graph: TensorFlow
 checks each change, and the graph file is saved after it. The functions are
 read-only. `empiric node run`, or a node file itself, runs a node on the server.
+`empiric mount start <graph> <dir>` starts empiricd in the background,
+`empiric mount status` lists the mounts, and `empiric mount stop <dir>` ends one.
 The lines of `#` at the top of a node file, or above a node in
 `graph.pbtxt`, are the comment of the node, kept in the graph and in its file.
 
@@ -143,6 +145,15 @@ Or, without `sudo`, to `~/.local/bin`, which must be in `PATH`:
 
 ```bash
 make install PREFIX=~/.local
+```
+
+A graph is mounted, then unmounted, with:
+
+```bash
+empiric mount start graph.pbtxt /mnt/graph
+```
+```bash
+empiric mount stop /mnt/graph
 ```
 
 A node file runs only with `empiric` in `PATH`, by its first line. The

@@ -9,6 +9,10 @@
 
 #include "cli11/formatter.h"
 #include "commands/empiric.h"
+#include "commands/empiric_mount.h"
+#include "commands/empiric_mount_start.h"
+#include "commands/empiric_mount_status.h"
+#include "commands/empiric_mount_stop.h"
 #include "commands/empiric_node.h"
 #include "commands/empiric_node_consumers.h"
 #include "commands/empiric_node_inputs.h"
@@ -24,6 +28,10 @@ int main(int argc, char* argv[]) {
     empiric::EmpiricNodeInputs(node);
     empiric::EmpiricNodeConsumers(node);
     empiric::EmpiricNodeRun(node);
+    CLI::App& mount = empiric::EmpiricMount(app);
+    empiric::EmpiricMountStart(mount);
+    empiric::EmpiricMountStop(mount);
+    empiric::EmpiricMountStatus(mount);
 
     try {
         app.parse(argc, argv);

@@ -1,13 +1,13 @@
 # Each -v shows one more level, the same for every scope: without it FATAL
 # and ERROR, -v WARNING, -vv INFO (what is done, a line each), -vvv DEBUG
-# (every request of FUSE). A message is "<time> <LEVEL> <SCOPE> <text>", in
-# columns.
+# (every request of FUSE). A message is "<time> [<pid>] <LEVEL> <SCOPE> <text>",
+# in columns.
 . "$(dirname "$0")/lib.sh"
 start
 expect_ok put "$VFS/nodes/z.pbtxt" 'op: "Identity" input: "y"'
 expect_error "Invalid argument" put "$VFS/nodes/e.pbtxt" 'op: "NoSuchOp"'
 expect_log "ERROR   EMPIRICD   write /nodes/e.pbtxt: "
-grep -q '^[0-9]\{4\}-[0-9]\{2\}-[0-9]\{2\} [0-9]\{2\}:[0-9]\{2\}:[0-9]\{2\}\.[0-9]\{3\} ERROR   EMPIRICD   write' "$LOG" \
+grep -q "^[0-9]\\{4\\}-[0-9]\\{2\\}-[0-9]\\{2\\} [0-9]\\{2\\}:[0-9]\\{2\\}:[0-9]\\{2\\}\\.[0-9]\\{3\\} \\[$PID\\] *ERROR   EMPIRICD   write" "$LOG" \
     || fail "no time before the message: $(cat "$LOG")"
 grep -q ' \(WARNING\|INFO\|DEBUG\) ' "$LOG" && fail "more than errors without -v: $(cat "$LOG")"
 stop || true

@@ -1,0 +1,236 @@
+// empiric mount start [-l <host:port>] [-f <file>] [-e <level>] source target:
+// starts empiricd in the background, in a session of its own, with its
+// output in a log, and returns once the graph is mounted. If empiricd exits
+// first, it prints what empiricd wrote and exits 1.
+//
+// The options of empiricd are declared here again, not shared: one line each.
+// test/cli-mount-start-options.test.sh checks that every option of empiricd
+// is here, with its default. -v of empiricd is --log-level here, by name, as
+// -v here is of empiric itself.
+//
+// empiricd is the one next to empiric: make install puts them together, and
+// in a build both are in build/bin/. So an empiricd of PATH never runs with
+// an empiric of another version.
+
+#pragma once
+
+#include <CLI/CLI.hpp>
+#include <cerrno>
+#include <chrono>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <fcntl.h>
+#include <filesystem>
+#include <fstream>
+#include <iostream>
+#include <iterator>
+#include <memory>
+#include <optional>
+#include <signal.h>
+#include <spawn.h>
+#include <stdexcept>
+#include <string>
+#include <sys/wait.h>
+#include <thread>
+#include <unistd.h>
+#include <vector>
+
+#include "client/client.h"
+#include "mounts/mounts.h"
+
+extern char** environ;
+
+namespace empiric {
+
+// What only empiric mount start uses.
+namespace start {
+
+namespace fs = std::filesystem;
+
+// The log when --log-file does not name one: one for every empiricd that
+// empiric starts, whose lines tell apart by their pid (log/log.h). In
+// ~/.local/state, where XDG keeps logs; XDG_STATE_HOME is not read, so the
+// place is always the one --help says.
+inline const char kLog[] = "~/.local/state/empiric/empiricd.log";
+
+inline fs::path DefaultLog() {
+    const char* home = std::getenv("HOME");
+    if (home == nullptr || *home == '\0') {
+        throw std::runtime_error("no HOME for the log: name one with --log-file");
+    }
+    return fs::path(home) / ".local" / "state" / "empiric" / "empiricd.log";
+}
+
+// The levels of --log-level, as the levels of -v of empiricd: none, -v, -vv,
+// -vvv.
+inline const std::vector<std::string> kLevels = {"error", "warning", "info", "debug"};
+
+// The -v of empiricd for a level of kLevels: "" for error.
+inline std::string Verbose(const std::string& level) {
+    for (size_t i = 1; i < kLevels.size(); ++i) {
+        if (kLevels[i] == level) {
+            return "-" + std::string(i, 'v');
+        }
+    }
+    return "";
+}
+
+// The empiricd next to this empiric.
+inline fs::path Daemon() {
+    const fs::path daemon = fs::read_symlink("/proc/self/exe").parent_path() / "empiricd";
+    if (!fs::exists(daemon)) {
+        throw std::runtime_error(daemon.string() + ": no empiricd next to empiric");
+    }
+    return daemon;
+}
+
+// What the empiricd `pid` wrote to `log` from `offset` on: its lines, by the
+// pid that starts them, and the lines under them. All the text from
+// `offset` if none has the pid, as a message that did not come through the
+// log of empiricd.
+inline std::string Tail(const fs::path& log, std::streamoff offset, pid_t pid) {
+    std::ifstream in(log);
+    in.seekg(offset);
+    const std::string tag = "[" + std::to_string(pid) + "]";
+    std::string all, ours, line;
+    bool mine = false;
+    while (std::getline(in, line)) {
+        all += line + "\n";
+        // A line of a message starts with its time; the next lines of it,
+        // with spaces.
+        if (!line.starts_with(' ')) {
+            mine = line.find(tag) != std::string::npos;
+        }
+        if (mine) {
+            ours += line + "\n";
+        }
+    }
+    return ours.empty() ? all : ours;
+}
+
+// Starts `argv` in a session of its own, so the end of this terminal does
+// not stop it, with stdin from /dev/null and stdout and stderr to `log`, its
+// end. The signals are as by default, whatever the mask of this process.
+inline pid_t Spawn(const std::vector<std::string>& argv, int log) {
+    posix_spawn_file_actions_t actions;
+    posix_spawn_file_actions_init(&actions);
+    posix_spawn_file_actions_addopen(&actions, 0, "/dev/null", O_RDONLY, 0);
+    posix_spawn_file_actions_adddup2(&actions, log, 1);
+    posix_spawn_file_actions_adddup2(&actions, log, 2);
+    posix_spawnattr_t attributes;
+    posix_spawnattr_init(&attributes);
+    sigset_t none;
+    sigemptyset(&none);
+    posix_spawnattr_setsigmask(&attributes, &none);
+    posix_spawnattr_setflags(&attributes, POSIX_SPAWN_SETSID | POSIX_SPAWN_SETSIGMASK);
+    std::vector<char*> args;
+    for (const std::string& arg : argv) {
+        args.push_back(const_cast<char*>(arg.c_str()));
+    }
+    args.push_back(nullptr);
+    pid_t pid = 0;
+    const int error =
+        posix_spawn(&pid, argv[0].c_str(), &actions, &attributes, args.data(), environ);
+    posix_spawnattr_destroy(&attributes);
+    posix_spawn_file_actions_destroy(&actions);
+    if (error != 0) {
+        throw std::runtime_error(argv[0] + ": " + std::strerror(error));
+    }
+    return pid;
+}
+
+} // namespace start
+
+inline void EmpiricMountStart(CLI::App& mount) {
+    CLI::App* command = mount.add_subcommand(
+        "start",
+        "Starts empiricd in the background with a graph at a directory."
+    );
+    // The values live as long as the command: its callback holds them.
+    auto graph = std::make_shared<std::string>();
+    auto dir = std::make_shared<std::string>();
+    auto listen = std::make_shared<std::string>("127.0.0.1:1561");
+    auto log = std::make_shared<std::string>();
+    auto level = std::make_shared<std::string>("info");
+    // As those of empiricd: source and target, as in mount(8).
+    command->add_option("source", *graph, "the graph to mount: a .pbtxt or .pb file")
+        ->type_name("<path>")
+        ->required();
+    command->add_option("target", *dir, "where to mount it")->type_name("<dir>")->required();
+    // As -l of empiricd, which checks it.
+    command->add_option("-l,--listen", *listen, "where to listen; 0.0.0.0:<port> for all")
+        ->type_name("<host:port>")
+        ->capture_default_str();
+    command->add_option("-f,--log-file", *log, "where empiricd writes, appended")
+        ->type_name("<file>")
+        ->default_str(start::kLog);
+    // info, not the error of empiricd: a log file says what goes on, such as
+    // "mounted at", where a terminal stays quiet.
+    command
+        ->add_option(
+            "-e,--log-level",
+            *level,
+            "what empiricd writes: error, warning, info or debug"
+        )
+        ->type_name("<level>")
+        // The levels are in the description: not again after <level>.
+        ->check(CLI::IsMember(start::kLevels).description(""))
+        ->capture_default_str();
+    command->callback([graph, dir, listen, log, level] {
+        namespace fs = std::filesystem;
+        const std::string target = mounts::Path(*dir);
+        if (const std::optional<mounts::Mount> there = mounts::Find(target)) {
+            throw std::runtime_error(
+                target + ": empiricd mounts " + there->graph + " there already"
+            );
+        }
+        const fs::path file = log->empty() ? start::DefaultLog() : fs::absolute(*log);
+        fs::create_directories(file.parent_path());
+        const int fd = open(file.c_str(), O_WRONLY | O_CREAT | O_APPEND | O_CLOEXEC, 0644);
+        if (fd < 0) {
+            throw std::runtime_error(file.string() + ": " + std::strerror(errno));
+        }
+        const off_t offset = lseek(fd, 0, SEEK_END);
+        std::vector<std::string> argv =
+            {start::Daemon().string(), mounts::Path(*graph), target, "--listen", *listen};
+        if (const std::string verbose = start::Verbose(*level); !verbose.empty()) {
+            argv.push_back(verbose);
+        }
+        pid_t pid = 0;
+        try {
+            pid = start::Spawn(argv, fd);
+        } catch (...) {
+            close(fd);
+            throw;
+        }
+        close(fd);
+
+        // Until the graph is mounted, or empiricd exits first. Nothing waits
+        // for it after: it lives on, in its own session.
+        while (!mounts::Find(target)) {
+            int status = 0;
+            if (waitpid(pid, &status, WNOHANG) == pid) {
+                std::cerr << start::Tail(file, offset, pid);
+                throw std::runtime_error(
+                    "empiricd did not start, exit code " +
+                    std::to_string(
+                        WIFEXITED(status) ? WEXITSTATUS(status) : 128 + WTERMSIG(status)
+                    ) +
+                    "; log " + file.string()
+                );
+            }
+            std::this_thread::sleep_for(std::chrono::milliseconds(50));
+        }
+        std::printf(
+            "empiricd %d: %s at %s, %s, log %s\n",
+            static_cast<int>(pid),
+            argv[1].c_str(),
+            target.c_str(),
+            client::Server(target).c_str(),
+            file.c_str()
+        );
+    });
+}
+
+} // namespace empiric

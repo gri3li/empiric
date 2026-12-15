@@ -32,6 +32,40 @@ not give.
 - The commands read the files of the mount only: no connection to empiricd.
   The root of the mount, the graph and the address of its server are of
   [src/lib/client/](../../lib/client/README.md).
+- `empiric mount start [-l <host:port>] [-f <file>] [-e <level>] source target`
+  starts empiricd in the background, in a session of its own, with stdin from
+  `/dev/null` and its output appended to the log, and returns once the graph
+  is mounted. If empiricd exits first, it prints what empiricd wrote this
+  time and exits 1; a directory mounted already exits 1 too. It prints
+  `empiricd <pid>: <graph> at <dir>, <server>, log <file>`.
+- Its arguments and options are those of empiricd, declared again in
+  `empiric_mount_start.h`, not shared between the commands: `source target`,
+  `-l, --listen` with the same default, which empiricd checks.
+  `test/cli-mount-start-options.test.sh` checks that every option of empiricd
+  is there, as the same line of `--help`.
+- `-e, --log-level` is `-v` of empiricd by name: `error`, `warning`, `info`,
+  `debug` are none, `-v`, `-vv`, `-vvv`. Its default is `info`, not the
+  `error` of empiricd: a log file says what goes on, such as `mounted at`,
+  where a terminal stays quiet. `-v` is of empiric itself.
+- `-f, --log-file` is the log, `~/.local/state/empiric/empiricd.log` by
+  default: one for every empiricd that empiric starts, where XDG keeps logs.
+  `XDG_STATE_HOME` is not read, so the place is always the one `--help` says.
+  The lines of each empiricd start with its pid, as in syslog, and
+  `empiric mount status` gives the pid and the log of each mount. On a start
+  that fails, only the lines of that pid are printed.
+- The empiricd it starts is the one next to empiric (`/proc/self/exe`):
+  `make install` puts them together, and both are in `build/bin/`. An
+  empiricd of `PATH` never runs with an empiric of another version.
+- `empiric mount stop <dir>` sends SIGTERM to its empiricd, which unmounts and
+  exits, and returns after its end, at most 10 s: then the graph is saved and
+  the port free. A mount whose empiricd died is unmounted with
+  `fusermount3 -u`.
+- `empiric mount status [dir]` prints each mount of empiricd, or the one at
+  `<dir>`: its directory, then `graph`, `server`, `pid` and `log`, a line
+  each. A mount whose empiricd died has no process, so that it is seen.
+- What a mount is comes from `/proc`, by
+  [src/lib/mounts/](../../lib/mounts/README.md): no pid file, nothing of its
+  own.
 - `empiric node run <node> [-i name=value]... [-o name]...` runs a node of
   `nodes/` on the server of the mount, as the run of ARCHITECTURE.md: it reads
   one version of `graph.pbtxt`, opens its own session at the address in

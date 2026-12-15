@@ -15,6 +15,8 @@ The modules the commands share, a directory per module.
 - [layout](layout/README.md) — what a path of a mount means, the path of a
   node.
 - [log](log/README.md) — the messages of a command, TensorFlow, gRPC and FUSE on stderr, and `-v`.
+- [mounts](mounts/README.md) — the mounts of empiricd on this machine, from
+  `/proc`: their graph, directory and process.
 - [resources](resources/README.md) — the resources of the server, read and
   destroyed there.
 - [tensor](tensor/README.md) — a tensor as text, both ways.

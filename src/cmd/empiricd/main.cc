@@ -29,6 +29,7 @@
 #include "listen.h"
 #include "log/log.h"
 #include "mount.h"
+#include "mounts/mounts.h"
 #include "operations/create.h"
 #include "operations/flush.h"
 #include "operations/getattr.h"
@@ -101,11 +102,13 @@ TF_Server* StartServerWithoutSignals(const std::string& address) {
     return server;
 }
 
-// Mounts the graph of `definition`, and the resources of the server at `target`, at
-// `mountpoint` and serves them until the unmount or a signal; with -vvv FUSE
-// logs every request. Returns the exit code.
+// Mounts the graph of `definition`, read from the file `graph`, and the
+// resources of the server at `target`, at `mountpoint` and serves them until
+// the unmount or a signal; with -vvv FUSE logs every request. Returns the
+// exit code.
 int Serve(
     empiric::Definition& definition,
+    const std::string& graph,
     const std::string& target,
     const std::string& mountpoint
 ) {
@@ -129,7 +132,12 @@ int Serve(
     empiric::Mount mount(definition, target);
 
     // FUSE gets only the arguments made here from the options of empiricd.
-    std::vector<char*> argv = {const_cast<char*>("empiricd")};
+    // The graph file is the source of the mount, and its type fuse.empiricd,
+    // so that the table of mounts tells which are of empiricd (mounts.h).
+    std::string names = "fsname=" + empiric::mounts::EscapeOption(empiric::mounts::Path(graph)) +
+        ",subtype=empiricd";
+    std::vector<char*> argv =
+        {const_cast<char*>("empiricd"), const_cast<char*>("-o"), names.data()};
     if (empiric::log::Shown(empiric::log::Level::kDebug)) {
         argv.push_back(const_cast<char*>("-d"));
     }
@@ -223,5 +231,5 @@ int main(int argc, char* argv[]) {
     if (!definition->ReadOnly().empty()) {
         empiric::log::Warning("the graph is read-only: " + definition->ReadOnly());
     }
-    return Serve(*definition, "grpc://" + address, mountpoint);
+    return Serve(*definition, graph, "grpc://" + address, mountpoint);
 }

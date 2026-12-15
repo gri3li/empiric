@@ -10,13 +10,15 @@ in one format, and how many of them there are, by `-v`.
 - A message has a level, `FATAL`, `ERROR`, `WARNING`, `INFO` or `DEBUG`, and a
   scope: the command (`EMPIRICD`, `EMPIRIC`), `TENSORFLOW`, `GRPC`, `FUSE`.
   Both in capitals.
-- empiricd, a daemon, writes the local time and columns, the level 7 wide,
-  the scope 10; the next lines of a message start under its first:
+- empiricd, a daemon, writes the local time, its pid and columns: the pid in
+  brackets 9 wide, the level 7, the scope 10; the next lines of a message
+  start under its first. Every empiricd of `empiric mount start` writes to one
+  log, and the pid tells their lines apart, as in syslog:
 
   ```
-  2026-12-15 14:03:07.123 INFO    EMPIRICD   mounted at /mnt/graph, server grpc://127.0.0.1:1561
-  2026-12-15 14:03:09.530 ERROR   EMPIRICD   write /nodes/e.pbtxt: 1:5: ...
-  2026-12-15 14:03:11.002 ERROR   GRPC       Failed to add port to server: ...
+  2026-12-15 14:03:07.123 [28566]   INFO    EMPIRICD   mounted at /mnt/graph, server grpc://127.0.0.1:1561
+  2026-12-15 14:03:09.530 [28566]   ERROR   EMPIRICD   write /nodes/e.pbtxt: 1:5: ...
+  2026-12-15 14:03:11.002 [28612]   ERROR   GRPC       Failed to add port to server: ...
   ```
 
   empiric, a command line, writes them short, the level only for what is not

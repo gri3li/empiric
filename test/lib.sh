@@ -105,10 +105,10 @@ expect_log() {
     grep -qF -- "$1" "$LOG" || fail "the log has no '$1'"
 }
 
-# untimed <text>: <text> without the time that starts each message of
-# empiricd: "ERROR   EMPIRICD   ...".
+# untimed <text>: <text> without the time and the pid that start each message
+# of empiricd: "ERROR   EMPIRICD   ...".
 untimed() {
-    printf '%s\n' "$1" | sed 's/^[0-9]\{4\}-[0-9]\{2\}-[0-9]\{2\} [0-9]\{2\}:[0-9]\{2\}:[0-9]\{2\}\.[0-9]\{3\} //'
+    printf '%s\n' "$1" | sed 's/^[0-9]\{4\}-[0-9]\{2\}-[0-9]\{2\} [0-9]\{2\}:[0-9]\{2\}:[0-9]\{2\}\.[0-9]\{3\} \[[0-9]*\] *//'
 }
 
 # names <dir>: the names in a directory, hidden ones too, on one line.

@@ -1,0 +1,4 @@
+# empiric mount stop of a directory that is not a mount of empiricd exits 1.
+. "$(dirname "$0")/lib.sh"
+mkdir -p "$VFS"
+expect_error "no mount of empiricd" "$EMPIRIC" mount stop "$VFS"

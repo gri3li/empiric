@@ -28,6 +28,11 @@ graph, and runs a server of TensorFlow for it, in the foreground.
   of CLI11.
 - FUSE gets no arguments of the user: `Serve()` makes them from the options,
   such as `-d` for `-vvv`. A new option of FUSE is a new option in `main()`.
+- The source of the mount is the graph file, its absolute path, and its type
+  `fuse.empiricd` (`-o fsname=<graph>,subtype=empiricd`): `mount` and `df`
+  show `/tmp/vfs.pbtxt on /tmp/vfs type fuse.empiricd`, and
+  [src/lib/mounts/](../../lib/mounts/README.md) finds the mounts of empiricd
+  by it, for `empiric mount`.
 - What FUSE says comes to `LogOfFuse()` (`fuse_set_log_func`), as the scope
   `FUSE` of the log, by the levels of `-v`: DEBUG, the requests of `-d`,
   with `-vvv`. Set before `fuse_new()`.

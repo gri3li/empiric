@@ -1,0 +1,14 @@
+# empiric lists its group mount, and empiric mount lists its commands and
+# exits 0.
+. "$(dirname "$0")/lib.sh"
+case $("$EMPIRIC" --help) in
+*"  mount "*) ;;
+*) fail "empiric --help has no mount" ;;
+esac
+out=$("$EMPIRIC" mount) || fail "empiric mount: exit $?"
+for command in start stop status; do
+    case $out in
+    *"  $command "*) ;;
+    *) fail "empiric mount has no $command: $out" ;;
+    esac
+done

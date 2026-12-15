@@ -127,6 +127,7 @@ flowchart TB
         layout["layout<br/>path ↔ name"]
         tree["tree<br/>the tree of a mount"]
         client["client<br/>the root of a mount"]
+        mounts["mounts<br/>the mounts of empiricd"]
         log["log<br/>messages, -v"]
         version["version<br/>-V"]
         cli11["cli11<br/>--help"]
@@ -134,7 +135,7 @@ flowchart TB
 
     subgraph cmd["cmd"]
         empiricd["empiricd<br/>FUSE, definition store,<br/>resource access"]
-        empiric["empiric<br/>inputs, run"]
+        empiric["empiric<br/>node: inputs, consumers, run<br/>mount: start, stop, status"]
     end
 
     tf --> tensorflow
@@ -153,9 +154,11 @@ flowchart TB
     empiricd --> definition
     empiricd --> resources
     empiricd --> fuse
+    empiricd --> mounts
     empiricd --> log & version & cli11
     empiric --> definition
     empiric --> client
+    empiric --> mounts
     empiric --> tensor
     empiric --> log & version & cli11
     empiric -.->|"session: to move to lib"| tensorflow

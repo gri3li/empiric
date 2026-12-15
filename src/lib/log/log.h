@@ -1,11 +1,11 @@
 // The messages of a command on stderr: of the command itself, of TensorFlow,
-// of gRPC in it and of FUSE, in one format. empiricd, a daemon, writes the time
-// and columns:
+// of gRPC in it and of FUSE, in one format. empiricd, a daemon, writes the time,
+// its pid and columns, so that the lines of two of them in one log tell apart:
 //
-//   2026-12-15 14:03:07.123 INFO    EMPIRICD   mounted at /mnt/graph, server ...
-//   2026-12-15 14:03:09.530 ERROR   EMPIRICD   write /nodes/e.pbtxt: 1:5: ...
-//   2026-12-15 14:03:11.002 WARNING TENSORFLOW From /job:localhost/...:
-//                                              Out of range: End of sequence
+//   2026-12-15 14:03:07.123 [28566]   INFO    EMPIRICD   mounted at /mnt/graph, ...
+//   2026-12-15 14:03:09.530 [28566]   ERROR   EMPIRICD   write /nodes/e.pbtxt: ...
+//   2026-12-15 14:03:11.002 [28566]   WARNING TENSORFLOW From /job:localhost/...:
+//                                                        Out of range: End of sequence
 //
 // empiric, a command line, writes them short, the level only when it is not
 // INFO or DEBUG:
