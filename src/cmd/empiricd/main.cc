@@ -134,33 +134,22 @@ int main(int argc, char* argv[]) {
     // A flag says what it does; an option names its value. Both start with a
     // small letter and have no period, as in mount -h.
     app.set_help_flag("-h,--help", "print this help and exit");
-    app.set_version_flag("--version", "empiricd 0.1.0", "print the version and exit");
+    app.set_version_flag("-V,--version", "empiricd 0.1.0", "print the version and exit");
     std::string graph;
     std::string mountpoint;
     std::string listen = "127.0.0.1:1561";
     int verbosity = 0;
-    app.add_option(
-           "source",
-           graph,
-           "the file of the graph to mount, a GraphDef: .pbtxt is text, any other name binary"
-    )
+    app.add_option("source", graph, "the graph to mount: a .pbtxt or .pb file")
         ->type_name("<path>")
         ->required();
-    app.add_option("target", mountpoint, "the directory to mount the graph at")
-        ->type_name("<dir>")
-        ->required();
-    app.add_option(
-           "--listen",
-           listen,
-           "the address of the server of TensorFlow, 0.0.0.0:<port> for all the interfaces"
-    )
+    app.add_option("target", mountpoint, "where to mount it")->type_name("<dir>")->required();
+    app.add_option("-l,--listen", listen, "where to listen; 0.0.0.0:<port> for all")
         ->type_name("<host:port>")
         ->capture_default_str();
     app.add_flag(
            "-v,--verbose",
            verbosity,
-           "print more: -v what is done, -vv the warnings of TensorFlow too,\n"
-           "-vvv every request of FUSE and all the logs of TensorFlow"
+           "print more; -vv and -vvv more still" // the levels: src/lib/log
     )
         ->default_str(""); // a count: its default 0 says nothing
     try {

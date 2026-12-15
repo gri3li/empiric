@@ -26,7 +26,7 @@ The commands of the project, a directory per command.
   [src/lib/cli11/](../lib/cli11/README.md), set on the root before the commands.
 - The descriptions of options are in one style, as in `mount -h`: from a
   small letter, with no period; a flag says what it does (`print this help and
-  exit`), an option names its value (`the directory to mount the graph at`).
+  exit`), an option names its value (`the graph to mount: a .pbtxt or .pb file`).
   The notes, such as the default, are the formatter's, and `-h` and
   `--version` come last. Arguments follow known tools where there are some:
   `empiricd source target`, as `mount source target`.

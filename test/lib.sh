@@ -41,7 +41,8 @@ fail() {
 
 # start [graph [option...]]: starts empiricd on a copy of the graph,
 # example/mul.pbtxt by default, with the options, such as -vv, and waits for
-# the mount. It listens at 127.0.0.1:$PORT unless the options have --listen.
+# the mount. It listens at 127.0.0.1:$PORT unless the options have -l or
+# --listen.
 start() {
     source=${1:-example/mul.pbtxt}
     [ $# -gt 0 ] && shift
@@ -49,7 +50,7 @@ start() {
     cp "$source" "$GRAPH"
     mkdir -p "$VFS"
     case " $* " in
-    *" --listen "*) ;;
+    *" --listen "* | *" -l "*) ;;
     *) set -- --listen "127.0.0.1:$PORT" "$@" ;;
     esac
     "$EMPIRICD" "$GRAPH" "$VFS" "$@" >"$LOG" 2>&1 &
