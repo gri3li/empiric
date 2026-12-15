@@ -29,7 +29,7 @@ graph, and runs a server of TensorFlow for it, in the foreground.
 - FUSE gets no arguments of the user: `Serve()` makes them from the options,
   such as `-d` for `-vvv`. A new option of FUSE is a new option in `main()`.
 - With `-v` it says what it does, a line each: `loaded <graph>`, `mounted at
-  <dir>, server grpc://localhost:<port>`, and each change, as `write
+  <dir>, server grpc://127.0.0.1:<port>`, and each change, as `write
   /nodes/z.pbtxt` or `rm /resources/w`.
 - A graph is a `GraphDef` of TensorFlow: text if its name ends in `.pbtxt`,
   binary otherwise. `definition::Load()` reads it and makes the indexes; an error is
@@ -44,9 +44,23 @@ graph, and runs a server of TensorFlow for it, in the foreground.
 - The server starts with these signals blocked, so its threads keep them
   blocked and they come to the main thread, where the loop waits.
 - A mount runs a server of TensorFlow (`tf::StartServer()`). Clients reach it
-  at `grpc://localhost:<port>`; it listens on all the interfaces, and a client
-  can run any operation, reading and writing files included. Nothing stops it:
-  it ends with the process.
+  at the address in the file `server`, `grpc://127.0.0.1:<port>` by default. A
+  client can run any operation, reading and writing files included, so the
+  server listens at the loopback only, unless `--host` says otherwise
+  (`0.0.0.0` for all the interfaces). Nothing stops it: it ends with the
+  process.
+- TensorFlow itself listens at all the interfaces, whatever its `ServerDef`
+  says: `GrpcServer::Init()` binds `0.0.0.0:<port>`. So empiricd defines
+  `bind()` (`listen.cc`), which the dynamic linker gives libtensorflow before
+  the one of libc (`-Wl,--export-dynamic-symbol=bind` in the `Makefile`): for
+  the port of the server it puts the address of `--host` in place of all the
+  interfaces, then calls the `bind()` of libc. gRPC binds one socket of IPv6
+  for both families, `[::]:<port>`; an address of IPv4 goes there mapped,
+  `::ffff:127.0.0.1`. `test/listen-*.test.sh` check where it listens: if a new
+  TensorFlow binds another way, they fail rather than the server open up.
+- The `ServerDef` names the task by the same address, `127.0.0.1:<port>`: the
+  server reaches itself by it, and an address it does not listen at would
+  fail every run.
 - The `GraphDef` is the truth of the definition, one of the two sources of truth
   of [ARCHITECTURE.md](../../../ARCHITECTURE.md). It is in the `Definition` with
   indexes of names and a copy of it that TensorFlow checked (a
@@ -72,7 +86,7 @@ graph, and runs a server of TensorFlow for it, in the foreground.
   means of [src/lib/layout/](../../lib/layout/README.md). It is not kept:
   `tree::Resolve()` makes the entry of a path from the graph at each request.
 - An operation reads the graph through `Definition::Read()`, under a shared lock.
-- `server` at the root has `grpc://localhost:<port>`, for the clients of
+- `server` at the root has `grpc://<host>:<port>`, for the clients of
   the mount, such as `empiric run`.
 - The resources are of [src/lib/resources/](../../lib/resources/README.md): `resources/` has
   the resources that the definition declares, and empiricd keeps none of their

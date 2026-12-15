@@ -17,12 +17,14 @@
 #include <cstdio>
 #include <exception>
 #include <memory>
+#include <stdexcept>
 #include <string>
 #include <vector>
 
 #include "cli11/formatter.h"
 #include "definition.h"
 #include "fuse_api.h"
+#include "listen.h"
 #include "log/log.h"
 #include "mount.h"
 #include "operations/create.h"
@@ -46,7 +48,7 @@ namespace {
 // Starts the server with SIGINT, SIGTERM and SIGHUP blocked. Its threads keep
 // the mask, so these signals come to the main thread, where the loop of FUSE
 // waits for them. The threads of FUSE block them too.
-TF_Server* StartServerWithoutSignals(int port) {
+TF_Server* StartServerWithoutSignals(const std::string& address) {
     sigset_t signals, old;
     sigemptyset(&signals);
     sigaddset(&signals, SIGINT);
@@ -55,7 +57,7 @@ TF_Server* StartServerWithoutSignals(int port) {
     pthread_sigmask(SIG_BLOCK, &signals, &old);
     TF_Server* server = nullptr;
     try {
-        server = empiric::tf::StartServer(port);
+        server = empiric::tf::StartServer(address);
     } catch (...) {
         pthread_sigmask(SIG_SETMASK, &old, nullptr);
         throw;
@@ -135,7 +137,8 @@ int main(int argc, char* argv[]) {
     app.set_version_flag("--version", "empiricd 0.1.0", "print the version and exit");
     std::string graph;
     std::string mountpoint;
-    int port = 2222;
+    std::string host = "127.0.0.1";
+    int port = 1561;
     int verbosity = 0;
     app.add_option(
            "source",
@@ -147,7 +150,10 @@ int main(int argc, char* argv[]) {
     app.add_option("target", mountpoint, "the directory to mount the graph at")
         ->type_name("<dir>")
         ->required();
-    app.add_option("--port", port, "the port of the server of TensorFlow, on all the interfaces")
+    app.add_option("--host", host, "the address to listen at, 0.0.0.0 for all")
+        ->type_name("<address>")
+        ->capture_default_str();
+    app.add_option("--port", port, "the port of the server of TensorFlow")
         ->type_name("<n>")
         ->check(CLI::Range(1, 65535).description("")) // the range is in its errors
         ->capture_default_str();
@@ -171,12 +177,19 @@ int main(int argc, char* argv[]) {
     }
     // Before TensorFlow logs anything.
     empiric::log::Setup("empiricd", verbosity);
+    try {
+        empiric::listen::At(host, port);
+    } catch (const std::invalid_argument& error) {
+        empiric::log::Error(std::string("--host: ") + error.what());
+        return 2;
+    }
+    const std::string address = empiric::listen::Address(host, port);
 
     // Lives until the unmount. The server is never freed: see tf/server.h.
     std::unique_ptr<empiric::Definition> definition;
     try {
         definition = std::make_unique<empiric::Definition>(graph);
-        StartServerWithoutSignals(port);
+        StartServerWithoutSignals(address);
     } catch (const std::exception& error) {
         empiric::log::Error(error.what());
         return 1;
@@ -185,5 +198,5 @@ int main(int argc, char* argv[]) {
     if (!definition->ReadOnly().empty()) {
         empiric::log::Warning("the graph is read-only: " + definition->ReadOnly());
     }
-    return Serve(*definition, "grpc://localhost:" + std::to_string(port), mountpoint);
+    return Serve(*definition, "grpc://" + address, mountpoint);
 }

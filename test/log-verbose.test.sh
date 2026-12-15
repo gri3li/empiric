@@ -11,7 +11,7 @@ expect_log "empiricd: write /nodes/e.pbtxt: "
 stop || true
 start example/mul.pbtxt -v
 expect_ok put "$VFS/nodes/z.pbtxt" 'op: "Identity" input: "y"'
-expect_log "empiricd: mounted at $VFS, server grpc://localhost:$PORT"
+expect_log "empiricd: mounted at $VFS, server grpc://127.0.0.1:$PORT"
 expect_log "empiricd: write /nodes/z.pbtxt"
 stop || true
 start example/mul.pbtxt -vvv

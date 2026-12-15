@@ -22,7 +22,7 @@ The tasks that are not a build. Run them from any directory.
 - A script that needs files of the project goes to its root first:
   `cd "$(dirname "$0")/.."`.
 - A script that mounts for a check uses a port of its own, so it works next to
-  `empiricd` of `start.sh` on 2222: `compare.sh` 2481 and 2482, the tests from
+  `empiricd` of `start.sh` on 1561: `compare.sh` 2481 and 2482, the tests from
   2700.
 - `shell.sh` takes `EMPIRIC_BUILD`, `EMPIRIC_IMAGE` and `EMPIRIC_RUN_ARGS` from a
   personal wrapper: see [local/](../local/README.md).

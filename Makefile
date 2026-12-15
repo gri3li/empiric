@@ -50,6 +50,8 @@ $(foreach c,$(CMDS),$(eval $(call command,$(c))))
 
 # Libraries of one command only.
 build/bin/empiricd: LDLIBS += $(shell pkg-config --libs fuse3)
+# Its own bind() goes before the one of libc, for libtensorflow too (listen.h).
+build/bin/empiricd: LDLIBS += -ldl -Wl,--export-dynamic-symbol=bind
 build/bin/empiricd: LDLIBS += -L$(TF) -l:libtensorflow_cc.so.2 -l:libtensorflow_framework.so.2 -Wl,-rpath,$$(readlink -f $(TF))
 build/bin/empiric: LDLIBS += -L$(TF) -l:libtensorflow_cc.so.2 -l:libtensorflow_framework.so.2 -Wl,-rpath,$$(readlink -f $(TF))
 

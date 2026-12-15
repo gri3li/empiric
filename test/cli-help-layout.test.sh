@@ -15,14 +15,14 @@ Options:
     esac
 done
 out=$("$EMPIRICD" --help)
-for text in "      --port <n>  " "(default: 2222)"; do
+for text in "      --port <n>  " "(default: 1561)"; do
     case $out in
     *"$text"*) ;;
     *) fail "empiricd --help has no '$text': $out" ;;
     esac
 done
 case $out in
-*"[2222]"* | *"(Env:"*) fail "empiricd --help has its notes in the name column: $out" ;;
+*"[1561]"* | *"(Env:"*) fail "empiricd --help has its notes in the name column: $out" ;;
 esac
 out=$("$EMPIRIC" --help)
 case $out in

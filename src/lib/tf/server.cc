@@ -7,7 +7,7 @@
 
 namespace empiric::tf {
 
-TF_Server* StartServer(int port) {
+TF_Server* StartServer(const std::string& address) {
     // The job "localhost" of one task, as tf.distribute.Server makes it.
     tensorflow::ServerDef def;
     def.set_job_name("localhost");
@@ -15,7 +15,7 @@ TF_Server* StartServer(int port) {
     def.set_protocol("grpc");
     tensorflow::JobDef* job = def.mutable_cluster()->add_job();
     job->set_name("localhost");
-    (*job->mutable_tasks())[0] = "localhost:" + std::to_string(port);
+    (*job->mutable_tasks())[0] = address;
     const std::string bytes = def.SerializeAsString();
 
     Status status;

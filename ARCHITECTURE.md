@@ -27,7 +27,7 @@ flowchart TB
         fs["file system (FUSE)<br/>nodes/ functions/ graph.pbtxt | resources/"]
         definition["<b>definition</b><br/>GraphDef + indexes<br/>Commit(): edit, check, save"]
         resources["<b>resources</b><br/>no copy, no cache<br/>Read(), Destroy()"]
-        subgraph server["TensorFlow server, grpc://localhost:port"]
+        subgraph server["TensorFlow server, grpc://127.0.0.1:port"]
             rm[("resource manager")]
         end
     end

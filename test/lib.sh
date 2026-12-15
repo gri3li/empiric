@@ -130,3 +130,11 @@ with tf.compat.v1.Session("grpc://localhost:" + sys.argv[2]) as session:
 PY
         fail "on_server $*: $(tail -n 3 "$WORK/on_server.log")"
 }
+
+# listening <port>: the local addresses that listen on the port, one per line,
+# as /proc/net/tcp and tcp6 write them: in hex, each word of 32 bits in the
+# order of the host, so ::ffff:127.0.0.1 is 0000000000000000FFFF00000100007F.
+listening() {
+    hex=$(printf '%04X' "$1")
+    cat /proc/net/tcp /proc/net/tcp6 | awk -v port="$hex" '$4 == "0A" { split($2, a, ":"); if (a[2] == port) print a[1] }'
+}

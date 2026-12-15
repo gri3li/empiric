@@ -89,7 +89,7 @@ public:
 
     /**
      * @brief The description, then whether it is repeatable, the choices, the default and the
-     * environment variable, e.g. "the port of the server (default: 2222)": in
+     * environment variable, e.g. "the port of the server (default: 1561)": in
      * the name column
      * they made it too wide for the rest.
      */
