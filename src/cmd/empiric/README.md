@@ -60,6 +60,9 @@ not give.
   `AttrValue` in braces. A tensor of no `dtype` gets a type guessed from its
   text, as Python does, and sets `dtype` too.
 - `mk` does not replace a node and makes no scope (`mkdir -p` does).
+- An op TensorFlow does not know is refused as a node is, exit 1, with the
+  ops near its name: `no op matmul in TensorFlow`, `hint: did you mean
+  MatMul?`.
 - `empiric node set <node> [-i n=input]... [--add-input input]...
   [--rm-input n]... [--attr name=value]... [--rm-attr name]...
   [--device device] [--dry-run]` changes fields of a node file and keeps the

@@ -12,8 +12,13 @@
 namespace empiric::attr {
 
 // The OpDef of `op`, from the registry of TensorFlow. Throws
-// std::invalid_argument for an op it does not know.
+// std::runtime_error for an op it does not know, "no op X in TensorFlow",
+// then a line "hint:" with the ops of SimilarOps().
 tensorflow::OpDef OpDefOf(const std::string& op);
+
+// The ops of TensorFlow whose names are near `op`, for a typo or a case:
+// matmul gives MatMul. At most 5, the nearest first; none starts with _.
+std::vector<std::string> SimilarOps(const std::string& op);
 
 // Sets in `node` each attribute of `pairs`, "name=value", read by the type of
 // the attribute in `def`:

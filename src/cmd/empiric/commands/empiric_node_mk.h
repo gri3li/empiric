@@ -115,8 +115,11 @@ inline void EmpiricNodeMk(CLI::App& node) {
             def.add_input(input);
         }
         def.set_device(*device);
+        // An op TensorFlow does not know is refused as a node is, not as
+        // a command line.
+        const tensorflow::OpDef op_def = attr::OpDefOf(*op);
         try {
-            attr::Set(def, attr::OpDefOf(*op), *attrs);
+            attr::Set(def, op_def, *attrs);
         } catch (const std::invalid_argument& error) {
             throw CLI::ValidationError("--attr", error.what());
         }

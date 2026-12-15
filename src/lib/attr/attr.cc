@@ -1,5 +1,7 @@
 #include "attr/attr.h"
 
+#include <algorithm>
+#include <cctype>
 #include <cstdint>
 #include <memory>
 #include <stdexcept>
@@ -9,6 +11,7 @@
 #include "tensor/tensor.h"
 #include "tensorflow/c/c_api.h"
 #include "tensorflow/c/tf_tstring.h"
+#include "tensorflow/core/framework/op_def.pb.h"
 #include "tensorflow/core/framework/tensor.pb.h"
 #include "tensorflow/core/framework/types.h"
 #include "tf/status.h"
@@ -272,6 +275,33 @@ const tensorflow::OpDef::AttrDef* Find(const tensorflow::OpDef& def, const std::
     return nullptr;
 }
 
+// `text` in lower case.
+std::string Lower(std::string text) {
+    std::transform(text.begin(), text.end(), text.begin(), [](unsigned char c) {
+        return static_cast<char>(std::tolower(c));
+    });
+    return text;
+}
+
+// The edit distance of `a` and `b`, of Levenshtein.
+size_t Distance(const std::string& a, const std::string& b) {
+    std::vector<size_t> row(b.size() + 1);
+    for (size_t j = 0; j <= b.size(); ++j) {
+        row[j] = j;
+    }
+    for (size_t i = 1; i <= a.size(); ++i) {
+        size_t diagonal = row[0];
+        row[0] = i;
+        for (size_t j = 1; j <= b.size(); ++j) {
+            const size_t above = row[j];
+            row[j] =
+                std::min({row[j] + 1, row[j - 1] + 1, diagonal + (a[i - 1] == b[j - 1] ? 0 : 1)});
+            diagonal = above;
+        }
+    }
+    return row[b.size()];
+}
+
 } // namespace
 
 // The OpDef of `op`, from the registry of TensorFlow. Throws
@@ -285,11 +315,58 @@ tensorflow::OpDef OpDefOf(const std::string& op) {
     tf::Status status;
     TF_GraphGetOpDef(graph.get(), op.c_str(), buffer.get(), status.get());
     if (TF_GetCode(status.get()) != TF_OK) {
-        throw std::invalid_argument("no op " + op + ": " + TF_Message(status.get()));
+        const std::vector<std::string> similar = SimilarOps(op);
+        std::string hint;
+        for (const std::string& name : similar) {
+            hint += (hint.empty() ? "" : ", ") + name;
+        }
+        throw std::runtime_error(
+            "no op " + op + " in TensorFlow\nhint: " +
+            (hint.empty() ? std::string("the names of ops are as MatMul, case counts")
+                          : "did you mean " + hint + "?")
+        );
     }
     tensorflow::OpDef def;
     def.ParseFromArray(buffer->data, static_cast<int>(buffer->length));
     return def;
+}
+
+std::vector<std::string> SimilarOps(const std::string& op) {
+    const std::unique_ptr<TF_Buffer, decltype(&TF_DeleteBuffer)> buffer(
+        TF_GetAllOpList(),
+        TF_DeleteBuffer
+    );
+    tensorflow::OpList list;
+    list.ParseFromArray(buffer->data, static_cast<int>(buffer->length));
+    const std::string wanted = Lower(op);
+    // By the distance of their lower case, near enough for a typo, the
+    // nearest first; or else those that have it in their name, the shortest
+    // first. Internal ops, _Send and the like, are not.
+    const size_t near = std::max<size_t>(1, wanted.size() / 4);
+    std::vector<std::pair<size_t, std::string>> found;
+    std::vector<std::pair<size_t, std::string>> containing;
+    for (const tensorflow::OpDef& def : list.op()) {
+        const std::string& name = def.name();
+        if (name.starts_with('_')) {
+            continue;
+        }
+        const std::string lower = Lower(name);
+        const size_t distance = Distance(wanted, lower);
+        if (distance <= near) {
+            found.emplace_back(distance, name);
+        } else if (wanted.size() >= 3 && lower.find(wanted) != std::string::npos) {
+            containing.emplace_back(name.size(), name);
+        }
+    }
+    if (found.empty()) {
+        found = std::move(containing);
+    }
+    std::sort(found.begin(), found.end());
+    std::vector<std::string> names;
+    for (size_t i = 0; i < found.size() && i < 5; ++i) {
+        names.push_back(found[i].second);
+    }
+    return names;
 }
 
 void Set(
