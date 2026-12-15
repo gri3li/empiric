@@ -46,7 +46,7 @@ not give.
   files in that order. If empiricd refuses one anyway, the graph changed
   after the check: then it points to the log, and the ones before are gone.
 - `empiric node mk <node> <op> [-i input]... [--attr name=value]...
-  [--device device] [--dry-run]` makes a node file of `nodes/` without its
+  [--device device] [--dry-run] [--mkdir]` makes a node file of `nodes/` without its
   text by hand. A write of a file tells only an errno, and empiricd logs why;
   `mk` tells why itself: it builds the `NodeDef`, checks it against one
   version of `graph.pbtxt` as empiricd does (`definition::Put()`, then
@@ -59,7 +59,11 @@ not give.
   `shape='[? 3]'`, `value='[1 2]'`, a list as `[a b]`, anything else as an
   `AttrValue` in braces. A tensor of no `dtype` gets a type guessed from its
   text, as Python does, and sets `dtype` too.
-- `mk` does not replace a node and makes no scope (`mkdir -p` does).
+- `mk` does not replace a node. A scope that is not there is an error that
+  says `--mkdir makes it`; `--mkdir` (`-m`) makes the scopes, as
+  `mkdir -p`, after the check, so a refused node makes none. Then it removes
+  the NoOps `.keep` that `mkdir` made: the node keeps its scopes. If the
+  write fails, the scopes go again.
 - An op TensorFlow does not know is refused as a node is, exit 1, with the
   ops near its name: `no op matmul in TensorFlow`, `hint: did you mean
   MatMul?`.
