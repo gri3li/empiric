@@ -1,8 +1,8 @@
 # A run killed with SIGKILL stops its step on the server: the dequeue that
 # waited on an empty queue is cancelled, and takes nothing put in later. The
-# log of the cancel is a warning of TensorFlow: -vv.
+# log of the cancel is a warning of TensorFlow: -v.
 . "$(dirname "$0")/lib.sh"
-start test/data/queue.pbtxt -vv
+start test/data/queue.pbtxt -v
 timeout 60 "$EMPIRIC" run "$VFS/nodes/d.pbtxt" >"$WORK/d.out" 2>&1 &
 D=$!
 sleep 1 # the step waits on the server

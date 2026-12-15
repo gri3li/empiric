@@ -301,7 +301,7 @@ inline void EmpiricRun(CLI::App& empiric) {
         // Before TensorFlow makes its threads, which take the mask.
         run::BlockSignals();
         const std::string server = client::Server(node.root);
-        log::Info(log::kDone, "run " + node.location.name + " on " + server);
+        log::Info("run " + node.location.name + " on " + server);
         run::Run run(def, server);
         run::WatchSignals(run.session());
 

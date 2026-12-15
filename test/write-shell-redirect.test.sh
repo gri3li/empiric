@@ -6,4 +6,4 @@
 start
 sh -c "printf 'op: \"AddV2\" input: \"x\" input: \"w\"' > '$VFS/nodes/y.pbtxt'"
 expect "$(field "$VFS/nodes/y.pbtxt" op)" "AddV2" "the op of y"
-! grep -q '^empiricd: write' "$LOG" || fail "an empty text was committed"
+! grep -q 'EMPIRICD   write' "$LOG" || fail "an empty text was committed"

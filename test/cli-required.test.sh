@@ -3,4 +3,4 @@
 code=0
 out=$("$EMPIRICD" 2>&1) || code=$?
 expect "$code" "2" "the exit code"
-expect "$out" "empiricd: source is required" "the message"
+expect "$(untimed "$out")" "ERROR   EMPIRICD   source is required" "the message"

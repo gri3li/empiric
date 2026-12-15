@@ -28,7 +28,10 @@ graph, and runs a server of TensorFlow for it, in the foreground.
   of CLI11.
 - FUSE gets no arguments of the user: `Serve()` makes them from the options,
   such as `-d` for `-vvv`. A new option of FUSE is a new option in `main()`.
-- With `-v` it says what it does, a line each: `loaded <graph>`, `mounted at
+- What FUSE says comes to `LogOfFuse()` (`fuse_set_log_func`), as the scope
+  `FUSE` of the log, by the levels of `-v`: DEBUG, the requests of `-d`,
+  with `-vvv`. Set before `fuse_new()`.
+- With `-vv` it says what it does, as INFO, a line each: `loaded <graph>`, `mounted at
   <dir>, server grpc://127.0.0.1:<port>`, and each change, as `write
   /nodes/z.pbtxt` or `rm /resources/w`.
 - A graph is a `GraphDef` of TensorFlow: text if its name ends in `.pbtxt`,

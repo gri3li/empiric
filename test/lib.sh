@@ -34,7 +34,7 @@ fail() {
     echo "FAIL: $*" >&2
     if [ -s "$LOG" ]; then
         echo "-- the log of empiricd:" >&2
-        grep -v -e '^WARNING: All log' -e '^I0000' "$LOG" >&2 || true
+        cat "$LOG" >&2
     fi
     exit 1
 }
@@ -103,6 +103,12 @@ expect_error() {
 # expect_log <text>: empiricd has logged <text>.
 expect_log() {
     grep -qF -- "$1" "$LOG" || fail "the log has no '$1'"
+}
+
+# untimed <text>: <text> without the time that starts each message of
+# empiricd: "ERROR   EMPIRICD   ...".
+untimed() {
+    printf '%s\n' "$1" | sed 's/^[0-9]\{4\}-[0-9]\{2\}-[0-9]\{2\} [0-9]\{2\}:[0-9]\{2\}:[0-9]\{2\}\.[0-9]\{3\} //'
 }
 
 # names <dir>: the names in a directory, hidden ones too, on one line.

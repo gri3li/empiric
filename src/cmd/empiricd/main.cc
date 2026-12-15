@@ -14,11 +14,13 @@
 
 #include <CLI/CLI.hpp>
 #include <csignal>
+#include <cstdarg>
 #include <cstdio>
 #include <exception>
 #include <memory>
 #include <stdexcept>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "cli11/formatter.h"
@@ -45,6 +47,38 @@
 #include "version/version.h"
 
 namespace {
+
+// The messages of FUSE, as the scope FUSE of the log, by the levels of -v. FUSE may write a line in parts: a part waits for the
+// rest of its line, in its thread. "fuse: ", with which FUSE starts some, is
+// the scope already.
+void LogOfFuse(fuse_log_level level, const char* format, va_list arguments) {
+    thread_local std::string line;
+    va_list copy;
+    va_copy(copy, arguments);
+    const int size = std::vsnprintf(nullptr, 0, format, copy);
+    va_end(copy);
+    if (size <= 0) {
+        return;
+    }
+    std::string part(static_cast<std::size_t>(size) + 1, '\0');
+    std::vsnprintf(part.data(), part.size(), format, arguments);
+    part.resize(static_cast<std::size_t>(size));
+    line += part;
+    if (!line.ends_with('\n')) {
+        return;
+    }
+    std::string message = std::move(line);
+    line.clear();
+    if (message.starts_with("fuse: ")) {
+        message.erase(0, 6);
+    }
+    using empiric::log::Level;
+    const Level ours = level <= FUSE_LOG_ERR ? Level::kError
+        : level <= FUSE_LOG_NOTICE           ? Level::kWarning
+        : level == FUSE_LOG_INFO             ? Level::kInfo
+                                             : Level::kDebug;
+    empiric::log::Write(empiric::log::Scope::kFuse, ours, message);
+}
 
 // Starts the server with SIGINT, SIGTERM and SIGHUP blocked. Its threads keep
 // the mask, so these signals come to the main thread, where the loop of FUSE
@@ -96,7 +130,7 @@ int Serve(
 
     // FUSE gets only the arguments made here from the options of empiricd.
     std::vector<char*> argv = {const_cast<char*>("empiricd")};
-    if (empiric::log::Enabled(empiric::log::kDebug)) {
+    if (empiric::log::Shown(empiric::log::Level::kDebug)) {
         argv.push_back(const_cast<char*>("-d"));
     }
     fuse_args args = FUSE_ARGS_INIT(static_cast<int>(argv.size()), argv.data());
@@ -107,7 +141,7 @@ int Serve(
     }
     int code = 1;
     if (fuse_mount(fuse, mountpoint.c_str()) == 0) {
-        empiric::log::Info(empiric::log::kDone, "mounted at " + mountpoint + ", server " + target);
+        empiric::log::Info("mounted at " + mountpoint + ", server " + target);
         fuse_session* session = fuse_get_session(fuse);
         if (fuse_set_signal_handlers(session) == 0) {
             // The API of FUSE 3.1: no clone of /dev/fuse per thread.
@@ -151,7 +185,7 @@ int main(int argc, char* argv[]) {
     app.add_flag(
            "-v,--verbose",
            verbosity,
-           "print more; -vv and -vvv more still" // the levels: src/lib/log
+           "print more: -v WARNING, -vv INFO, -vvv DEBUG" // src/lib/log
     )
         ->default_str(""); // a count: its default 0 says nothing
     try {
@@ -161,12 +195,13 @@ int main(int argc, char* argv[]) {
         if (error.get_exit_code() == static_cast<int>(CLI::ExitCodes::Success)) {
             return app.exit(error);
         }
-        empiric::log::Setup("empiricd", 0);
+        empiric::log::Setup("EMPIRICD", 0, empiric::log::Format::kDaemon);
         empiric::log::Error(error.what());
         return 2;
     }
     // Before TensorFlow logs anything.
-    empiric::log::Setup("empiricd", verbosity);
+    empiric::log::Setup("EMPIRICD", verbosity, empiric::log::Format::kDaemon);
+    fuse_set_log_func(LogOfFuse);
     std::string address;
     try {
         address = empiric::listen::At(listen);
@@ -184,7 +219,7 @@ int main(int argc, char* argv[]) {
         empiric::log::Error(error.what());
         return 1;
     }
-    empiric::log::Info(empiric::log::kDone, "loaded " + graph);
+    empiric::log::Info("loaded " + graph);
     if (!definition->ReadOnly().empty()) {
         empiric::log::Warning("the graph is read-only: " + definition->ReadOnly());
     }

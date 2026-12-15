@@ -72,7 +72,7 @@ int Change(const std::string& what, const std::string& path, const std::function
     const std::string done = what + " " + path;
     try {
         change();
-        log::Info(log::kDone, done);
+        log::Info(done);
         return 0;
     } catch (const ChangeError& error) {
         log::Error(done + ": " + error.what());

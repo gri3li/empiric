@@ -2,24 +2,46 @@
 
 ## Purpose
 
-The messages of a command on stderr, in one format for empiric and empiricd,
-and how many of them there are, by `-v`.
+The messages on stderr of a command, of TensorFlow, of gRPC in it and of FUSE,
+in one format, and how many of them there are, by `-v`.
 
 ## Rules
 
-- One line a message: `<command>: <message>`, `<command>: warning:
-  <message>`. An error names what failed and why: `write /nodes/e.pbtxt: 1:5:
-  ...`. It is printed whole: an error of TensorFlow may have more lines, and
-  its first may say only where it came from (`From /job:localhost/...:`).
-- The levels: errors and warnings always; `kDone` (`-v`) what is done;
-  `kTensorFlow` (`-vv`) the warnings of TensorFlow too; `kDebug` (`-vvv`) all
-  the logs of TensorFlow, and what a command adds for debugging, such as the
-  requests of FUSE in empiricd.
-- `Setup()` sets the name and the level once the command line is parsed,
-  before TensorFlow logs anything. TensorFlow logs through absl, which reads
-  `TF_CPP_MIN_LOG_LEVEL` when the library is loaded, before `main()`: so the
-  level is set on absl itself (`absl::SetMinLogLevel`,
-  `absl::SetStderrThreshold`), FATAL only without `-v`, ERROR with `-v`,
-  WARNING with `-vv`, all with `-vvv`.
-- No lock: the messages of two threads are each one `fprintf`, which does not
-  mix them.
+- A message has a level, `FATAL`, `ERROR`, `WARNING`, `INFO` or `DEBUG`, and a
+  scope: the command (`EMPIRICD`, `EMPIRIC`), `TENSORFLOW`, `GRPC`, `FUSE`.
+  Both in capitals.
+- empiricd, a daemon, writes the local time and columns, the level 7 wide,
+  the scope 10; the next lines of a message start under its first:
+
+  ```
+  2026-12-15 14:03:07.123 INFO    EMPIRICD   mounted at /mnt/graph, server grpc://127.0.0.1:1561
+  2026-12-15 14:03:09.530 ERROR   EMPIRICD   write /nodes/e.pbtxt: 1:5: ...
+  2026-12-15 14:03:11.002 ERROR   GRPC       Failed to add port to server: ...
+  ```
+
+  empiric, a command line, writes them short, the level only for what is not
+  INFO or DEBUG: `EMPIRIC: run y on ...`, `EMPIRIC ERROR: run: ...`. One colon
+  a line.
+- An error names what failed and why: `write /nodes/e.pbtxt: 1:5: ...`. It is
+  printed whole: an error of TensorFlow may have more lines, and its first may
+  say only where it came from (`From /job:localhost/...:`).
+- Each `-v` shows one more level, the same for every scope, so that `-h`
+  says it in a line (`-v WARNING, -vv INFO, -vvv DEBUG`): FATAL and ERROR
+  always, WARNING with `-v`, INFO, what is done, with `-vv`, DEBUG with
+  `-vvv`, such as the requests of FUSE in empiricd and `VLOG(1)` of
+  TensorFlow. `Shown(level)` says it.
+- `Setup()` sets the scope of the command, the level and the format once the
+  command line is parsed, before TensorFlow logs anything. TensorFlow logs
+  through absl, which reads `TF_CPP_MIN_LOG_LEVEL` when the library is loaded,
+  before `main()`: so the level is set on absl itself, by the
+  same levels (`absl::SetMinLogLevel`, and `absl::SetGlobalVLogLevel(1)` with
+  `-vvv`). What passes goes to a sink of ours (`absl::AddLogSink`), and absl
+  writes nothing to stderr itself: its threshold is out of reach and absl is
+  marked initialized (`log_internal::SetInitialized()`, what
+  `absl::InitializeLog()` does, which TensorFlow does not export).
+- A log of absl from a file under `external/grpc/` is of `GRPC`, the rest of
+  `TENSORFLOW`. `VLOG` comes as `DEBUG`.
+- `Write()` prints a message if its level is shown: of the command through
+  `Error()`, `Warning()`, `Info()`, `Debug()`, of FUSE through `LogOfFuse()`
+  of empiricd.
+- No lock: a message is one `fwrite`, which does not mix it with another.

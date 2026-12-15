@@ -27,11 +27,13 @@ inline void Empiric(CLI::App& empiric) {
         .add_flag(
             "-v,--verbose",
             *verbosity,
-            "print more; -vv and -vvv more still" // the levels: src/lib/log
+            "print more: -v WARNING, -vv INFO, -vvv DEBUG" // src/lib/log
         )
         ->default_str(""); // a count: its default 0 says nothing
     empiric.fallthrough();
-    empiric.parse_complete_callback([verbosity] { log::Setup("empiric", *verbosity); });
+    empiric.parse_complete_callback([verbosity] {
+        log::Setup("EMPIRIC", *verbosity, log::Format::kCommandLine);
+    });
     empiric.callback([&empiric] {
         if (empiric.get_subcommands().empty()) {
             std::cout << empiric.help();

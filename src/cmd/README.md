@@ -22,7 +22,7 @@ The commands of the project, a directory per command.
 - `main()` is the router: the whole command line is parsed there, with
   [CLI11](https://github.com/CLIUtils/CLI11), and its errors become exit
   codes there. `--help` and `--version` exit 0, a wrong command line 2, with
-  `<command>: <message>` on stderr. `--help` is laid out by
+  an ERROR of the log on stderr. `--help` is laid out by
   [src/lib/cli11/](../lib/cli11/README.md), set on the root before the commands.
 - The descriptions of options are in one style, as in `mount -h`: from a
   small letter, with no period; a flag says what it does (`print this help and
@@ -33,11 +33,13 @@ The commands of the project, a directory per command.
 - No variables of the environment: the command line is all there is, so a
   variable left set never changes what runs. A value is checked by `check()`
   of CLI11, or after parsing, as `--listen` is.
-- Messages are of [src/lib/log/](../lib/log/README.md), one format for both
-  commands, on stderr: `<command>: <message>`, `<command>: warning:
-  <message>`. Without `-v` only errors and warnings; `-v` adds what is done,
-  `-vv` the warnings of TensorFlow, `-vvv` all of it, and in empiricd every
-  request of FUSE. Errors are printed whole. A command sets the level right
+- Messages are of [src/lib/log/](../lib/log/README.md), on stderr, with a
+  level and a scope: the command (`EMPIRICD`, `EMPIRIC`), `TENSORFLOW`, `GRPC`,
+  `FUSE`. empiricd, a daemon, writes `<time> <LEVEL> <SCOPE> <message>` in
+  columns; empiric, a command line, `<SCOPE>: <message>`, or `<SCOPE> <LEVEL>:
+  <message>` for an error or a warning. Each `-v` shows one more level, the same for every scope: without it
+  FATAL and ERROR, `-v` WARNING, `-vv` INFO (what is done), `-vvv` DEBUG (in
+  empiricd every request of FUSE, and VLOG of TensorFlow). Errors are printed whole. A command sets the level right
   after parsing, before TensorFlow logs anything.
 - Commands do not include code of each other.
 - A library that only one command needs is named in the `Makefile`:

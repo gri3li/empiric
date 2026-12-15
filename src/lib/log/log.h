@@ -1,39 +1,57 @@
-// The messages of a command on stderr, one format for empiric and empiricd:
+// The messages of a command on stderr: of the command itself, of TensorFlow,
+// of gRPC in it and of FUSE, in one format. empiricd, a daemon, writes the time
+// and columns:
 //
-//   empiricd: write /nodes/e.pbtxt: 1:5: Message type ... has no field ...
-//   empiricd: warning: the graph is read-only: ...
-//   empiricd: mounted example/mul.pbtxt at /mnt/graph       (with -v)
+//   2026-12-15 14:03:07.123 INFO    EMPIRICD   mounted at /mnt/graph, server ...
+//   2026-12-15 14:03:09.530 ERROR   EMPIRICD   write /nodes/e.pbtxt: 1:5: ...
+//   2026-12-15 14:03:11.002 WARNING TENSORFLOW From /job:localhost/...:
+//                                              Out of range: End of sequence
 //
-// and how many of them there are, by -v: errors and warnings always, what is
-// done with -v, the warnings of TensorFlow too with -vv, everything with -vvv.
+// empiric, a command line, writes them short, the level only when it is not
+// INFO or DEBUG:
+//
+//   EMPIRIC: run y on grpc://localhost:1561
+//   EMPIRIC ERROR: open session at grpc://localhost:1561: ...
+//
+// How many of them there are goes by -v, the same for every scope: FATAL and
+// ERROR always, WARNING with -v, INFO with -vv, DEBUG with -vvv.
 
 #pragma once
 
 #include <string>
+#include <string_view>
 
 namespace empiric::log {
 
-// The levels of -v: 0 without it.
-inline constexpr int kDone = 1; // -v: what is done
-inline constexpr int kTensorFlow = 2; // -vv: the warnings of TensorFlow too
-inline constexpr int kDebug = 3; // -vvv: every request, all the logs of TensorFlow
+// Who writes a message: the command itself (EMPIRICD or EMPIRIC), TensorFlow,
+// gRPC in TensorFlow, FUSE.
+enum class Scope { kCommand, kTensorFlow, kGrpc, kFuse };
 
-// Sets the name of the command and the level, before TensorFlow logs
-// anything. The logs of TensorFlow follow it: FATAL only without -v, ERROR
-// with -v, WARNING with -vv, all with -vvv.
-void Setup(const std::string& name, int level);
+// How bad it is: the name is printed as is, in capitals. Each -v shows one
+// more level: kWarning with -v, kInfo with -vv, kDebug with -vvv.
+enum class Level { kFatal, kError, kWarning, kInfo, kDebug };
 
-// Whether messages of `level` are printed.
-bool Enabled(int level);
+// The line with the time and columns, for empiricd; the short one, for empiric.
+enum class Format { kDaemon, kCommandLine };
 
-// "<program>: <message>", the message whole: an error of TensorFlow may have
-// lines, and its first may say only where it came from.
+// Sets the scope of the command ("EMPIRICD"), the count of -v and the format,
+// before TensorFlow logs anything. From then on the logs of TensorFlow and
+// gRPC come here, not to stderr of absl, by the same levels; -vvv turns on
+// VLOG(1) of TensorFlow, as DEBUG. Once a process.
+void Setup(const std::string& command, int verbosity, Format format);
+
+// Whether messages of `level` are printed with this -v.
+bool Shown(Level level);
+
+// Prints one message of `scope`, if Shown(level). A message of more lines
+// keeps them, under its first in the format of empiricd.
+void Write(Scope scope, Level level, std::string_view message);
+
+// The messages of the command itself. An error is printed whole: one of
+// TensorFlow may have lines, and its first may say only where it came from.
 void Error(const std::string& message);
-
-// "<program>: warning: <message>".
 void Warning(const std::string& message);
-
-// "<program>: <message>" at `level` or more.
-void Info(int level, const std::string& message);
+void Info(const std::string& message);
+void Debug(const std::string& message);
 
 } // namespace empiric::log
