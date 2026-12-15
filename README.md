@@ -121,6 +121,34 @@ tool/start.sh f.pbtxt
 ls /tmp/vfs/nodes/layer
 ```
 
+## Install
+
+On Linux, from the sources: Debian 13, or a system close to it. The
+dependencies, with TensorFlow in `.venv/`:
+
+```bash
+tool/deps.sh
+```
+```bash
+make build PYTHON=.venv/bin/python3
+```
+
+`empiric` and `empiricd` go to `/usr/local/bin`:
+
+```bash
+sudo make install
+```
+
+Or, without `sudo`, to `~/.local/bin`, which must be in `PATH`:
+
+```bash
+make install PREFIX=~/.local
+```
+
+A node file runs only with `empiric` in `PATH`, by its first line. The
+commands use TensorFlow of the Python they were built with, `.venv/` here: they
+stop working without it, and are built again after it moves.
+
 ## Development
 
 Start at [CONTRIBUTING.md](CONTRIBUTING.md).

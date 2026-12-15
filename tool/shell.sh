@@ -16,12 +16,15 @@ cd "$(dirname "$0")/.."
 
 image=${EMPIRIC_IMAGE:-empiric-base}
 
-# build <image> <dir>: with the progress the first time, quietly after.
+# build <image> <dir> [flag...]: with the progress the first time, quietly
+# after.
 build() {
-    if docker image inspect "$1" >/dev/null 2>&1; then
-        docker build -q -t "$1" "$2" >/dev/null
+    image=$1 dir=$2
+    shift 2
+    if docker image inspect "$image" >/dev/null 2>&1; then
+        docker build -q -t "$image" "$@" "$dir" >/dev/null
     else
-        docker build -t "$1" "$2"
+        docker build -t "$image" "$@" "$dir"
     fi
 }
 
@@ -35,15 +38,16 @@ if [ -n "$(docker ps -q --filter "name=^${image}\$")" ]; then
     exec docker exec -i $tty "$image" "$@"
 fi
 
-build empiric-base .
+build empiric-base . --target dev
 if [ -n "${EMPIRIC_BUILD:-}" ]; then
     build "$image" "$EMPIRIC_BUILD"
 fi
 # FUSE needs the device and the right to mount, which weakens the isolation of
-# the container: run only your own code in it.
+# the container: run only your own code in it. The project goes to /workspace,
+# the WORKDIR of the image, whose PATH has /workspace/build/bin.
 # shellcheck disable=SC2086 # EMPIRIC_RUN_ARGS is split on purpose
 exec docker run --rm -i $tty --name "$image" \
     --device /dev/fuse --cap-add SYS_ADMIN \
-    -v "$PWD:/workspace" -w /workspace \
+    -v "$PWD:/workspace" \
     ${EMPIRIC_RUN_ARGS:-} \
     "$image" "$@"

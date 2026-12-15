@@ -15,7 +15,7 @@ in its `README.md`.
 | `example/` | graphs to try |
 | `Makefile` | the build |
 | `compile_flags.txt` | the compiler flags, for `make` and `clangd` |
-| `Dockerfile` | the image; `tool/shell.sh` runs its container |
+| `Dockerfile` | the image; its stage `dev`, `empiric-base`, is the one `tool/shell.sh` runs |
 | [local/](local/README.md) | personal files, not in git |
 | `build/` | what was built, not in git |
 
@@ -58,8 +58,12 @@ tool/deps.sh
 make build
 ```
 
-The commands appear in `build/bin/`. `compile_flags.txt` takes one flag per
-line, without comments.
+The commands appear in `build/bin/`. In the container it is in `PATH`, by the
+stage `dev` of the `Dockerfile`, so `empiric` and the shebang of a node file run
+what was built last. Without Docker, run them by their path, or install them:
+see [Install](README.md#install). Tests and `tool/` run `build/bin/` by its
+path, never what is in `PATH`. `compile_flags.txt` takes one flag per line,
+without comments.
 
 TensorFlow comes from its Python package: `make` links `build/tensorflow` to
 it. `clangd` finds the headers of TensorFlow after the first `make build`.

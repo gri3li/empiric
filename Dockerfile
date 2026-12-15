@@ -1,4 +1,9 @@
-FROM python:3.14-trixie
+# The stage dev: the image to build and work in, empiric-base, which
+# tool/shell.sh runs with the project at /workspace. Images of local/ are FROM
+# it. An image to publish will be stages of its own after it, which put the
+# commands into /usr/local/bin with make install; so build this one with
+# --target dev.
+FROM python:3.14-trixie AS dev
 
 # CLI11 2.5 or newer, for the layout of --help (src/lib/cli11/formatter.h):
 # trixie has 2.4.1, so libcli11-dev comes from forky, the next release. It is
@@ -18,3 +23,9 @@ RUN apt-get update && xargs -a /tmp/requirements.system apt-get install --yes --
 COPY requirements.txt /tmp/requirements.txt
 RUN pip install --no-cache-dir --disable-pip-version-check --requirement /tmp/requirements.txt \
     && rm /tmp/requirements.txt
+
+# The project is mounted here, and what make builds runs by its name, as after
+# make install: `empiric`, and the shebang of a node file, `env -S empiric run`.
+# Tests and tool/ call build/bin/ by its path, so they run this build only.
+WORKDIR /workspace
+ENV PATH=/workspace/build/bin:$PATH
