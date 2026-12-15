@@ -27,7 +27,7 @@ in one format, and how many of them there are, by `-v`.
 - An error names what failed and why: `write /nodes/e.pbtxt: 1:5: ...`. It is
   printed whole: an error of TensorFlow may have more lines, and its first may
   say only where it came from (`From /job:localhost/...:`).
-- Each `-v` shows one more level, the same for every scope, so that `-h`
+- Each `-v` shows one more level, the same for every scope, so that `--help`
   says it in a line (`-v WARNING, -vv INFO, -vvv DEBUG`): FATAL and ERROR
   always, WARNING with `-v`, INFO, what is done, with `-vv`, DEBUG with
   `-vvv`, such as the requests of FUSE in empiricd and `VLOG(1)` of

@@ -19,12 +19,12 @@ not give.
   without a command prints its help.
 - `empiric node inputs [-r] <node>...` prints the files of the inputs of a
   node, one per line, so that `cat $(empiric node inputs nodes/y.pbtxt)`
-  works. `-r` gives the inputs of the inputs too. Each file is printed once.
+  works. `--recursive` gives the inputs of the inputs too. Each file is printed once.
   It reads the node files, as empiricd reads them, by
   `definition::ParseNode()`.
 - `empiric node consumers [-r] <node>...` prints the files of the nodes that
   take the node as an input, a control input (`^x`) too, in the order of the
-  graph, each once. `-r` gives the consumers of the consumers too. The
+  graph, each once. `--recursive` gives the consumers of the consumers too. The
   consumers are in the files of all the other nodes, so it reads
   `graph.pbtxt` once instead: one version of the graph.
 - A relative path gives relative paths, from the current directory; an
@@ -71,18 +71,18 @@ not give.
 - What a mount is comes from `/proc`, by
   [src/lib/mounts/](../../lib/mounts/README.md): no pid file, nothing of its
   own.
-- `empiric node run <node> [-i name=value]... [-o name]...` runs a node of
+- `empiric node run <node> [--input name=value]... [--output name]...` runs a node of
   `nodes/` on the server of the mount, as the run of ARCHITECTURE.md: it reads
   one version of `graph.pbtxt`, opens its own session at the address in
-  `server`, and prints the outputs of the node, then those of `-o`. One output
+  `server`, and prints the outputs of the node, then those of `--output`. One output
   alone is its value; more are `<name>:<n> = <value>`. A node with no outputs
   runs and prints nothing.
 - A node file starts with `#!/usr/bin/env -S empiric node run`, so
-  `./y.pbtxt -i x=3` is `empiric node run ./y.pbtxt -i x=3`; empiric must be
+  `./y.pbtxt --input x=3` is `empiric node run ./y.pbtxt --input x=3`; empiric must be
   in `PATH`.
 - Names are as the inputs of a `NodeDef`: `x` is all the outputs of `x`
-  (`x:0` for `-i`), `x:1` one, `^x` runs `x` and prints nothing.
-- A value of `-i` is text of [src/lib/tensor/](../../lib/tensor/README.md),
+  (`x:0` for `--input`), `x:1` one, `^x` runs `x` and prints nothing.
+- A value of `--input` is text of [src/lib/tensor/](../../lib/tensor/README.md),
   of the type of the output it feeds: `x=3`, `x=1,2,3`, `x='[[1 2] [3 4]]'`,
   `x=@file`, `x=@-` for stdin. In zsh, brackets need quotes.
 - An error of TensorFlow, such as a placeholder with no value, exits 1; a

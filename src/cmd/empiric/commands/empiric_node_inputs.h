@@ -1,6 +1,6 @@
 // empiric node inputs [-r] <node>...: the files of the inputs of a node, such
 // as nodes/y.pbtxt, one per line, so that
-// `cat $(empiric node inputs nodes/y.pbtxt)` works. -r gives the inputs of the
+// `cat $(empiric node inputs nodes/y.pbtxt)` works. --recursive gives the inputs of the
 // inputs too. It reads the files of the mount only.
 
 #pragma once

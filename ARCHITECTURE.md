@@ -99,8 +99,8 @@ the file; at close, `Commit()` puts the node into a copy of the `GraphDef`,
 TensorFlow checks it, the graph file is saved, and the new graph takes
 the place of the old one.
 
-**A run.** `./y.pbtxt -i x=3`: the kernel starts
-`empiric node run ./y.pbtxt -i x=3` by the shebang. The client finds the root of the mount, reads `graph.pbtxt`
+**A run.** `./y.pbtxt --input x=3`: the kernel starts
+`empiric node run ./y.pbtxt --input x=3` by the shebang. The client finds the root of the mount, reads `graph.pbtxt`
 once and the address in the file `server`, and runs `y` on the server. A change of the graph meanwhile does not
 reach it: it has its own copy.
 
@@ -129,7 +129,7 @@ flowchart TB
         client["client<br/>the root of a mount"]
         mounts["mounts<br/>the mounts of empiricd"]
         log["log<br/>messages, -v"]
-        version["version<br/>-V"]
+        version["version<br/>--version"]
         cli11["cli11<br/>--help"]
     end
 

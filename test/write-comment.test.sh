@@ -10,7 +10,7 @@ expect "$(sed -n 3,5p "$VFS/nodes/y.pbtxt")" "$(printf '%s\n' '# y is x times w.
 expect "$(sed -n 6,7p "$VFS/nodes/y.pbtxt")" "$(printf '%s\n' 'node {' '  name: "y"')" "the node after its comment"
 grep -q '_comment\|lost' "$VFS/nodes/y.pbtxt" && fail "y shows more than its comment: $(cat "$VFS/nodes/y.pbtxt")"
 expect "$(grep -A1 '^# y is x times w.' "$VFS/graph.pbtxt" | tail -1)" "#" "the comment of y in graph.pbtxt"
-expect "$("$EMPIRIC" node run "$VFS/nodes/y.pbtxt" -i x=3 2>/dev/null)" "6" "y with a comment"
+expect "$("$EMPIRIC" node run "$VFS/nodes/y.pbtxt" --input x=3 2>/dev/null)" "6" "y with a comment"
 stop
 "$EMPIRICD" "$GRAPH" "$VFS" --listen "127.0.0.1:$PORT" >"$LOG" 2>&1 &
 PID=$!

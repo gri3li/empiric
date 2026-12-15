@@ -1,7 +1,7 @@
-// empiric node run <node> [-i name=value]... [-o name]...: runs a node of a
-// mount on its server and prints its outputs. A node file starts with the
-// shebang `#!/usr/bin/env -S empiric node run`, so `./y.pbtxt -i x=3` is the
-// same.
+// empiric node run <node> [--input name=value]... [--output name]...: runs a
+// node of a mount on its server and prints its outputs. A node file starts
+// with the shebang `#!/usr/bin/env -S empiric node run`, so
+// `./y.pbtxt --input x=3` is the same.
 //
 // A run is this process: it reads graph.pbtxt once, opens its own session on
 // the server of the mount and runs there. ps shows it, kill stops it. On
@@ -311,21 +311,21 @@ inline void EmpiricNodeRun(CLI::App& node) {
         for (const std::string& input : *inputs) {
             const size_t equal = input.find('=');
             if (equal == std::string::npos) {
-                throw CLI::ValidationError("-i " + input + ": not <name>=<value>");
+                throw CLI::ValidationError("--input " + input + ": not <name>=<value>");
             }
             std::vector<TF_Output> named;
             std::vector<TF_Operation*> none;
             const std::string name = input.substr(0, equal);
             run.Name(name.find(':') == std::string::npos ? name + ":0" : name, named, none);
             if (named.size() != 1) {
-                throw CLI::ValidationError("-i " + name + ": not an output");
+                throw CLI::ValidationError("--input " + name + ": not an output");
             }
             try {
                 values.push_back(
                     tensor::Parse(run::ValueText(input.substr(equal + 1)), run::Run::Type(named[0]))
                 );
             } catch (const std::invalid_argument& error) {
-                throw CLI::ValidationError("-i " + name + ": " + error.what());
+                throw CLI::ValidationError("--input " + name + ": " + error.what());
             }
             fed.push_back(named[0]);
         }

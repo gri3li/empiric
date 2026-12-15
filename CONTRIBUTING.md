@@ -103,6 +103,9 @@ functions and types, `kName` constants, `g_name` globals. Modules are in
 starts with `#pragma once` after its comment, with no include guard. A build
 must give no warnings.
 
+An option of our commands is named by its long name everywhere but in its
+declaration and `--help`: `--mkdir`, not `-m`; see [src/cmd/](src/cmd/README.md).
+
 The layout of the code is `.clang-format`'s: `tool/format.sh` applies it, so
 there is no other style to keep by hand. `.clang-tidy` lists the checks of
 `tool/lint.sh`, each off one with its reason; a warning that is right in its

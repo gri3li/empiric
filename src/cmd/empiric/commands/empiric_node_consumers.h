@@ -1,6 +1,6 @@
 // empiric node consumers [-r] <node>...: the files of the nodes that take a
 // node as an input, such as nodes/y.pbtxt for nodes/x.pbtxt, one per line, so
-// that `cat $(empiric node consumers nodes/x.pbtxt)` works. -r gives the
+// that `cat $(empiric node consumers nodes/x.pbtxt)` works. --recursive gives the
 // consumers of the consumers too. A control input (^x) counts.
 //
 // The inputs of a node are in its file; its consumers are in the files of

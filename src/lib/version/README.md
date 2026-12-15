@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The versions for `-V` of empiric and empiricd: of TensorFlow and of empiric.
+The versions for `--version` of empiric and empiricd: of TensorFlow and of empiric.
 
 ## Rules
 

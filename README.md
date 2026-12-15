@@ -53,7 +53,7 @@ A node file runs its node on the server of the mount, by its first line
 `#!/usr/bin/env -S empiric node run`, a comment of the text format:
 
 ```bash
-./nodes/y.pbtxt -i x=3 -o w
+./nodes/y.pbtxt --input x=3 --output w
 ```
 
 ## Status

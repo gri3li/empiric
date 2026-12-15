@@ -15,5 +15,5 @@ esac
 versions=$(printf 'tensorflow %s\nempiric %s' \
     "$(python3 -c 'import tensorflow as tf; print(tf.__version__)' 2>/dev/null)" \
     "$(cat VERSION)")
-expect "$("$EMPIRICD" -V)" "$versions" "empiricd -V"
-expect "$("$EMPIRIC" -V)" "$versions" "empiric -V"
+expect "$("$EMPIRICD" --version)" "$versions" "empiricd --version"
+expect "$("$EMPIRIC" --version)" "$versions" "empiric --version"
