@@ -56,6 +56,15 @@ A node file runs its node on the server of the mount, by its first line
 ./nodes/y.pbtxt --input x=3 --output w
 ```
 
+A node can be written by hand, as any file; `empiric node mk` makes one from
+its op and inputs, and says why TensorFlow refuses it, where a write tells
+only `Invalid argument`:
+
+```bash
+empiric node mk nodes/z.pbtxt AddN -i y -i w
+empiric node mk nodes/c.pbtxt Const --attr 'value=[1 2]'
+```
+
 ## Status
 
 An early prototype. It mounts a `GraphDef` of TensorFlow, from a `.pbtxt` or a

@@ -16,6 +16,7 @@
 #include "commands/empiric_node.h"
 #include "commands/empiric_node_consumers.h"
 #include "commands/empiric_node_inputs.h"
+#include "commands/empiric_node_mk.h"
 #include "commands/empiric_node_run.h"
 #include "log/log.h"
 
@@ -27,6 +28,7 @@ int main(int argc, char* argv[]) {
     CLI::App& node = empiric::EmpiricNode(app);
     empiric::EmpiricNodeInputs(node);
     empiric::EmpiricNodeConsumers(node);
+    empiric::EmpiricNodeMk(node);
     empiric::EmpiricNodeRun(node);
     CLI::App& mount = empiric::EmpiricMount(app);
     empiric::EmpiricMountStart(mount);

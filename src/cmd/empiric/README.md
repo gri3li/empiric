@@ -27,6 +27,25 @@ not give.
   graph, each once. `--recursive` gives the consumers of the consumers too. The
   consumers are in the files of all the other nodes, so it reads
   `graph.pbtxt` once instead: one version of the graph.
+- `empiric node mk <node> <op> [-i input]... [--attr name=value]...
+  [--device device] [--dry-run]` makes a node file of `nodes/` without its
+  text by hand. A write of a file tells only an errno, and empiricd logs why;
+  `mk` tells why itself: it builds the `NodeDef`, checks it against one
+  version of `graph.pbtxt` as empiricd does (`definition::Put()`, then
+  `Checked::Extend()`), and prints the error of a refused node, with nothing
+  written. A checked node is written as TensorFlow completes it, with the
+  attributes it infers, such as `T` and `N` of `AddN` from the inputs;
+  `--dry-run` prints that text instead.
+- A value of `--attr` is read by the type of the attribute in the `OpDef`:
+  `T=float`, `N=2`, `shape='[? 3]'`, `value='[1 2]'` (text of
+  [src/lib/tensor/](../../lib/tensor/README.md)), a list as `[a b]`; anything
+  else as an `AttrValue` in braces: `'{ func { name: "f" } }'`. A tensor gets
+  the type of `dtype` if given, else one guessed from its text, as Python
+  does (int32, float, bool, string), and sets `dtype` too. Its values are
+  written as `int_val`, `float_val`..., not the bytes of `tensor_content`.
+- `mk` does not replace a node (`empiric node set` changes one) and makes no
+  scope (`mkdir -p` does). If empiricd refuses the write anyway, the graph
+  changed after the check: then it points to the log.
 - A relative path gives relative paths, from the current directory; an
   absolute one gives absolute paths.
 - The commands read the files of the mount only: no connection to empiricd.

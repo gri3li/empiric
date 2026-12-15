@@ -1,0 +1,7 @@
+# empiric node mk in a scope that does not exist says how to make it.
+. "$(dirname "$0")/lib.sh"
+start
+cd "$VFS"
+expect_error "no scope nodes/s; mkdir -p makes it" "$EMPIRIC" node mk nodes/s/p.pbtxt Placeholder --attr dtype=float
+mkdir nodes/s
+expect_ok "$EMPIRIC" node mk nodes/s/p.pbtxt Placeholder --attr dtype=float --attr 'shape=[? 3]'
