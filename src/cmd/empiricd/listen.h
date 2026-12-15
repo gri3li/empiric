@@ -2,7 +2,7 @@
 // for it: GrpcServer::Init() listens at "0.0.0.0:<port>", all the interfaces,
 // whatever the ServerDef says. So empiricd defines bind() itself (listen.cc):
 // the dynamic linker gives it to libtensorflow before the bind() of libc, and
-// it puts the address of --host in place of "all the interfaces" for the port
+// it puts the address of --listen in place of "all the interfaces" for the port
 // of the server, then calls the bind() of libc.
 //
 // gRPC makes one socket of IPv6 for both families (IPV6_V6ONLY off) and binds
@@ -17,14 +17,13 @@
 
 namespace empiric::listen {
 
-// Has the server listen at `host`, a numeric address of IPv4 or IPv6, on
-// `port`: "127.0.0.1", "::1", or "0.0.0.0" and "::" for all the interfaces.
-// Call it before the server starts. Throws std::invalid_argument for a host
-// that is not such an address.
-void At(const std::string& host, int port);
-
-// The host and port as in an address of gRPC: "127.0.0.1:1561",
-// "[::1]:1561"; "localhost:1561" for all the interfaces.
-std::string Address(const std::string& host, int port);
+// Has the server listen at `address`, "<host>:<port>": 127.0.0.1:1561,
+// [::1]:1561, an address of this machine, or 0.0.0.0:1561 and [::]:1561 for
+// all the interfaces. The host is numeric, and one of IPv6 is in brackets.
+// Call it before the server starts. Returns the address by which the server
+// reaches itself, as gRPC writes it: "127.0.0.1:1561", "[::1]:1561", and
+// "localhost:1561" for all the interfaces. Throws std::invalid_argument, the
+// address first, for one that is not such.
+std::string At(const std::string& address);
 
 } // namespace empiric::listen

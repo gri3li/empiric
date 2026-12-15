@@ -2,7 +2,7 @@
 # no variables of the environment: the command line is all there is.
 . "$(dirname "$0")/lib.sh"
 out=$("$EMPIRICD" --help)
-for text in 'source <path>' 'target <dir>' '--port <n>' '-v, --verbose'; do
+for text in 'source <path>' 'target <dir>' '--listen <host:port>' '-v, --verbose'; do
     case $out in
     *"$text"*) ;;
     *) fail "--help has no $text" ;;

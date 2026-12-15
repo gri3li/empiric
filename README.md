@@ -60,7 +60,7 @@ A node file runs its node on the server of the mount, by its first line
 
 An early prototype. It mounts a `GraphDef` of TensorFlow, from a `.pbtxt` or a
 `.pb` file, as a file system, and runs a server of TensorFlow at
-`grpc://127.0.0.1:1561` while mounted, at the loopback only unless `--host`
+`grpc://127.0.0.1:1561` while mounted, at the loopback only unless `--listen`
 says otherwise: `empiricd --help` lists the options. A
 written node, `rm`, `mv`, `mkdir` and `rmdir` change the graph: TensorFlow
 checks each change, and the graph file is saved after it. The functions are

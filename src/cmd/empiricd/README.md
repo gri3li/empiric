@@ -22,7 +22,7 @@ graph, and runs a server of TensorFlow for it, in the foreground.
 - `FUSE_USE_VERSION` is set in `fuse_api.h` only; other files include
   it instead of `fuse.h`.
 - The arguments and options are in `main()`, as [src/cmd/](../README.md)
-  says: `empiricd [--port <n>] [-v...] source target`, with no variables of
+  says: `empiricd [--listen <host:port>] [-v...] source target`, with no variables of
   the environment, and `empiricd --help` is made from them. Their values are
   plain variables of `main()`, which passes them on: `Serve()` knows nothing
   of CLI11.
@@ -46,14 +46,14 @@ graph, and runs a server of TensorFlow for it, in the foreground.
 - A mount runs a server of TensorFlow (`tf::StartServer()`). Clients reach it
   at the address in the file `server`, `grpc://127.0.0.1:<port>` by default. A
   client can run any operation, reading and writing files included, so the
-  server listens at the loopback only, unless `--host` says otherwise
-  (`0.0.0.0` for all the interfaces). Nothing stops it: it ends with the
+  server listens at the loopback only, unless `--listen` says otherwise
+  (`0.0.0.0:<port>` for all the interfaces; `[::1]:1561` for IPv6). Nothing stops it: it ends with the
   process.
 - TensorFlow itself listens at all the interfaces, whatever its `ServerDef`
   says: `GrpcServer::Init()` binds `0.0.0.0:<port>`. So empiricd defines
   `bind()` (`listen.cc`), which the dynamic linker gives libtensorflow before
   the one of libc (`-Wl,--export-dynamic-symbol=bind` in the `Makefile`): for
-  the port of the server it puts the address of `--host` in place of all the
+  the port of the server it puts the host of `--listen` in place of all the
   interfaces, then calls the `bind()` of libc. gRPC binds one socket of IPv6
   for both families, `[::]:<port>`; an address of IPv4 goes there mapped,
   `::ffff:127.0.0.1`. `test/listen-*.test.sh` check where it listens: if a new

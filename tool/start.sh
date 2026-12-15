@@ -2,8 +2,8 @@
 # Build empiricd and start it in the background: it mounts a graph at a directory
 # and runs a server of TensorFlow. Returns when the graph is mounted. The pid
 # and the log are next to the directory: <dir>.pid, <dir>.log. tool/stop.sh
-# stops it. The options after the directory go to empiricd, such as --port or
-# -v. Run it in the container or on Linux.
+# stops it. The options after the directory go to empiricd, such as --listen
+# or -v. Run it in the container or on Linux.
 # empiricd saves every change to the graph file. Without a graph, it starts on a
 # copy of example/mul.pbtxt at <dir>.pbtxt, made anew, so the example stays.
 # usage: tool/start.sh [graph [dir [option...]]]    a copy of example/mul.pbtxt at /tmp/vfs

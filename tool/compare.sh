@@ -45,13 +45,14 @@ trap cleanup EXIT
 # start <empiricd> <graph> <dir> <port>: starts it and waits for the mount.
 start() {
     mkdir -p "$3"
-    # Before source and target were positional, a commit had them as the
-    # options --graph and --mountpoint.
-    if "$1" --help | grep -q -e '--graph'; then
-        "$1" --graph "$2" --mountpoint "$3" --port "$4" 2>"$3.log" &
-    else
-        "$1" "$2" "$3" --port "$4" 2>"$3.log" &
-    fi
+    # A commit before --listen had --port; one before source and target were
+    # positional, the options --graph and --mountpoint too.
+    help=$("$1" --help)
+    case $help in
+    *--listen*) "$1" "$2" "$3" --listen "127.0.0.1:$4" 2>"$3.log" & ;;
+    *--graph*) "$1" --graph "$2" --mountpoint "$3" --port "$4" 2>"$3.log" & ;;
+    *) "$1" "$2" "$3" --port "$4" 2>"$3.log" & ;;
+    esac
     pid=$!
     pids="$pids $pid"
     while ! mountpoint -q "$3"; do

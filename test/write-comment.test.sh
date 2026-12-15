@@ -12,7 +12,7 @@ grep -q '_comment\|lost' "$VFS/nodes/y.pbtxt" && fail "y shows more than its com
 expect "$(grep -A1 '^# y is x times w.' "$VFS/graph.pbtxt" | tail -1)" "#" "the comment of y in graph.pbtxt"
 expect "$("$EMPIRIC" run "$VFS/nodes/y.pbtxt" -i x=3 2>/dev/null)" "6" "y with a comment"
 stop
-"$EMPIRICD" "$GRAPH" "$VFS" --port "$PORT" >"$LOG" 2>&1 &
+"$EMPIRICD" "$GRAPH" "$VFS" --listen "127.0.0.1:$PORT" >"$LOG" 2>&1 &
 PID=$!
 while ! mountpoint -q "$VFS"; do sleep 0.05; done
 expect "$(sed -n 3p "$VFS/nodes/y.pbtxt")" "# y is x times w." "the comment of y after a restart"

@@ -3,6 +3,6 @@
 start
 mkdir -p "$WORK/second"
 code=0
-"$EMPIRICD" "$GRAPH" "$WORK/second" --port "$PORT" >"$WORK/second.log" 2>&1 || code=$?
+"$EMPIRICD" "$GRAPH" "$WORK/second" --listen "127.0.0.1:$PORT" >"$WORK/second.log" 2>&1 || code=$?
 expect "$code" "1" "the exit code"
 ! mountpoint -q "$WORK/second" || fail "the second is mounted"

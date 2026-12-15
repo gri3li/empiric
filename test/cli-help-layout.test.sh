@@ -15,7 +15,7 @@ Options:
     esac
 done
 out=$("$EMPIRICD" --help)
-for text in "      --port <n>  " "(default: 1561)"; do
+for text in "      --listen <host:port>  " "(default: 127.0.0.1:1561)"; do
     case $out in
     *"$text"*) ;;
     *) fail "empiricd --help has no '$text': $out" ;;

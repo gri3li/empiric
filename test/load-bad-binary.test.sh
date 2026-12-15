@@ -3,6 +3,6 @@
 printf 'not a graph' >"$WORK/bad.pb"
 mkdir -p "$VFS"
 code=0
-"$EMPIRICD" "$WORK/bad.pb" "$VFS" --port "$PORT" >"$LOG" 2>&1 || code=$?
+"$EMPIRICD" "$WORK/bad.pb" "$VFS" --listen "127.0.0.1:$PORT" >"$LOG" 2>&1 || code=$?
 expect "$code" "1" "the exit code"
 expect_log "$WORK/bad.pb: not a GraphDef in the binary format"

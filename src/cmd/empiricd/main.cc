@@ -137,8 +137,7 @@ int main(int argc, char* argv[]) {
     app.set_version_flag("--version", "empiricd 0.1.0", "print the version and exit");
     std::string graph;
     std::string mountpoint;
-    std::string host = "127.0.0.1";
-    int port = 1561;
+    std::string listen = "127.0.0.1:1561";
     int verbosity = 0;
     app.add_option(
            "source",
@@ -150,12 +149,12 @@ int main(int argc, char* argv[]) {
     app.add_option("target", mountpoint, "the directory to mount the graph at")
         ->type_name("<dir>")
         ->required();
-    app.add_option("--host", host, "the address to listen at, 0.0.0.0 for all")
-        ->type_name("<address>")
-        ->capture_default_str();
-    app.add_option("--port", port, "the port of the server of TensorFlow")
-        ->type_name("<n>")
-        ->check(CLI::Range(1, 65535).description("")) // the range is in its errors
+    app.add_option(
+           "--listen",
+           listen,
+           "the address of the server of TensorFlow, 0.0.0.0:<port> for all the interfaces"
+    )
+        ->type_name("<host:port>")
         ->capture_default_str();
     app.add_flag(
            "-v,--verbose",
@@ -177,13 +176,13 @@ int main(int argc, char* argv[]) {
     }
     // Before TensorFlow logs anything.
     empiric::log::Setup("empiricd", verbosity);
+    std::string address;
     try {
-        empiric::listen::At(host, port);
+        address = empiric::listen::At(listen);
     } catch (const std::invalid_argument& error) {
-        empiric::log::Error(std::string("--host: ") + error.what());
+        empiric::log::Error(std::string("--listen: ") + error.what());
         return 2;
     }
-    const std::string address = empiric::listen::Address(host, port);
 
     // Lives until the unmount. The server is never freed: see tf/server.h.
     std::unique_ptr<empiric::Definition> definition;

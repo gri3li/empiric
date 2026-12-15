@@ -12,7 +12,7 @@ start "$WORK/mul.pb"
 printf '%s\n' '# y is x times w.' 'op: "Mul" input: "x" input: "w"' >"$WORK/y"
 expect_ok cp "$WORK/y" "$VFS/nodes/y.pbtxt"
 stop
-"$EMPIRICD" "$GRAPH" "$VFS" --port "$PORT" >"$LOG" 2>&1 &
+"$EMPIRICD" "$GRAPH" "$VFS" --listen "127.0.0.1:$PORT" >"$LOG" 2>&1 &
 PID=$!
 while ! mountpoint -q "$VFS"; do sleep 0.05; done
 expect "$(sed -n 3p "$VFS/nodes/y.pbtxt")" "# y is x times w." "the comment of y after a restart"

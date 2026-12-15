@@ -32,7 +32,7 @@ The commands of the project, a directory per command.
   `empiricd source target`, as `mount source target`.
 - No variables of the environment: the command line is all there is, so a
   variable left set never changes what runs. A value is checked by `check()`
-  of CLI11, such as `CLI::Range` for `--port`.
+  of CLI11, or after parsing, as `--listen` is.
 - Messages are of [src/lib/log/](../lib/log/README.md), one format for both
   commands, on stderr: `<command>: <message>`, `<command>: warning:
   <message>`. Without `-v` only errors and warnings; `-v` adds what is done,
