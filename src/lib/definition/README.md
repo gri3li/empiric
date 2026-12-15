@@ -45,7 +45,8 @@ the check of TensorFlow (`check.h`). Nothing here runs a graph: no session.
   as by hand: a message goes on one line if the line, with its indent, fits in
   80 columns (`attr { key: "T" value { type: DT_FLOAT } }`); if not, it is
   open, and so are its fields by the same rule. A node is always open, as
-  `node { ... }`, in its file as in `graph.pbtxt`. A long string, such as
+  `node { ... }`, in its file as in `graph.pbtxt`. In a graph a blank line
+  follows each node, to read it easier. A long string, such as
   `tensor_content`, stays on its line. Fields come in the order of
   TextFormat: by number, and the entries of a map by key.
 - A node file is read as `node { ... }`, or as the fields of a `NodeDef`

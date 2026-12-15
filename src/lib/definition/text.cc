@@ -286,13 +286,21 @@ NodeDef ParseNode(const std::string& text) {
 
 std::string GraphText(const GraphDef& def, bool times) {
     std::string text;
+    // A blank line parts the nodes, and the nodes from the rest.
     for (const NodeDef& node : def.node()) {
+        if (!text.empty()) {
+            text.append("\n");
+        }
         text.append(CommentLines(node)).append(NodeBlock(node, times));
     }
     GraphDef rest = def;
     rest.clear_node();
-    AppendFields(rest, 0, text);
-    return text;
+    std::string tail;
+    AppendFields(rest, 0, tail);
+    if (!text.empty() && !tail.empty()) {
+        text.append("\n");
+    }
+    return text + tail;
 }
 
 GraphDef ParseGraph(const std::string& text) {
