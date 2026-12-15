@@ -56,6 +56,13 @@ A node file runs its node on the server of the mount, by its first line
 ./nodes/y.pbtxt --input x=3 --output w
 ```
 
+`empiric node feeds` tells which placeholders a run needs, with their types
+and shapes:
+
+```bash
+empiric node feeds nodes/y.pbtxt    # x float ?
+```
+
 A node can be written by hand, as any file; `empiric node mk` makes one from
 its op and inputs, `empiric node set` changes some of its fields, and both
 say why TensorFlow refuses a node, where a write tells

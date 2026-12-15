@@ -27,6 +27,13 @@ not give.
   graph, each once. `--recursive` gives the consumers of the consumers too. The
   consumers are in the files of all the other nodes, so it reads
   `graph.pbtxt` once instead: one version of the graph.
+- `empiric node feeds <node>... [-i name[=value]]...` prints the
+  placeholders a run of the nodes needs a value for, one per line, as
+  `name type shape`: `x float [? 3]`, `?` for what is unknown. It goes
+  through the inputs, control inputs too, as a run does, and reads
+  `graph.pbtxt` once. An output given with `--input`, in the form of
+  `empiric node run`, is fed: what only it needs is left out. A
+  `PlaceholderWithDefault` needs no value: its default is gone through.
 - `empiric node mk <node> <op> [-i input]... [--attr name=value]...
   [--device device] [--dry-run]` makes a node file of `nodes/` without its
   text by hand. A write of a file tells only an errno, and empiricd logs why;
