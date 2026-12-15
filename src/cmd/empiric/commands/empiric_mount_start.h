@@ -1,12 +1,12 @@
-// empiric mount start [-l <host:port>] [-f <file>] [-e <level>] source target:
-// starts empiricd in the background, in a session of its own, with its
+// empiric mount start [--listen <host:port>] [--log-file <file>]
+// [--log-level <level>] [--mkdir] source target: starts empiricd in the background, in a session of its own, with its
 // output in a log, and returns once the graph is mounted. If empiricd exits
 // first, it prints what empiricd wrote and exits 1.
 //
 // The options of empiricd are declared here again, not shared: one line each.
 // test/cli-mount-start-options.test.sh checks that every option of empiricd
-// is here, with its default. -v of empiricd is --log-level here, by name, as
-// -v here is of empiric itself.
+// is here, with its default. --verbose of empiricd is --log-level here, by
+// name, as --verbose here is of empiric itself.
 //
 // empiricd is the one next to empiric: make install puts them together, and
 // in a build both are in build/bin/. So an empiricd of PATH never runs with
@@ -153,12 +153,13 @@ inline void EmpiricMountStart(CLI::App& mount) {
     auto listen = std::make_shared<std::string>("127.0.0.1:1561");
     auto log = std::make_shared<std::string>();
     auto level = std::make_shared<std::string>("info");
+    auto mkdir = std::make_shared<bool>(false);
     // As those of empiricd: source and target, as in mount(8).
     command->add_option("source", *graph, "the graph to mount: a .pbtxt or .pb file")
         ->type_name("<path>")
         ->required();
     command->add_option("target", *dir, "where to mount it")->type_name("<dir>")->required();
-    // As -l of empiricd, which checks it.
+    // As --listen of empiricd, which checks it.
     command->add_option("-l,--listen", *listen, "where to listen; 0.0.0.0:<port> for all")
         ->type_name("<host:port>")
         ->capture_default_str();
@@ -177,13 +178,29 @@ inline void EmpiricMountStart(CLI::App& mount) {
         // The levels are in the description: not again after <level>.
         ->check(CLI::IsMember(start::kLevels).description(""))
         ->capture_default_str();
-    command->callback([graph, dir, listen, log, level] {
+    // As mount --mkdir of util-linux: only when asked, so that a typo in the
+    // target is an error, not a new directory.
+    command->add_flag("-m,--mkdir", *mkdir, "create the target directory if it is missing");
+    command->callback([graph, dir, listen, log, level, mkdir] {
         namespace fs = std::filesystem;
-        const std::string target = mounts::Path(*dir);
+        std::string target = mounts::Path(*dir);
         if (const std::optional<mounts::Mount> there = mounts::Find(target)) {
             throw std::runtime_error(
                 target + ": empiricd mounts " + there->graph + " there already"
             );
+        }
+        // Here, before empiricd starts: its error would come through the log.
+        std::error_code error;
+        if (!fs::is_directory(target, error)) {
+            if (fs::exists(target, error)) {
+                throw std::runtime_error(target + ": not a directory");
+            }
+            if (!*mkdir) {
+                throw std::runtime_error(target + ": no such directory; --mkdir creates it");
+            }
+            fs::create_directories(target);
+            // Its parents may be symbolic links: the path as the kernel has it.
+            target = mounts::Path(*dir);
         }
         const fs::path file = log->empty() ? start::DefaultLog() : fs::absolute(*log);
         fs::create_directories(file.parent_path());

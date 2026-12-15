@@ -1,6 +1,7 @@
 # empiric mount start has every option of empiricd, and its arguments, as
-# empiricd has them: the same line of --help, with the same default. -v of
-# empiricd is --log-level of mount start, and -h, -V are of each command.
+# empiricd has them: the same line of --help, with the same default. --verbose
+# of empiricd is --log-level of mount start, and --help, --version are of each
+# command.
 . "$(dirname "$0")/lib.sh"
 start_help=$("$EMPIRIC" mount start --help)
 # From a file, not a pipe: fail in a pipe would end only its subshell.

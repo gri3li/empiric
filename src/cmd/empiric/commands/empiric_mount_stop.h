@@ -52,7 +52,8 @@ inline void Unmount(const std::string& dir) {
 inline void EmpiricMountStop(CLI::App& mount) {
     CLI::App* command = mount.add_subcommand(
         "stop",
-        "Stops the empiricd of a mount and waits for its end: the mount is gone, the graph saved, the port free."
+        "Stops the empiricd of a mount and waits for its end: the mount is gone, the graph saved, "
+        "the port free."
     );
     // The values live as long as the command: its callback holds them.
     auto dir = std::make_shared<std::string>();

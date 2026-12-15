@@ -32,22 +32,27 @@ not give.
 - The commands read the files of the mount only: no connection to empiricd.
   The root of the mount, the graph and the address of its server are of
   [src/lib/client/](../../lib/client/README.md).
-- `empiric mount start [-l <host:port>] [-f <file>] [-e <level>] source target`
-  starts empiricd in the background, in a session of its own, with stdin from
+- `empiric mount start [--listen <host:port>] [--log-file <file>]
+  [--log-level <level>] [--mkdir] source target` starts empiricd in the background, in a session of its own, with stdin from
   `/dev/null` and its output appended to the log, and returns once the graph
   is mounted. If empiricd exits first, it prints what empiricd wrote this
   time and exits 1; a directory mounted already exits 1 too. It prints
   `empiricd <pid>: <graph> at <dir>, <server>, log <file>`.
 - Its arguments and options are those of empiricd, declared again in
   `empiric_mount_start.h`, not shared between the commands: `source target`,
-  `-l, --listen` with the same default, which empiricd checks.
+  `--listen` with the same default, which empiricd checks.
   `test/cli-mount-start-options.test.sh` checks that every option of empiricd
   is there, as the same line of `--help`.
-- `-e, --log-level` is `-v` of empiricd by name: `error`, `warning`, `info`,
-  `debug` are none, `-v`, `-vv`, `-vvv`. Its default is `info`, not the
-  `error` of empiricd: a log file says what goes on, such as `mounted at`,
-  where a terminal stays quiet. `-v` is of empiric itself.
-- `-f, --log-file` is the log, `~/.local/state/empiric/empiricd.log` by
+- `--log-level` is `--verbose` of empiricd by name: `error`, `warning`,
+  `info`, `debug` are none, `-v`, `-vv`, `-vvv`. Its default is `info`, not
+  the `error` of empiricd: a log file says what goes on, such as
+  `mounted at`, where a terminal stays quiet. `--verbose` is of empiric
+  itself.
+- The target must be a directory, checked before empiricd starts: a missing
+  one is an error that says `--mkdir creates it`. `--mkdir` creates it, its
+  parents too, as `mount --mkdir` of util-linux; never without it, so that a
+  typo in the target is an error, not a new directory. `stop` leaves it.
+- `--log-file` is the log, `~/.local/state/empiric/empiricd.log` by
   default: one for every empiricd that empiric starts, where XDG keeps logs.
   `XDG_STATE_HOME` is not read, so the place is always the one `--help` says.
   The lines of each empiricd start with its pid, as in syslog, and

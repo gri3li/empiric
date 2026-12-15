@@ -20,7 +20,8 @@ namespace empiric {
 inline void EmpiricMountStatus(CLI::App& mount) {
     CLI::App* command = mount.add_subcommand(
         "status",
-        "The mounts of empiricd on this machine, or the one at a directory: the graph, the server, the process and its log."
+        "The mounts of empiricd on this machine, or the one at a directory: the graph, the server, "
+        "the process and its log."
     );
     // The values live as long as the command: its callback holds them.
     auto dir = std::make_shared<std::string>();

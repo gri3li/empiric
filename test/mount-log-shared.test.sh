@@ -6,8 +6,8 @@ log=$WORK/.local/state/empiric/empiricd.log
 mkdir -p "$WORK/one" "$WORK/two"
 cp example/mul.pbtxt "$WORK/one.pbtxt"
 cp example/mul.pbtxt "$WORK/two.pbtxt"
-expect_ok "$EMPIRIC" mount start -l "127.0.0.1:$PORT" "$WORK/one.pbtxt" "$WORK/one"
-expect_ok "$EMPIRIC" mount start -l "127.0.0.1:$((PORT + 1000))" "$WORK/two.pbtxt" "$WORK/two"
+expect_ok "$EMPIRIC" mount start --listen "127.0.0.1:$PORT" "$WORK/one.pbtxt" "$WORK/one"
+expect_ok "$EMPIRIC" mount start --listen "127.0.0.1:$((PORT + 1000))" "$WORK/two.pbtxt" "$WORK/two"
 for name in one two; do
     status=$("$EMPIRIC" mount status "$WORK/$name")
     pid=$(printf '%s\n' "$status" | sed -n 's/^  pid     //p')
