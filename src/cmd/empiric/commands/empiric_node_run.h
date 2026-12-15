@@ -26,6 +26,8 @@
 #include <vector>
 
 #include "client/client.h"
+#include "definition/definition.h"
+#include "layout/layout.h"
 #include "log/log.h"
 #include "tensor/tensor.h"
 #include "tensorflow/c/c_api.h"
@@ -251,6 +253,70 @@ inline std::string ValueText(const std::string& value) {
     return client::ReadFile(path.parent_path().empty() ? "." : path.parent_path(), path.filename());
 }
 
+// The name in quotes after `before` in `message`: x of "tensor 'x' with".
+// "" when there is none.
+inline std::string Quoted(const std::string& message, const std::string& before) {
+    const size_t at = message.find(before);
+    if (at == std::string::npos) {
+        return "";
+    }
+    const size_t open = at + before.size();
+    const size_t close = message.find('\'', open);
+    return close == std::string::npos ? "" : message.substr(open, close - open);
+}
+
+// The word after `before` in `message`, without a dot at its end: v of
+// "uninitialized value v". "" when there is none.
+inline std::string Word(const std::string& message, const std::string& before) {
+    const size_t at = message.find(before);
+    if (at == std::string::npos) {
+        return "";
+    }
+    const size_t start = at + before.size();
+    std::string word = message.substr(start, message.find_first_of(" \n", start) - start);
+    while (!word.empty() && (word.back() == '.' || word.back() == ',')) {
+        word.pop_back();
+    }
+    return word;
+}
+
+// What to do about an error of a run, for the errors a user meets first:
+// "hint: --input x=..." for a placeholder with no value, the node that sets
+// a variable with none. "" for the others.
+inline std::string Hint(const std::string& message, const tensorflow::GraphDef& def) {
+    const std::string placeholder = Quoted(message, "placeholder tensor '");
+    if (!placeholder.empty()) {
+        return "hint: --input " + placeholder + "=...";
+    }
+    std::string variable = Word(message, "uninitialized value ");
+    if (variable.empty()) {
+        variable = Word(message, "Could not find variable ");
+    }
+    if (variable.empty()) {
+        return "";
+    }
+    // The nodes that declare it: its name, or its shared_name.
+    std::vector<std::string> declared;
+    for (const tensorflow::NodeDef& node : def.node()) {
+        if (node.name() == variable || definition::ResourceName(node) == variable) {
+            declared.push_back(node.name());
+        }
+    }
+    for (const tensorflow::NodeDef& node : def.node()) {
+        const bool sets = node.op() == "Assign" || node.op() == "AssignVariableOp";
+        if (!sets || node.input_size() == 0) {
+            continue;
+        }
+        for (const std::string& name : declared) {
+            if (definition::InputNode(node.input(0)) == name) {
+                return "hint: " + variable + " has no value yet: run " +
+                    layout::NodePath("", node.name()) + " first, it sets it";
+            }
+        }
+    }
+    return "hint: " + variable + " has no value yet: run a node that sets it, such as an Assign";
+}
+
 inline std::string OutputName(TF_Output output) {
     return std::string(TF_OperationName(output.oper)) + ":" + std::to_string(output.index);
 }
@@ -335,7 +401,16 @@ inline void EmpiricNodeRun(CLI::App& node) {
             raw.push_back(value.get());
         }
 
-        const std::vector<tensor::Tensor> results = run.Go(fed, raw, fetches, targets);
+        std::vector<tensor::Tensor> results;
+        try {
+            results = run.Go(fed, raw, fetches, targets);
+        } catch (const tf::Error& error) {
+            const std::string hint = run::Hint(error.what(), def);
+            if (hint.empty()) {
+                throw;
+            }
+            throw tf::Error(std::string(error.what()) + "\n" + hint);
+        }
         for (size_t i = 0; i < results.size(); ++i) {
             const std::string text = tensor::Text(results[i].get());
             if (results.size() == 1) {

@@ -15,6 +15,12 @@ server.
   with them links `libtensorflow_cc` and `libtensorflow_framework`.
 - A call fills a `Status`; `Status::Check("<what>")` throws `tf::Error` with
   `<what>: <message of TensorFlow>`.
+- The message is cleaned by `Clean()` first. A server of TensorFlow adds
+  "Recent warning and error logs" from its own log, of other calls too, so an
+  error of one run told of another; and "=== Source Location Trace ===", the
+  lines of its code. Both go, as the task `From /job:...:` and the other root
+  errors but the first; `[[{{node y}}]]` becomes `(node y)`, and goes for a
+  node of TensorFlow's own, such as `_send_v_0`.
 - An object of the C API has one owner that frees it, except a running
   `TF_Server`: TensorFlow cannot stop one and aborts on `TF_DeleteServer`, so
   it ends with the process.
