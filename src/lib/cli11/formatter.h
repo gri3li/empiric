@@ -27,7 +27,7 @@ inline constexpr char kHiddenGroup[] = "Hidden";
  * @brief --help of every command: "Usage: ..." first, then the description,
  * with one blank line between; the rest (options, commands) as CLI11 makes
  * it, but with "Options:" instead of "OPTIONS:". The usage line has the
- * whole path, e.g. "empiric run", however help() is called: command.help()
+ * whole path, e.g. "empiric node run", however help() is called: command.help()
  * gives the same text as --help.
  *
  * Set it on the root before adding commands, so that they inherit it:
@@ -189,7 +189,7 @@ private:
         return type.substr(1, type.size() - 2);
     }
 
-    // "empiric run": the names of the command and its parents, root first.
+    // "empiric node run": the names of the command and its parents, root first.
     static std::string Path(const CLI::App* app) {
         std::string path = app->get_name();
         for (const CLI::App* p = app->get_parent(); p != nullptr; p = p->get_parent()) {

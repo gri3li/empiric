@@ -9,8 +9,10 @@
 
 #include "cli11/formatter.h"
 #include "commands/empiric.h"
-#include "commands/empiric_inputs.h"
-#include "commands/empiric_run.h"
+#include "commands/empiric_node.h"
+#include "commands/empiric_node_consumers.h"
+#include "commands/empiric_node_inputs.h"
+#include "commands/empiric_node_run.h"
 #include "log/log.h"
 
 int main(int argc, char* argv[]) {
@@ -18,8 +20,10 @@ int main(int argc, char* argv[]) {
     // Before the commands, which take it from their parent.
     app.formatter(std::make_shared<empiric::cli11::Formatter>());
     empiric::Empiric(app);
-    empiric::EmpiricInputs(app);
-    empiric::EmpiricRun(app);
+    CLI::App& node = empiric::EmpiricNode(app);
+    empiric::EmpiricNodeInputs(node);
+    empiric::EmpiricNodeConsumers(node);
+    empiric::EmpiricNodeRun(node);
 
     try {
         app.parse(argc, argv);

@@ -90,7 +90,7 @@ graph, and runs a server of TensorFlow for it, in the foreground.
   `tree::Resolve()` makes the entry of a path from the graph at each request.
 - An operation reads the graph through `Definition::Read()`, under a shared lock.
 - `server` at the root has `grpc://<host>:<port>`, for the clients of
-  the mount, such as `empiric run`.
+  the mount, such as `empiric node run`.
 - The resources are of [src/lib/resources/](../../lib/resources/README.md): `resources/` has
   the resources that the definition declares, and empiricd keeps none of their
   values. `open` of a resource reads its value from the server into the

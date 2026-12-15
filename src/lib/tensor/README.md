@@ -3,7 +3,7 @@
 ## Purpose
 
 A tensor as text, in one format for all that empiric shows and reads: a value
-in `resources/`, the inputs and outputs of `empiric run`.
+in `resources/`, the inputs and outputs of `empiric node run`.
 
 ## Rules
 

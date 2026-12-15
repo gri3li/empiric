@@ -1,5 +1,5 @@
 # -o prints more outputs, each as <name>:<n> = <value>.
 . "$(dirname "$0")/lib.sh"
 start
-expect "$("$EMPIRIC" run "$VFS/nodes/y.pbtxt" -i x=3 -o w 2>/dev/null)" "y:0 = 6
+expect "$("$EMPIRIC" node run "$VFS/nodes/y.pbtxt" -i x=3 -o w 2>/dev/null)" "y:0 = 6
 w:0 = 2" "y and w"

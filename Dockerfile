@@ -25,7 +25,8 @@ RUN pip install --no-cache-dir --disable-pip-version-check --requirement /tmp/re
     && rm /tmp/requirements.txt
 
 # The project is mounted here, and what make builds runs by its name, as after
-# make install: `empiric`, and the shebang of a node file, `env -S empiric run`.
+# make install: `empiric`, and the shebang of a node file,
+# `env -S empiric node run`.
 # Tests and tool/ call build/bin/ by its path, so they run this build only.
 WORKDIR /workspace
 ENV PATH=/workspace/build/bin:$PATH

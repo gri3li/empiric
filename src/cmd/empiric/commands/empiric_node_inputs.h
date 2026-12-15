@@ -1,7 +1,7 @@
-// empiric inputs [-r] <node>...: the files of the inputs of a node, such as
-// nodes/y.pbtxt, one per line, so that `cat $(empiric inputs nodes/y.pbtxt)`
-// works. -r gives the inputs of the inputs too. It reads the files of the
-// mount only.
+// empiric node inputs [-r] <node>...: the files of the inputs of a node, such
+// as nodes/y.pbtxt, one per line, so that
+// `cat $(empiric node inputs nodes/y.pbtxt)` works. -r gives the inputs of the
+// inputs too. It reads the files of the mount only.
 
 #pragma once
 
@@ -25,7 +25,7 @@
 
 namespace empiric {
 
-// What only empiric inputs uses.
+// What only empiric node inputs uses.
 namespace inputs {
 
 namespace fs = std::filesystem;
@@ -66,15 +66,10 @@ inline std::vector<fs::path> Inputs(const fs::path& file) {
     return paths;
 }
 
-// As the user named the node: relative paths stay relative to here.
-inline std::string Show(const fs::path& path, bool relative) {
-    return relative ? path.lexically_relative(fs::current_path()).string() : path.string();
-}
-
 } // namespace inputs
 
-inline void EmpiricInputs(CLI::App& empiric) {
-    CLI::App* command = empiric.add_subcommand(
+inline void EmpiricNodeInputs(CLI::App& node) {
+    CLI::App* command = node.add_subcommand(
         "inputs",
         "the files of the inputs of a node, such as nodes/y.pbtxt, one per line;\n"
         "an argument of a function has no file and is left out"
@@ -98,7 +93,7 @@ inline void EmpiricInputs(CLI::App& empiric) {
                     continue;
                 }
                 if (!first) {
-                    std::printf("%s\n", inputs::Show(node, relative).c_str());
+                    std::printf("%s\n", client::Display(node, relative).c_str());
                 }
                 if (first || *recursive) {
                     for (const fs::path& input : inputs::Inputs(node)) {

@@ -1,5 +1,6 @@
 // What a client of a mount of empiricd needs from the files alone: where the
-// root of the mount is, which node a file is, and the address of the server.
+// root of the mount is, which node a file is, the graph, and the address of the
+// server.
 
 #pragma once
 
@@ -7,6 +8,7 @@
 #include <string>
 
 #include "layout/layout.h"
+#include "tensorflow/core/framework/graph.pb.h"
 
 namespace empiric::client {
 
@@ -28,5 +30,13 @@ std::string ReadFile(const std::filesystem::path& root, const std::string& name)
 // The address of the server of the mount at `root`, from its file server:
 // "grpc://localhost:<port>". Throws std::runtime_error.
 std::string Server(const std::filesystem::path& root);
+
+// The whole graph of the mount at `root`, read once from its graph.pbtxt: one
+// version of it, however it changes after. Throws std::runtime_error.
+tensorflow::GraphDef ReadGraph(const std::filesystem::path& root);
+
+// A path to print, as the user gave the node: relative to the current
+// directory when `relative`, else absolute.
+std::string Display(const std::filesystem::path& path, bool relative);
 
 } // namespace empiric::client

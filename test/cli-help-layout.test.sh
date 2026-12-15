@@ -2,8 +2,8 @@
 # in one column after "-x, ", the notes of an option in its description, no
 # spaces at the ends of lines.
 . "$(dirname "$0")/lib.sh"
-out=$("$EMPIRIC" run --help)
-expect "$(printf '%s\n' "$out" | head -n 1)" "Usage: empiric run [OPTIONS] node" "the first line"
+out=$("$EMPIRIC" node run --help)
+expect "$(printf '%s\n' "$out" | head -n 1)" "Usage: empiric node run [OPTIONS] node" "the first line"
 for text in "
 Positionals:
 " "
@@ -11,7 +11,7 @@ Options:
 " "  -i, --input <name>=<value> " "(repeatable)"; do
     case $out in
     *"$text"*) ;;
-    *) fail "empiric run --help has no '$text': $out" ;;
+    *) fail "empiric node run --help has no '$text': $out" ;;
     esac
 done
 out=$("$EMPIRICD" --help)

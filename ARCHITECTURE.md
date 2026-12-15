@@ -21,7 +21,7 @@ an edit of the definition never migrates or deletes a resource. See
 ```mermaid
 flowchart TB
     person([a person: ls, cat, echo, rm, mv])
-    runs([runs: empiric run, ./node.pbtxt, other clients])
+    runs([runs: empiric node run, ./node.pbtxt, other clients])
 
     subgraph empiricd["empiricd: one process"]
         fs["file system (FUSE)<br/>nodes/ functions/ graph.pbtxt | resources/"]
@@ -68,8 +68,8 @@ The two halves differ in everything, so they are apart in the code too:
 4. **One link, one way.** The definition *declares* resources: a node with the
    attribute `shared_name` names one, with its type and shape. This is one
    function of the definition. The resources know nothing of the definition.
-5. **A run is a process.** `empiric run` reads `graph.pbtxt` once, opens its own
-   session on the server and runs there. `ps` shows it, `kill` stops it.
+5. **A run is a process.** `empiric node run` reads `graph.pbtxt` once, opens
+   its own session on the server and runs there. `ps` shows it, `kill` stops it.
    empiricd does not run graphs and does not see runs.
 
 When the two disagree, such as a variable whose shape in the definition is not the
@@ -99,15 +99,15 @@ the file; at close, `Commit()` puts the node into a copy of the `GraphDef`,
 TensorFlow checks it, the graph file is saved, and the new graph takes
 the place of the old one.
 
-**A run.** `./y.pbtxt -i x=3`: the kernel starts `empiric run ./y.pbtxt -i x=3`
-by the shebang. The client finds the root of the mount, reads `graph.pbtxt`
+**A run.** `./y.pbtxt -i x=3`: the kernel starts
+`empiric node run ./y.pbtxt -i x=3` by the shebang. The client finds the root of the mount, reads `graph.pbtxt`
 once and the address in the file `server`, and runs `y` on the server. A change of the graph meanwhile does not
 reach it: it has its own copy.
 
 **A resource.** `cat resources/w`: empiricd finds `w` among the resources the definition
 declares, builds a small graph for it (`VarHandleOp` → `ReadVariableOp`) and
 runs it on the server. `rm resources/w` runs `DestroyResourceOp`. The text of
-a tensor is of `tensor/`, the same as `empiric run` prints.
+a tensor is of `tensor/`, the same as `empiric node run` prints.
 
 ## Modules
 
@@ -165,7 +165,8 @@ An arrow is "uses". The scopes are the folders: `cmd` is `src/cmd/`, the
 programs; `lib` is `src/lib/`, the modules; `external` is what is not ours.
 A module that calls the C API through `tf` has no arrow of its own to
 TensorFlow; `log` uses absl, not the C API. The dashed arrow is a debt:
-`empiric run` opens its session with the C API itself, which belongs in `lib`.
+`empiric node run` opens its session with the C API itself, which belongs in
+`lib`.
 
 There is no arrow between `definition` and `resources`: the daemon joins them,
 by the names the definition declares.
@@ -185,7 +186,7 @@ by the names the definition declares.
 | check | done: `definition::Checked`, a `TF_Graph`, no session | |
 | resources | done: variables, tables and iterators in `lib/resources` and `resources/`; no `resources.cc` in empiricd, which keeps only the address of the server | queues, if needed |
 | tensor as text | done, both ways: `lib/tensor` | |
-| run | done: `empiric run`, the shebang in node files, the file `server` at the root; a killed run stops its step on the server, and closes its session unless killed with `SIGKILL` | |
+| run | done: `empiric node run`, the shebang in node files, the file `server` at the root; a killed run stops its step on the server, and closes its session unless killed with `SIGKILL` | |
 | read of a file | done: one text per open, a snapshot in the handle; a resource gives one value per open | |
 
 The steps, each checked with `tool/compare.sh`:
@@ -194,7 +195,7 @@ The steps, each checked with `tool/compare.sh`:
 2. `runtime/` → the check in `schema/`, with no session.
 3. `tensor/`, `data/` for variables, `resources/` in `layout` and `tree`.
 4. Tables and iterators in `data/`.
-5. `empiric run`.
+5. `empiric node run`.
 6. Rename: `schema` → `definition`, `data` → `resources`.
 
 ## Not done on purpose

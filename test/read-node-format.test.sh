@@ -3,7 +3,7 @@
 . "$(dirname "$0")/lib.sh"
 start
 expect "$(cat "$VFS/nodes/y.pbtxt")" "$(cat <<'TEXT'
-#!/usr/bin/env -S empiric run
+#!/usr/bin/env -S empiric node run
 
 node {
   name: "y"
@@ -15,7 +15,7 @@ node {
 TEXT
 )" "nodes/y.pbtxt"
 expect "$(cat "$VFS/nodes/w.pbtxt")" "$(cat <<'TEXT'
-#!/usr/bin/env -S empiric run
+#!/usr/bin/env -S empiric node run
 
 node {
   name: "w"

@@ -3,8 +3,8 @@
 ## Purpose
 
 What a client of a mount of empiricd needs from the files alone: the root of
-the mount, the node of a file, the address of the server. For the commands of
-[empiric](../../cmd/empiric/README.md).
+the mount, the node of a file, the graph, the address of the server. For the
+commands of [empiric](../../cmd/empiric/README.md).
 
 ## Rules
 
@@ -14,4 +14,8 @@ the mount, the node of a file, the address of the server. For the commands of
   [layout/](../layout/README.md).
 - The address of the server is the text of the file `server` at the root,
   such as `grpc://127.0.0.1:1561` (`Server()`).
+- `ReadGraph()` reads `graph.pbtxt` once: a command that needs more than one
+  node sees one version of the graph.
+- `Display()` prints a path as the user gave the node: relative to the
+  current directory, or absolute.
 - An error throws `std::runtime_error` that names the file.

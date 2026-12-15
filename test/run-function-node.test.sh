@@ -2,5 +2,5 @@
 . "$(dirname "$0")/lib.sh"
 start example/square.pbtxt
 file=$(find "$VFS/functions" -name '*.pbtxt' -path '*/functions/*/*' | head -n 1)
-expect_error "not run alone" "$EMPIRIC" run "$file"
+expect_error "not run alone" "$EMPIRIC" node run "$file"
 expect "$(head -n 1 "$file")" "node {" "the first line"

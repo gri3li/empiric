@@ -6,6 +6,8 @@
 #include <stdexcept>
 #include <system_error>
 
+#include "google/protobuf/text_format.h"
+
 namespace empiric::client {
 namespace {
 
@@ -51,6 +53,18 @@ std::string Server(const fs::path& root) {
         text.pop_back();
     }
     return text;
+}
+
+tensorflow::GraphDef ReadGraph(const fs::path& root) {
+    tensorflow::GraphDef def;
+    if (!google::protobuf::TextFormat::ParseFromString(ReadFile(root, "graph.pbtxt"), &def)) {
+        throw std::runtime_error((root / "graph.pbtxt").string() + ": not a GraphDef");
+    }
+    return def;
+}
+
+std::string Display(const fs::path& path, bool relative) {
+    return relative ? path.lexically_relative(fs::current_path()).string() : path.string();
 }
 
 } // namespace empiric::client

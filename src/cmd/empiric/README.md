@@ -11,23 +11,36 @@ not give.
 
 ## Rules
 
-- `empiric inputs [-r] <node>...` prints the files of the inputs of a node, one
-  per line, so that `cat $(empiric inputs nodes/y.pbtxt)` works. `-r` gives the
-  inputs of the inputs too. Each file is printed once.
+- A command is in `empiric` only if files and the usual tools do not do it:
+  it knows what a graph means, or runs it. So there is no `empiric node cat`
+  or `ls`: `cat nodes/y.pbtxt` is enough.
+- The commands are a tree by what they work on, and `--help` of each level
+  lists the next: `empiric node` has the commands on a node file. A group
+  without a command prints its help.
+- `empiric node inputs [-r] <node>...` prints the files of the inputs of a
+  node, one per line, so that `cat $(empiric node inputs nodes/y.pbtxt)`
+  works. `-r` gives the inputs of the inputs too. Each file is printed once.
+  It reads the node files, as empiricd reads them, by
+  `definition::ParseNode()`.
+- `empiric node consumers [-r] <node>...` prints the files of the nodes that
+  take the node as an input, a control input (`^x`) too, in the order of the
+  graph, each once. `-r` gives the consumers of the consumers too. The
+  consumers are in the files of all the other nodes, so it reads
+  `graph.pbtxt` once instead: one version of the graph.
 - A relative path gives relative paths, from the current directory; an
   absolute one gives absolute paths.
-- It reads the files of the mount only: no connection to empiricd. A node file
-  is read as empiricd reads it, by `definition::ParseNode()`. The root of
-  the mount, and the address of its server, are of
+- The commands read the files of the mount only: no connection to empiricd.
+  The root of the mount, the graph and the address of its server are of
   [src/lib/client/](../../lib/client/README.md).
-- `empiric run <node> [-i name=value]... [-o name]...` runs a node of `nodes/`
-  on the server of the mount, as the run of ARCHITECTURE.md: it reads one
-  version of `graph.pbtxt`, opens its own session at the address in `server`, and
-  prints the outputs of the node, then those of `-o`. One output alone is
-  its value; more are `<name>:<n> = <value>`. A node with no outputs runs
-  and prints nothing.
-- A node file starts with `#!/usr/bin/env -S empiric run`, so `./y.pbtxt -i x=3`
-  is `empiric run ./y.pbtxt -i x=3`; empiric must be in `PATH`.
+- `empiric node run <node> [-i name=value]... [-o name]...` runs a node of
+  `nodes/` on the server of the mount, as the run of ARCHITECTURE.md: it reads
+  one version of `graph.pbtxt`, opens its own session at the address in
+  `server`, and prints the outputs of the node, then those of `-o`. One output
+  alone is its value; more are `<name>:<n> = <value>`. A node with no outputs
+  runs and prints nothing.
+- A node file starts with `#!/usr/bin/env -S empiric node run`, so
+  `./y.pbtxt -i x=3` is `empiric node run ./y.pbtxt -i x=3`; empiric must be
+  in `PATH`.
 - Names are as the inputs of a `NodeDef`: `x` is all the outputs of `x`
   (`x:0` for `-i`), `x:1` one, `^x` runs `x` and prints nothing.
 - A value of `-i` is text of [src/lib/tensor/](../../lib/tensor/README.md),
@@ -57,9 +70,10 @@ not give.
   error of a command (a file that is not a node), 2 a wrong command line.
 - One command per header in `commands/`: `empiric_<group>_<command>.h` with one
   function `Empiric<Group><Command>(CLI::App& group)` that adds the command and
-  its callback, where the work is done; `empiric inputs` is `empiric_inputs.h`
-  with `EmpiricInputs()`. A group is `empiric_<group>.h`, which prints its help
-  without a command, as `empiric.h` does for `empiric` itself.
+  its callback, where the work is done; `empiric node inputs` is
+  `empiric_node_inputs.h` with `EmpiricNodeInputs()`. A group is
+  `empiric_<group>.h` with `Empiric<Group>()`, which adds the group and returns
+  it for its commands; `empiric.h` is `empiric` itself.
 - What only one command uses is in the namespace of the command, such as
   `empiric::inputs`; what a second command needs goes to
   [src/lib/](../../lib/README.md).

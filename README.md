@@ -13,7 +13,7 @@ TensorBoard groups nodes. So the usual tools (`ls`, `cat`, `grep`, `find`) are
 enough to look into a graph, and `cat nodes/*.pbtxt` is a graph of its own.
 
 ```
-#!/usr/bin/env -S empiric run
+#!/usr/bin/env -S empiric node run
 
 node {
   name: "y"
@@ -46,11 +46,11 @@ the value; an edit of the graph never touches values. See
 The client `empiric` gives what files alone do not, such as the inputs of a node:
 
 ```bash
-cat $(empiric inputs nodes/y.pbtxt)
+cat $(empiric node inputs nodes/y.pbtxt)
 ```
 
 A node file runs its node on the server of the mount, by its first line
-`#!/usr/bin/env -S empiric run`, a comment of the text format:
+`#!/usr/bin/env -S empiric node run`, a comment of the text format:
 
 ```bash
 ./nodes/y.pbtxt -i x=3 -o w
@@ -64,7 +64,7 @@ An early prototype. It mounts a `GraphDef` of TensorFlow, from a `.pbtxt` or a
 says otherwise: `empiricd --help` lists the options. A
 written node, `rm`, `mv`, `mkdir` and `rmdir` change the graph: TensorFlow
 checks each change, and the graph file is saved after it. The functions are
-read-only. `empiric run`, or a node file itself, runs a node on the server.
+read-only. `empiric node run`, or a node file itself, runs a node on the server.
 The lines of `#` at the top of a node file, or above a node in
 `graph.pbtxt`, are the comment of the node, kept in the graph and in its file.
 

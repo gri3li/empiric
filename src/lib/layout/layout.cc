@@ -53,7 +53,7 @@ Location InArea(const std::string& function, std::vector<std::string> parts, siz
 } // namespace
 
 const char kKeep[] = ".keep";
-const char kShebang[] = "#!/usr/bin/env -S empiric run\n";
+const char kShebang[] = "#!/usr/bin/env -S empiric node run\n";
 
 std::optional<Location> Parse(const std::string& path) {
     const std::vector<std::string> parts = Split(path);

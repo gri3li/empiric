@@ -1,6 +1,7 @@
-// empiric run <node> [-i name=value]... [-o name]...: runs a node of a mount on
-// its server and prints its outputs. A node file starts with the shebang
-// `#!/usr/bin/env -S empiric run`, so `./y.pbtxt -i x=3` is the same.
+// empiric node run <node> [-i name=value]... [-o name]...: runs a node of a
+// mount on its server and prints its outputs. A node file starts with the
+// shebang `#!/usr/bin/env -S empiric node run`, so `./y.pbtxt -i x=3` is the
+// same.
 //
 // A run is this process: it reads graph.pbtxt once, opens its own session on
 // the server of the mount and runs there. ps shows it, kill stops it. On
@@ -25,7 +26,6 @@
 #include <vector>
 
 #include "client/client.h"
-#include "google/protobuf/text_format.h"
 #include "log/log.h"
 #include "tensor/tensor.h"
 #include "tensorflow/c/c_api.h"
@@ -34,7 +34,7 @@
 
 namespace empiric {
 
-// What only empiric run uses.
+// What only empiric node run uses.
 namespace run {
 
 // A session on the server, closed once: by the end of the run, or by a
@@ -257,8 +257,8 @@ inline std::string OutputName(TF_Output output) {
 
 } // namespace run
 
-inline void EmpiricRun(CLI::App& empiric) {
-    CLI::App* command = empiric.add_subcommand(
+inline void EmpiricNodeRun(CLI::App& node) {
+    CLI::App* command = node.add_subcommand(
         "run",
         "runs a node of a mount on its server and prints its outputs:\n"
         "one alone as its value, more as <name>:<n> = <value>"
@@ -291,13 +291,7 @@ inline void EmpiricRun(CLI::App& empiric) {
         if (!node.location.function.empty()) {
             throw std::runtime_error(*file + ": a node of a function is not run alone");
         }
-        tensorflow::GraphDef def;
-        if (!google::protobuf::TextFormat::ParseFromString(
-                client::ReadFile(node.root, "graph.pbtxt"),
-                &def
-            )) {
-            throw std::runtime_error((node.root / "graph.pbtxt").string() + ": not a GraphDef");
-        }
+        const tensorflow::GraphDef def = client::ReadGraph(node.root);
         // Before TensorFlow makes its threads, which take the mask.
         run::BlockSignals();
         const std::string server = client::Server(node.root);
