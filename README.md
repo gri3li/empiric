@@ -73,6 +73,7 @@ empiric node mk nodes/z.pbtxt AddN -i y -i w
 empiric node mk nodes/c.pbtxt Const --attr 'value=[1 2]'
 empiric node set nodes/y.pbtxt --input 1=z    # the second input
 empiric node set nodes/w.pbtxt --attr value=5
+empiric node rm -r nodes/x.pbtxt               # x and the nodes that take it
 ```
 
 ## Status

@@ -34,6 +34,17 @@ not give.
   `graph.pbtxt` once. An output given with `--input`, in the form of
   `empiric node run`, is fed: what only it needs is left out. A
   `PlaceholderWithDefault` needs no value: its default is gone through.
+- `empiric node rm [-r] [--dry-run] <node>...` removes node files. `rm`
+  of a node that others take tells only `Device or resource busy`, and
+  empiricd logs why; `node rm` tells it first, from one version of
+  `graph.pbtxt`: the files of the nodes that refer to it, by an input, a
+  control input or a colocation (`_class: "loc:@x"`), as empiricd counts
+  them, then `hint: -r removes them too`. It removes nothing then, nor when a
+  node is not in the graph. Nodes named together go together.
+- `--recursive` removes the nodes that refer to them too, and theirs, each
+  after those that refer to it, one `unlink` each; `--dry-run` prints the
+  files in that order. If empiricd refuses one anyway, the graph changed
+  after the check: then it points to the log, and the ones before are gone.
 - `empiric node mk <node> <op> [-i input]... [--attr name=value]...
   [--device device] [--dry-run]` makes a node file of `nodes/` without its
   text by hand. A write of a file tells only an errno, and empiricd logs why;
