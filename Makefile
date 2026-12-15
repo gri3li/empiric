@@ -37,6 +37,12 @@ $(TF):
 	@mkdir -p $(@D)
 	ln -sfn "$$($(PYTHON) -c 'import importlib.util; print(importlib.util.find_spec("tensorflow").submodule_search_locations[0])')" $@
 
+# The version of empiric, for -V: in the file VERSION for now, until CI/CD
+# gives it. Only lib/version gets it, so a new one rebuilds only that file.
+VERSION := $(shell cat VERSION)
+build/obj/lib/version/version.o: CXXFLAGS += -DEMPIRIC_VERSION='"$(VERSION)"'
+build/obj/lib/version/version.o: VERSION
+
 $(LIB): $(LIB_OBJ)
 	rm -f $@
 	$(AR) rcs $@ $^

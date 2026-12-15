@@ -8,9 +8,10 @@ server.
 ## Rules
 
 - Only this module, the check of [definition/](../definition/README.md) (`check.h`),
-  [resources/](../resources/README.md) and [tensor/](../tensor/README.md) call the C
-  API: this one has what is not of a graph (errors, the server), `definition` the
-  graph, `resources` the actions on the server, `tensor` the text of a tensor. Other code gets the types through their headers. A command
+  [resources/](../resources/README.md), [tensor/](../tensor/README.md) and
+  [version/](../version/README.md) call the C API: this one has what is not of a
+  graph (errors, the server), `definition` the graph, `resources` the actions on
+  the server, `tensor` the text of a tensor, `version` the version of TensorFlow. Other code gets the types through their headers. A command
   with them links `libtensorflow_cc` and `libtensorflow_framework`.
 - A call fills a `Status`; `Status::Check("<what>")` throws `tf::Error` with
   `<what>: <message of TensorFlow>`.

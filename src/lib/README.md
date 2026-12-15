@@ -20,6 +20,7 @@ The modules the commands share, a directory per module.
 - [tensor](tensor/README.md) — a tensor as text, both ways.
 - [tf](tf/README.md) — the C API of TensorFlow: its errors, a server.
 - [tree](tree/README.md) — the tree of a mount, made from a graph.
+- [version](version/README.md) — the versions of empiric and TensorFlow, for `-V`.
 
 ## Rules
 

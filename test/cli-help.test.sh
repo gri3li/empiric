@@ -11,5 +11,9 @@ done
 case $out in
 *"env:"* | *EMPIRIC_* | *--debug*) fail "--help names a variable or --debug: $out" ;;
 esac
-expect "$("$EMPIRICD" -V)" "empiricd 0.1.0" "empiricd -V"
-expect "$("$EMPIRIC" -V)" "empiric 0.1.0" "empiric -V"
+# -V: the version of TensorFlow, then of empiric, the same for both commands.
+versions=$(printf 'tensorflow %s\nempiric %s' \
+    "$(python3 -c 'import tensorflow as tf; print(tf.__version__)' 2>/dev/null)" \
+    "$(cat VERSION)")
+expect "$("$EMPIRICD" -V)" "$versions" "empiricd -V"
+expect "$("$EMPIRIC" -V)" "$versions" "empiric -V"
