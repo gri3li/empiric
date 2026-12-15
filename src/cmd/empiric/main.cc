@@ -21,6 +21,7 @@
 #include "commands/empiric_node_rm.h"
 #include "commands/empiric_node_run.h"
 #include "commands/empiric_node_set.h"
+#include "commands/empiric_node_tree.h"
 #include "log/log.h"
 
 int main(int argc, char* argv[]) {
@@ -32,6 +33,7 @@ int main(int argc, char* argv[]) {
     empiric::EmpiricNodeInputs(node);
     empiric::EmpiricNodeConsumers(node);
     empiric::EmpiricNodeFeeds(node);
+    empiric::EmpiricNodeTree(node);
     empiric::EmpiricNodeMk(node);
     empiric::EmpiricNodeSet(node);
     empiric::EmpiricNodeRm(node);

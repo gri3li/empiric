@@ -34,6 +34,14 @@ not give.
   `graph.pbtxt` once. An output given with `--input`, in the form of
   `empiric node run`, is fed: what only it needs is left out. A
   `PlaceholderWithDefault` needs no value: its default is gone through.
+- `empiric node tree [-d <n>] [--down] <node>...` prints the inputs of the
+  node as a tree, one node per line, with its op and the type and the shape
+  of its output when its attributes tell them: `├─ y  Mul float`. An input
+  of another output is `x:1`, a control input `^x`. A node met before is
+  `x (↑)` and is not opened again, so a graph that shares its nodes stays as
+  long as it is. `--depth` stops at that many levels, and a node with more
+  below ends in `…`. `--down` shows its consumers instead. It reads
+  `graph.pbtxt` once.
 - `empiric node rm [-r] [--dry-run] <node>...` removes node files. `rm`
   of a node that others take tells only `Device or resource busy`, and
   empiricd logs why; `node rm` tells it first, from one version of

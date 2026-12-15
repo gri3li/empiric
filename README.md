@@ -63,6 +63,15 @@ and shapes:
 empiric node feeds nodes/y.pbtxt    # x float ?
 ```
 
+`empiric node tree` shows what a node is made of, `--down` what uses it:
+
+```bash
+empiric node tree nodes/y.pbtxt
+# y  Mul float
+# ├─ x  Placeholder float
+# └─ w  Const float
+```
+
 A node can be written by hand, as any file; `empiric node mk` makes one from
 its op and inputs, `empiric node set` changes some of its fields, and both
 say why TensorFlow refuses a node, where a write tells
