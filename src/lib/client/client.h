@@ -35,6 +35,12 @@ std::string Server(const std::filesystem::path& root);
 // version of it, however it changes after. Throws std::runtime_error.
 tensorflow::GraphDef ReadGraph(const std::filesystem::path& root);
 
+// Writes `text` to the node file `path`, as cp does, and tells of an error
+// of close(), where empiricd refuses a change: a new file when `create`, which
+// must not exist, else one that exists, replaced. Throws std::runtime_error
+// that names the file and the errno.
+void WriteNode(const std::filesystem::path& path, const std::string& text, bool create);
+
 // A path to print, as the user gave the node: relative to the current
 // directory when `relative`, else absolute.
 std::string Display(const std::filesystem::path& path, bool relative);

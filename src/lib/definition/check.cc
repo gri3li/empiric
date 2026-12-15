@@ -6,6 +6,7 @@
 #include <utility>
 #include <vector>
 
+#include "definition/edit.h"
 #include "tensorflow/core/framework/op_def.pb.h"
 #include "tf/status.h"
 
@@ -249,6 +250,17 @@ bool Checked::Has(const std::string& name) const {
 
 tensorflow::NodeDef Checked::Canonical(const std::string& name) const {
     return CanonicalOf(graph_, name);
+}
+
+tensorflow::NodeDef CheckPut(const tensorflow::GraphDef& def, const tensorflow::NodeDef& node) {
+    tensorflow::GraphDef next = def;
+    Put(next, node); // the structure first: names, inputs of nodes that exist
+    Checked checked(def);
+    if (!checked.Has(node.name())) {
+        return checked.Extend(node);
+    }
+    Put(next, checked.Complete(node));
+    return Checked(next).Canonical(node.name());
 }
 
 } // namespace empiric::definition

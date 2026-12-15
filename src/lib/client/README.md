@@ -18,4 +18,6 @@ commands of [empiric](../../cmd/empiric/README.md).
   node sees one version of the graph.
 - `Display()` prints a path as the user gave the node: relative to the
   current directory, or absolute.
+- `WriteNode()` writes a node file as `cp` does and tells of an error of
+  `close()`, where empiricd refuses a change.
 - An error throws `std::runtime_error` that names the file.

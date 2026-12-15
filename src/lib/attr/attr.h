@@ -1,0 +1,45 @@
+// The attributes of a node from short text, by their types in the OpDef of
+// the op, for a command line: T=float, N=2, shape='[? 3]', value='[1 2]'.
+
+#pragma once
+
+#include <string>
+#include <vector>
+
+#include "tensorflow/core/framework/node_def.pb.h"
+#include "tensorflow/core/framework/op_def.pb.h"
+
+namespace empiric::attr {
+
+// The OpDef of `op`, from the registry of TensorFlow. Throws
+// std::invalid_argument for an op it does not know.
+tensorflow::OpDef OpDefOf(const std::string& op);
+
+// Sets in `node` each attribute of `pairs`, "name=value", read by the type of
+// the attribute in `def`:
+//
+//   type          float, int32, DT_FLOAT
+//   int, float    2, 0.5
+//   bool          true, false, 1, 0
+//   string        the text as it is
+//   shape         [2 3], [? 3] (? or -1: unknown), [] (a scalar), ? (no rank)
+//   tensor        text of src/lib/tensor/: 5, [1 2], [[1 2] [3 4]]
+//   list(...)     [a b] or a,b of the types above
+//
+// and anything, these too, as an AttrValue in braces: '{ func { name: "f" } }'.
+// A tensor comes after the others and has the type of the attribute dtype of
+// the node; with none, a type guessed from its text, as Python does (int32,
+// float, bool, string), which sets dtype too, if the op has it. Its values are
+// int_val, float_val..., not the bytes of tensor_content. Throws
+// std::invalid_argument, "name: why", and leaves the attributes before it set.
+void Set(
+    tensorflow::NodeDef& node,
+    const tensorflow::OpDef& def,
+    const std::vector<std::string>& pairs
+);
+
+// The attributes of `def` that TensorFlow infers from the inputs: the types
+// and the sizes of its arguments, such as T and N of AddN.
+std::vector<std::string> Inferred(const tensorflow::OpDef& def);
+
+} // namespace empiric::attr

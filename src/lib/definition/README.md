@@ -87,6 +87,10 @@ the check of TensorFlow (`check.h`). Nothing here runs a graph: no session.
     here;
   - `Canonical(name)` gives a node as TensorFlow keeps it, with all its
     attributes.
+- `CheckPut(def, node)` checks a node put into a graph as empiricd puts a
+  written one, structure first, and returns it completed: for a client, such
+  as `empiric node mk` and `set`, to tell why before it writes. empiricd keeps
+  its own `Checked` between changes instead.
 - Every check of ours comes before `TF_NewOperation`: a description is freed
   only by `TF_FinishOperation`, which may add the node. `Has()` tells whether
   a failed `Extend()` left the node in.

@@ -1,0 +1,7 @@
+# empiric node set prints why TensorFlow refuses a change, and leaves the node.
+. "$(dirname "$0")/lib.sh"
+start
+cd "$VFS"
+expect_ok "$EMPIRIC" node mk nodes/c.pbtxt Const --attr value=1
+expect_error "Inconsistent values for attr 'T'" "$EMPIRIC" node set nodes/y.pbtxt --input 1=c
+expect "$(field nodes/y.pbtxt input)" "x w" "the inputs of y"

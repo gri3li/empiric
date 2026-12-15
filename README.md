@@ -57,12 +57,15 @@ A node file runs its node on the server of the mount, by its first line
 ```
 
 A node can be written by hand, as any file; `empiric node mk` makes one from
-its op and inputs, and says why TensorFlow refuses it, where a write tells
+its op and inputs, `empiric node set` changes some of its fields, and both
+say why TensorFlow refuses a node, where a write tells
 only `Invalid argument`:
 
 ```bash
 empiric node mk nodes/z.pbtxt AddN -i y -i w
 empiric node mk nodes/c.pbtxt Const --attr 'value=[1 2]'
+empiric node set nodes/y.pbtxt --input 1=z    # the second input
+empiric node set nodes/w.pbtxt --attr value=5
 ```
 
 ## Status

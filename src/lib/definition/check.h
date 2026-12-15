@@ -44,4 +44,12 @@ private:
     TF_Graph* graph_;
 };
 
+// `node` put into `def`, as empiricd puts a written node: the structure of
+// the graph (edit.h, Put()), then TensorFlow, which checks a new node alone and
+// a node in place of another with the whole graph. Returns the node as
+// TensorFlow completes it, with its default and inferred attributes, so a
+// client tells why a node is refused before it writes the file. Throws
+// EditError or tf::Error; `def` stays as it is.
+tensorflow::NodeDef CheckPut(const tensorflow::GraphDef& def, const tensorflow::NodeDef& node);
+
 } // namespace empiric::definition

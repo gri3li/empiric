@@ -36,16 +36,27 @@ not give.
   written. A checked node is written as TensorFlow completes it, with the
   attributes it infers, such as `T` and `N` of `AddN` from the inputs;
   `--dry-run` prints that text instead.
-- A value of `--attr` is read by the type of the attribute in the `OpDef`:
-  `T=float`, `N=2`, `shape='[? 3]'`, `value='[1 2]'` (text of
-  [src/lib/tensor/](../../lib/tensor/README.md)), a list as `[a b]`; anything
-  else as an `AttrValue` in braces: `'{ func { name: "f" } }'`. A tensor gets
-  the type of `dtype` if given, else one guessed from its text, as Python
-  does (int32, float, bool, string), and sets `dtype` too. Its values are
-  written as `int_val`, `float_val`..., not the bytes of `tensor_content`.
-- `mk` does not replace a node (`empiric node set` changes one) and makes no
-  scope (`mkdir -p` does). If empiricd refuses the write anyway, the graph
-  changed after the check: then it points to the log.
+- A value of `--attr` is read by [src/lib/attr/](../../lib/attr/README.md),
+  by the type of the attribute in the `OpDef`: `T=float`, `N=2`,
+  `shape='[? 3]'`, `value='[1 2]'`, a list as `[a b]`, anything else as an
+  `AttrValue` in braces. A tensor of no `dtype` gets a type guessed from its
+  text, as Python does, and sets `dtype` too.
+- `mk` does not replace a node and makes no scope (`mkdir -p` does).
+- `empiric node set <node> [-i n=input]... [--add-input input]...
+  [--rm-input n]... [--attr name=value]... [--rm-attr name]...
+  [--device device] [--dry-run]` changes fields of a node file and keeps the
+  rest, its comment too, checked as `mk` checks a node, by
+  `definition::CheckPut()`. An index of an input is 0 for the first;
+  `--input` replaces by the indexes before the change, then `--rm-input`
+  removes, then `--add-input` adds at the end.
+- A change of the inputs drops the attributes TensorFlow infers from them
+  (`attr::Inferred()`), such as `T` and `N`, unless `--attr` gives them, so
+  `--add-input` to an `AddN` makes `N` 3. `--rm-attr` gives an attribute its
+  default back. A tensor is read by the `dtype` of the node: another type
+  needs `--attr dtype=...` with it.
+- `set` does not make a node and does not change its op: `rm`, then `mk`.
+- If empiricd refuses the write of `mk` or `set` anyway, the graph changed
+  after the check: then it points to the log.
 - A relative path gives relative paths, from the current directory; an
   absolute one gives absolute paths.
 - The commands read the files of the mount only: no connection to empiricd.
