@@ -20,6 +20,7 @@
 #include <memory>
 #include <mutex>
 #include <pthread.h>
+#include <set>
 #include <stdexcept>
 #include <string>
 #include <thread>
@@ -27,6 +28,7 @@
 
 #include "client/client.h"
 #include "definition/definition.h"
+#include "empiric_node_feeds.h"
 #include "layout/layout.h"
 #include "log/log.h"
 #include "tensor/tensor.h"
@@ -281,12 +283,42 @@ inline std::string Word(const std::string& message, const std::string& before) {
 }
 
 // What to do about an error of a run, for the errors a user meets first:
-// "hint: --input x=..." for a placeholder with no value, the node that sets
-// a variable with none. "" for the others.
-inline std::string Hint(const std::string& message, const tensorflow::GraphDef& def) {
+// The value of a placeholder as --input wants it: x=<float>, with its shape
+// when it is known, x=<float [? 3]>.
+inline std::string InputOf(const tensorflow::NodeDef& node) {
+    const std::string shape = feeds::ShapeText(node);
+    return "--input " + node.name() + "=<" + feeds::TypeText(node) +
+        (shape == "?" ? "" : " " + shape) + ">";
+}
+
+// What to do about an error of a run, for the errors a user meets first: for
+// a placeholder with no value, an --input of each placeholder that the run of
+// `starts` needs and `fed` does not give, as empiric node feeds finds them,
+// "hint: --input x=<float> --input k=<int32 [3]>"; for a variable with no
+// value, the node that sets it. "" for the others.
+inline std::string Hint(
+    const std::string& message,
+    const tensorflow::GraphDef& def,
+    const std::vector<std::string>& starts,
+    const std::set<std::string>& fed
+) {
     const std::string placeholder = Quoted(message, "placeholder tensor '");
     if (!placeholder.empty()) {
-        return "hint: --input " + placeholder + "=...";
+        std::string inputs;
+        bool named = false;
+        for (const tensorflow::NodeDef* node : feeds::Of(def, starts, fed)) {
+            inputs += (inputs.empty() ? "" : " ") + InputOf(*node);
+            named = named || node->name() == placeholder;
+        }
+        if (!named) {
+            // Not found by the inputs, as a node of a function: by its name.
+            for (const tensorflow::NodeDef& node : def.node()) {
+                if (node.name() == placeholder) {
+                    inputs += (inputs.empty() ? "" : " ") + InputOf(node);
+                }
+            }
+        }
+        return "hint: " + (inputs.empty() ? "--input " + placeholder + "=..." : inputs);
     }
     std::string variable = Word(message, "uninitialized value ");
     if (variable.empty()) {
@@ -405,7 +437,17 @@ inline void EmpiricNodeRun(CLI::App& node) {
         try {
             results = run.Go(fed, raw, fetches, targets);
         } catch (const tf::Error& error) {
-            const std::string hint = run::Hint(error.what(), def);
+            std::vector<std::string> starts = {node.location.name};
+            for (const std::string& name : *outputs) {
+                starts.push_back(
+                    definition::InputNode(name.starts_with('^') ? name.substr(1) : name)
+                );
+            }
+            std::set<std::string> given;
+            for (const std::string& input : *inputs) {
+                given.insert(definition::InputNode(input.substr(0, input.find('='))));
+            }
+            const std::string hint = run::Hint(error.what(), def, starts, given);
             if (hint.empty()) {
                 throw;
             }

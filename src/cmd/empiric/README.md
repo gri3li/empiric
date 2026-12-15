@@ -147,8 +147,11 @@ not give.
   of the type of the output it feeds: `x=3`, `x=1,2,3`, `x='[[1 2] [3 4]]'`,
   `x=@file`, `x=@-` for stdin. In zsh, brackets need quotes.
 - An error of TensorFlow is its message alone, cleaned by `tf::Clean()`,
-  then a line `hint:` for the errors met first: `hint: --input x=...` for a
-  placeholder with no value, and for a variable with none the node that sets
+  then a line `hint:` for the errors met first: for a placeholder with no
+  value, an `--input` of each placeholder the run needs and `--input` does
+  not give, as `empiric node feeds` finds them, with its type and its shape
+  when known, `hint: --input x=<float> --input k=<int32 [? 3]>`
+  (TensorFlow tells only the first); and for a variable with none the node that sets
   it, an `Assign` or `AssignVariableOp` of it: `hint: v has no value yet: run
   nodes/v/assign.pbtxt first, it sets it`.
 - An error of TensorFlow, such as a placeholder with no value, exits 1; a
