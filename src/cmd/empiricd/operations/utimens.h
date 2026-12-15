@@ -1,19 +1,39 @@
-// The operation utimens of FUSE: nothing, as the graph has no times.
+// The operation utimens of FUSE: the time of a node, as touch sets it.
 
 #pragma once
 
 #include <cerrno>
+#include <cstdint>
 #include <ctime>
+#include <optional>
 #include <sys/stat.h>
 
 #include "../mount.h"
+#include "definition/times.h"
 
 namespace empiric {
 
-// Says yes, so that touch and cp -p work on what exists.
-inline int UTimeNs(const char* path, const timespec[2], fuse_file_info*) {
-    const Mount& mount = GetMount();
-    return Find(mount, path) || mount.CreatingSize(path) ? 0 : -ENOENT;
+// Sets the _mtime of a node of nodes/ (definition/times.h): UTIME_NOW is now,
+// UTIME_OMIT leaves it. The access time is not kept. The rest has the times
+// of the graph and says yes, so that touch and cp -p work on what exists.
+inline int UTimeNs(const char* path, const timespec times[2], fuse_file_info*) {
+    Mount& mount = GetMount();
+    if (!Find(mount, path)) {
+        return mount.CreatingSize(path) ? 0 : -ENOENT;
+    }
+    const std::optional<layout::Location> location = layout::Parse(path);
+    if (!location || location->kind != layout::Kind::kNode || !location->function.empty()) {
+        return 0;
+    }
+    // No times is now, as for touch.
+    const timespec modify = times ? times[1] : timespec{0, UTIME_NOW};
+    if (modify.tv_nsec == UTIME_OMIT) {
+        return 0;
+    }
+    const int64_t time = modify.tv_nsec == UTIME_NOW
+        ? definition::Now()
+        : static_cast<int64_t>(modify.tv_sec) * 1'000'000'000 + modify.tv_nsec;
+    return Change("touch", path, [&] { mount.definition.Touch(location->name, time); });
 }
 
 } // namespace empiric

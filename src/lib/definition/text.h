@@ -25,7 +25,7 @@ extern const char kComment[];
 std::string MessageText(const google::protobuf::Message& message);
 
 // A node in that format, as in graph.pbtxt: its comment as lines of #, then
-// `node { ... }`, always open.
+// `node { ... }`, always open; without its times (times.h).
 std::string NodeText(const tensorflow::NodeDef& node);
 
 // A node from its text: `node { ... }`, as NodeText() gives, or the fields of
@@ -35,8 +35,10 @@ std::string NodeText(const tensorflow::NodeDef& node);
 // has more than one node.
 tensorflow::NodeDef ParseNode(const std::string& text);
 
-// A graph in that format, the comment of each node right above it.
-std::string GraphText(const tensorflow::GraphDef& def);
+// A graph in that format, the comment of each node right above it. The
+// times of the nodes (times.h) are left out, as in NodeText(), unless `times`:
+// so Save() writes them, and a mount shows none.
+std::string GraphText(const tensorflow::GraphDef& def, bool times = false);
 
 // A graph from its text. The lines of # right above `node {` are the comment
 // of that node; a blank line between them parts them, as above a comment of

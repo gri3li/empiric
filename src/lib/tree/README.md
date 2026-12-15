@@ -21,6 +21,12 @@ file and the names in a directory.
   not (`0444`) and has no shebang.
 - The text of a node and of `graph.pbtxt` is of `definition/text.h`: the comment
   of a node is the lines of `#` above it.
+- An entry has an mtime and a ctime: a node its own, of
+  [definition/times.h](../definition/README.md); `graph.pbtxt`, the root,
+  `nodes/`, its scopes and `functions/` the last change of the graph
+  (`Graph::changed`), as a removal changes them too; `server`, `resources/`
+  and a function the time of the file of the graph at load
+  (`Graph::loaded`).
 - `server` is the text that the command gives (`Resolve(graph, server, ...)`).
 - What can be changed is writable: the nodes of the graph, its scopes
   (`0755`) and `graph.pbtxt`. The root and `functions/` are not (`0444`,

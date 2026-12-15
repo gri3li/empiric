@@ -6,6 +6,7 @@
 #pragma once
 
 #include <concepts>
+#include <cstdint>
 #include <functional>
 #include <memory>
 #include <mutex>
@@ -60,6 +61,10 @@ public:
     void RemoveScope(const std::string& scope);
     // Replaces the whole graph, functions included.
     void PutGraph(const tensorflow::GraphDef& def);
+    // Sets the _mtime of a node, as utimens does, in nanoseconds since the
+    // epoch; its _ctime becomes now. Nothing else of the node changes, so
+    // TensorFlow does not check it again.
+    void Touch(const std::string& name, int64_t modify);
 
 private:
     using Edit = std::function<void(tensorflow::GraphDef&)>;
@@ -67,7 +72,8 @@ private:
     // Applies `edit` to a copy of the GraphDef, has TensorFlow check the result
     // in a new checked graph, saves it, then puts both in place.
     void Commit(const Edit& edit);
-    // Saves `def`, then puts it and `next` in place. No `next`: checked_ took
+    // Sets the times of the nodes of `def` (definition/times.h), saves it,
+    // then puts it and `next` in place. No `next`: checked_ took
     // the change itself, by Extend().
     void Finish(tensorflow::GraphDef& def, std::unique_ptr<definition::Checked> next);
     void RequireChecked() const;

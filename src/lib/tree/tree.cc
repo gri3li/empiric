@@ -3,6 +3,7 @@
 #include <set>
 
 #include "definition/text.h"
+#include "definition/times.h"
 #include "layout/layout.h"
 
 namespace empiric::tree {
@@ -73,12 +74,15 @@ std::optional<Entry> Resource(const Graph& graph, const std::string& name, bool 
 
 } // namespace
 
-std::optional<Entry>
-Resolve(const Graph& graph, const std::string& server, const std::string& path, bool list) {
-    const std::optional<layout::Location> location = layout::Parse(path);
-    if (!location) {
-        return std::nullopt;
-    }
+namespace {
+
+// The entry of `location`, without its times; a node gets its own.
+std::optional<Entry> Untimed(
+    const Graph& graph,
+    const std::string& server,
+    const layout::Location* location,
+    bool list
+) {
     switch (location->kind) {
         case Kind::kRoot:
             return Dir(false, {"functions", "graph.pbtxt", "nodes", "resources", "server"});
@@ -129,8 +133,12 @@ Resolve(const Graph& graph, const std::string& server, const std::string& path, 
             return std::nullopt;
         }
         // A node of a function is not run alone.
-        return location->function.empty() ? Runnable(*it->second)
-                                          : File(false, definition::NodeText(*it->second));
+        Entry entry = location->function.empty() ? Runnable(*it->second)
+                                                 : File(false, definition::NodeText(*it->second));
+        const definition::Times times = definition::TimesOf(*it->second, graph.loaded);
+        entry.mtime = times.modify;
+        entry.ctime = times.change;
+        return entry;
     }
     if (!definition::IsScope(*nodes, location->name)) {
         return std::nullopt;
@@ -139,6 +147,25 @@ Resolve(const Graph& graph, const std::string& server, const std::string& path, 
         location->function.empty(),
         list ? ScopeNames(*nodes, location->name) : std::vector<std::string>{}
     );
+}
+
+} // namespace
+
+std::optional<Entry>
+Resolve(const Graph& graph, const std::string& server, const std::string& path, bool list) {
+    const std::optional<layout::Location> location = layout::Parse(path);
+    if (!location) {
+        return std::nullopt;
+    }
+    std::optional<Entry> entry = Untimed(graph, server, &*location, list);
+    if (!entry || location->kind == Kind::kNode) {
+        return entry;
+    }
+    const bool of_graph = location->kind == Kind::kRoot || location->kind == Kind::kGraph ||
+        location->kind == Kind::kScope || location->kind == Kind::kFunctions;
+    entry->mtime = of_graph ? graph.changed : graph.loaded;
+    entry->ctime = entry->mtime;
+    return entry;
 }
 
 } // namespace empiric::tree

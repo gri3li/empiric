@@ -3,6 +3,7 @@
 #include <cerrno>
 
 #include "definition/edit.h"
+#include "definition/times.h"
 #include "layout/layout.h"
 #include "tf/status.h"
 
@@ -136,6 +137,21 @@ void Definition::PutGraph(const tensorflow::GraphDef& def) {
     });
 }
 
+void Definition::Touch(const std::string& name, int64_t modify) {
+    const std::lock_guard writer(writer_);
+    RequireChecked();
+    tensorflow::GraphDef def = graph_.def;
+    for (tensorflow::NodeDef& node : *def.mutable_node()) {
+        if (node.name() == name) {
+            (*node.mutable_attr())[definition::kModifyTime].set_i(modify);
+            // The checked graph needs no change: the times are not of TensorFlow.
+            Finish(def, nullptr);
+            return;
+        }
+    }
+    throw ChangeError(ENOENT, "no node " + name);
+}
+
 void Definition::Commit(const Edit& edit) {
     const std::lock_guard writer(writer_);
     RequireChecked();
@@ -151,6 +167,8 @@ void Definition::Commit(const Edit& edit) {
 }
 
 void Definition::Finish(tensorflow::GraphDef& def, std::unique_ptr<definition::Checked> next) {
+    const int64_t now = definition::Now();
+    definition::Stamp(def, graph_.def, now);
     try {
         definition::Save(def, path_);
     } catch (const std::exception& error) {
@@ -164,6 +182,7 @@ void Definition::Finish(tensorflow::GraphDef& def, std::unique_ptr<definition::C
         const std::unique_lock lock(mutex_);
         graph_.def.Swap(&def); // `def` gets the old graph, freed after the lock
         definition::Reindex(graph_);
+        graph_.changed = now;
     }
     if (next) {
         checked_ = std::move(next);

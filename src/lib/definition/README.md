@@ -65,6 +65,22 @@ the check of TensorFlow (`check.h`). Nothing here runs a graph: no session.
     first error of protobuf, `line:column: message`.
   TensorFlow does not check the attributes that start with `_` and keeps them,
   and `resources` does not copy them into its actions.
+- The times of a node (`times.h`) are its attributes `_btime`, `_mtime` and
+  `_ctime`, ints of nanoseconds since the epoch: when it was made, its text
+  last changed, and it last changed, a rename too. They go with the node, and
+  only the file of the graph has them: `Save()` writes them
+  (`GraphText(def, true)`), while the text of a node and of `graph.pbtxt` in a
+  mount leaves them out, as a client does not need them and a run sends none
+  to the server.
+- `Stamp(next, before, now)` sets them after a change, by name: a node the
+  same but for its times keeps those of `before`; one changed gets `_mtime`
+  and `_ctime` of now; a new one all three; one with an `_mtime` but not in
+  `before`, renamed, only `_ctime`. A node with an `_mtime` of its own, as
+  utimens sets, keeps it. So a text written again changes no time, and
+  writing the times by hand sets them.
+- A node without times, as in a graph made elsewhere, has the time of the
+  file of the graph at `Load()` (`Graph::loaded`), not 1970; nothing is added
+  until it changes, so a graph not changed is not written.
 - The changes (`edit.h`) are of the nodes of the graph, not of the bodies of
   functions. Each changes a `GraphDef` or throws `EditError` with a `Fault` and
   leaves it as it was:

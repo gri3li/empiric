@@ -5,6 +5,7 @@
 #include <cstring>
 #include <set>
 #include <stdexcept>
+#include <sys/stat.h>
 #include <unistd.h>
 
 #include "definition/text.h"
@@ -42,6 +43,11 @@ void Load(Graph& graph, const std::string& path) {
             );
         }
     }
+    struct stat st{};
+    if (::stat(path.c_str(), &st) == 0) {
+        graph.loaded = static_cast<int64_t>(st.st_mtim.tv_sec) * 1'000'000'000 + st.st_mtim.tv_nsec;
+    }
+    graph.changed = graph.loaded;
     Reindex(graph);
 }
 
@@ -99,7 +105,7 @@ void Save(const tensorflow::GraphDef& def, const std::string& path) {
     const std::string temporary = path + ".tmp-" + std::to_string(getpid());
     tsl::Env* env = tsl::Env::Default();
     const absl::Status status = IsText(path)
-        ? tsl::WriteStringToFile(env, temporary, GraphText(def))
+        ? tsl::WriteStringToFile(env, temporary, GraphText(def, true))
         : tsl::WriteBinaryProto(env, temporary, def);
     if (!status.ok()) {
         std::remove(temporary.c_str());

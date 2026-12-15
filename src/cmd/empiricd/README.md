@@ -128,6 +128,17 @@ graph, and runs a server of TensorFlow for it, in the foreground.
   [src/lib/definition/](../../lib/definition/README.md). A text with none drops it.
   The graph file, if `.pbtxt`, is read and saved as `graph.pbtxt`; a `.pb`
   keeps the comment as the attribute.
+- The times of `stat` are those of the tree, of
+  [src/lib/tree/](../../lib/tree/README.md): a node has its own, kept in the
+  file of the graph as its attributes `_btime`, `_mtime`, `_ctime`, which
+  no file of the mount shows. Each change sets them, by
+  `definition::Stamp()` in `Definition::Finish()`, so `ls -lt`, `find
+  -newer` and `make` see what changed; a node written with the same text keeps
+  them. The access time is the mtime: none is kept.
+- `utimens` (`touch`, `cp -p`) sets the `_mtime` of a node of `nodes/`, and
+  its `_ctime` to now, by `Definition::Touch()`, which TensorFlow does not
+  check again; elsewhere it says yes and changes nothing. A birth time is
+  kept, but `stat` of FUSE has no place for it.
 - A refused text is logged with its first error, as
   `write /nodes/e.pbtxt: 1:5: Message type "tensorflow.NodeDef" has no field
   named "not".`

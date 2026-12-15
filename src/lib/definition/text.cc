@@ -7,6 +7,7 @@
 #include <string_view>
 #include <vector>
 
+#include "definition/times.h"
 #include "google/protobuf/descriptor.h"
 #include "google/protobuf/io/tokenizer.h"
 #include "google/protobuf/text_format.h"
@@ -116,11 +117,17 @@ std::string CommentLines(const NodeDef& node) {
     return text;
 }
 
-// The node without its comment, which is shown as lines of #.
-NodeDef WithoutComment(const NodeDef& node) {
+// The node without its comment, which is shown as lines of #, and without
+// its times unless `times`.
+NodeDef Shown(const NodeDef& node, bool times) {
     NodeDef shown = node;
     if (HasComment(shown)) {
         shown.mutable_attr()->erase(kComment);
+    }
+    if (!times) {
+        shown.mutable_attr()->erase(kBirthTime);
+        shown.mutable_attr()->erase(kModifyTime);
+        shown.mutable_attr()->erase(kChangeTime);
     }
     return shown;
 }
@@ -208,9 +215,9 @@ void AppendFields(const Message& message, size_t indent, std::string& text) {
 }
 
 // A node, always open: "node {", its fields, "}".
-std::string NodeBlock(const NodeDef& node) {
+std::string NodeBlock(const NodeDef& node, bool times = false) {
     std::string text = "node {\n";
-    AppendFields(WithoutComment(node), 2, text);
+    AppendFields(Shown(node, times), 2, text);
     return text + "}\n";
 }
 
@@ -277,10 +284,10 @@ NodeDef ParseNode(const std::string& text) {
     return node;
 }
 
-std::string GraphText(const GraphDef& def) {
+std::string GraphText(const GraphDef& def, bool times) {
     std::string text;
     for (const NodeDef& node : def.node()) {
-        text.append(CommentLines(node)).append(NodeBlock(node));
+        text.append(CommentLines(node)).append(NodeBlock(node, times));
     }
     GraphDef rest = def;
     rest.clear_node();

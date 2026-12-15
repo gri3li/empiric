@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include <optional>
 #include <string>
 #include <sys/stat.h>
@@ -17,6 +18,11 @@ struct Entry {
     mode_t mode;
     std::string content; // the text of a file
     std::vector<std::string> names; // in a directory, when asked for
+    // In nanoseconds since the epoch: of a node, its own (definition/times.h);
+    // of graph.pbtxt and of a directory, the last change of the graph; of what
+    // is not of the graph, such as server, the time of the file of the graph.
+    int64_t mtime = 0;
+    int64_t ctime = 0;
 };
 
 // The entry at `path`, such as "/nodes/y.pbtxt"; none if there is no such

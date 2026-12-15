@@ -4,6 +4,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include <map>
 #include <optional>
 #include <string>
@@ -35,17 +36,25 @@ struct Graph {
     // The declarations: the resources that the graph declares, by the name of
     // the resource (ResourceName()), each with the node that declares it.
     NodeIndex declarations;
+    // The time of the file of the graph when it was loaded, in nanoseconds
+    // since the epoch: the times of a node without its own (times.h), and of
+    // what is not of the graph, such as the file server.
+    int64_t loaded = 0;
+    // The time of the last change of the graph: of graph.pbtxt and of the
+    // directories, as a removal changes them too.
+    int64_t changed = 0;
 };
 
 // Reads the GraphDef in `path` into graph.def, then calls Reindex(): text if
-// the name ends in .pbtxt, binary otherwise. Throws std::runtime_error with the
+// the name ends in .pbtxt, binary otherwise. graph.loaded and graph.changed
+// are the time of the file. Throws std::runtime_error with the
 // message of TensorFlow, which names the file.
 void Load(Graph& graph, const std::string& path);
 
 // Makes the indexes of graph.def anew.
 void Reindex(Graph& graph);
 
-// Writes `def` to `path` as Load() reads it: text if the name ends in .pbtxt,
+// Writes `def` to `path` as Load() reads it, the times of the nodes too: text if the name ends in .pbtxt,
 // binary otherwise. Atomic: it writes a temporary file next to `path`, then
 // renames it, so `path` has the old graph or the new one. Throws
 // std::runtime_error.
