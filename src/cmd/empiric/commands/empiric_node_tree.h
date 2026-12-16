@@ -1,13 +1,15 @@
 // empiric node tree [-d depth] [--down] <node>...: the inputs of a node as a
-// tree, one node per line, with its op and, when the node tells them, the type
-// and the shape of its output:
+// tree, one file per line, with its op and, when the node tells them, the
+// type and the shape of its output:
 //
-//   y  AddN float
-//   ├─ x  Placeholder float [? 3]
-//   └─ ^c  NoOp
+//   nodes/y.pbtxt  AddN float
+//   ├─ nodes/x.pbtxt  Placeholder float [? 3]
+//   └─ ^nodes/c.pbtxt  NoOp
 //
-// An input of an output other than 0 is shown as x:1, a control input as ^x.
-// A node met before is not opened again: `x (↑)`; so a graph that shares its
+// The files are relative when the first one given is, as with empiric node
+// consumers. An input of an output other than 0 is shown as nodes/x.pbtxt:1,
+// a control input as ^nodes/x.pbtxt. A node met before is not opened again:
+// `nodes/x.pbtxt (↑)`; so a graph that shares its
 // nodes stays as long as it is. --depth stops at that many levels, and a node
 // with more below ends in `…`. --down shows the consumers instead: the nodes
 // that take it. It reads graph.pbtxt once, one version of the graph.
@@ -16,16 +18,19 @@
 
 #include <CLI/CLI.hpp>
 #include <cstdio>
+#include <functional>
 #include <map>
 #include <memory>
 #include <set>
 #include <stdexcept>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "client/client.h"
 #include "definition/definition.h"
 #include "empiric_node_feeds.h"
+#include "layout/layout.h"
 #include "tensorflow/core/framework/graph.pb.h"
 #include "tensorflow/core/framework/types.h"
 
@@ -34,10 +39,12 @@ namespace empiric {
 // What only empiric node tree uses.
 namespace tree {
 
-// An edge of the tree: the node it goes to and how it is shown, x, x:1 or ^x.
+// An edge of the tree: the node it goes to, and what goes around its file:
+// ^ before a control input, :1 after an input of output 1.
 struct Edge {
     std::string node;
-    std::string shown;
+    std::string before;
+    std::string after;
 };
 
 // The edges of each node of the graph: its inputs, or with `down` its
@@ -54,13 +61,13 @@ EdgesOf(const tensorflow::GraphDef& def, bool down) {
             const bool control = input.starts_with('^');
             const std::string from = definition::InputNode(control ? input.substr(1) : input);
             if (!down) {
-                std::string shown = input;
-                if (!control && shown.ends_with(":0")) {
-                    shown.resize(shown.size() - 2);
+                std::string after = control ? "" : input.substr(from.size());
+                if (after == ":0") {
+                    after.clear();
                 }
-                edges[node.name()].push_back({from, shown});
+                edges[node.name()].push_back({from, control ? "^" : "", after});
             } else if (seen.insert(from).second) {
-                edges[from].push_back({node.name(), node.name()});
+                edges[from].push_back({node.name(), "", ""});
             }
         }
     }
@@ -87,9 +94,16 @@ inline std::string ShapeOf(const tensorflow::NodeDef& node) {
 
 class Printer {
 public:
-    Printer(const tensorflow::GraphDef& def, bool down, int depth)
+    // `file` gives the file of a node, as it is printed.
+    Printer(
+        const tensorflow::GraphDef& def,
+        bool down,
+        int depth,
+        std::function<std::string(const std::string&)> file
+    )
         : edges_(EdgesOf(def, down))
-        , depth_(depth) {
+        , depth_(depth)
+        , file_(std::move(file)) {
         for (const tensorflow::NodeDef& node : def.node()) {
             nodes_[node.name()] = &node;
         }
@@ -97,19 +111,14 @@ public:
 
     bool Has(const std::string& name) const { return nodes_.contains(name); }
 
-    void Print(const std::string& name) { Line(name, name, "", "", 0); }
+    void Print(const std::string& name) { Line({name, "", ""}, "", "", 0); }
 
 private:
     // One line, `lead` + `branch` + the node, and the lines of what is below
     // it, each after `lead` + what goes under `branch`.
-    void Line(
-        const std::string& name,
-        const std::string& shown,
-        const std::string& lead,
-        const std::string& branch,
-        int level
-    ) {
-        std::string text = lead + branch + shown;
+    void Line(const Edge& edge, const std::string& lead, const std::string& branch, int level) {
+        const std::string& name = edge.node;
+        std::string text = lead + branch + edge.before + file_(name) + edge.after;
         const std::vector<Edge>& below = edges_.at(name);
         const bool again = !printed_.insert(name).second;
         if (again) {
@@ -136,7 +145,7 @@ private:
         }
         for (size_t i = 0; i < below.size(); ++i) {
             const bool last = i + 1 == below.size();
-            Line(below[i].node, below[i].shown, next, last ? "└─ " : "├─ ", level + 1);
+            Line(below[i], next, last ? "└─ " : "├─ ", level + 1);
         }
     }
 
@@ -144,6 +153,7 @@ private:
     std::map<std::string, const tensorflow::NodeDef*> nodes_;
     std::set<std::string> printed_;
     int depth_;
+    std::function<std::string(const std::string&)> file_;
 };
 
 } // namespace tree
@@ -180,7 +190,11 @@ inline void EmpiricNodeTree(CLI::App& node) {
             names.push_back(node.location.name);
         }
         const tensorflow::GraphDef def = client::ReadGraph(root);
-        tree::Printer printer(def, *down, *depth);
+        // Relative as the first file given, as empiric node consumers.
+        const bool relative = std::filesystem::path(files->front()).is_relative();
+        tree::Printer printer(def, *down, *depth, [&root, relative](const std::string& name) {
+            return client::Display(root / layout::NodePath("", name), relative);
+        });
         for (size_t i = 0; i < names.size(); ++i) {
             if (!printer.Has(names[i])) {
                 throw std::runtime_error((*files)[i] + ": no such node in the graph");

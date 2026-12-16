@@ -67,9 +67,9 @@ empiric node feeds nodes/y.pbtxt    # x float ?
 
 ```bash
 empiric node tree nodes/y.pbtxt
-# y  Mul float
-# ├─ x  Placeholder float
-# └─ w  Const float
+# nodes/y.pbtxt  Mul float
+# ├─ nodes/x.pbtxt  Placeholder float
+# └─ nodes/w.pbtxt  Const float
 ```
 
 A node can be written by hand, as any file; `empiric node mk` makes one from
