@@ -34,11 +34,13 @@ not give.
   `graph.pbtxt` once. An output given with `--input`, in the form of
   `empiric node run`, is fed: what only it needs is left out. A
   `PlaceholderWithDefault` needs no value: its default is gone through.
-- `empiric node tree [-d <n>] [--down] <node>...` prints the inputs of the
+- `empiric node tree [-d <n>] [--down] <node or dir>...` prints the inputs of the
   node as a tree, one file per line, with its op and the type and the shape
   of its output when its attributes tell them: `├─ nodes/y.pbtxt  Mul
   float`. The files are relative when the first one given is, as with
-  `node consumers`. An input of another output is `nodes/x.pbtxt:1`, a
+  `node consumers`. A directory, `nodes/` or a scope in it, stands for the
+  nodes in it that start its trees: those that no other node in it takes
+  (with `--down`, that take none of them). An input of another output is `nodes/x.pbtxt:1`, a
   control input `^nodes/x.pbtxt`. A node met before is `nodes/x.pbtxt (↑)`
   and is not opened again, so a graph that shares its nodes stays as
   long as it is. `--depth` stops at that many levels, and a node with more

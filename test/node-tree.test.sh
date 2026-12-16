@@ -20,3 +20,13 @@ expect "$("$EMPIRIC" node tree --down nodes/x.pbtxt)" "nodes/x.pbtxt  Placeholde
 expect "$(cd nodes && "$EMPIRIC" node tree -d 0 y.pbtxt)" "y.pbtxt  Mul float …" \
     "relative to the working directory"
 expect_error "nodes/q.pbtxt: no such node in the graph" "$EMPIRIC" node tree nodes/q.pbtxt
+expect_ok "$EMPIRIC" node mk -m nodes/s/a.pbtxt Identity -i x
+expect_ok "$EMPIRIC" node mk nodes/s/b.pbtxt Neg -i s/a
+expect "$("$EMPIRIC" node tree nodes/s)" "nodes/s/b.pbtxt  Neg float
+└─ nodes/s/a.pbtxt  Identity float
+   └─ nodes/x.pbtxt  Placeholder float" "the trees of the scope s"
+expect "$("$EMPIRIC" node tree --down nodes/s/)" "nodes/s/a.pbtxt  Identity float
+└─ nodes/s/b.pbtxt  Neg float" "the trees of the scope s down"
+expect "$("$EMPIRIC" node tree -d 0 nodes)" "nodes/z.pbtxt  AddN float …
+nodes/s/b.pbtxt  Neg float …" "the trees of the graph"
+expect_error "nodes/u: no nodes in it" "$EMPIRIC" node tree nodes/u

@@ -1,9 +1,11 @@
 #include "client/client.h"
 
+#include <algorithm>
 #include <cerrno>
 #include <cstring>
 #include <fcntl.h>
 #include <fstream>
+#include <initializer_list>
 #include <optional>
 #include <sstream>
 #include <stdexcept>
@@ -25,19 +27,45 @@ bool IsRoot(const fs::path& dir) {
 
 } // namespace
 
-NodeFile Locate(const fs::path& file) {
-    const fs::path absolute = fs::absolute(file).lexically_normal();
+namespace {
+
+// The root of the mount above `path` and the location of `path` there, if it
+// is of a kind of `kinds`.
+std::optional<NodeFile> Find(const fs::path& path, std::initializer_list<layout::Kind> kinds) {
+    fs::path absolute = fs::absolute(path).lexically_normal();
+    if (!absolute.has_filename()) {
+        absolute = absolute.parent_path(); // nodes/ as nodes
+    }
     for (fs::path dir = absolute.parent_path(); dir != dir.parent_path(); dir = dir.parent_path()) {
         if (IsRoot(dir)) {
             const std::optional<layout::Location> location =
                 layout::Parse(absolute.lexically_relative(dir).generic_string());
-            if (!location || location->kind != layout::Kind::kNode) {
-                break;
+            if (!location || std::find(kinds.begin(), kinds.end(), location->kind) == kinds.end()) {
+                return std::nullopt;
             }
-            return {dir, *location};
+            return NodeFile{dir, *location};
         }
     }
+    return std::nullopt;
+}
+
+} // namespace
+
+NodeFile Locate(const fs::path& file) {
+    if (const std::optional<NodeFile> node = Find(file, {layout::Kind::kNode})) {
+        return *node;
+    }
     throw std::runtime_error(file.string() + ": not a node of a mount of empiricd");
+}
+
+NodeFile LocateNodes(const fs::path& path) {
+    if (const std::optional<NodeFile> node =
+            Find(path, {layout::Kind::kNode, layout::Kind::kScope})) {
+        return *node;
+    }
+    throw std::runtime_error(
+        path.string() + ": not a node or a directory of nodes of a mount of empiricd"
+    );
 }
 
 std::string ReadFile(const fs::path& root, const std::string& name) {

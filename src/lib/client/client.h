@@ -23,6 +23,10 @@ struct NodeFile {
 // `file` is not a node file of a mount.
 NodeFile Locate(const std::filesystem::path& file);
 
+// As Locate, for a node file or a directory of nodes: nodes/ or a scope in it
+// or in functions/<f>/, a location of kind kScope.
+NodeFile LocateNodes(const std::filesystem::path& path);
+
 // The text of the file `name` in the directory `root`, such as graph.pbtxt.
 // Throws std::runtime_error.
 std::string ReadFile(const std::filesystem::path& root, const std::string& name);

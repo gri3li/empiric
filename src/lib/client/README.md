@@ -12,6 +12,8 @@ commands of [empiric](../../cmd/empiric/README.md).
 - The root of a mount is the nearest directory above a file with
   `graph.pbtxt` and `nodes/` (`Locate()`); what a path means there is of
   [layout/](../layout/README.md).
+- `LocateNodes()` takes a directory of nodes too, `nodes/` or a scope, for a
+  command that works on all the nodes in it.
 - The address of the server is the text of the file `server` at the root,
   such as `grpc://127.0.0.1:1561` (`Server()`).
 - `ReadGraph()` reads `graph.pbtxt` once: a command that needs more than one
