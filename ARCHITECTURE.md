@@ -23,13 +23,13 @@ flowchart TB
     person([a person: ls, cat, echo, rm, mv])
     runs([runs: empiric node run, ./node.pbtxt, other clients])
     edits([edits: empiric node mk, set, rm])
-    board([board: TensorBoard, empiric board])
+    board([board: TensorBoard, http://127.0.0.1:6006])
 
     subgraph empiricd["empiricd: one process"]
         fs["file system (FUSE)<br/>nodes/ functions/ graph.pbtxt | resources/ | .empiric/"]
         definition["<b>definition</b><br/>GraphDef + indexes<br/>Commit(): edit, check, save"]
         resources["<b>resources</b><br/>no copy, no cache<br/>Read(), Destroy()"]
-        subgraph server["TensorFlow server, grpc://127.0.0.1:port"]
+        subgraph server["TensorFlow server, grpc://127.0.0.1:1561"]
             rm[("resource manager")]
         end
     end
@@ -147,6 +147,17 @@ its server, and `logdir`. A client finds the root of a mount as git finds
 `.git/`: the nearest directory above with `.empiric/`. A copy of
 `graph.pbtxt` and `nodes/` is not a mount.
 
+**The addresses.** A mount and a board each listen at one address, given by
+`--listen` in one syntax (`lib/endpoint`): `<host>:<port>`, `<host>` or
+`:<port>`, the rest by default, `127.0.0.1:1561` for the server of a mount
+and `127.0.0.1:6006` for a board. The loopback by default: a client of the
+server can run any op, files included, so all the interfaces
+(`--listen 0.0.0.0`) are only when asked, as from out of a container. A port
+in use is an error before anything starts, with the process that holds it
+and a free port in its `hint:`; the address is never changed in silence, so a
+restart gets the same. A client does not keep the address: it reads it in
+`.empiric/server`.
+
 **A run.** `./y.pbtxt --input x=3`: the kernel starts
 `empiric node run ./y.pbtxt --input x=3` by the shebang. The client finds the root of the mount, reads `graph.pbtxt`
 once and the address in the file `.empiric/server`, and runs `y` on the server. A change of the graph meanwhile does not
@@ -263,6 +274,7 @@ by the names the definition declares.
 | reference | done: `empiric reference ops`, `op`, from the registry through `lib/attr` | descriptions of ops: the package of TensorFlow has few |
 | run | done: `empiric node run`, the shebang in node files, the file `.empiric/server` at the root; a killed run stops its step on the server, and closes its session unless killed with `SIGKILL`; an error is cleaned and gets a `hint:` | |
 | TensorBoard | done: `.empiric/logdir`, where events go, `--logdir` or `logs/` next to the graph; the graph in `<logdir>/graph/` at the load and each save; `empiric board start`, `stop`, `status`, a process of its own, found in `/proc` | |
+| addresses | done: `--listen` of `lib/endpoint` for empiricd, `mount start`, `board start`; a port in use is an error with a free one in its `hint:` | |
 | read of a file | done: one text per open, a snapshot in the handle; a resource gives one value per open | |
 
 The steps, each checked with `tool/compare.sh`:
