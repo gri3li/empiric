@@ -18,8 +18,8 @@ struct NodeFile {
     layout::Location location;
 };
 
-// The root of the mount above `file` (the nearest directory with graph.pbtxt
-// and nodes/), and the node of `file` there. Throws std::runtime_error when
+// The root of the mount above `file` (the nearest directory with .empiric/,
+// as git finds .git/), and the node of `file` there. Throws std::runtime_error when
 // `file` is not a node file of a mount.
 NodeFile Locate(const std::filesystem::path& file);
 

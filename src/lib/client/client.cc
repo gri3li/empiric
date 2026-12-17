@@ -19,10 +19,12 @@ namespace {
 
 namespace fs = std::filesystem;
 
+// Whether `dir` is the root of a mount: it has .empiric/, as a work tree of
+// git has .git/. A directory with graph.pbtxt and nodes/ may be a copy, or a
+// project of its own.
 bool IsRoot(const fs::path& dir) {
     std::error_code error;
-    return fs::is_regular_file(dir / "graph.pbtxt", error) &&
-        fs::is_directory(dir / "nodes", error);
+    return fs::is_directory(dir / layout::kInfo, error);
 }
 
 } // namespace
