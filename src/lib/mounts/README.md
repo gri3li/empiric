@@ -30,6 +30,8 @@ directory and process. For `empiric mount` and empiricd.
   empiricd alike.
 - The logdir of a graph is `<graph>.events` next to it, `Logdir()`: the one
   place, for empiricd and `empiric board`, mounted or not.
+- The logs of a graph, of empiricd and TensorBoard, are in `<graph>.logs`
+  next to it, `Logs()`, by default.
 - `Holders()` are the processes that hold a mount busy, as umount(8) says:
   their `/proc/<pid>/cwd` or a file of `fd/` in it. This process is not one.
 - Linux only.

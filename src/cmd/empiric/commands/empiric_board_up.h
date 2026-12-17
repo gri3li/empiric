@@ -47,8 +47,20 @@ namespace board_up {
 
 namespace fs = std::filesystem;
 
-// The log of every TensorBoard that empiric starts, next to that of empiricd.
-inline const char kLog[] = "~/.local/state/empiric/tensorboard.log";
+// The log when --log-file does not name one: next to that of empiricd, in
+// the logs of the graph.
+inline const char kLog[] = "<graph>.logs/tensorboard.log";
+
+// --verbosity of TensorBoard, of absl.logging, for a level of up::kLevels.
+inline std::string Verbosity(const std::string& level) {
+    return level == "error" ? "-2" : level == "warning" ? "-1" : level == "info" ? "0" : "1";
+}
+
+// TF_CPP_MIN_LOG_LEVEL for a level of up::kLevels: the C++ of TensorFlow
+// that TensorBoard loads, which absl does not tell.
+inline std::string MinLogLevel(const std::string& level) {
+    return level == "error" ? "2" : level == "warning" ? "1" : "0";
+}
 
 // How long TensorBoard has to answer: it loads TensorFlow first.
 constexpr std::chrono::seconds kWait{120};
@@ -114,6 +126,7 @@ inline void EmpiricBoardUp(CLI::App& board) {
     auto dir = std::make_shared<std::string>();
     auto listen = std::make_shared<std::string>("127.0.0.1:6006");
     auto log = std::make_shared<std::string>();
+    auto level = std::make_shared<std::string>(up::kLevel);
     command
         ->add_option(
             "graph",
@@ -134,7 +147,17 @@ inline void EmpiricBoardUp(CLI::App& board) {
     command->add_option("-f,--log-file", *log, "where TensorBoard writes, appended")
         ->type_name("<file>")
         ->default_str(board_up::kLog);
-    command->callback([dir, listen, log] {
+    // As --log-level of empiric mount up.
+    command
+        ->add_option(
+            "-e,--log-level",
+            *level,
+            "what TensorBoard writes: error, warning, info or debug"
+        )
+        ->type_name("<level>")
+        ->check(CLI::IsMember(up::kLevels).description(""))
+        ->capture_default_str();
+    command->callback([dir, listen, log, level] {
         namespace fs = std::filesystem;
         endpoint::Endpoint at;
         try {
@@ -142,7 +165,8 @@ inline void EmpiricBoardUp(CLI::App& board) {
         } catch (const std::invalid_argument& error) {
             throw CLI::ValidationError("--listen", error.what());
         }
-        const std::string logdir = board::LogdirOf(*dir);
+        const std::string graph = board::GraphOf(*dir);
+        const std::string logdir = mounts::Logdir(graph);
         for (const board::Board& running : board::List()) {
             if (running.logdir == logdir) {
                 std::fprintf(
@@ -167,9 +191,7 @@ inline void EmpiricBoardUp(CLI::App& board) {
             throw std::runtime_error(endpoint::InUse(at));
         }
 
-        const fs::path file =
-            log->empty() ? up::DefaultLog().parent_path() / "tensorboard.log" : fs::absolute(*log);
-        fs::create_directories(file.parent_path());
+        const fs::path file = up::LogFile(*log, graph, "tensorboard");
         const int fd = open(file.c_str(), O_WRONLY | O_CREAT | O_APPEND | O_CLOEXEC, 0644);
         if (fd < 0) {
             throw std::runtime_error(file.string() + ": " + std::strerror(errno));
@@ -183,7 +205,11 @@ inline void EmpiricBoardUp(CLI::App& board) {
             at.host,
             "--port",
             std::to_string(at.port),
+            "--verbosity",
+            board_up::Verbosity(*level),
         };
+        // To TensorBoard, through the environment it inherits.
+        setenv("TF_CPP_MIN_LOG_LEVEL", board_up::MinLogLevel(*level).c_str(), 1);
         pid_t pid = 0;
         try {
             pid = up::Spawn(argv, fd);

@@ -52,18 +52,31 @@ namespace up {
 
 namespace fs = std::filesystem;
 
-// The log when --log-file does not name one: one for every empiricd that
-// empiric starts, whose lines tell apart by their pid (log/log.h). In
-// ~/.local/state, where XDG keeps logs; XDG_STATE_HOME is not read, so the
-// place is always the one --help says.
-inline const char kLog[] = "~/.local/state/empiric/empiricd.log";
+// The log when --log-file does not name one: in the logs of the graph,
+// <graph>.logs/ next to it, as its logdir; every empiricd of the graph
+// appends to it, its lines told apart by their pid (log/log.h).
+inline const char kLog[] = "<graph>.logs/empiricd.log";
 
-inline fs::path DefaultLog() {
-    const char* home = std::getenv("HOME");
-    if (home == nullptr || *home == '\0') {
-        throw std::runtime_error("no HOME for the log: name one with --log-file");
+// The level of --log-level by default, of empiric mount up and board up:
+// what goes wrong, as the terminal tells the rest.
+inline const char kLevel[] = "warning";
+
+// The log of a program, `name`, for `graph`, the source of its mount: `log`
+// if it names one, else <graph>.logs/<name>.log. Its directory is created;
+// an error of it has --log-file in its hint, as for a graph in a directory
+// only for reading.
+inline fs::path LogFile(const std::string& log, const std::string& graph, const std::string& name) {
+    const fs::path file =
+        log.empty() ? fs::path(mounts::Logs(graph)) / (name + ".log") : fs::absolute(log);
+    std::error_code error;
+    fs::create_directories(file.parent_path(), error);
+    if (error) {
+        throw std::runtime_error(
+            file.parent_path().string() + ": " + error.message() +
+            (log.empty() ? "\nhint: --log-file <file> names another place" : "")
+        );
     }
-    return fs::path(home) / ".local" / "state" / "empiric" / "empiricd.log";
+    return file;
 }
 
 // The levels of --log-level, as the levels of -v of empiricd: none, -v, -vv,
@@ -156,7 +169,7 @@ inline void EmpiricMountUp(CLI::App& mount) {
     auto dir = std::make_shared<std::string>();
     auto listen = std::make_shared<std::string>("127.0.0.1:1561");
     auto log = std::make_shared<std::string>();
-    auto level = std::make_shared<std::string>("info");
+    auto level = std::make_shared<std::string>(up::kLevel);
     auto mkdir = std::make_shared<bool>(false);
     // As those of empiricd: source and target, as in mount(8).
     command->add_option("source", *graph, "the graph to mount: a .pbtxt or .pb file")
@@ -175,8 +188,8 @@ inline void EmpiricMountUp(CLI::App& mount) {
     command->add_option("-f,--log-file", *log, "where empiricd writes, appended")
         ->type_name("<file>")
         ->default_str(up::kLog);
-    // info, not the error of empiricd: a log file says what goes on, such as
-    // "mounted at", where a terminal stays quiet.
+    // warning, not the error of empiricd: what goes wrong, as the terminal
+    // tells the rest, such as where it is mounted.
     command
         ->add_option(
             "-e,--log-level",
@@ -250,8 +263,7 @@ inline void EmpiricMountUp(CLI::App& mount) {
             // Its parents may be symbolic links: the path as the kernel has it.
             target = mounts::Path(*dir);
         }
-        const fs::path file = log->empty() ? up::DefaultLog() : fs::absolute(*log);
-        fs::create_directories(file.parent_path());
+        const fs::path file = up::LogFile(*log, source, "empiricd");
         const int fd = open(file.c_str(), O_WRONLY | O_CREAT | O_APPEND | O_CLOEXEC, 0644);
         if (fd < 0) {
             throw std::runtime_error(file.string() + ": " + std::strerror(errno));

@@ -110,6 +110,10 @@ std::string Logdir(const std::string& graph) {
     return Normal(fs::absolute(graph)).replace_extension(".events").string();
 }
 
+std::string Logs(const std::string& graph) {
+    return Normal(fs::absolute(graph)).replace_extension(".logs").string();
+}
+
 std::vector<Holder> Holders(const std::string& dir) {
     // In `dir`: it, or under it.
     const auto in = [&dir](const fs::path& path) {

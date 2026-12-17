@@ -15,7 +15,7 @@ while IFS= read -r line; do
     *) fail "empiric mount up --help has no line '$line'" ;;
     esac
 done <"$WORK/lines"
-for text in "  -f, --log-file <file> " "  -e, --log-level <level> " "(default: info)"; do
+for text in "  -f, --log-file <file> " "  -e, --log-level <level> " "(default: warning)"; do
     case $start_help in
     *"$text"*) ;;
     *) fail "empiric mount up --help has no '$text': $start_help" ;;

@@ -67,7 +67,9 @@ by the two and owned by neither. empiricd writes the graph there, as it writes
 logdir is a directory on disk, not in the mount, so the events outlive it.
 It belongs to the graph, not to the mount: `<graph>.events/` next to the
 graph file, always, with no option, so a graph names it, mounted or not; the
-mount tells it in `.empiric/logdir` for the clients.
+mount tells it in `.empiric/logdir` for the clients. The logs of empiricd
+and of TensorBoard are of the graph too, `<graph>.logs/`, by default:
+`--log-file` puts them elsewhere, as a log names nothing.
 
 ## The rules
 
@@ -297,7 +299,7 @@ by the names the definition declares.
 | times of nodes | done: `_btime`, `_mtime`, `_ctime` in `definition/times`, shown by `getattr`, set by `utimens` | |
 | reference | done: `empiric reference ops`, `op`, from the registry through `lib/attr` | descriptions of ops: the package of TensorFlow has few |
 | run | done: `empiric node run`, the shebang in node files, the file `.empiric/server` at the root; a killed run stops its step on the server, and closes its session unless killed with `SIGKILL`; an error is cleaned and gets a `hint:` | |
-| TensorBoard | done: `<graph>.events/` next to the graph, told in `.empiric/logdir`; the graph in `<logdir>/graph/` at the load and each save; `empiric board up`, `down`, `status` by target or source, a process of its own, found in `/proc` | |
+| TensorBoard | done: `<graph>.events/` next to the graph, told in `.empiric/logdir`; the graph in `<logdir>/graph/` at the load and each save; `empiric board up`, `down`, `status` by target or source; logs in `<graph>.logs/`, at `warning` by default, a process of its own, found in `/proc` | |
 | mounts | done: one per graph, by a check of `mount up` and `flock` of empiricd; named by target or source; `mount up` is up once; `mount down` refuses a busy mount with its processes, `--lazy` stops it | |
 | addresses | done: `--listen` of `lib/endpoint` for empiricd, `mount up`, `board up`; a port in use is an error with a free one in its `hint:` | |
 | read of a file | done: one text per open, a snapshot in the handle; a resource gives one value per open | |

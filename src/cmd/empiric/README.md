@@ -153,18 +153,20 @@ not give.
   `test/cli-mount-up-options.test.sh` checks that every option of empiricd
   is there, as the same line of `--help`.
 - `--log-level` is `--verbose` of empiricd by name: `error`, `warning`,
-  `info`, `debug` are none, `-v`, `-vv`, `-vvv`. Its default is `info`, not
-  the `error` of empiricd: a log file says what goes on, such as
-  `mounted at`, where a terminal stays quiet. `--verbose` is of empiric
-  itself.
+  `info`, `debug` are none, `-v`, `-vv`, `-vvv`. Its default is `warning`,
+  of `mount up` and `board up` alike, not the `error` of empiricd: what goes
+  wrong, as the terminal tells the rest, such as where it is mounted.
+  `--verbose` is of empiric itself.
 - The target must be a directory, checked before empiricd starts: a missing
   one is an error that says `--mkdir creates it`. `--mkdir` creates it, its
   parents too, as `mount --mkdir` of util-linux; never without it, so that a
   typo in the target is an error, not a new directory. `down` leaves it.
-- `--log-file` is the log, `~/.local/state/empiric/empiricd.log` by
-  default: one for every empiricd that empiric starts, where XDG keeps logs.
-  `XDG_STATE_HOME` is not read, so the place is always the one `--help` says.
-  The lines of each empiricd start with its pid, as in syslog, and
+- `--log-file` is the log, `<graph>.logs/empiricd.log` by default: next to
+  the graph, as its logdir, so the logs of two graphs do not mix. It is an
+  option, unlike the logdir, which names a board: a log names nothing. A
+  directory that takes no `<graph>.logs/`, as one only for reading, is an
+  error with `--log-file` in its hint, never another place in silence.
+  Every empiricd of the graph appends to it, and the lines of each start with its pid, as in syslog, and
   `empiric mount status` gives the pid and the log of each mount. On a start
   that fails, only the lines of that pid are printed.
 - The empiricd it starts is the one next to empiric (`/proc/self/exe`):
@@ -199,10 +201,14 @@ not give.
   its board when it is not mounted too, and when it is gone. A directory
   that is no mount is an error: it has no graph. No port: a board is of a
   graph.
-- `empiric board up [--listen <host:port>] [--log-file <file>] <target|source>`
-  starts `tensorboard` of `PATH` in the background, in a session of
-  its own, with its output appended to `~/.local/state/empiric/tensorboard.log`,
-  and returns once it answers. It prints its address alone, for a pipe:
+- `empiric board up [--listen <host:port>] [--log-file <file>]
+  [--log-level <level>] <target|source>` starts `tensorboard` of `PATH` in the
+  background, in a session of its own, with its output appended to
+  `<graph>.logs/tensorboard.log`, next to that of empiricd, by default.
+  `--log-level` is as that of `mount up`: `--verbosity` of TensorBoard
+  (absl.logging), `-2` to `1`, and `TF_CPP_MIN_LOG_LEVEL`, `2` to `0`, for the
+  C++ of TensorFlow it loads. Its banner, `TensorBoard … at …`, is a print,
+  at every level. It returns once it answers. It prints its address alone, for a pipe:
   `http://localhost:6006`. A graph file that is not there is an error; its
   logdir is created. A board on that logdir already is not started
   again: its address is printed, and a note on stderr. It listens at

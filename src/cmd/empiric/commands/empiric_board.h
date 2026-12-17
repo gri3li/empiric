@@ -155,13 +155,12 @@ inline std::string Url(const Board& board) {
     return "http://" + host + ":" + std::to_string(board.port);
 }
 
-// The logdir of the graph that `name` names: a mount, by its target or its
-// source, or a graph file, mounted or not: <graph>.events next to it
-// (mounts::Logdir). A directory that is no mount is an error: it has no
-// graph.
-inline std::string LogdirOf(const std::string& name) {
+// The graph that `name` names: a mount, by its target or its source, or a
+// graph file, mounted or not, as mounts::Path() gives it. A directory that
+// is no mount is an error: it has no graph.
+inline std::string GraphOf(const std::string& name) {
     if (const std::optional<mounts::Mount> mount = mounts::Resolve(name)) {
-        return mounts::Logdir(mount->graph);
+        return mount->graph;
     }
     std::error_code error;
     if (fs::is_directory(name, error)) {
@@ -170,7 +169,13 @@ inline std::string LogdirOf(const std::string& name) {
             ": no mount of empiricd; name its graph, as the logdir is next to it"
         );
     }
-    return mounts::Logdir(mounts::Path(name));
+    return mounts::Path(name);
+}
+
+// The logdir of the graph that `name` names, as GraphOf() finds it:
+// <graph>.events next to it (mounts::Logdir).
+inline std::string LogdirOf(const std::string& name) {
+    return mounts::Logdir(GraphOf(name));
 }
 
 } // namespace board

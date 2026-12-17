@@ -45,6 +45,10 @@ std::string MountedAlready(const Mount& mount);
 // /g/graph.events. Absolute, from the directory of this process.
 std::string Logdir(const std::string& graph);
 
+// The directory of the logs of a graph, of empiricd and TensorBoard: next to
+// it, as its logdir, /g/graph.pbtxt as /g/graph.logs.
+std::string Logs(const std::string& graph);
+
 // A process that holds a mount busy: its current directory is in it, or it
 // has a file of it open.
 struct Holder {
