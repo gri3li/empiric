@@ -22,6 +22,7 @@ an edit of the definition never migrates or deletes a resource. See
 flowchart TB
     person([a person: ls, cat, echo, rm, mv])
     runs([runs: empiric node run, ./node.pbtxt, other clients])
+    edits([edits: empiric node mk, set, rm])
 
     subgraph empiricd["empiricd: one process"]
         fs["file system (FUSE)<br/>nodes/ functions/ graph.pbtxt | resources/"]
@@ -35,6 +36,7 @@ flowchart TB
     file[("graph file, source of empiricd")]
 
     person -->|files| fs
+    edits -->|"check on a snapshot,<br/>then files"| fs
     fs -->|"nodes/, functions/, graph.pbtxt"| definition
     fs -->|"resources/"| resources
     definition <-->|load, save| file
@@ -57,8 +59,10 @@ The two halves differ in everything, so they are apart in the code too:
 ## The rules
 
 1. **Definition.** Only `Commit()` changes the `GraphDef`: a structural edit of a
-   copy, the check of TensorFlow, the save, then the swap under the lock. A
-   refusal changes nothing.
+   copy, the check of TensorFlow, the times of the nodes, the save, then the
+   swap under the lock. A refusal changes nothing. A client may check an edit
+   first, on its own snapshot, to tell why; the check of `Commit()` is still
+   the one that counts.
 2. **Resources.** empiricd keeps no copy of a resource: every read goes to the
    server. Runs change the resources; empiricd only reads them and, when asked,
    destroys one.
@@ -99,10 +103,31 @@ the file; at close, `Commit()` puts the node into a copy of the `GraphDef`,
 TensorFlow checks it, the graph file is saved, and the new graph takes
 the place of the old one.
 
+**An edit by a command.** A write can tell only an errno, such as `Invalid
+argument`; empiricd logs why. So `empiric node mk`, `set` and `rm` read
+`graph.pbtxt` once, make the edit on that snapshot with the same check as
+`Commit()` (`definition::CheckPut`), and tell why TensorFlow refuses it, with a
+`hint:`. Only an edit that passes is written, as a file, and goes through
+`Commit()` as any other. If the graph changed in between, `Commit()` may still
+refuse it; the command then points to the log.
+
+**The times of a node.** A node keeps its times as attributes, `_btime`,
+`_mtime` and `_ctime`: they are definition, saved in the graph file, so they
+outlive a restart. `Commit()` sets them by comparing each node with the one
+before, without its times; `touch` sets `_mtime`. The files of the mount show
+them as `stat` does; the text of a node and `graph.pbtxt` leave them out.
+
 **A run.** `./y.pbtxt --input x=3`: the kernel starts
 `empiric node run ./y.pbtxt --input x=3` by the shebang. The client finds the root of the mount, reads `graph.pbtxt`
 once and the address in the file `server`, and runs `y` on the server. A change of the graph meanwhile does not
-reach it: it has its own copy.
+reach it: it has its own copy. An error of TensorFlow is cleaned to its
+message (`tf::Clean`) and followed by a `hint:` from the snapshot: the
+`--input` of each placeholder the run needs, with its type and shape, or the
+node that sets a variable with no value yet.
+
+**The reference.** `empiric reference` reads the registry of ops of the
+TensorFlow that empiric links: no mount, no server. It is the same registry
+that checks the definition, so what it tells is what `Commit()` accepts.
 
 **A resource.** `cat resources/w`: empiricd finds `w` among the resources the definition
 declares, builds a small graph for it (`VarHandleOp` → `ReadVariableOp`) and
@@ -122,7 +147,8 @@ flowchart TB
     subgraph lib["lib"]
         tf["tf<br/>status, server"]
         tensor["tensor<br/>tensor ↔ text"]
-        definition["definition<br/>GraphDef, edits, load, save,<br/>check, declared resources"]
+        attr["attr<br/>attributes from text,<br/>the registry of ops"]
+        definition["definition<br/>GraphDef, edits, load, save,<br/>check, times, declared resources"]
         resources["resources<br/>read, destroy a resource"]
         layout["layout<br/>path ↔ name"]
         tree["tree<br/>the tree of a mount"]
@@ -135,12 +161,17 @@ flowchart TB
 
     subgraph cmd["cmd"]
         empiricd["empiricd<br/>FUSE, definition store,<br/>resource access"]
-        empiric["empiric<br/>node: inputs, consumers, run<br/>mount: start, stop, status"]
+        empiric["empiric<br/>node: inputs, consumers, feeds, tree,<br/>mk, set, rm, run<br/>mount: start, stop, status<br/>reference: ops, op"]
     end
 
     tf --> tensorflow
     tensor --> tf
     definition --> tf
+    definition --> layout
+    attr --> tf
+    attr --> tensorflow
+    attr --> tensor
+    attr --> definition
     resources --> tf
     resources --> tensor
     version --> tensorflow
@@ -157,6 +188,7 @@ flowchart TB
     empiricd --> mounts
     empiricd --> log & version & cli11
     empiric --> definition
+    empiric --> attr
     empiric --> client
     empiric --> mounts
     empiric --> tensor
@@ -189,7 +221,10 @@ by the names the definition declares.
 | check | done: `definition::Checked`, a `TF_Graph`, no session | |
 | resources | done: variables, tables and iterators in `lib/resources` and `resources/`; no `resources.cc` in empiricd, which keeps only the address of the server | queues, if needed |
 | tensor as text | done, both ways: `lib/tensor` | |
-| run | done: `empiric node run`, the shebang in node files, the file `server` at the root; a killed run stops its step on the server, and closes its session unless killed with `SIGKILL` | |
+| edits by commands | done: `empiric node mk`, `set`, `rm`, checked on a snapshot by `definition::CheckPut` before the write | |
+| times of nodes | done: `_btime`, `_mtime`, `_ctime` in `definition/times`, shown by `getattr`, set by `utimens` | |
+| reference | done: `empiric reference ops`, `op`, from the registry through `lib/attr` | descriptions of ops: the package of TensorFlow has few |
+| run | done: `empiric node run`, the shebang in node files, the file `server` at the root; a killed run stops its step on the server, and closes its session unless killed with `SIGKILL`; an error is cleaned and gets a `hint:` | |
 | read of a file | done: one text per open, a snapshot in the handle; a resource gives one value per open | |
 
 The steps, each checked with `tool/compare.sh`:
