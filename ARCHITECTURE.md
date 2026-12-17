@@ -124,6 +124,11 @@ is: the graph file stays the truth, and an error of the event is only a
 warning. The rest of the events, scalars and histograms, are of the runs:
 the summary ops of the graph write them on the server.
 
+**A board.** `empiric board start /mnt/g` reads `.empiric/logdir` and starts
+`tensorboard` on it, a process of its own: it outlives the mount, and empiricd
+knows nothing of it. The link is one way, mount → board, by the file. What a
+board is comes from `/proc`, as what a mount is: no pid file to go stale.
+
 **A run.** `./y.pbtxt --input x=3`: the kernel starts
 `empiric node run ./y.pbtxt --input x=3` by the shebang. The client finds the root of the mount, reads `graph.pbtxt`
 once and the address in the file `.empiric/server`, and runs `y` on the server. A change of the graph meanwhile does not
@@ -169,7 +174,7 @@ flowchart TB
 
     subgraph cmd["cmd"]
         empiricd["empiricd<br/>FUSE, definition store,<br/>resource access"]
-        empiric["empiric<br/>node: inputs, consumers, feeds, tree,<br/>mk, set, rm, run<br/>mount: start, stop, status<br/>reference: ops, op"]
+        empiric["empiric<br/>node: inputs, consumers, feeds, tree,<br/>mk, set, rm, run<br/>mount: start, stop, status<br/>board: start, stop, status<br/>reference: ops, op"]
     end
 
     tf --> tensorflow
@@ -236,7 +241,7 @@ by the names the definition declares.
 | times of nodes | done: `_btime`, `_mtime`, `_ctime` in `definition/times`, shown by `getattr`, set by `utimens` | |
 | reference | done: `empiric reference ops`, `op`, from the registry through `lib/attr` | descriptions of ops: the package of TensorFlow has few |
 | run | done: `empiric node run`, the shebang in node files, the file `.empiric/server` at the root; a killed run stops its step on the server, and closes its session unless killed with `SIGKILL`; an error is cleaned and gets a `hint:` | |
-| TensorBoard | `.empiric/logdir`: where events go, `--logdir` or `logs/` next to the graph; the graph in `<logdir>/graph/` at the load and each save | `empiric board start`, `stop`, `status`, a process of its own |
+| TensorBoard | done: `.empiric/logdir`, where events go, `--logdir` or `logs/` next to the graph; the graph in `<logdir>/graph/` at the load and each save; `empiric board start`, `stop`, `status`, a process of its own, found in `/proc` | |
 | read of a file | done: one text per open, a snapshot in the handle; a resource gives one value per open | |
 
 The steps, each checked with `tool/compare.sh`:

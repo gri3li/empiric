@@ -72,6 +72,15 @@ empiric node tree nodes/y.pbtxt
 # └─ nodes/w.pbtxt  Const float
 ```
 
+`empiric board` runs TensorBoard on the logdir of a mount, where empiricd
+writes the graph and the summary ops of the graph write the rest:
+
+```bash
+empiric board start /tmp/vfs         # http://localhost:6006
+empiric board status
+empiric board stop /tmp/vfs
+```
+
 `empiric ref` is the reference of the ops of TensorFlow, for `node mk`:
 
 ```bash

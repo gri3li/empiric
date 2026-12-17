@@ -165,6 +165,26 @@ not give.
 - What a mount is comes from `/proc`, by
   [src/lib/mounts/](../../lib/mounts/README.md): no pid file, nothing of its
   own.
+- `empiric board` is TensorBoard on this machine, a process of its own,
+  apart from the mounts: it outlives a mount, and one may show many
+  logdirs. What a board is comes from `/proc`, as what a mount is: the
+  processes of `tensorboard`, by their `--logdir`, `--port` and `--host`. No
+  pid file; a TensorBoard started by hand is one too. A `<dir>` is the root of
+  a mount, whose logdir is in `.empiric/logdir`, or a logdir itself.
+- `empiric board start [--port <port>] [--host <host>] [--log-file <file>]
+  <dir>` starts `tensorboard` of `PATH` in the background, in a session of
+  its own, with its output appended to `~/.local/state/empiric/tensorboard.log`,
+  and returns once it answers. It prints its address alone, for a pipe:
+  `http://localhost:6006`. A board on that logdir already is not started
+  again: its address is printed, and a note on stderr. The port is the first
+  free from 6006 unless `--port`; a port in use is an error, as something
+  else would answer there. It listens at localhost unless `--host`:
+  `--host 0.0.0.0` from out of a container. If TensorBoard exits first, it
+  prints what TensorBoard wrote and exits 1.
+- `empiric board status [dir]` prints each board, `address<TAB>logdir<TAB>pid`;
+  with a `<dir>`, only those on its logdir, and none is an error.
+- `empiric board stop <dir|port>` sends SIGTERM to the boards on the logdir,
+  or to the one at the port, and waits for their end.
 - `empiric node run <node> [--input name=value]... [--output name]...` runs a node of
   `nodes/` on the server of the mount, as the run of ARCHITECTURE.md: it reads
   one version of `graph.pbtxt`, opens its own session at the address in

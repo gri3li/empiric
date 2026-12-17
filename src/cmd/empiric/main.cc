@@ -9,6 +9,10 @@
 
 #include "cli11/formatter.h"
 #include "commands/empiric.h"
+#include "commands/empiric_board.h"
+#include "commands/empiric_board_start.h"
+#include "commands/empiric_board_status.h"
+#include "commands/empiric_board_stop.h"
 #include "commands/empiric_mount.h"
 #include "commands/empiric_mount_start.h"
 #include "commands/empiric_mount_status.h"
@@ -48,6 +52,10 @@ int main(int argc, char* argv[]) {
     empiric::EmpiricMountStart(mount);
     empiric::EmpiricMountStop(mount);
     empiric::EmpiricMountStatus(mount);
+    CLI::App& board = empiric::EmpiricBoard(app);
+    empiric::EmpiricBoardStart(board);
+    empiric::EmpiricBoardStop(board);
+    empiric::EmpiricBoardStatus(board);
 
     try {
         app.parse(argc, argv);
