@@ -149,6 +149,12 @@ one graph is one mount, so the source is unambiguous. A board is named the
 same, and shows the logdir of the graph. No command looks at the current
 directory, as the commands of the system do not.
 
+**Up and down.** `up` brings a mount or a board to a state, as
+`docker compose up`, so it is up once: the same graph at the same target, or
+a board on the same logdir, is left as it is, and printed as by a start,
+exit code 0. A script runs it again safely. `down` of what is not up is an
+error, as of umount(8): a typo is not silent.
+
 **A mount down.** As umount(8): a busy mount, a process with its current
 directory or a file in it, is not stopped; the error lists the processes.
 `--lazy` stops it all the same: the mount leaves the tree, those processes
@@ -292,7 +298,7 @@ by the names the definition declares.
 | reference | done: `empiric reference ops`, `op`, from the registry through `lib/attr` | descriptions of ops: the package of TensorFlow has few |
 | run | done: `empiric node run`, the shebang in node files, the file `.empiric/server` at the root; a killed run stops its step on the server, and closes its session unless killed with `SIGKILL`; an error is cleaned and gets a `hint:` | |
 | TensorBoard | done: `<graph>.events/` next to the graph, told in `.empiric/logdir`; the graph in `<logdir>/graph/` at the load and each save; `empiric board up`, `down`, `status` by target or source, a process of its own, found in `/proc` | |
-| mounts | done: one per graph, by a check of `mount up` and `flock` of empiricd; named by target or source; `mount down` refuses a busy mount with its processes, `--lazy` stops it | |
+| mounts | done: one per graph, by a check of `mount up` and `flock` of empiricd; named by target or source; `mount up` is up once; `mount down` refuses a busy mount with its processes, `--lazy` stops it | |
 | addresses | done: `--listen` of `lib/endpoint` for empiricd, `mount up`, `board up`; a port in use is an error with a free one in its `hint:` | |
 | read of a file | done: one text per open, a snapshot in the handle; a resource gives one value per open | |
 
