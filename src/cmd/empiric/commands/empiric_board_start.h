@@ -1,12 +1,13 @@
-// empiric board start [--listen <host:port>] <dir>: starts
+// empiric board start [--listen <host:port>] target|source: starts
 // TensorBoard in the background on a logdir, in a session of its own, with its
 // output in a log, and returns once it answers. It prints its address alone,
 // for a pipe: `xdg-open "$(empiric board start /mnt/g)"`.
 //
 //   http://localhost:6006
 //
-// <dir> is the root of a mount, whose logdir is in .empiric/logdir, or a
-// logdir itself. A board on that logdir already is not started again: its
+// The board shows the logdir of the graph, <graph>.events next to it: a
+// mount names it by its target or its source, and a graph file, mounted or
+// not, by itself. A board on that logdir already is not started again: its
 // address is printed, and a note on stderr.
 // --listen is as that of empiric mount start (src/lib/endpoint), at
 // 127.0.0.1:6006 by default; a port in use is an error with a free one in its
@@ -107,8 +108,7 @@ inline bool Answers(const endpoint::Endpoint& at) {
 inline void EmpiricBoardStart(CLI::App& board) {
     CLI::App* command = board.add_subcommand(
         "start",
-        "Starts TensorBoard in the background on the logdir of a mount, or on a logdir, and "
-        "prints its address."
+        "Starts TensorBoard in the background on the logdir of a graph, and prints its address."
     );
     // The values live as long as the command: its callback holds them.
     auto dir = std::make_shared<std::string>();
@@ -116,11 +116,11 @@ inline void EmpiricBoardStart(CLI::App& board) {
     auto log = std::make_shared<std::string>();
     command
         ->add_option(
-            "dir",
+            "graph",
             *dir,
-            "the root of a mount, whose .empiric/logdir it shows, or a logdir"
+            "the target of a mount, or its source: a graph, whose <graph>.events it shows"
         )
-        ->type_name("<dir>")
+        ->type_name("<target|source>")
         ->required();
     // As --listen of empiric mount start, with the port of TensorBoard.
     command
@@ -155,10 +155,12 @@ inline void EmpiricBoardStart(CLI::App& board) {
                 return;
             }
         }
+        // The graph exists, unmounted: a typo is not a new logdir.
         std::error_code error;
-        if (!fs::is_directory(logdir, error)) {
-            throw std::runtime_error(logdir + ": no such directory");
+        if (!mounts::Resolve(*dir) && !fs::is_regular_file(*dir, error)) {
+            throw std::runtime_error(mounts::Path(*dir) + ": no such graph, nor mount of empiricd");
         }
+        fs::create_directories(logdir);
         const fs::path program = board_start::Program();
         // Here: TensorBoard would only exit, and another process answer.
         if (!endpoint::Free(at)) {

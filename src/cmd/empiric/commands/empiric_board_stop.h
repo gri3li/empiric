@@ -1,5 +1,6 @@
-// empiric board stop <dir|port>: stops the boards on the logdir of a mount,
-// or on a logdir, or the one at a port, and waits for their end.
+// empiric board stop target|source: stops the boards on the logdir of a
+// graph, named as a mount is, and waits for their end. The graph need not
+// be mounted, nor be: its logdir is found by its path.
 
 #pragma once
 
@@ -9,7 +10,6 @@
 #include <chrono>
 #include <csignal>
 #include <cstdio>
-#include <cstdlib>
 #include <cstring>
 #include <memory>
 #include <stdexcept>
@@ -27,10 +27,6 @@ namespace board_stop {
 // How long TensorBoard has to end after SIGTERM.
 constexpr std::chrono::seconds kWait{10};
 
-inline bool IsPort(const std::string& text) {
-    return !text.empty() && std::all_of(text.begin(), text.end(), ::isdigit);
-}
-
 inline bool Alive(pid_t pid) {
     const std::vector<board::Board> boards = board::List();
     return std::any_of(boards.begin(), boards.end(), [pid](const auto& b) { return b.pid == pid; });
@@ -41,29 +37,23 @@ inline bool Alive(pid_t pid) {
 inline void EmpiricBoardStop(CLI::App& board) {
     CLI::App* command = board.add_subcommand(
         "stop",
-        "Stops the boards on the logdir of a mount, or on a logdir, or the one at a port, and "
-        "waits for their end."
+        "Stops the boards on the logdir of a graph and waits for their end."
     );
     // The values live as long as the command: its callback holds them.
     auto what = std::make_shared<std::string>();
-    command->add_option("board", *what, "the root of a mount, a logdir, or a port such as 6006")
-        ->type_name("<dir|port>")
+    command->add_option("graph", *what, "the target of a mount, or its source: a graph")
+        ->type_name("<target|source>")
         ->required();
     command->callback([what] {
-        // A directory named as a number is a port: ./6006 names the
-        // directory.
-        const bool by_port = board_stop::IsPort(*what);
-        const std::string logdir = by_port ? "" : board::LogdirOf(*what);
+        const std::string logdir = board::LogdirOf(*what);
         std::vector<board::Board> chosen;
         for (const board::Board& one : board::List()) {
-            if (by_port ? one.port == std::atoi(what->c_str()) : one.logdir == logdir) {
+            if (one.logdir == logdir) {
                 chosen.push_back(one);
             }
         }
         if (chosen.empty()) {
-            throw std::runtime_error(
-                by_port ? "no board at the port " + *what : logdir + ": no board shows it"
-            );
+            throw std::runtime_error(logdir + ": no board shows it");
         }
         for (const board::Board& one : chosen) {
             if (kill(one.pid, SIGTERM) != 0) {

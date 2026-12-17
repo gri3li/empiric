@@ -13,14 +13,19 @@
 // graph to its file.
 
 #include <CLI/CLI.hpp>
+#include <cerrno>
 #include <csignal>
 #include <cstdarg>
 #include <cstdio>
+#include <cstring>
 #include <exception>
+#include <fcntl.h>
 #include <filesystem>
 #include <memory>
 #include <stdexcept>
 #include <string>
+#include <sys/file.h>
+#include <unistd.h>
 #include <utility>
 #include <vector>
 
@@ -168,6 +173,37 @@ int Serve(
     return code;
 }
 
+// Locks the graph to this empiricd, by a lock on its logdir, which it creates:
+// a second empiricd on it would save its own copy over the edits of this one.
+// Not on the graph file, which a save replaces. Held until the end, as its
+// descriptor stays open. False, logged, if another empiricd holds it; a
+// logdir that cannot be made, as in a directory only for reading, is only a
+// warning: such a graph is not saved either.
+bool LockGraph(const std::filesystem::path& logdir, const std::string& graph) {
+    std::error_code error;
+    std::filesystem::create_directories(logdir, error);
+    const int fd = open(logdir.c_str(), O_RDONLY | O_DIRECTORY | O_CLOEXEC);
+    if (fd < 0) {
+        empiric::log::Warning(
+            logdir.string() + ": " + std::strerror(errno) + "; the graph is not locked"
+        );
+        return true;
+    }
+    if (flock(fd, LOCK_EX | LOCK_NB) == 0) {
+        return true;
+    }
+    close(fd);
+    const std::string path = empiric::mounts::Path(graph);
+    for (const empiric::mounts::Mount& mount : empiric::mounts::List()) {
+        if (mount.graph == path) {
+            empiric::log::Error(empiric::mounts::MountedAlready(mount));
+            return false;
+        }
+    }
+    empiric::log::Error(path + " is served by another empiricd already");
+    return false;
+}
+
 } // namespace
 
 int main(int argc, char* argv[]) {
@@ -187,7 +223,6 @@ int main(int argc, char* argv[]) {
     std::string graph;
     std::string mountpoint;
     std::string listen = "127.0.0.1:1561";
-    std::string logdir;
     int verbosity = 0;
     app.add_option("source", graph, "the graph to mount: a .pbtxt or .pb file")
         ->type_name("<path>")
@@ -200,13 +235,6 @@ int main(int argc, char* argv[]) {
     )
         ->type_name("<host:port>")
         ->capture_default_str();
-    app.add_option(
-           "-L,--logdir",
-           logdir,
-           "the directory of the events of TensorBoard, in .empiric/logdir"
-    )
-        ->type_name("<dir>")
-        ->default_str("logs/ next to the graph");
     app.add_flag(
            "-v,--verbose",
            verbosity,
@@ -242,15 +270,11 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
-    // Absolute, as a client reads it from anywhere.
-    std::filesystem::path events =
-        std::filesystem::absolute(
-            logdir.empty() ? std::filesystem::path(graph).parent_path() / "logs"
-                           : std::filesystem::path(logdir)
-        )
-            .lexically_normal();
-    if (!events.has_filename()) {
-        events = events.parent_path(); // logs/ as logs
+    // Next to the graph, the one place for it: a graph has a logdir, as a
+    // mount has a graph.
+    const std::filesystem::path events = empiric::mounts::Logdir(graph);
+    if (!LockGraph(events, graph)) {
+        return 1;
     }
     const empiric::tree::Info info{
         .server = "grpc://" + address,

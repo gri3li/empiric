@@ -1,5 +1,5 @@
-// empiric mount status [dir]: the mounts of empiricd on this machine, or the
-// one at <dir>: where, the graph, the server, the process and its log. A
+// empiric mount status [target|source]: the mounts of empiricd on this
+// machine, or the one of a directory or a graph: where, the graph, the server, the process and its log. A
 // mount whose empiricd died shows too, so that it is seen and stopped.
 
 #pragma once
@@ -20,18 +20,23 @@ namespace empiric {
 inline void EmpiricMountStatus(CLI::App& mount) {
     CLI::App* command = mount.add_subcommand(
         "status",
-        "The mounts of empiricd on this machine, or the one at a directory: the graph, the server, "
-        "the process and its log."
+        "The mounts of empiricd on this machine, or the one of a directory or a graph: the graph, "
+        "the server, the process and its log."
     );
     // The values live as long as the command: its callback holds them.
     auto dir = std::make_shared<std::string>();
-    command->add_option("dir", *dir, "the directory of a mount; all of them without it")
-        ->type_name("<dir>");
+    command
+        ->add_option(
+            "mount",
+            *dir,
+            "the target of a mount, or its source, the graph; all of them without it"
+        )
+        ->type_name("<target|source>");
     command->callback([dir] {
         std::vector<mounts::Mount> all;
         if (dir->empty()) {
             all = mounts::List();
-        } else if (const std::optional<mounts::Mount> one = mounts::Find(mounts::Path(*dir))) {
+        } else if (const std::optional<mounts::Mount> one = mounts::Resolve(*dir)) {
             all = {*one};
         } else {
             throw std::runtime_error(mounts::Path(*dir) + ": no mount of empiricd");

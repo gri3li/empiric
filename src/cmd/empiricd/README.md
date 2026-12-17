@@ -100,7 +100,16 @@ graph, and runs a server of TensorFlow for it, in the foreground.
 - `.empiric/` at the root has what the mount is, one value per file, for
   the clients of the mount: `server` has `grpc://<host>:<port>`, for
   `empiric node run`; `logdir` has the directory of the events of
-  TensorBoard, absolute: `--logdir`, or `logs/` next to the graph.
+  TensorBoard, absolute: `<graph>.events/` next to the graph, its name with
+  `.events` for the extension, always, with no option: a graph has one
+  logdir, which a copy of it does not share. On another disk, it is a
+  symbolic link. empiricd creates it.
+- A graph is served by one empiricd: a second would save its own copy over
+  the edits of the first. empiricd takes `flock` on its logdir at the start,
+  held to the end; on the logdir, as a save replaces the graph file. Held by
+  another, it is an error that names the mount. A logdir that cannot be
+  made, in a directory only for reading, is a warning: such a graph is not
+  saved either.
 - empiricd writes the graph there for TensorBoard, to the run `graph`
   (`<logdir>/graph/`, [src/lib/events/](../../lib/events/README.md)): at the
   load and after each save, by `Definition::Saved`, in the order of the

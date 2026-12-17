@@ -48,8 +48,7 @@ flowchart TB
     runs -->|"read graph.pbtxt,<br/>.empiric/server"| fs
     definition -->|"the graph, at load and save"| logdir
     rm -->|"summary ops of a run"| logdir
-    board -->|"read .empiric/logdir"| fs
-    board -->|reads| logdir
+    board -->|"graph.pbtxt → graph.events/"| logdir
 ```
 
 The two halves differ in everything, so they are apart in the code too:
@@ -65,8 +64,10 @@ The two halves differ in everything, so they are apart in the code too:
 The events of TensorBoard in the logdir are neither: they are a view, written
 by the two and owned by neither. empiricd writes the graph there, as it writes
 `graph.pbtxt`; the summary ops of a run write the rest on the server. The
-logdir is a directory on disk, not in the mount, so the events outlive it;
-the mount only tells where it is, in `.empiric/logdir`.
+logdir is a directory on disk, not in the mount, so the events outlive it.
+It belongs to the graph, not to the mount: `<graph>.events/` next to the
+graph file, always, with no option, so a graph names it, mounted or not; the
+mount tells it in `.empiric/logdir` for the clients.
 
 ## The rules
 
@@ -136,9 +137,26 @@ is: the graph file stays the truth, and an error of the event is only a
 warning. The rest of the events, scalars and histograms, are of the runs:
 the summary ops of the graph write them on the server.
 
-**A board.** `empiric board start /mnt/g` reads `.empiric/logdir` and starts
-`tensorboard` on it, a process of its own: it outlives the mount, and empiricd
-knows nothing of it. The link is one way, mount → board, by the file. What a
+**One graph, one mount.** Each mount is an empiricd with its own copy of the
+graph, so two mounts of one graph would each save their copy and lose the
+edits of the other. Unlike a disk mounted twice, which the kernel serves by
+one superblock. So a graph is mounted once: `mount start` refuses a second,
+and empiricd holds `flock` on the logdir of the graph to its end. A copy of
+the graph is a graph of its own, with its own logdir.
+
+**Names.** A mount is named by its target or its source, as in umount(8):
+one graph is one mount, so the source is unambiguous. A board is named the
+same, and shows the logdir of the graph. No command looks at the current
+directory, as the commands of the system do not.
+
+**A mount stop.** As umount(8): a busy mount, a process with its current
+directory or a file in it, is not stopped; the error lists the processes.
+`--lazy` stops it all the same: the mount leaves the tree, those processes
+keep a directory of no mount.
+
+**A board.** `empiric board start /mnt/g` starts `tensorboard` on the logdir
+of its graph, a process of its own: it outlives the mount, and empiricd
+knows nothing of it. The link is one way, graph → board, by the path. What a
 board is comes from `/proc`, as what a mount is: no pid file to go stale.
 
 **The files of a mount.** What the mount is, beside its graph, is in the hidden
@@ -273,7 +291,7 @@ by the names the definition declares.
 | times of nodes | done: `_btime`, `_mtime`, `_ctime` in `definition/times`, shown by `getattr`, set by `utimens` | |
 | reference | done: `empiric reference ops`, `op`, from the registry through `lib/attr` | descriptions of ops: the package of TensorFlow has few |
 | run | done: `empiric node run`, the shebang in node files, the file `.empiric/server` at the root; a killed run stops its step on the server, and closes its session unless killed with `SIGKILL`; an error is cleaned and gets a `hint:` | |
-| TensorBoard | done: `.empiric/logdir`, where events go, `--logdir` or `logs/` next to the graph; the graph in `<logdir>/graph/` at the load and each save; `empiric board start`, `stop`, `status`, a process of its own, found in `/proc` | |
+| TensorBoard | done: `.empiric/logdir`, where events go, `<graph>.events/` next to the graph, locked by its empiricd, so a graph is mounted once; the graph in `<logdir>/graph/` at the load and each save; `empiric board start`, `stop`, `status`, a process of its own, found in `/proc` | |
 | addresses | done: `--listen` of `lib/endpoint` for empiricd, `mount start`, `board start`; a port in use is an error with a free one in its `hint:` | |
 | read of a file | done: one text per open, a snapshot in the handle; a resource gives one value per open | |
 
@@ -304,5 +322,12 @@ The steps, each checked with `tool/compare.sh`:
 - **A port picked in place of one in use.** `--listen` of a mount and of a
   board is one syntax, and a port in use is an error with a free one in its
   `hint:`: the address stays the one asked, and a restart gets the same.
+- **A logdir by an option.** It is `<graph>.events/`: one place a graph
+  names it by, after the unmount too; another disk is a symbolic link.
+- **Two mounts of one graph.** Each empiricd saves its own copy: a copy of
+  the graph is the way.
+- **A mount or a board found from the current directory.** A command acts on
+  the target or source it is told, as umount(8).
+- **A board by its port.** A board is of a graph, and the graph names it.
 - **A file of many values in `.empiric/`.** One value per file, so that a
   value is `cat`, not a format to parse.

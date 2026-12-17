@@ -1,5 +1,7 @@
 // empiric board: the processes of TensorBoard on this machine: start one on
-// the logdir of a mount, stop one, see them. Without a command, it prints its
+// the logdir of a graph, stop one, see them. A board is named as a mount is,
+// by the target or the source: its logdir is that of the graph,
+// <graph>.events next to it, so a graph names it after the unmount too. Without a command, it prints its
 // help.
 //
 // A board is a process of its own, apart from the mounts: it outlives a
@@ -18,12 +20,12 @@
 #include <iostream>
 #include <iterator>
 #include <optional>
+#include <stdexcept>
 #include <string>
 #include <sys/types.h>
 #include <vector>
 
-#include "client/client.h"
-#include "layout/layout.h"
+#include "mounts/mounts.h"
 
 namespace empiric {
 
@@ -153,15 +155,22 @@ inline std::string Url(const Board& board) {
     return "http://" + host + ":" + std::to_string(board.port);
 }
 
-// The logdir that `dir` names: that of the mount, by its .empiric/logdir, if
-// `dir` is the root of a mount; else `dir` itself, absolute.
-inline std::string LogdirOf(const std::string& dir) {
-    std::error_code error;
-    if (fs::is_directory(fs::path(dir) / layout::kInfo, error)) {
-        return client::Logdir(dir);
+// The logdir of the graph that `name` names: a mount, by its target or its
+// source, or a graph file, mounted or not: <graph>.events next to it
+// (mounts::Logdir). A directory that is no mount is an error: it has no
+// graph.
+inline std::string LogdirOf(const std::string& name) {
+    if (const std::optional<mounts::Mount> mount = mounts::Resolve(name)) {
+        return mounts::Logdir(mount->graph);
     }
-    fs::path path = fs::absolute(dir).lexically_normal();
-    return (path.has_filename() ? path : path.parent_path()).string();
+    std::error_code error;
+    if (fs::is_directory(name, error)) {
+        throw std::runtime_error(
+            mounts::Path(name) +
+            ": no mount of empiricd; name its graph, as the logdir is next to it"
+        );
+    }
+    return mounts::Logdir(mounts::Path(name));
 }
 
 } // namespace board
@@ -170,7 +179,7 @@ inline std::string LogdirOf(const std::string& dir) {
 inline CLI::App& EmpiricBoard(CLI::App& empiric) {
     CLI::App* group = empiric.add_subcommand(
         "board",
-        "the processes of TensorBoard on this machine: start one on the logdir of a mount"
+        "the processes of TensorBoard on this machine: start one on the logdir of a graph"
     );
     group->callback([group] {
         if (group->get_subcommands().empty()) {

@@ -127,10 +127,14 @@ not give.
   near it, as of `node mk`, from the same `attr::OpDefOf()`. `--raw` prints
   its `OpDef` instead.
 - `empiric mount start [--listen <host:port>] [--log-file <file>]
-  [--log-level <level>] [--mkdir] [--logdir <dir>] source target` starts empiricd in the background, in a session of its own, with stdin from
+  [--log-level <level>] [--mkdir] source target` starts empiricd in the background, in a session of its own, with stdin from
   `/dev/null` and its output appended to the log, and returns once the graph
   is mounted. If empiricd exits first, it prints what empiricd wrote this
-  time and exits 1; a directory mounted already exits 1 too. It prints
+  time and exits 1; a directory mounted already exits 1 too, and so does a
+  graph mounted already: two empiricd would each save their own copy of it,
+  and lose the edits of the other. Its hint names the mount, `mount stop`,
+  and a copy of the graph, which has a logdir of its own. empiricd refuses
+  it too, by a lock. It prints
   `empiricd <pid>: <graph> at <dir>, <server>, log <file>`.
 - Its arguments and options are those of empiricd, declared again in
   `empiric_mount_start.h`, not shared between the commands: `source target`,
@@ -163,12 +167,21 @@ not give.
 - The empiricd it starts is the one next to empiric (`/proc/self/exe`):
   `make install` puts them together, and both are in `build/bin/`. An
   empiricd of `PATH` never runs with an empiric of another version.
-- `empiric mount stop <dir>` sends SIGTERM to its empiricd, which unmounts and
-  exits, and returns after its end, at most 10 s: then the graph is saved and
-  the port free. A mount whose empiricd died is unmounted with
-  `fusermount3 -u`.
-- `empiric mount status [dir]` prints each mount of empiricd, or the one at
-  `<dir>`: its directory, then `graph`, `server`, `logdir`, `pid` and `log`, a line
+- A mount is named by its target or its source, the graph, as in umount(8):
+  a graph is mounted once, so its source names one mount. Never by the
+  current directory: a command acts on what it is told, as the commands of
+  the system.
+- `empiric mount stop [--lazy] <target|source>` sends SIGTERM to its
+  empiricd, which unmounts and exits, and returns after its end, at most
+  10 s: then the graph is saved and the port free. A mount whose empiricd
+  died is unmounted with `fusermount3 -u`. As umount(8), a busy mount is not
+  stopped: a process has its current directory in it, or a file of it open
+  (`/proc/<pid>/cwd` and `fd/`). The error lists them, a line each, and its
+  hint says to cd out and close them, or `--lazy`, which stops it all the
+  same: the mount leaves the tree at once, and those processes keep a
+  directory of no mount. `--lazy` has no `-l`, which is `--listen`.
+- `empiric mount status [target|source]` prints each mount of empiricd, or
+  that one: its directory, then `graph`, `server`, `logdir`, `pid` and `log`, a line
   each. A mount whose empiricd died has no process, so that it is seen.
 - What a mount is comes from `/proc`, by
   [src/lib/mounts/](../../lib/mounts/README.md): no pid file, nothing of its
@@ -177,21 +190,27 @@ not give.
   apart from the mounts: it outlives a mount, and one may show many
   logdirs. What a board is comes from `/proc`, as what a mount is: the
   processes of `tensorboard`, by their `--logdir`, `--port` and `--host`. No
-  pid file; a TensorBoard started by hand is one too. A `<dir>` is the root of
-  a mount, whose logdir is in `.empiric/logdir`, or a logdir itself.
-- `empiric board start [--listen <host:port>] [--log-file <file>] <dir>`
+  pid file; a TensorBoard started by hand is one too.
+- A board is named as a mount is, by its target or its source, and shows
+  the logdir of the graph, `<graph>.events/` next to it. So a graph names
+  its board when it is not mounted too, and when it is gone. A directory
+  that is no mount is an error: it has no graph. No port: a board is of a
+  graph.
+- `empiric board start [--listen <host:port>] [--log-file <file>] <target|source>`
   starts `tensorboard` of `PATH` in the background, in a session of
   its own, with its output appended to `~/.local/state/empiric/tensorboard.log`,
   and returns once it answers. It prints its address alone, for a pipe:
-  `http://localhost:6006`. A board on that logdir already is not started
+  `http://localhost:6006`. A graph file that is not there is an error; its
+  logdir is created. A board on that logdir already is not started
   again: its address is printed, and a note on stderr. It listens at
   `127.0.0.1:6006` unless `--listen`, as that of `mount start`:
   `--listen 0.0.0.0` from out of a container. If TensorBoard exits first, it
   prints what TensorBoard wrote and exits 1.
-- `empiric board status [dir]` prints each board, `address<TAB>logdir<TAB>pid`;
-  with a `<dir>`, only those on its logdir, and none is an error.
-- `empiric board stop <dir|port>` sends SIGTERM to the boards on the logdir,
-  or to the one at the port, and waits for their end.
+- `empiric board status [target|source]` prints each board,
+  `address<TAB>logdir<TAB>pid`; with a graph, only those on its logdir, and
+  none is an error.
+- `empiric board stop <target|source>` sends SIGTERM to the boards on the
+  logdir of the graph, and waits for their end.
 - `empiric node run <node> [--input name=value]... [--output name]...` runs a node of
   `nodes/` on the server of the mount, as the run of ARCHITECTURE.md: it reads
   one version of `graph.pbtxt`, opens its own session at the address in

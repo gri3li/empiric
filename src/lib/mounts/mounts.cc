@@ -1,10 +1,12 @@
 #include "mounts/mounts.h"
 
+#include <algorithm>
 #include <cctype>
 #include <filesystem>
 #include <fstream>
 #include <sstream>
 #include <system_error>
+#include <unistd.h>
 
 namespace empiric::mounts {
 namespace {
@@ -80,6 +82,79 @@ std::optional<Mount> Find(const std::string& dir) {
         }
     }
     return std::nullopt;
+}
+
+std::optional<Mount> Resolve(const std::string& name) {
+    const std::string path = Path(name);
+    for (const Mount& mount : List()) {
+        if (mount.dir == path) {
+            return mount;
+        }
+    }
+    // A graph as empiricd names it, mounts::Path() of its file.
+    for (const Mount& mount : List()) {
+        if (mount.graph == path) {
+            return mount;
+        }
+    }
+    return std::nullopt;
+}
+
+std::string MountedAlready(const Mount& mount) {
+    return mount.graph + " is mounted at " + mount.dir +
+        " already: two empiricd would overwrite each other's saves\nhint: use " + mount.dir +
+        ", stop it with empiric mount stop " + mount.dir + ", or mount a copy of the graph";
+}
+
+std::string Logdir(const std::string& graph) {
+    return Normal(fs::absolute(graph)).replace_extension(".events").string();
+}
+
+std::vector<Holder> Holders(const std::string& dir) {
+    // In `dir`: it, or under it.
+    const auto in = [&dir](const fs::path& path) {
+        const std::string text = path.string();
+        return text == dir || (text.starts_with(dir) && text[dir.size()] == '/');
+    };
+    std::vector<Holder> holders;
+    std::error_code error;
+    const std::string self = std::to_string(getpid());
+    for (const fs::directory_entry& entry : fs::directory_iterator("/proc", error)) {
+        const std::string name = entry.path().filename();
+        if (name.empty() || name.find_first_not_of("0123456789") != std::string::npos ||
+            name == self) {
+            continue;
+        }
+        std::string what;
+        const fs::path cwd = fs::read_symlink(entry.path() / "cwd", error);
+        if (!error && in(cwd)) {
+            what = "its current directory is " + cwd.string();
+        }
+        error.clear();
+        for (const fs::directory_entry& fd : fs::directory_iterator(entry.path() / "fd", error)) {
+            if (!what.empty()) {
+                break;
+            }
+            const fs::path file = fs::read_symlink(fd.path(), error);
+            if (!error && in(file)) {
+                what = "has " + file.string() + " open";
+            }
+            error.clear();
+        }
+        error.clear();
+        if (what.empty()) {
+            continue;
+        }
+        std::string comm = ReadProc(entry.path() / "comm");
+        if (!comm.empty() && comm.back() == '\n') {
+            comm.pop_back();
+        }
+        holders.push_back({static_cast<pid_t>(std::stol(name)), comm, what});
+    }
+    std::sort(holders.begin(), holders.end(), [](const Holder& a, const Holder& b) {
+        return a.pid < b.pid;
+    });
+    return holders;
 }
 
 std::optional<pid_t> Daemon(const std::string& dir) {

@@ -30,6 +30,34 @@ std::vector<Mount> List();
 // The mount of empiricd at `dir`, as Path() gives it; none if there is none.
 std::optional<Mount> Find(const std::string& dir);
 
+// The mount that `name` names: its target, or its source, the graph file;
+// none if it names no mount of empiricd. A graph is mounted once at most
+// (empiricd refuses a second), so a source names one mount.
+std::optional<Mount> Resolve(const std::string& name);
+
+// The error of a second mount of the graph of `mount`, with its hint: two
+// empiricd would each save their own copy of the graph, and lose the edits of
+// the other.
+std::string MountedAlready(const Mount& mount);
+
+// The logdir of a graph, the directory of the events of TensorBoard: next to
+// it, its name with .events for the extension, /g/graph.pbtxt as
+// /g/graph.events. Absolute, from the directory of this process.
+std::string Logdir(const std::string& graph);
+
+// A process that holds a mount busy: its current directory is in it, or it
+// has a file of it open.
+struct Holder {
+    pid_t pid;
+    std::string name; // as /proc/<pid>/comm
+    std::string what; // "its current directory is /mnt/g/nodes"
+};
+
+// The processes, but this one, that hold `dir`, as Path() gives it, busy:
+// as umount(8) says "target is busy". Those of other users, which /proc
+// does not show, are not there.
+std::vector<Holder> Holders(const std::string& dir);
+
 // A directory as the table of mounts names it: absolute, with no symbolic
 // links, ".", ".." or "/" at the end.
 std::string Path(const std::string& dir);
