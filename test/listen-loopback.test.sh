@@ -3,5 +3,5 @@
 . "$(dirname "$0")/lib.sh"
 start
 expect "$(listening "$PORT")" "0000000000000000FFFF00000100007F" "the address of the server"
-expect "$(cat "$VFS/server")" "grpc://127.0.0.1:$PORT" "the file server"
+expect "$(cat "$VFS/.empiric/server")" "grpc://127.0.0.1:$PORT" "the file server"
 expect "$("$EMPIRIC" node run "$VFS/nodes/y.pbtxt" --input x=3 2>/dev/null)" "6" "a run at 127.0.0.1"

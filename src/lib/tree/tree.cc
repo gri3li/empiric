@@ -77,19 +77,19 @@ std::optional<Entry> Resource(const Graph& graph, const std::string& name, bool 
 namespace {
 
 // The entry of `location`, without its times; a node gets its own.
-std::optional<Entry> Untimed(
-    const Graph& graph,
-    const std::string& server,
-    const layout::Location* location,
-    bool list
-) {
+std::optional<Entry>
+Untimed(const Graph& graph, const Info& info, const layout::Location* location, bool list) {
     switch (location->kind) {
         case Kind::kRoot:
-            return Dir(false, {"functions", "graph.pbtxt", "nodes", "resources", "server"});
+            return Dir(false, {layout::kInfo, "functions", "graph.pbtxt", "nodes", "resources"});
         case Kind::kGraph:
             return File(true, definition::GraphText(graph.def));
+        case Kind::kInfo:
+            return Dir(false, {"logdir", "server"});
         case Kind::kServer:
-            return File(false, server + "\n");
+            return File(false, info.server + "\n");
+        case Kind::kLogdir:
+            return File(false, info.logdir + "\n");
         case Kind::kFunctions: {
             std::set<std::string> names;
             for (const auto& [name, function] : graph.functions) {
@@ -152,12 +152,12 @@ std::optional<Entry> Untimed(
 } // namespace
 
 std::optional<Entry>
-Resolve(const Graph& graph, const std::string& server, const std::string& path, bool list) {
+Resolve(const Graph& graph, const Info& info, const std::string& path, bool list) {
     const std::optional<layout::Location> location = layout::Parse(path);
     if (!location) {
         return std::nullopt;
     }
-    std::optional<Entry> entry = Untimed(graph, server, &*location, list);
+    std::optional<Entry> entry = Untimed(graph, info, &*location, list);
     if (!entry || location->kind == Kind::kNode) {
         return entry;
     }

@@ -154,6 +154,7 @@ inline void EmpiricMountStart(CLI::App& mount) {
     auto log = std::make_shared<std::string>();
     auto level = std::make_shared<std::string>("info");
     auto mkdir = std::make_shared<bool>(false);
+    auto logdir = std::make_shared<std::string>();
     // As those of empiricd: source and target, as in mount(8).
     command->add_option("source", *graph, "the graph to mount: a .pbtxt or .pb file")
         ->type_name("<path>")
@@ -181,7 +182,16 @@ inline void EmpiricMountStart(CLI::App& mount) {
     // As mount --mkdir of util-linux: only when asked, so that a typo in the
     // target is an error, not a new directory.
     command->add_flag("-m,--mkdir", *mkdir, "create the target directory if it is missing");
-    command->callback([graph, dir, listen, log, level, mkdir] {
+    // As --logdir of empiricd.
+    command
+        ->add_option(
+            "-L,--logdir",
+            *logdir,
+            "the directory of the events of TensorBoard, in .empiric/logdir"
+        )
+        ->type_name("<dir>")
+        ->default_str("logs/ next to the graph");
+    command->callback([graph, dir, listen, log, level, mkdir, logdir] {
         namespace fs = std::filesystem;
         std::string target = mounts::Path(*dir);
         if (const std::optional<mounts::Mount> there = mounts::Find(target)) {
@@ -211,6 +221,10 @@ inline void EmpiricMountStart(CLI::App& mount) {
         const off_t offset = lseek(fd, 0, SEEK_END);
         std::vector<std::string> argv =
             {start::Daemon().string(), mounts::Path(*graph), target, "--listen", *listen};
+        if (!logdir->empty()) {
+            // Of the directory of this command, not of empiricd.
+            argv.insert(argv.end(), {"--logdir", fs::absolute(*logdir).string()});
+        }
         if (const std::string verbose = start::Verbose(*level); !verbose.empty()) {
             argv.push_back(verbose);
         }

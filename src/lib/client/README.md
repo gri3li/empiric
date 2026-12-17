@@ -14,8 +14,9 @@ commands of [empiric](../../cmd/empiric/README.md).
   [layout/](../layout/README.md).
 - `LocateNodes()` takes a directory of nodes too, `nodes/` or a scope, for a
   command that works on all the nodes in it.
-- The address of the server is the text of the file `server` at the root,
-  such as `grpc://127.0.0.1:1561` (`Server()`).
+- The address of the server is the text of the file `.empiric/server` of
+  the mount, such as `grpc://127.0.0.1:1561` (`Server()`); the directory of
+  the events of TensorBoard, that of `.empiric/logdir` (`Logdir()`).
 - `ReadGraph()` reads `graph.pbtxt` once: a command that needs more than one
   node sees one version of the graph.
 - `Display()` prints a path as the user gave the node: relative to the

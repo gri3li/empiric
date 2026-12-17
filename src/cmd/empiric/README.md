@@ -127,7 +127,7 @@ not give.
   near it, as of `node mk`, from the same `attr::OpDefOf()`. `--raw` prints
   its `OpDef` instead.
 - `empiric mount start [--listen <host:port>] [--log-file <file>]
-  [--log-level <level>] [--mkdir] source target` starts empiricd in the background, in a session of its own, with stdin from
+  [--log-level <level>] [--mkdir] [--logdir <dir>] source target` starts empiricd in the background, in a session of its own, with stdin from
   `/dev/null` and its output appended to the log, and returns once the graph
   is mounted. If empiricd exits first, it prints what empiricd wrote this
   time and exits 1; a directory mounted already exits 1 too. It prints
@@ -160,7 +160,7 @@ not give.
   the port free. A mount whose empiricd died is unmounted with
   `fusermount3 -u`.
 - `empiric mount status [dir]` prints each mount of empiricd, or the one at
-  `<dir>`: its directory, then `graph`, `server`, `pid` and `log`, a line
+  `<dir>`: its directory, then `graph`, `server`, `logdir`, `pid` and `log`, a line
   each. A mount whose empiricd died has no process, so that it is seen.
 - What a mount is comes from `/proc`, by
   [src/lib/mounts/](../../lib/mounts/README.md): no pid file, nothing of its
@@ -168,7 +168,7 @@ not give.
 - `empiric node run <node> [--input name=value]... [--output name]...` runs a node of
   `nodes/` on the server of the mount, as the run of ARCHITECTURE.md: it reads
   one version of `graph.pbtxt`, opens its own session at the address in
-  `server`, and prints the outputs of the node, then those of `--output`. One output
+  `.empiric/server`, and prints the outputs of the node, then those of `--output`. One output
   alone is its value; more are `<name>:<n> = <value>`. A node with no outputs
   runs and prints nothing.
 - A node file starts with `#!/usr/bin/env -S empiric node run`, so

@@ -20,20 +20,21 @@ struct Entry {
     std::vector<std::string> names; // in a directory, when asked for
     // In nanoseconds since the epoch: of a node, its own (definition/times.h);
     // of graph.pbtxt and of a directory, the last change of the graph; of what
-    // is not of the graph, such as server, the time of the file of the graph.
+    // is not of the graph, such as .empiric/server, the time of the file of the graph.
     int64_t mtime = 0;
     int64_t ctime = 0;
 };
 
+// What the mount is, beside its graph: the files of .empiric/ (layout::kInfo).
+struct Info {
+    std::string server; // the address of its server, grpc://127.0.0.1:1561
+    std::string logdir; // the directory of its events of TensorBoard
+};
+
 // The entry at `path`, such as "/nodes/y.pbtxt"; none if there is no such
-// path. `list` asks for the names in a directory. `server` is the text of the
-// file server, the address of the server of the mount. The caller keeps
-// `graph` from changing meanwhile.
-std::optional<Entry> Resolve(
-    const definition::Graph& graph,
-    const std::string& server,
-    const std::string& path,
-    bool list
-);
+// path. `list` asks for the names in a directory. `info` gives the files of
+// .empiric/. The caller keeps `graph` from changing meanwhile.
+std::optional<Entry>
+Resolve(const definition::Graph& graph, const Info& info, const std::string& path, bool list);
 
 } // namespace empiric::tree

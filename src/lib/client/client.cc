@@ -79,12 +79,25 @@ std::string ReadFile(const fs::path& root, const std::string& name) {
     return text.str();
 }
 
-std::string Server(const fs::path& root) {
-    std::string text = ReadFile(root, "server");
+namespace {
+
+// The value of the file `name` of .empiric/: its text without the line break.
+std::string InfoOf(const fs::path& root, const std::string& name) {
+    std::string text = ReadFile(root / layout::kInfo, name);
     while (!text.empty() && (text.back() == '\n' || text.back() == ' ')) {
         text.pop_back();
     }
     return text;
+}
+
+} // namespace
+
+std::string Server(const fs::path& root) {
+    return InfoOf(root, "server");
+}
+
+std::string Logdir(const fs::path& root) {
+    return InfoOf(root, "logdir");
 }
 
 tensorflow::GraphDef ReadGraph(const fs::path& root) {

@@ -37,7 +37,7 @@ graph, and runs a server of TensorFlow for it, in the foreground.
   `FUSE` of the log, by the levels of `-v`: DEBUG, the requests of `-d`,
   with `-vvv`. Set before `fuse_new()`.
 - With `-vv` it says what it does, as INFO, a line each: `loaded <graph>`, `mounted at
-  <dir>, server grpc://127.0.0.1:<port>`, and each change, as `write
+  <dir>, server grpc://127.0.0.1:<port>, logdir <dir>`, and each change, as `write
   /nodes/z.pbtxt` or `rm /resources/w`.
 - A graph is a `GraphDef` of TensorFlow: text if its name ends in `.pbtxt`,
   binary otherwise. `definition::Load()` reads it and makes the indexes; an error is
@@ -52,7 +52,7 @@ graph, and runs a server of TensorFlow for it, in the foreground.
 - The server starts with these signals blocked, so its threads keep them
   blocked and they come to the main thread, where the loop waits.
 - A mount runs a server of TensorFlow (`tf::StartServer()`). Clients reach it
-  at the address in the file `server`, `grpc://127.0.0.1:<port>` by default. A
+  at the address in the file `.empiric/server`, `grpc://127.0.0.1:<port>` by default. A
   client can run any operation, reading and writing files included, so the
   server listens at the loopback only, unless `--listen` says otherwise
   (`0.0.0.0:<port>` for all the interfaces; `[::1]:1561` for IPv6). Nothing stops it: it ends with the
@@ -94,8 +94,12 @@ graph, and runs a server of TensorFlow for it, in the foreground.
   means of [src/lib/layout/](../../lib/layout/README.md). It is not kept:
   `tree::Resolve()` makes the entry of a path from the graph at each request.
 - An operation reads the graph through `Definition::Read()`, under a shared lock.
-- `server` at the root has `grpc://<host>:<port>`, for the clients of
-  the mount, such as `empiric node run`.
+- `.empiric/` at the root has what the mount is, one value per file, for
+  the clients of the mount: `server` has `grpc://<host>:<port>`, for
+  `empiric node run`; `logdir` has the directory of the events of
+  TensorBoard, absolute: `--logdir`, or `logs/` next to the graph. empiricd
+  does not make it: a writer of events, or TensorBoard, makes it when it
+  needs it.
 - The resources are of [src/lib/resources/](../../lib/resources/README.md): `resources/` has
   the resources that the definition declares, and empiricd keeps none of their
   values. `open` of a resource reads its value from the server into the

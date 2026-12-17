@@ -11,13 +11,18 @@ For the daemon and the client alike.
 
   ```
   graph.pbtxt                  the whole GraphDef
-  server                       the address of the server: grpc://localhost:<port>
+  .empiric/server              the address of the server: grpc://localhost:<port>
+  .empiric/logdir              the directory of the events of TensorBoard
   nodes/<scope>/<name>.pbtxt   the node <scope>/<name>
   nodes/<scope>/.keep.pbtxt    the NoOp that mkdir makes, so the scope exists
   functions/<f>.pbtxt          the function f, without its body
   functions/<f>/...            the nodes of its body, as in nodes/
   resources/<scope>/<name>     the value of the resource <scope>/<name>
   ```
+
+- `.empiric/` (`kInfo`) is what the mount is, beside its graph: one value per
+  file, so that a client reads it with `cat`. It is hidden, as `.git/`: what
+  people look at is the graph.
 
 - A directory is a scope, as TensorBoard groups nodes, and nothing else. A
   node and a scope may have one name: `dense.pbtxt` and `dense/`.

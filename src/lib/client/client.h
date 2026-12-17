@@ -31,9 +31,13 @@ NodeFile LocateNodes(const std::filesystem::path& path);
 // Throws std::runtime_error.
 std::string ReadFile(const std::filesystem::path& root, const std::string& name);
 
-// The address of the server of the mount at `root`, from its file server:
-// "grpc://localhost:<port>". Throws std::runtime_error.
+// The address of the server of the mount at `root`, from its file
+// .empiric/server: "grpc://localhost:<port>". Throws std::runtime_error.
 std::string Server(const std::filesystem::path& root);
+
+// The directory of the events of TensorBoard of the mount at `root`, from its
+// file .empiric/logdir. Throws std::runtime_error.
+std::string Logdir(const std::filesystem::path& root);
 
 // The whole graph of the mount at `root`, read once from its graph.pbtxt: one
 // version of it, however it changes after. Throws std::runtime_error.

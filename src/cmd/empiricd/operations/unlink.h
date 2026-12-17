@@ -31,7 +31,7 @@ inline int Unlink(const char* path) {
             return -ENOENT;
         }
         return Change("rm", path, [&] {
-            resources::Destroy(mount.target, location->name, *declaration);
+            resources::Destroy(mount.info.server, location->name, *declaration);
         });
     }
     if (!location || location->kind != layout::Kind::kNode) {

@@ -52,6 +52,7 @@ Location InArea(const std::string& function, std::vector<std::string> parts, siz
 
 } // namespace
 
+const char kInfo[] = ".empiric";
 const char kKeep[] = ".keep";
 const char kShebang[] = "#!/usr/bin/env -S empiric node run\n";
 
@@ -63,8 +64,17 @@ std::optional<Location> Parse(const std::string& path) {
     if (parts[0] == "graph.pbtxt" && parts.size() == 1) {
         return Location{.kind = Kind::kGraph};
     }
-    if (parts[0] == "server" && parts.size() == 1) {
-        return Location{.kind = Kind::kServer};
+    if (parts[0] == kInfo) {
+        if (parts.size() == 1) {
+            return Location{.kind = Kind::kInfo};
+        }
+        if (parts.size() == 2 && parts[1] == "server") {
+            return Location{.kind = Kind::kServer};
+        }
+        if (parts.size() == 2 && parts[1] == "logdir") {
+            return Location{.kind = Kind::kLogdir};
+        }
+        return std::nullopt;
     }
     if (parts[0] == "nodes") {
         return InArea("", parts, 1);

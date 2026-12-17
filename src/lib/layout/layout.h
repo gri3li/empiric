@@ -19,7 +19,9 @@ namespace empiric::layout {
 enum class Kind {
     kRoot, // the root of the mount
     kGraph, // graph.pbtxt
-    kServer, // server
+    kInfo, // .empiric/: what the mount is, one value per file
+    kServer, // .empiric/server
+    kLogdir, // .empiric/logdir
     kFunctions, // functions/
     kFunction, // functions/<f>.pbtxt
     kScope, // a directory in nodes/ or in functions/<f>/, or these two
@@ -50,6 +52,11 @@ extern const char kShebang[];
 
 // The file name of a node: "mul.pbtxt" for "mul".
 std::string NodeFile(const std::string& last);
+
+// The hidden directory at the root of a mount with what the mount is, one
+// value per file: server, the address of its server; logdir, the directory of
+// its events of TensorBoard.
+extern const char kInfo[];
 
 // The last part of the name of the NoOp that keeps a scope: "<scope>/.keep".
 extern const char kKeep[];

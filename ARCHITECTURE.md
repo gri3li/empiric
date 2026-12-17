@@ -25,7 +25,7 @@ flowchart TB
     edits([edits: empiric node mk, set, rm])
 
     subgraph empiricd["empiricd: one process"]
-        fs["file system (FUSE)<br/>nodes/ functions/ graph.pbtxt | resources/"]
+        fs["file system (FUSE)<br/>nodes/ functions/ graph.pbtxt | resources/ | .empiric/"]
         definition["<b>definition</b><br/>GraphDef + indexes<br/>Commit(): edit, check, save"]
         resources["<b>resources</b><br/>no copy, no cache<br/>Read(), Destroy()"]
         subgraph server["TensorFlow server, grpc://127.0.0.1:port"]
@@ -119,7 +119,7 @@ them as `stat` does; the text of a node and `graph.pbtxt` leave them out.
 
 **A run.** `./y.pbtxt --input x=3`: the kernel starts
 `empiric node run ./y.pbtxt --input x=3` by the shebang. The client finds the root of the mount, reads `graph.pbtxt`
-once and the address in the file `server`, and runs `y` on the server. A change of the graph meanwhile does not
+once and the address in the file `.empiric/server`, and runs `y` on the server. A change of the graph meanwhile does not
 reach it: it has its own copy. An error of TensorFlow is cleaned to its
 message (`tf::Clean`) and followed by a `hint:` from the snapshot: the
 `--input` of each placeholder the run needs, with its type and shape, or the
@@ -224,7 +224,8 @@ by the names the definition declares.
 | edits by commands | done: `empiric node mk`, `set`, `rm`, checked on a snapshot by `definition::CheckPut` before the write | |
 | times of nodes | done: `_btime`, `_mtime`, `_ctime` in `definition/times`, shown by `getattr`, set by `utimens` | |
 | reference | done: `empiric reference ops`, `op`, from the registry through `lib/attr` | descriptions of ops: the package of TensorFlow has few |
-| run | done: `empiric node run`, the shebang in node files, the file `server` at the root; a killed run stops its step on the server, and closes its session unless killed with `SIGKILL`; an error is cleaned and gets a `hint:` | |
+| run | done: `empiric node run`, the shebang in node files, the file `.empiric/server` at the root; a killed run stops its step on the server, and closes its session unless killed with `SIGKILL`; an error is cleaned and gets a `hint:` | |
+| TensorBoard | `.empiric/logdir`: where events go, `--logdir` or `logs/` next to the graph | the graph in events at each save; `empiric board start`, `stop`, `status`, a process of its own |
 | read of a file | done: one text per open, a snapshot in the handle; a resource gives one value per open | |
 
 The steps, each checked with `tool/compare.sh`:

@@ -17,6 +17,7 @@
 #include <cstdarg>
 #include <cstdio>
 #include <exception>
+#include <filesystem>
 #include <memory>
 #include <stdexcept>
 #include <string>
@@ -103,13 +104,13 @@ TF_Server* StartServerWithoutSignals(const std::string& address) {
 }
 
 // Mounts the graph of `definition`, read from the file `graph`, and the
-// resources of the server at `target`, at `mountpoint` and serves them until
+// resources of the server of `info`, at `mountpoint` and serves them until
 // the unmount or a signal; with -vvv FUSE logs every request. Returns the
 // exit code.
 int Serve(
     empiric::Definition& definition,
     const std::string& graph,
-    const std::string& target,
+    const empiric::tree::Info& info,
     const std::string& mountpoint
 ) {
     fuse_operations operations{};
@@ -129,7 +130,7 @@ int Serve(
     operations.rmdir = empiric::RmDir;
     operations.rename = empiric::Rename;
     operations.utimens = empiric::UTimeNs;
-    empiric::Mount mount(definition, target);
+    empiric::Mount mount(definition, info);
 
     // FUSE gets only the arguments made here from the options of empiricd.
     // The graph file is the source of the mount, and its type fuse.empiricd,
@@ -149,7 +150,9 @@ int Serve(
     }
     int code = 1;
     if (fuse_mount(fuse, mountpoint.c_str()) == 0) {
-        empiric::log::Info("mounted at " + mountpoint + ", server " + target);
+        empiric::log::Info(
+            "mounted at " + mountpoint + ", server " + info.server + ", logdir " + info.logdir
+        );
         fuse_session* session = fuse_get_session(fuse);
         if (fuse_set_signal_handlers(session) == 0) {
             // The API of FUSE 3.1: no clone of /dev/fuse per thread.
@@ -182,6 +185,7 @@ int main(int argc, char* argv[]) {
     std::string graph;
     std::string mountpoint;
     std::string listen = "127.0.0.1:1561";
+    std::string logdir;
     int verbosity = 0;
     app.add_option("source", graph, "the graph to mount: a .pbtxt or .pb file")
         ->type_name("<path>")
@@ -190,6 +194,13 @@ int main(int argc, char* argv[]) {
     app.add_option("-l,--listen", listen, "where to listen; 0.0.0.0:<port> for all")
         ->type_name("<host:port>")
         ->capture_default_str();
+    app.add_option(
+           "-L,--logdir",
+           logdir,
+           "the directory of the events of TensorBoard, in .empiric/logdir"
+    )
+        ->type_name("<dir>")
+        ->default_str("logs/ next to the graph");
     app.add_flag(
            "-v,--verbose",
            verbosity,
@@ -231,5 +242,20 @@ int main(int argc, char* argv[]) {
     if (!definition->ReadOnly().empty()) {
         empiric::log::Warning("the graph is read-only: " + definition->ReadOnly());
     }
-    return Serve(*definition, graph, "grpc://" + address, mountpoint);
+    // Absolute, as a client reads it from anywhere. Not made: a writer of
+    // events, or TensorBoard, makes it when it needs it.
+    std::filesystem::path events =
+        std::filesystem::absolute(
+            logdir.empty() ? std::filesystem::path(graph).parent_path() / "logs"
+                           : std::filesystem::path(logdir)
+        )
+            .lexically_normal();
+    if (!events.has_filename()) {
+        events = events.parent_path(); // logs/ as logs
+    }
+    const empiric::tree::Info info{
+        .server = "grpc://" + address,
+        .logdir = events.string(),
+    };
+    return Serve(*definition, graph, info, mountpoint);
 }

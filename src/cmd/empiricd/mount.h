@@ -42,13 +42,14 @@ struct Handle {
 
 class Mount {
 public:
-    Mount(Definition& definition, std::string target)
+    Mount(Definition& definition, tree::Info info)
         : definition(definition)
-        , target(std::move(target)) {}
+        , info(std::move(info)) {}
 
     Definition& definition;
-    // The server of the resources, "grpc://localhost:<port>".
-    const std::string target;
+    // The files of .empiric/: info.server is the server of the resources,
+    // "grpc://localhost:<port>".
+    const tree::Info info;
 
     // A file made by create() is there for its opener until release().
     void Creating(const std::string& path, const Handle* handle);

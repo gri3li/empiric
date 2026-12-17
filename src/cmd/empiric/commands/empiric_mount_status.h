@@ -40,6 +40,7 @@ inline void EmpiricMountStatus(CLI::App& mount) {
             const mounts::Mount& mount = all[i];
             const std::optional<pid_t> pid = mounts::Daemon(mount.dir);
             std::string server = "-";
+            std::string logdir = "-";
             std::string process = "none: empiricd is gone, empiric mount stop unmounts it";
             std::string log = "-";
             if (pid) {
@@ -47,16 +48,19 @@ inline void EmpiricMountStatus(CLI::App& mount) {
                 log = mounts::Stderr(*pid);
                 try {
                     server = client::Server(mount.dir);
+                    logdir = client::Logdir(mount.dir);
                 } catch (const std::runtime_error&) {
                     server = "-";
+                    logdir = "-";
                 }
             }
             std::printf(
-                "%s%s\n  graph   %s\n  server  %s\n  pid     %s\n  log     %s\n",
+                "%s%s\n  graph   %s\n  server  %s\n  logdir  %s\n  pid     %s\n  log     %s\n",
                 i > 0 ? "\n" : "",
                 mount.dir.c_str(),
                 mount.graph.c_str(),
                 server.c_str(),
+                logdir.c_str(),
                 process.c_str(),
                 log.empty() ? "-" : log.c_str()
             );

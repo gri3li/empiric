@@ -47,7 +47,7 @@ inline int OpenResource(const char* path, const layout::Location& location, fuse
     }
     std::optional<std::string> value;
     const int code = Change("read", path, [&] {
-        value = resources::Read(mount.target, location.name, *declaration);
+        value = resources::Read(mount.info.server, location.name, *declaration);
     });
     if (code != 0) {
         return code;
