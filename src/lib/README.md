@@ -14,6 +14,8 @@ The modules the commands share, a directory per module.
 - [definition](definition/README.md) — the definition: a `GraphDef` with
   indexes of names, the syntax of inputs, its changes, its text, and its check
   by TensorFlow.
+- [endpoint](endpoint/README.md) — an address to listen at, as `--listen`
+  gives it: parsed, checked free, and who holds it.
 - [events](events/README.md) — the events of TensorBoard that empiric
   writes: the graph of a mount.
 - [layout](layout/README.md) — what a path of a mount means, the path of a

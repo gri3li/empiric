@@ -134,7 +134,15 @@ not give.
   `empiricd <pid>: <graph> at <dir>, <server>, log <file>`.
 - Its arguments and options are those of empiricd, declared again in
   `empiric_mount_start.h`, not shared between the commands: `source target`,
-  `--listen` with the same default, which empiricd checks.
+  `--listen` with the same default, which empiricd checks too.
+- `--listen` of `mount start` and `board start` is one syntax, of
+  [src/lib/endpoint/](../../lib/endpoint/README.md): `<host>:<port>`,
+  `<host>` or `:<port>`, the rest by default, `127.0.0.1:1561` for a mount
+  and `127.0.0.1:6006` for a board. A port in use is an error, never another
+  port in its place: it names the process that holds it, and its `hint:`
+  gives the next free port, as `--listen` to run as it is. It is checked
+  before empiricd or TensorBoard starts, so the error is on the terminal, not
+  only in a log.
   `test/cli-mount-start-options.test.sh` checks that every option of empiricd
   is there, as the same line of `--help`.
 - `--log-level` is `--verbose` of empiricd by name: `error`, `warning`,
@@ -171,15 +179,14 @@ not give.
   processes of `tensorboard`, by their `--logdir`, `--port` and `--host`. No
   pid file; a TensorBoard started by hand is one too. A `<dir>` is the root of
   a mount, whose logdir is in `.empiric/logdir`, or a logdir itself.
-- `empiric board start [--port <port>] [--host <host>] [--log-file <file>]
-  <dir>` starts `tensorboard` of `PATH` in the background, in a session of
+- `empiric board start [--listen <host:port>] [--log-file <file>] <dir>`
+  starts `tensorboard` of `PATH` in the background, in a session of
   its own, with its output appended to `~/.local/state/empiric/tensorboard.log`,
   and returns once it answers. It prints its address alone, for a pipe:
   `http://localhost:6006`. A board on that logdir already is not started
-  again: its address is printed, and a note on stderr. The port is the first
-  free from 6006 unless `--port`; a port in use is an error, as something
-  else would answer there. It listens at localhost unless `--host`:
-  `--host 0.0.0.0` from out of a container. If TensorBoard exits first, it
+  again: its address is printed, and a note on stderr. It listens at
+  `127.0.0.1:6006` unless `--listen`, as that of `mount start`:
+  `--listen 0.0.0.0` from out of a container. If TensorBoard exits first, it
   prints what TensorBoard wrote and exits 1.
 - `empiric board status [dir]` prints each board, `address<TAB>logdir<TAB>pid`;
   with a `<dir>`, only those on its logdir, and none is an error.

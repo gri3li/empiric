@@ -55,7 +55,10 @@ graph, and runs a server of TensorFlow for it, in the foreground.
   at the address in the file `.empiric/server`, `grpc://127.0.0.1:<port>` by default. A
   client can run any operation, reading and writing files included, so the
   server listens at the loopback only, unless `--listen` says otherwise
-  (`0.0.0.0:<port>` for all the interfaces; `[::1]:1561` for IPv6). Nothing stops it: it ends with the
+  (`0.0.0.0` for all the interfaces; `[::1]:1561` for IPv6; `:1562` for
+  another port; [src/lib/endpoint/](../../lib/endpoint/README.md)). A port
+  in use exits 1 before the server starts, with the process that holds it
+  and a free port in a `hint:`. Nothing stops it: it ends with the
   process.
 - TensorFlow itself listens at all the interfaces, whatever its `ServerDef`
   says: `GrpcServer::Init()` binds `0.0.0.0:<port>`. So empiricd defines

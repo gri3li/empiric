@@ -26,6 +26,7 @@
 
 #include "cli11/formatter.h"
 #include "definition.h"
+#include "endpoint/endpoint.h"
 #include "events/events.h"
 #include "fuse_api.h"
 #include "listen.h"
@@ -192,7 +193,11 @@ int main(int argc, char* argv[]) {
         ->type_name("<path>")
         ->required();
     app.add_option("target", mountpoint, "where to mount it")->type_name("<dir>")->required();
-    app.add_option("-l,--listen", listen, "where to listen; 0.0.0.0:<port> for all")
+    app.add_option(
+           "-l,--listen",
+           listen,
+           "where to listen: <host:port>, <host> or :<port>; 0.0.0.0 for all"
+    )
         ->type_name("<host:port>")
         ->capture_default_str();
     app.add_option(
@@ -223,11 +228,18 @@ int main(int argc, char* argv[]) {
     empiric::log::Setup("EMPIRICD", verbosity, empiric::log::Format::kDaemon);
     fuse_set_log_func(LogOfFuse);
     std::string address;
+    empiric::endpoint::Endpoint endpoint;
     try {
-        address = empiric::listen::At(listen);
+        endpoint = empiric::endpoint::Parse(listen, {.host = "127.0.0.1", .port = 1561});
+        address = empiric::listen::At(empiric::endpoint::Text(endpoint));
     } catch (const std::invalid_argument& error) {
         empiric::log::Error(std::string("--listen: ") + error.what());
         return 2;
+    }
+    // Here, not by gRPC, whose error says neither who holds it nor what is free.
+    if (!empiric::endpoint::Free(endpoint)) {
+        empiric::log::Error("--listen: " + empiric::endpoint::InUse(endpoint));
+        return 1;
     }
 
     // Absolute, as a client reads it from anywhere.

@@ -37,6 +37,7 @@
 #include <vector>
 
 #include "client/client.h"
+#include "endpoint/endpoint.h"
 #include "mounts/mounts.h"
 
 extern char** environ;
@@ -161,7 +162,12 @@ inline void EmpiricMountStart(CLI::App& mount) {
         ->required();
     command->add_option("target", *dir, "where to mount it")->type_name("<dir>")->required();
     // As --listen of empiricd, which checks it.
-    command->add_option("-l,--listen", *listen, "where to listen; 0.0.0.0:<port> for all")
+    command
+        ->add_option(
+            "-l,--listen",
+            *listen,
+            "where to listen: <host:port>, <host> or :<port>; 0.0.0.0 for all"
+        )
         ->type_name("<host:port>")
         ->capture_default_str();
     command->add_option("-f,--log-file", *log, "where empiricd writes, appended")
@@ -199,6 +205,16 @@ inline void EmpiricMountStart(CLI::App& mount) {
                 target + ": empiricd mounts " + there->graph + " there already"
             );
         }
+        // Here, as empiricd checks it, so that its error is not in the log only.
+        endpoint::Endpoint address;
+        try {
+            address = endpoint::Parse(*listen, {.host = "127.0.0.1", .port = 1561});
+        } catch (const std::invalid_argument& error) {
+            throw CLI::ValidationError("--listen", error.what());
+        }
+        if (!endpoint::Free(address)) {
+            throw std::runtime_error(endpoint::InUse(address));
+        }
         // Here, before empiricd starts: its error would come through the log.
         std::error_code error;
         if (!fs::is_directory(target, error)) {
@@ -219,8 +235,13 @@ inline void EmpiricMountStart(CLI::App& mount) {
             throw std::runtime_error(file.string() + ": " + std::strerror(errno));
         }
         const off_t offset = lseek(fd, 0, SEEK_END);
-        std::vector<std::string> argv =
-            {start::Daemon().string(), mounts::Path(*graph), target, "--listen", *listen};
+        std::vector<std::string> argv = {
+            start::Daemon().string(),
+            mounts::Path(*graph),
+            target,
+            "--listen",
+            endpoint::Text(address),
+        };
         if (!logdir->empty()) {
             // Of the directory of this command, not of empiricd.
             argv.insert(argv.end(), {"--logdir", fs::absolute(*logdir).string()});

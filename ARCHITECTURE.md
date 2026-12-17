@@ -185,6 +185,7 @@ flowchart TB
         tree["tree<br/>the tree of a mount"]
         client["client<br/>the root of a mount,<br/>.empiric/ server, logdir"]
         mounts["mounts<br/>the mounts of empiricd"]
+        endpoint["endpoint<br/>--listen, a port in use"]
         log["log<br/>messages, -v"]
         version["version<br/>--version"]
         cli11["cli11<br/>--help"]
@@ -220,11 +221,13 @@ flowchart TB
     empiricd --> resources
     empiricd --> fuse
     empiricd --> mounts
+    empiricd --> endpoint
     empiricd --> log & version & cli11
     empiric --> definition
     empiric --> attr
     empiric --> client
     empiric --> mounts
+    empiric --> endpoint
     empiric --> tensor
     empiric --> log & version & cli11
     empiric -.->|"session: to move to lib"| tensorflow
@@ -286,5 +289,8 @@ The steps, each checked with `tool/compare.sh`:
   mount.
 - **Records of boards or mounts.** What runs comes from `/proc`: a pid file
   goes stale when a process dies.
+- **A port picked in place of one in use.** `--listen` of a mount and of a
+  board is one syntax, and a port in use is an error with a free one in its
+  `hint:`: the address stays the one asked, and a restart gets the same.
 - **A file of many values in `.empiric/`.** One value per file, so that a
   value is `cat`, not a format to parse.

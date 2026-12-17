@@ -1,4 +1,4 @@
-// empiric board start [--port <port>] [--host <host>] <dir>: starts
+// empiric board start [--listen <host:port>] <dir>: starts
 // TensorBoard in the background on a logdir, in a session of its own, with its
 // output in a log, and returns once it answers. It prints its address alone,
 // for a pipe: `xdg-open "$(empiric board start /mnt/g)"`.
@@ -8,8 +8,10 @@
 // <dir> is the root of a mount, whose logdir is in .empiric/logdir, or a
 // logdir itself. A board on that logdir already is not started again: its
 // address is printed, and a note on stderr.
-// The port is the first free from 6006 unless --port. If TensorBoard exits
-// first, it prints what TensorBoard wrote and exits 1.
+// --listen is as that of empiric mount start (src/lib/endpoint), at
+// 127.0.0.1:6006 by default; a port in use is an error with a free one in its
+// hint. If TensorBoard exits first, it prints what TensorBoard wrote and exits
+// 1.
 
 #pragma once
 
@@ -24,7 +26,6 @@
 #include <filesystem>
 #include <iostream>
 #include <memory>
-#include <netdb.h>
 #include <netinet/in.h>
 #include <stdexcept>
 #include <string>
@@ -36,6 +37,7 @@
 
 #include "empiric_board.h"
 #include "empiric_mount_start.h"
+#include "endpoint/endpoint.h"
 
 namespace empiric {
 
@@ -49,9 +51,6 @@ inline const char kLog[] = "~/.local/state/empiric/tensorboard.log";
 
 // How long TensorBoard has to answer: it loads TensorFlow first.
 constexpr std::chrono::seconds kWait{120};
-
-// The ports tried after 6006 for a free one.
-constexpr int kPorts = 100;
 
 // tensorboard in PATH.
 inline fs::path Program() {
@@ -69,57 +68,38 @@ inline fs::path Program() {
     throw std::runtime_error("no tensorboard in PATH; pip install tensorboard");
 }
 
-// Whether a socket connects to `host`:`port`, or binds there when `bind`.
-inline bool Try(const std::string& host, int port, bool bind) {
-    addrinfo hints{};
-    hints.ai_family = AF_UNSPEC;
-    hints.ai_socktype = SOCK_STREAM;
-    hints.ai_flags = bind ? AI_PASSIVE : 0;
-    addrinfo* found = nullptr;
-    const std::string service = std::to_string(port);
-    if (getaddrinfo(host.c_str(), service.c_str(), &hints, &found) != 0) {
+// Whether a socket connects to `endpoint`; at the loopback for all the
+// interfaces.
+inline bool Answers(const endpoint::Endpoint& at) {
+    endpoint::Endpoint to = at;
+    if (to.host == "0.0.0.0") {
+        to.host = "127.0.0.1";
+    } else if (to.host == "::") {
+        to.host = "::1";
+    }
+    const bool v6 = to.host.find(':') != std::string::npos;
+    const int fd = socket(v6 ? AF_INET6 : AF_INET, SOCK_STREAM | SOCK_CLOEXEC, 0);
+    if (fd < 0) {
         return false;
     }
-    bool done = false;
-    for (const addrinfo* address = found; address != nullptr && !done; address = address->ai_next) {
-        const int fd = socket(address->ai_family, address->ai_socktype | SOCK_CLOEXEC, 0);
-        if (fd < 0) {
-            continue;
-        }
-        done = bind ? ::bind(fd, address->ai_addr, address->ai_addrlen) == 0
-                    : connect(fd, address->ai_addr, address->ai_addrlen) == 0;
-        close(fd);
+    int result = -1;
+    if (v6) {
+        sockaddr_in6 address{};
+        address.sin6_family = AF_INET6;
+        address.sin6_port = htons(static_cast<uint16_t>(to.port));
+        inet_pton(AF_INET6, to.host.c_str(), &address.sin6_addr);
+        // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): the API of sockets
+        result = connect(fd, reinterpret_cast<const sockaddr*>(&address), sizeof(address));
+    } else {
+        sockaddr_in address{};
+        address.sin_family = AF_INET;
+        address.sin_port = htons(static_cast<uint16_t>(to.port));
+        inet_pton(AF_INET, to.host.c_str(), &address.sin_addr);
+        // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): the API of sockets
+        result = connect(fd, reinterpret_cast<const sockaddr*>(&address), sizeof(address));
     }
-    freeaddrinfo(found);
-    return done;
-}
-
-// The host to bind and to connect to for `host`: localhost for none.
-inline std::string Local(const std::string& host) {
-    return host.empty() ? "localhost" : host;
-}
-
-// Whether `port` is free at `host`: no board has it, nothing answers there,
-// and it binds. localhost may be two addresses, ::1 and 127.0.0.1, and a
-// board may hold only one of them.
-inline bool Free(const std::string& host, int port) {
-    const std::vector<board::Board> boards = board::List();
-    const bool taken =
-        std::any_of(boards.begin(), boards.end(), [port](const auto& b) { return b.port == port; });
-    return !taken && !Try(Local(host), port, false) && Try(Local(host), port, true);
-}
-
-// The first port from 6006 that is Free() at `host`.
-inline int FreePort(const std::string& host) {
-    for (int port = board::kPort; port < board::kPort + kPorts; ++port) {
-        if (Free(host, port)) {
-            return port;
-        }
-    }
-    throw std::runtime_error(
-        "no free port from " + std::to_string(board::kPort) + " to " +
-        std::to_string(board::kPort + kPorts - 1) + "; name one with --port"
-    );
+    close(fd);
+    return result == 0;
 }
 
 } // namespace board_start
@@ -132,8 +112,7 @@ inline void EmpiricBoardStart(CLI::App& board) {
     );
     // The values live as long as the command: its callback holds them.
     auto dir = std::make_shared<std::string>();
-    auto port = std::make_shared<int>(0);
-    auto host = std::make_shared<std::string>();
+    auto listen = std::make_shared<std::string>("127.0.0.1:6006");
     auto log = std::make_shared<std::string>();
     command
         ->add_option(
@@ -143,23 +122,26 @@ inline void EmpiricBoardStart(CLI::App& board) {
         )
         ->type_name("<dir>")
         ->required();
-    command->add_option("-p,--port", *port, "where TensorBoard listens")
-        ->type_name("<port>")
-        ->default_str("the first free from 6006")
-        ->check(CLI::Range(1, 65535));
+    // As --listen of empiric mount start, with the port of TensorBoard.
     command
         ->add_option(
-            "-H,--host",
-            *host,
-            "the address TensorBoard listens at; 0.0.0.0 for all, as from out of a container"
+            "-l,--listen",
+            *listen,
+            "where to listen: <host:port>, <host> or :<port>; 0.0.0.0 for all"
         )
-        ->type_name("<host>")
-        ->default_str("localhost");
+        ->type_name("<host:port>")
+        ->capture_default_str();
     command->add_option("-f,--log-file", *log, "where TensorBoard writes, appended")
         ->type_name("<file>")
         ->default_str(board_start::kLog);
-    command->callback([dir, port, host, log] {
+    command->callback([dir, listen, log] {
         namespace fs = std::filesystem;
+        endpoint::Endpoint at;
+        try {
+            at = endpoint::Parse(*listen, {.host = "127.0.0.1", .port = board::kPort});
+        } catch (const std::invalid_argument& error) {
+            throw CLI::ValidationError("--listen", error.what());
+        }
         const std::string logdir = board::LogdirOf(*dir);
         for (const board::Board& running : board::List()) {
             if (running.logdir == logdir) {
@@ -178,12 +160,10 @@ inline void EmpiricBoardStart(CLI::App& board) {
             throw std::runtime_error(logdir + ": no such directory");
         }
         const fs::path program = board_start::Program();
-        // A port taken would answer by another process: refused here, as
-        // TensorBoard would only exit.
-        if (*port != 0 && !board_start::Free(*host, *port)) {
-            throw std::runtime_error("the port " + std::to_string(*port) + " is in use");
+        // Here: TensorBoard would only exit, and another process answer.
+        if (!endpoint::Free(at)) {
+            throw std::runtime_error(endpoint::InUse(at));
         }
-        const int listen = *port != 0 ? *port : board_start::FreePort(*host);
 
         const fs::path file = log->empty() ? start::DefaultLog().parent_path() / "tensorboard.log"
                                            : fs::absolute(*log);
@@ -193,11 +173,15 @@ inline void EmpiricBoardStart(CLI::App& board) {
             throw std::runtime_error(file.string() + ": " + std::strerror(errno));
         }
         const off_t offset = lseek(fd, 0, SEEK_END);
-        std::vector<std::string> argv =
-            {program.string(), "--logdir", logdir, "--port", std::to_string(listen)};
-        if (!host->empty()) {
-            argv.insert(argv.end(), {"--host", *host});
-        }
+        const std::vector<std::string> argv = {
+            program.string(),
+            "--logdir",
+            logdir,
+            "--host",
+            at.host,
+            "--port",
+            std::to_string(at.port),
+        };
         pid_t pid = 0;
         try {
             pid = start::Spawn(argv, fd);
@@ -210,7 +194,7 @@ inline void EmpiricBoardStart(CLI::App& board) {
         // Until it answers, or exits first. Nothing waits for it after: it
         // lives on, in its own session.
         const auto end = std::chrono::steady_clock::now() + board_start::kWait;
-        while (!board_start::Try(board_start::Local(*host), listen, false)) {
+        while (!board_start::Answers(at)) {
             int status = 0;
             if (waitpid(pid, &status, WNOHANG) == pid) {
                 std::cerr << start::Tail(file, offset, pid);
@@ -230,7 +214,7 @@ inline void EmpiricBoardStart(CLI::App& board) {
             }
             std::this_thread::sleep_for(std::chrono::milliseconds(100));
         }
-        const board::Board started{.pid = pid, .logdir = logdir, .port = listen, .host = *host};
+        const board::Board started{.pid = pid, .logdir = logdir, .port = at.port, .host = at.host};
         std::printf("%s\n", board::Url(started).c_str());
     });
 }

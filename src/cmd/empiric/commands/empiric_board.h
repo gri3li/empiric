@@ -143,10 +143,13 @@ inline std::vector<Board> List() {
 // Where a browser opens a board: localhost when it listens at all the
 // interfaces or at the loopback.
 inline std::string Url(const Board& board) {
-    const std::string host = board.host.empty() || board.host == "0.0.0.0" ||
-            board.host == "127.0.0.1" || board.host == "::"
+    std::string host = board.host.empty() || board.host == "0.0.0.0" || board.host == "127.0.0.1" ||
+            board.host == "::"
         ? "localhost"
         : board.host;
+    if (host.find(':') != std::string::npos) {
+        host = "[" + host + "]";
+    }
     return "http://" + host + ":" + std::to_string(board.port);
 }
 
