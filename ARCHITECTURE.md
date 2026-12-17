@@ -23,6 +23,7 @@ flowchart TB
     person([a person: ls, cat, echo, rm, mv])
     runs([runs: empiric node run, ./node.pbtxt, other clients])
     edits([edits: empiric node mk, set, rm])
+    board([board: TensorBoard, empiric board])
 
     subgraph empiricd["empiricd: one process"]
         fs["file system (FUSE)<br/>nodes/ functions/ graph.pbtxt | resources/ | .empiric/"]
@@ -34,6 +35,7 @@ flowchart TB
     end
 
     file[("graph file, source of empiricd")]
+    logdir[("logdir: events of TensorBoard")]
 
     person -->|files| fs
     edits -->|"check on a snapshot,<br/>then files"| fs
@@ -43,7 +45,11 @@ flowchart TB
     definition -.->|"declares resources by name<br/>(one way)"| resources
     resources -->|small graph per action| rm
     runs -->|"own session,<br/>snapshot of graph.pbtxt"| rm
-    runs -->|read graph.pbtxt| fs
+    runs -->|"read graph.pbtxt,<br/>.empiric/server"| fs
+    definition -->|"the graph, at load and save"| logdir
+    rm -->|"summary ops of a run"| logdir
+    board -->|"read .empiric/logdir"| fs
+    board -->|reads| logdir
 ```
 
 The two halves differ in everything, so they are apart in the code too:
@@ -55,6 +61,12 @@ The two halves differ in everything, so they are apart in the code too:
 | how often | seldom | all the time |
 | after a restart | kept | lost |
 | a change | one `Commit()` | a step of a run; `rm resources/x` |
+
+The events of TensorBoard in the logdir are neither: they are a view, written
+by the two and owned by neither. empiricd writes the graph there, as it writes
+`graph.pbtxt`; the summary ops of a run write the rest on the server. The
+logdir is a directory on disk, not in the mount, so the events outlive it;
+the mount only tells where it is, in `.empiric/logdir`.
 
 ## The rules
 
@@ -129,6 +141,12 @@ the summary ops of the graph write them on the server.
 knows nothing of it. The link is one way, mount → board, by the file. What a
 board is comes from `/proc`, as what a mount is: no pid file to go stale.
 
+**The files of a mount.** What the mount is, beside its graph, is in the hidden
+`.empiric/`, one value per file, read with `cat`: `server`, the address of
+its server, and `logdir`. A client finds the root of a mount as git finds
+`.git/`: the nearest directory above with `.empiric/`. A copy of
+`graph.pbtxt` and `nodes/` is not a mount.
+
 **A run.** `./y.pbtxt --input x=3`: the kernel starts
 `empiric node run ./y.pbtxt --input x=3` by the shebang. The client finds the root of the mount, reads `graph.pbtxt`
 once and the address in the file `.empiric/server`, and runs `y` on the server. A change of the graph meanwhile does not
@@ -165,7 +183,7 @@ flowchart TB
         resources["resources<br/>read, destroy a resource"]
         layout["layout<br/>path ↔ name"]
         tree["tree<br/>the tree of a mount"]
-        client["client<br/>the root of a mount"]
+        client["client<br/>the root of a mount,<br/>.empiric/ server, logdir"]
         mounts["mounts<br/>the mounts of empiricd"]
         log["log<br/>messages, -v"]
         version["version<br/>--version"]
@@ -262,3 +280,11 @@ The steps, each checked with `tool/compare.sh`:
 - **A cache of the resources.** It would be a second owner.
 - **Runs in empiricd.** The daemon is the mechanism; how to run and what to
   print is the client's.
+- **TensorBoard in empiricd.** A board is a process of its own: it outlives
+  a mount, shows many logdirs, and fails apart. empiricd only tells the
+  logdir; the address of a board is of `empiric board status`, not of the
+  mount.
+- **Records of boards or mounts.** What runs comes from `/proc`: a pid file
+  goes stale when a process dies.
+- **A file of many values in `.empiric/`.** One value per file, so that a
+  value is `cat`, not a format to parse.
