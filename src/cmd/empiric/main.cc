@@ -22,6 +22,9 @@
 #include "commands/empiric_node_run.h"
 #include "commands/empiric_node_set.h"
 #include "commands/empiric_node_tree.h"
+#include "commands/empiric_reference.h"
+#include "commands/empiric_reference_op.h"
+#include "commands/empiric_reference_ops.h"
 #include "log/log.h"
 
 int main(int argc, char* argv[]) {
@@ -38,6 +41,9 @@ int main(int argc, char* argv[]) {
     empiric::EmpiricNodeSet(node);
     empiric::EmpiricNodeRm(node);
     empiric::EmpiricNodeRun(node);
+    CLI::App& reference = empiric::EmpiricReference(app);
+    empiric::EmpiricReferenceOps(reference);
+    empiric::EmpiricReferenceOp(reference);
     CLI::App& mount = empiric::EmpiricMount(app);
     empiric::EmpiricMountStart(mount);
     empiric::EmpiricMountStop(mount);

@@ -72,6 +72,13 @@ empiric node tree nodes/y.pbtxt
 # └─ nodes/w.pbtxt  Const float
 ```
 
+`empiric ref` is the reference of the ops of TensorFlow, for `node mk`:
+
+```bash
+empiric ref ops | grep -i matmul    # the ops, one per line
+empiric ref op MatMul               # inputs, attributes, an example
+```
+
 A node can be written by hand, as any file; `empiric node mk` makes one from
 its op and inputs, `empiric node set` changes some of its fields, and both
 say why TensorFlow refuses a node, where a write tells

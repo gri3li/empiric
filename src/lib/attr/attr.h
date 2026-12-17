@@ -18,6 +18,14 @@ namespace empiric::attr {
 // then a line "hint:" with the ops of SimilarOps().
 tensorflow::OpDef OpDefOf(const std::string& op);
 
+// All the ops of the registry of TensorFlow, internal ones too, in the order
+// of the registry.
+tensorflow::OpList AllOps();
+
+// The devices that `op` has a kernel for, such as CPU and GPU, each once, by
+// name; none for an op that no device runs, such as PyFunc here.
+std::vector<std::string> Devices(const std::string& op);
+
 // The ops of TensorFlow whose names are near `op`, for a typo or a case:
 // matmul gives MatMul. At most 5, the nearest first; none starts with _.
 std::vector<std::string> SimilarOps(const std::string& op);

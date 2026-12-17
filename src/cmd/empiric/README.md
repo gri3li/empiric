@@ -109,6 +109,23 @@ not give.
 - The commands read the files of the mount only: no connection to empiricd.
   The root of the mount, the graph and the address of its server are of
   [src/lib/client/](../../lib/client/README.md).
+- `empiric reference` (alias `ref`) is the reference of TensorFlow as
+  empiric builds it in; it needs no mount. Its output is for pipes, so its
+  commands have no filter of their own: `empiric ref ops | grep -i matmul`.
+- `empiric reference ops [-a] [-k]` prints the ops, one per line, by name, as
+  `name<TAB>summary`; `cut -f1` gives the names. TensorFlow has a summary
+  for few ops: the texts are in its `api_def` files, which its package does
+  not ship. The internal ops, of `_`, are left out unless `--all`;
+  `--kernel` keeps the ops with a kernel for CPU, which a server of empiricd
+  runs (not `PyFunc`, which needs Python).
+- `empiric reference op [--raw] <Op>` prints one op: its signature,
+  `AddN(inputs: N * T) -> sum: T`, its summary and description when there
+  are, its attributes with their types, allowed values, minimum and default,
+  the devices of its kernels, and a command of `empiric node mk` that makes
+  a node of it, with an `-a` for each attribute that has no default and is
+  not inferred. An op TensorFlow does not know is an error with the names
+  near it, as of `node mk`, from the same `attr::OpDefOf()`. `--raw` prints
+  its `OpDef` instead.
 - `empiric mount start [--listen <host:port>] [--log-file <file>]
   [--log-level <level>] [--mkdir] source target` starts empiricd in the background, in a session of its own, with stdin from
   `/dev/null` and its output appended to the log, and returns once the graph

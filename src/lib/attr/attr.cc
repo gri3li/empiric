@@ -7,6 +7,7 @@
 #include <cstdint>
 #include <cstring>
 #include <memory>
+#include <set>
 #include <stdexcept>
 #include <utility>
 
@@ -14,6 +15,7 @@
 #include "tensor/tensor.h"
 #include "tensorflow/c/c_api.h"
 #include "tensorflow/c/tf_tstring.h"
+#include "tensorflow/core/framework/kernel_def.pb.h"
 #include "tensorflow/core/framework/op_def.pb.h"
 #include "tensorflow/core/framework/tensor.pb.h"
 #include "tensorflow/core/framework/types.h"
@@ -341,13 +343,34 @@ tensorflow::OpDef OpDefOf(const std::string& op) {
     return def;
 }
 
-std::vector<std::string> SimilarOps(const std::string& op) {
+tensorflow::OpList AllOps() {
     const std::unique_ptr<TF_Buffer, decltype(&TF_DeleteBuffer)> buffer(
         TF_GetAllOpList(),
         TF_DeleteBuffer
     );
     tensorflow::OpList list;
     list.ParseFromArray(buffer->data, static_cast<int>(buffer->length));
+    return list;
+}
+
+std::vector<std::string> Devices(const std::string& op) {
+    tf::Status status;
+    const std::unique_ptr<TF_Buffer, decltype(&TF_DeleteBuffer)> buffer(
+        TF_GetRegisteredKernelsForOp(op.c_str(), status.get()),
+        TF_DeleteBuffer
+    );
+    status.Check("the kernels of " + op);
+    tensorflow::KernelList kernels;
+    kernels.ParseFromArray(buffer->data, static_cast<int>(buffer->length));
+    std::set<std::string> devices;
+    for (const tensorflow::KernelDef& kernel : kernels.kernel()) {
+        devices.insert(kernel.device_type());
+    }
+    return {devices.begin(), devices.end()};
+}
+
+std::vector<std::string> SimilarOps(const std::string& op) {
+    const tensorflow::OpList list = AllOps();
     const std::string wanted = Lower(op);
     // By the distance of their lower case, near enough for a typo, the
     // nearest first; or else those that have it in their name, the shortest
