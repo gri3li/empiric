@@ -32,9 +32,13 @@ struct ChangeError : std::runtime_error {
 
 class Definition {
 public:
+    // Called with the graph after each save, in the order of the saves, such
+    // as to write it for TensorBoard. It must not throw: the change is made.
+    using Saved = std::function<void(const tensorflow::GraphDef&)>;
+
     // Reads the graph in `path`, where every change is saved too, and has
     // TensorFlow check it. Throws std::runtime_error when it cannot be read.
-    explicit Definition(const std::string& path);
+    explicit Definition(const std::string& path, Saved saved = {});
 
     // "", or why TensorFlow refused the graph: then the definition is read-only.
     const std::string& ReadOnly() const { return read_only_; }
@@ -79,6 +83,7 @@ private:
     void RequireChecked() const;
 
     const std::string path_;
+    const Saved saved_;
     std::string read_only_; // why there is no checked graph
 
     // Writers take it for a whole change, so changes come one by one; readers

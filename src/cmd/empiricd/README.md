@@ -97,9 +97,12 @@ graph, and runs a server of TensorFlow for it, in the foreground.
 - `.empiric/` at the root has what the mount is, one value per file, for
   the clients of the mount: `server` has `grpc://<host>:<port>`, for
   `empiric node run`; `logdir` has the directory of the events of
-  TensorBoard, absolute: `--logdir`, or `logs/` next to the graph. empiricd
-  does not make it: a writer of events, or TensorBoard, makes it when it
-  needs it.
+  TensorBoard, absolute: `--logdir`, or `logs/` next to the graph.
+- empiricd writes the graph there for TensorBoard, to the run `graph`
+  (`<logdir>/graph/`, [src/lib/events/](../../lib/events/README.md)): at the
+  load and after each save, by `Definition::Saved`, in the order of the
+  saves. It is not the truth, the graph file is: an error of it is a
+  warning in the log, and the change stays made.
 - The resources are of [src/lib/resources/](../../lib/resources/README.md): `resources/` has
   the resources that the definition declares, and empiricd keeps none of their
   values. `open` of a resource reads its value from the server into the

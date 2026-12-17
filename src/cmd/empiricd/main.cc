@@ -26,6 +26,7 @@
 
 #include "cli11/formatter.h"
 #include "definition.h"
+#include "events/events.h"
 #include "fuse_api.h"
 #include "listen.h"
 #include "log/log.h"
@@ -229,21 +230,7 @@ int main(int argc, char* argv[]) {
         return 2;
     }
 
-    // Lives until the unmount. The server is never freed: see tf/server.h.
-    std::unique_ptr<empiric::Definition> definition;
-    try {
-        definition = std::make_unique<empiric::Definition>(graph);
-        StartServerWithoutSignals(address);
-    } catch (const std::exception& error) {
-        empiric::log::Error(error.what());
-        return 1;
-    }
-    empiric::log::Info("loaded " + graph);
-    if (!definition->ReadOnly().empty()) {
-        empiric::log::Warning("the graph is read-only: " + definition->ReadOnly());
-    }
-    // Absolute, as a client reads it from anywhere. Not made: a writer of
-    // events, or TensorBoard, makes it when it needs it.
+    // Absolute, as a client reads it from anywhere.
     std::filesystem::path events =
         std::filesystem::absolute(
             logdir.empty() ? std::filesystem::path(graph).parent_path() / "logs"
@@ -257,5 +244,30 @@ int main(int argc, char* argv[]) {
         .server = "grpc://" + address,
         .logdir = events.string(),
     };
+    // The graph for TensorBoard, at the load and after each save. It is not
+    // the truth, the graph file is: an error of it is only a warning.
+    empiric::events::GraphWriter board(events / empiric::events::kGraphRun);
+    const auto write = [&board](const tensorflow::GraphDef& def) {
+        try {
+            board.Write(def);
+        } catch (const std::exception& error) {
+            empiric::log::Warning(std::string("the graph for TensorBoard: ") + error.what());
+        }
+    };
+
+    // Lives until the unmount. The server is never freed: see tf/server.h.
+    std::unique_ptr<empiric::Definition> definition;
+    try {
+        definition = std::make_unique<empiric::Definition>(graph, write);
+        StartServerWithoutSignals(address);
+    } catch (const std::exception& error) {
+        empiric::log::Error(error.what());
+        return 1;
+    }
+    empiric::log::Info("loaded " + graph);
+    if (!definition->ReadOnly().empty()) {
+        empiric::log::Warning("the graph is read-only: " + definition->ReadOnly());
+    }
+    definition->Read([&write](const empiric::definition::Graph& loaded) { write(loaded.def); });
     return Serve(*definition, graph, info, mountpoint);
 }

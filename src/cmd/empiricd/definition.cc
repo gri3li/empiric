@@ -1,6 +1,7 @@
 #include "definition.h"
 
 #include <cerrno>
+#include <utility>
 
 #include "definition/edit.h"
 #include "definition/times.h"
@@ -35,8 +36,9 @@ void Structural(const std::function<void()>& edit) {
 
 } // namespace
 
-Definition::Definition(const std::string& path)
-    : path_(path) {
+Definition::Definition(const std::string& path, Saved saved)
+    : path_(path)
+    , saved_(std::move(saved)) {
     definition::Load(graph_, path);
     try {
         checked_ = std::make_unique<definition::Checked>(graph_.def);
@@ -186,6 +188,10 @@ void Definition::Finish(tensorflow::GraphDef& def, std::unique_ptr<definition::C
     }
     if (next) {
         checked_ = std::move(next);
+    }
+    // Under writer_, so in the order of the saves; graph_ changes only here.
+    if (saved_) {
+        saved_(graph_.def);
     }
 }
 

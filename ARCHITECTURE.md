@@ -117,6 +117,13 @@ outlive a restart. `Commit()` sets them by comparing each node with the one
 before, without its times; `touch` sets `_mtime`. The files of the mount show
 them as `stat` does; the text of a node and `graph.pbtxt` leave them out.
 
+**The graph for TensorBoard.** At the load and after each save, empiricd
+writes the graph as an event to `<logdir>/graph/`, the run `graph` of
+TensorBoard (`lib/events`). It is a view of the definition, as `graph.pbtxt`
+is: the graph file stays the truth, and an error of the event is only a
+warning. The rest of the events, scalars and histograms, are of the runs:
+the summary ops of the graph write them on the server.
+
 **A run.** `./y.pbtxt --input x=3`: the kernel starts
 `empiric node run ./y.pbtxt --input x=3` by the shebang. The client finds the root of the mount, reads `graph.pbtxt`
 once and the address in the file `.empiric/server`, and runs `y` on the server. A change of the graph meanwhile does not
@@ -148,6 +155,7 @@ flowchart TB
         tf["tf<br/>status, server"]
         tensor["tensor<br/>tensor ↔ text"]
         attr["attr<br/>attributes from text,<br/>the registry of ops"]
+        events["events<br/>the graph for TensorBoard"]
         definition["definition<br/>GraphDef, edits, load, save,<br/>check, times, declared resources"]
         resources["resources<br/>read, destroy a resource"]
         layout["layout<br/>path ↔ name"]
@@ -172,6 +180,8 @@ flowchart TB
     attr --> tensorflow
     attr --> tensor
     attr --> definition
+    events --> definition
+    events --> tensorflow
     resources --> tf
     resources --> tensor
     version --> tensorflow
@@ -183,6 +193,7 @@ flowchart TB
 
     empiricd --> tree
     empiricd --> definition
+    empiricd --> events
     empiricd --> resources
     empiricd --> fuse
     empiricd --> mounts
@@ -225,7 +236,7 @@ by the names the definition declares.
 | times of nodes | done: `_btime`, `_mtime`, `_ctime` in `definition/times`, shown by `getattr`, set by `utimens` | |
 | reference | done: `empiric reference ops`, `op`, from the registry through `lib/attr` | descriptions of ops: the package of TensorFlow has few |
 | run | done: `empiric node run`, the shebang in node files, the file `.empiric/server` at the root; a killed run stops its step on the server, and closes its session unless killed with `SIGKILL`; an error is cleaned and gets a `hint:` | |
-| TensorBoard | `.empiric/logdir`: where events go, `--logdir` or `logs/` next to the graph | the graph in events at each save; `empiric board start`, `stop`, `status`, a process of its own |
+| TensorBoard | `.empiric/logdir`: where events go, `--logdir` or `logs/` next to the graph; the graph in `<logdir>/graph/` at the load and each save | `empiric board start`, `stop`, `status`, a process of its own |
 | read of a file | done: one text per open, a snapshot in the handle; a resource gives one value per open | |
 
 The steps, each checked with `tool/compare.sh`:
