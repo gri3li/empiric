@@ -35,7 +35,7 @@ flowchart TB
     end
 
     file[("graph file, source of empiricd")]
-    logdir[("logdir: events of TensorBoard")]
+    logdir[("graph.events/ next to it:<br/>the logdir, events of TensorBoard")]
 
     person -->|files| fs
     edits -->|"check on a snapshot,<br/>then files"| fs
@@ -46,7 +46,7 @@ flowchart TB
     resources -->|small graph per action| rm
     runs -->|"own session,<br/>snapshot of graph.pbtxt"| rm
     runs -->|"read graph.pbtxt,<br/>.empiric/server"| fs
-    definition -->|"the graph, at load and save"| logdir
+    definition -->|"the graph, at load and save;<br/>flock: one empiricd per graph"| logdir
     rm -->|"summary ops of a run"| logdir
     board -->|"graph.pbtxt → graph.events/"| logdir
 ```
@@ -213,7 +213,7 @@ flowchart TB
         layout["layout<br/>path ↔ name"]
         tree["tree<br/>the tree of a mount"]
         client["client<br/>the root of a mount,<br/>.empiric/ server, logdir"]
-        mounts["mounts<br/>the mounts of empiricd"]
+        mounts["mounts<br/>the mounts of empiricd:<br/>by target or source, logdir, busy"]
         endpoint["endpoint<br/>--listen, a port in use"]
         log["log<br/>messages, -v"]
         version["version<br/>--version"]
@@ -291,7 +291,8 @@ by the names the definition declares.
 | times of nodes | done: `_btime`, `_mtime`, `_ctime` in `definition/times`, shown by `getattr`, set by `utimens` | |
 | reference | done: `empiric reference ops`, `op`, from the registry through `lib/attr` | descriptions of ops: the package of TensorFlow has few |
 | run | done: `empiric node run`, the shebang in node files, the file `.empiric/server` at the root; a killed run stops its step on the server, and closes its session unless killed with `SIGKILL`; an error is cleaned and gets a `hint:` | |
-| TensorBoard | done: `.empiric/logdir`, where events go, `<graph>.events/` next to the graph, locked by its empiricd, so a graph is mounted once; the graph in `<logdir>/graph/` at the load and each save; `empiric board start`, `stop`, `status`, a process of its own, found in `/proc` | |
+| TensorBoard | done: `<graph>.events/` next to the graph, told in `.empiric/logdir`; the graph in `<logdir>/graph/` at the load and each save; `empiric board start`, `stop`, `status` by target or source, a process of its own, found in `/proc` | |
+| mounts | done: one per graph, by a check of `mount start` and `flock` of empiricd; named by target or source; `mount stop` refuses a busy mount with its processes, `--lazy` stops it | |
 | addresses | done: `--listen` of `lib/endpoint` for empiricd, `mount start`, `board start`; a port in use is an error with a free one in its `hint:` | |
 | read of a file | done: one text per open, a snapshot in the handle; a resource gives one value per open | |
 
