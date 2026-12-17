@@ -21,12 +21,12 @@ directory and process. For `empiric mount` and empiricd.
   arguments taken from its `/proc/<pid>/cwd`. A zombie is not one: it has
   ended, its parent did not wait for it yet.
 - `Stderr()` is where a process writes its stderr, `/proc/<pid>/fd/2`: the
-  log of an empiricd that `empiric mount start` started.
+  log of an empiricd that `empiric mount up` started.
 - Only the processes and mounts of this user, and of the mount namespace of
   this process (`/proc/self/mounts`), are seen: a container sees its own.
 - A mount is named by its target or its source: `Resolve()`. A graph is
   mounted once (empiricd locks it), so a source names one mount.
-  `MountedAlready()` is the error of a second, for `mount start` and
+  `MountedAlready()` is the error of a second, for `mount up` and
   empiricd alike.
 - The logdir of a graph is `<graph>.events` next to it, `Logdir()`: the one
   place, for empiricd and `empiric board`, mounted or not.

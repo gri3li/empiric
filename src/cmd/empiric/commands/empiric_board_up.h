@@ -1,7 +1,7 @@
-// empiric board start [--listen <host:port>] target|source: starts
+// empiric board up [--listen <host:port>] target|source: starts
 // TensorBoard in the background on a logdir, in a session of its own, with its
 // output in a log, and returns once it answers. It prints its address alone,
-// for a pipe: `xdg-open "$(empiric board start /mnt/g)"`.
+// for a pipe: `xdg-open "$(empiric board up /mnt/g)"`.
 //
 //   http://localhost:6006
 //
@@ -9,7 +9,7 @@
 // mount names it by its target or its source, and a graph file, mounted or
 // not, by itself. A board on that logdir already is not started again: its
 // address is printed, and a note on stderr.
-// --listen is as that of empiric mount start (src/lib/endpoint), at
+// --listen is as that of empiric mount up (src/lib/endpoint), at
 // 127.0.0.1:6006 by default; a port in use is an error with a free one in its
 // hint. If TensorBoard exits first, it prints what TensorBoard wrote and exits
 // 1.
@@ -37,13 +37,13 @@
 #include <vector>
 
 #include "empiric_board.h"
-#include "empiric_mount_start.h"
+#include "empiric_mount_up.h"
 #include "endpoint/endpoint.h"
 
 namespace empiric {
 
-// What only empiric board start uses.
-namespace board_start {
+// What only empiric board up uses.
+namespace board_up {
 
 namespace fs = std::filesystem;
 
@@ -103,11 +103,11 @@ inline bool Answers(const endpoint::Endpoint& at) {
     return result == 0;
 }
 
-} // namespace board_start
+} // namespace board_up
 
-inline void EmpiricBoardStart(CLI::App& board) {
+inline void EmpiricBoardUp(CLI::App& board) {
     CLI::App* command = board.add_subcommand(
-        "start",
+        "up",
         "Starts TensorBoard in the background on the logdir of a graph, and prints its address."
     );
     // The values live as long as the command: its callback holds them.
@@ -122,7 +122,7 @@ inline void EmpiricBoardStart(CLI::App& board) {
         )
         ->type_name("<target|source>")
         ->required();
-    // As --listen of empiric mount start, with the port of TensorBoard.
+    // As --listen of empiric mount up, with the port of TensorBoard.
     command
         ->add_option(
             "-l,--listen",
@@ -133,7 +133,7 @@ inline void EmpiricBoardStart(CLI::App& board) {
         ->capture_default_str();
     command->add_option("-f,--log-file", *log, "where TensorBoard writes, appended")
         ->type_name("<file>")
-        ->default_str(board_start::kLog);
+        ->default_str(board_up::kLog);
     command->callback([dir, listen, log] {
         namespace fs = std::filesystem;
         endpoint::Endpoint at;
@@ -161,14 +161,14 @@ inline void EmpiricBoardStart(CLI::App& board) {
             throw std::runtime_error(mounts::Path(*dir) + ": no such graph, nor mount of empiricd");
         }
         fs::create_directories(logdir);
-        const fs::path program = board_start::Program();
+        const fs::path program = board_up::Program();
         // Here: TensorBoard would only exit, and another process answer.
         if (!endpoint::Free(at)) {
             throw std::runtime_error(endpoint::InUse(at));
         }
 
-        const fs::path file = log->empty() ? start::DefaultLog().parent_path() / "tensorboard.log"
-                                           : fs::absolute(*log);
+        const fs::path file =
+            log->empty() ? up::DefaultLog().parent_path() / "tensorboard.log" : fs::absolute(*log);
         fs::create_directories(file.parent_path());
         const int fd = open(file.c_str(), O_WRONLY | O_CREAT | O_APPEND | O_CLOEXEC, 0644);
         if (fd < 0) {
@@ -186,7 +186,7 @@ inline void EmpiricBoardStart(CLI::App& board) {
         };
         pid_t pid = 0;
         try {
-            pid = start::Spawn(argv, fd);
+            pid = up::Spawn(argv, fd);
         } catch (...) {
             close(fd);
             throw;
@@ -195,11 +195,11 @@ inline void EmpiricBoardStart(CLI::App& board) {
 
         // Until it answers, or exits first. Nothing waits for it after: it
         // lives on, in its own session.
-        const auto end = std::chrono::steady_clock::now() + board_start::kWait;
-        while (!board_start::Answers(at)) {
+        const auto end = std::chrono::steady_clock::now() + board_up::kWait;
+        while (!board_up::Answers(at)) {
             int status = 0;
             if (waitpid(pid, &status, WNOHANG) == pid) {
-                std::cerr << start::Tail(file, offset, pid);
+                std::cerr << up::Tail(file, offset, pid);
                 throw std::runtime_error(
                     "tensorboard did not start, exit code " +
                     std::to_string(
@@ -211,7 +211,7 @@ inline void EmpiricBoardStart(CLI::App& board) {
             if (std::chrono::steady_clock::now() > end) {
                 throw std::runtime_error(
                     "tensorboard " + std::to_string(pid) + " did not answer in " +
-                    std::to_string(board_start::kWait.count()) + " s; log " + file.string()
+                    std::to_string(board_up::kWait.count()) + " s; log " + file.string()
                 );
             }
             std::this_thread::sleep_for(std::chrono::milliseconds(100));

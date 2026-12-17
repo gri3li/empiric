@@ -1,5 +1,5 @@
 #!/bin/sh
-# Stop empiricd started by tool/start.sh, with `empiric mount stop`: it
+# Stop empiricd started by tool/start.sh, with `empiric mount down`: it
 # unmounts and exits, and this returns after its end. A mount left by an
 # empiricd that died is unmounted too. Run it in the container or on Linux.
 # usage: tool/stop.sh [dir]    /tmp/vfs without an argument
@@ -13,4 +13,4 @@ case $dir in
 *) dir=$PWD/$dir ;;
 esac
 cd "$(dirname "$0")/.."
-exec build/bin/empiric mount stop "$dir"
+exec build/bin/empiric mount down "$dir"

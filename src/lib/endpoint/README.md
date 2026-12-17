@@ -4,8 +4,8 @@
 
 An address to listen at, as `--listen` gives it, for empiricd and for
 TensorBoard alike: one syntax and one check of a port in use. For
-[empiricd](../../cmd/empiricd/README.md) and `empiric mount start` and
-`empiric board start` of [empiric](../../cmd/empiric/README.md).
+[empiricd](../../cmd/empiricd/README.md) and `empiric mount up` and
+`empiric board up` of [empiric](../../cmd/empiric/README.md).
 
 ## Rules
 

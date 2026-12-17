@@ -4,7 +4,7 @@
 start
 mkdir -p "$WORK/two"
 cp example/square.pbtxt "$WORK/two.pbtxt"
-expect_ok "$EMPIRIC" mount start --log-file "$WORK/two.log" "$WORK/two.pbtxt" "$WORK/two" \
+expect_ok "$EMPIRIC" mount up --log-file "$WORK/two.log" "$WORK/two.pbtxt" "$WORK/two" \
     --listen "127.0.0.1:$((PORT + 1000))"
 two=$(pgrep -f "empiricd $WORK/two.pbtxt")
 expect "$("$EMPIRIC" mount status "$WORK/two")" "$WORK/two
@@ -24,4 +24,4 @@ case $all in
 *) fail "mount status has no $VFS: $all" ;;
 esac
 expect "$("$EMPIRIC" mount status "$WORK/two.pbtxt" | head -1)" "$WORK/two" "the status by the graph"
-expect_ok "$EMPIRIC" mount stop "$WORK/two"
+expect_ok "$EMPIRIC" mount down "$WORK/two"

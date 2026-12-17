@@ -77,9 +77,9 @@ next to it, where empiricd writes the graph and the summary ops of the graph
 write the rest. A board is named as a mount is, by its target or its source:
 
 ```bash
-empiric board start /tmp/vfs         # http://localhost:6006
+empiric board up /tmp/vfs         # http://localhost:6006
 empiric board status
-empiric board stop /tmp/vfs.pbtxt    # by the graph, after the unmount too
+empiric board down /tmp/vfs.pbtxt    # by the graph, after the unmount too
 ```
 
 `empiric ref` is the reference of the ops of TensorFlow, for `node mk`:
@@ -111,8 +111,8 @@ says otherwise: `empiricd --help` lists the options. A
 written node, `rm`, `mv`, `mkdir` and `rmdir` change the graph: TensorFlow
 checks each change, and the graph file is saved after it. The functions are
 read-only. `empiric node run`, or a node file itself, runs a node on the server.
-`empiric mount start <graph> <dir>` starts empiricd in the background,
-`empiric mount status` lists the mounts, and `empiric mount stop <target|source>` ends one.
+`empiric mount up <graph> <dir>` starts empiricd in the background,
+`empiric mount status` lists the mounts, and `empiric mount down <target|source>` ends one.
 A graph is mounted once at most.
 The lines of `#` at the top of a node file, or above a node in
 `graph.pbtxt`, are the comment of the node, kept in the graph and in its file.
@@ -197,10 +197,10 @@ make install PREFIX=~/.local
 A graph is mounted, then unmounted, with:
 
 ```bash
-empiric mount start graph.pbtxt /mnt/graph
+empiric mount up graph.pbtxt /mnt/graph
 ```
 ```bash
-empiric mount stop /mnt/graph
+empiric mount down /mnt/graph
 ```
 
 A node file runs only with `empiric` in `PATH`, by its first line. The

@@ -10,13 +10,13 @@
 #include "cli11/formatter.h"
 #include "commands/empiric.h"
 #include "commands/empiric_board.h"
-#include "commands/empiric_board_start.h"
+#include "commands/empiric_board_down.h"
 #include "commands/empiric_board_status.h"
-#include "commands/empiric_board_stop.h"
+#include "commands/empiric_board_up.h"
 #include "commands/empiric_mount.h"
-#include "commands/empiric_mount_start.h"
+#include "commands/empiric_mount_down.h"
 #include "commands/empiric_mount_status.h"
-#include "commands/empiric_mount_stop.h"
+#include "commands/empiric_mount_up.h"
 #include "commands/empiric_node.h"
 #include "commands/empiric_node_consumers.h"
 #include "commands/empiric_node_feeds.h"
@@ -49,12 +49,12 @@ int main(int argc, char* argv[]) {
     empiric::EmpiricReferenceOps(reference);
     empiric::EmpiricReferenceOp(reference);
     CLI::App& mount = empiric::EmpiricMount(app);
-    empiric::EmpiricMountStart(mount);
-    empiric::EmpiricMountStop(mount);
+    empiric::EmpiricMountUp(mount);
+    empiric::EmpiricMountDown(mount);
     empiric::EmpiricMountStatus(mount);
     CLI::App& board = empiric::EmpiricBoard(app);
-    empiric::EmpiricBoardStart(board);
-    empiric::EmpiricBoardStop(board);
+    empiric::EmpiricBoardUp(board);
+    empiric::EmpiricBoardDown(board);
     empiric::EmpiricBoardStatus(board);
 
     try {

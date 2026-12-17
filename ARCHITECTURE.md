@@ -140,7 +140,7 @@ the summary ops of the graph write them on the server.
 **One graph, one mount.** Each mount is an empiricd with its own copy of the
 graph, so two mounts of one graph would each save their copy and lose the
 edits of the other. Unlike a disk mounted twice, which the kernel serves by
-one superblock. So a graph is mounted once: `mount start` refuses a second,
+one superblock. So a graph is mounted once: `mount up` refuses a second,
 and empiricd holds `flock` on the logdir of the graph to its end. A copy of
 the graph is a graph of its own, with its own logdir.
 
@@ -149,12 +149,12 @@ one graph is one mount, so the source is unambiguous. A board is named the
 same, and shows the logdir of the graph. No command looks at the current
 directory, as the commands of the system do not.
 
-**A mount stop.** As umount(8): a busy mount, a process with its current
+**A mount down.** As umount(8): a busy mount, a process with its current
 directory or a file in it, is not stopped; the error lists the processes.
 `--lazy` stops it all the same: the mount leaves the tree, those processes
 keep a directory of no mount.
 
-**A board.** `empiric board start /mnt/g` starts `tensorboard` on the logdir
+**A board.** `empiric board up /mnt/g` starts `tensorboard` on the logdir
 of its graph, a process of its own: it outlives the mount, and empiricd
 knows nothing of it. The link is one way, graph → board, by the path. What a
 board is comes from `/proc`, as what a mount is: no pid file to go stale.
@@ -222,7 +222,7 @@ flowchart TB
 
     subgraph cmd["cmd"]
         empiricd["empiricd<br/>FUSE, definition store,<br/>resource access"]
-        empiric["empiric<br/>node: inputs, consumers, feeds, tree,<br/>mk, set, rm, run<br/>mount: start, stop, status<br/>board: start, stop, status<br/>reference: ops, op"]
+        empiric["empiric<br/>node: inputs, consumers, feeds, tree,<br/>mk, set, rm, run<br/>mount: up, down, status<br/>board: up, down, status<br/>reference: ops, op"]
     end
 
     tf --> tensorflow
@@ -291,9 +291,9 @@ by the names the definition declares.
 | times of nodes | done: `_btime`, `_mtime`, `_ctime` in `definition/times`, shown by `getattr`, set by `utimens` | |
 | reference | done: `empiric reference ops`, `op`, from the registry through `lib/attr` | descriptions of ops: the package of TensorFlow has few |
 | run | done: `empiric node run`, the shebang in node files, the file `.empiric/server` at the root; a killed run stops its step on the server, and closes its session unless killed with `SIGKILL`; an error is cleaned and gets a `hint:` | |
-| TensorBoard | done: `<graph>.events/` next to the graph, told in `.empiric/logdir`; the graph in `<logdir>/graph/` at the load and each save; `empiric board start`, `stop`, `status` by target or source, a process of its own, found in `/proc` | |
-| mounts | done: one per graph, by a check of `mount start` and `flock` of empiricd; named by target or source; `mount stop` refuses a busy mount with its processes, `--lazy` stops it | |
-| addresses | done: `--listen` of `lib/endpoint` for empiricd, `mount start`, `board start`; a port in use is an error with a free one in its `hint:` | |
+| TensorBoard | done: `<graph>.events/` next to the graph, told in `.empiric/logdir`; the graph in `<logdir>/graph/` at the load and each save; `empiric board up`, `down`, `status` by target or source, a process of its own, found in `/proc` | |
+| mounts | done: one per graph, by a check of `mount up` and `flock` of empiricd; named by target or source; `mount down` refuses a busy mount with its processes, `--lazy` stops it | |
+| addresses | done: `--listen` of `lib/endpoint` for empiricd, `mount up`, `board up`; a port in use is an error with a free one in its `hint:` | |
 | read of a file | done: one text per open, a snapshot in the handle; a resource gives one value per open | |
 
 The steps, each checked with `tool/compare.sh`:
@@ -329,6 +329,9 @@ The steps, each checked with `tool/compare.sh`:
   the graph is the way.
 - **A mount or a board found from the current directory.** A command acts on
   the target or source it is told, as umount(8).
+- **`start` and `stop`.** `up` and `down`, as `docker compose`: `up` brings
+  to a state, and is up once; what is up already is left as it is. `down`
+  of what is not up is an error, as of umount(8): a typo is not silent.
 - **A board by its port.** A board is of a graph, and the graph names it.
 - **A file of many values in `.empiric/`.** One value per file, so that a
   value is `cat`, not a format to parse.

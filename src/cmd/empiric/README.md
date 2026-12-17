@@ -126,20 +126,23 @@ not give.
   not inferred. An op TensorFlow does not know is an error with the names
   near it, as of `node mk`, from the same `attr::OpDefOf()`. `--raw` prints
   its `OpDef` instead.
-- `empiric mount start [--listen <host:port>] [--log-file <file>]
+- `empiric mount up [--listen <host:port>] [--log-file <file>]
   [--log-level <level>] [--mkdir] source target` starts empiricd in the background, in a session of its own, with stdin from
   `/dev/null` and its output appended to the log, and returns once the graph
   is mounted. If empiricd exits first, it prints what empiricd wrote this
-  time and exits 1; a directory mounted already exits 1 too, and so does a
+  time and exits 1. It is up once, as `docker compose up`: the same graph at
+  the same target, mounted already, is left as it is, whatever the options,
+  and printed as by a start, with a note on stderr, exit code 0. Another
+  graph at the target exits 1, and so does a
   graph mounted already: two empiricd would each save their own copy of it,
-  and lose the edits of the other. Its hint names the mount, `mount stop`,
+  and lose the edits of the other. Its hint names the mount, `mount down`,
   and a copy of the graph, which has a logdir of its own. empiricd refuses
   it too, by a lock. It prints
   `empiricd <pid>: <graph> at <dir>, <server>, log <file>`.
 - Its arguments and options are those of empiricd, declared again in
-  `empiric_mount_start.h`, not shared between the commands: `source target`,
+  `empiric_mount_up.h`, not shared between the commands: `source target`,
   `--listen` with the same default, which empiricd checks too.
-- `--listen` of `mount start` and `board start` is one syntax, of
+- `--listen` of `mount up` and `board up` is one syntax, of
   [src/lib/endpoint/](../../lib/endpoint/README.md): `<host>:<port>`,
   `<host>` or `:<port>`, the rest by default, `127.0.0.1:1561` for a mount
   and `127.0.0.1:6006` for a board. A port in use is an error, never another
@@ -147,7 +150,7 @@ not give.
   gives the next free port, as `--listen` to run as it is. It is checked
   before empiricd or TensorBoard starts, so the error is on the terminal, not
   only in a log.
-  `test/cli-mount-start-options.test.sh` checks that every option of empiricd
+  `test/cli-mount-up-options.test.sh` checks that every option of empiricd
   is there, as the same line of `--help`.
 - `--log-level` is `--verbose` of empiricd by name: `error`, `warning`,
   `info`, `debug` are none, `-v`, `-vv`, `-vvv`. Its default is `info`, not
@@ -157,7 +160,7 @@ not give.
 - The target must be a directory, checked before empiricd starts: a missing
   one is an error that says `--mkdir creates it`. `--mkdir` creates it, its
   parents too, as `mount --mkdir` of util-linux; never without it, so that a
-  typo in the target is an error, not a new directory. `stop` leaves it.
+  typo in the target is an error, not a new directory. `down` leaves it.
 - `--log-file` is the log, `~/.local/state/empiric/empiricd.log` by
   default: one for every empiricd that empiric starts, where XDG keeps logs.
   `XDG_STATE_HOME` is not read, so the place is always the one `--help` says.
@@ -171,7 +174,7 @@ not give.
   a graph is mounted once, so its source names one mount. Never by the
   current directory: a command acts on what it is told, as the commands of
   the system.
-- `empiric mount stop [--lazy] <target|source>` sends SIGTERM to its
+- `empiric mount down [--lazy] <target|source>` sends SIGTERM to its
   empiricd, which unmounts and exits, and returns after its end, at most
   10 s: then the graph is saved and the port free. A mount whose empiricd
   died is unmounted with `fusermount3 -u`. As umount(8), a busy mount is not
@@ -196,20 +199,20 @@ not give.
   its board when it is not mounted too, and when it is gone. A directory
   that is no mount is an error: it has no graph. No port: a board is of a
   graph.
-- `empiric board start [--listen <host:port>] [--log-file <file>] <target|source>`
+- `empiric board up [--listen <host:port>] [--log-file <file>] <target|source>`
   starts `tensorboard` of `PATH` in the background, in a session of
   its own, with its output appended to `~/.local/state/empiric/tensorboard.log`,
   and returns once it answers. It prints its address alone, for a pipe:
   `http://localhost:6006`. A graph file that is not there is an error; its
   logdir is created. A board on that logdir already is not started
   again: its address is printed, and a note on stderr. It listens at
-  `127.0.0.1:6006` unless `--listen`, as that of `mount start`:
+  `127.0.0.1:6006` unless `--listen`, as that of `mount up`:
   `--listen 0.0.0.0` from out of a container. If TensorBoard exits first, it
   prints what TensorBoard wrote and exits 1.
 - `empiric board status [target|source]` prints each board,
   `address<TAB>logdir<TAB>pid`; with a graph, only those on its logdir, and
   none is an error.
-- `empiric board stop <target|source>` sends SIGTERM to the boards on the
+- `empiric board down <target|source>` sends SIGTERM to the boards on the
   logdir of the graph, and waits for their end.
 - `empiric node run <node> [--input name=value]... [--output name]...` runs a node of
   `nodes/` on the server of the mount, as the run of ARCHITECTURE.md: it reads

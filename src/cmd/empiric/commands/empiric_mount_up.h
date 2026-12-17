@@ -1,10 +1,13 @@
-// empiric mount start [--listen <host:port>] [--log-file <file>]
+// empiric mount up [--listen <host:port>] [--log-file <file>]
 // [--log-level <level>] [--mkdir] source target: starts empiricd in the background, in a session of its own, with its
 // output in a log, and returns once the graph is mounted. If empiricd exits
-// first, it prints what empiricd wrote and exits 1.
+// first, it prints what empiricd wrote and exits 1. As docker compose up, it
+// is up once: the same graph at the same target, mounted already, is left as
+// it is, whatever the options, and printed as by a start, with a note on
+// stderr.
 //
 // The options of empiricd are declared here again, not shared: one line each.
-// test/cli-mount-start-options.test.sh checks that every option of empiricd
+// test/cli-mount-up-options.test.sh checks that every option of empiricd
 // is here, with its default. --verbose of empiricd is --log-level here, by
 // name, as --verbose here is of empiric itself.
 //
@@ -44,8 +47,8 @@ extern char** environ;
 
 namespace empiric {
 
-// What only empiric mount start uses.
-namespace start {
+// What only empiric mount up uses.
+namespace up {
 
 namespace fs = std::filesystem;
 
@@ -141,11 +144,11 @@ inline pid_t Spawn(const std::vector<std::string>& argv, int log) {
     return pid;
 }
 
-} // namespace start
+} // namespace up
 
-inline void EmpiricMountStart(CLI::App& mount) {
+inline void EmpiricMountUp(CLI::App& mount) {
     CLI::App* command = mount.add_subcommand(
-        "start",
+        "up",
         "Starts empiricd in the background with a graph at a directory."
     );
     // The values live as long as the command: its callback holds them.
@@ -171,7 +174,7 @@ inline void EmpiricMountStart(CLI::App& mount) {
         ->capture_default_str();
     command->add_option("-f,--log-file", *log, "where empiricd writes, appended")
         ->type_name("<file>")
-        ->default_str(start::kLog);
+        ->default_str(up::kLog);
     // info, not the error of empiricd: a log file says what goes on, such as
     // "mounted at", where a terminal stays quiet.
     command
@@ -182,7 +185,7 @@ inline void EmpiricMountStart(CLI::App& mount) {
         )
         ->type_name("<level>")
         // The levels are in the description: not again after <level>.
-        ->check(CLI::IsMember(start::kLevels).description(""))
+        ->check(CLI::IsMember(up::kLevels).description(""))
         ->capture_default_str();
     // As mount --mkdir of util-linux: only when asked, so that a typo in the
     // target is an error, not a new directory.
@@ -190,14 +193,35 @@ inline void EmpiricMountStart(CLI::App& mount) {
     command->callback([graph, dir, listen, log, level, mkdir] {
         namespace fs = std::filesystem;
         std::string target = mounts::Path(*dir);
+        const std::string source = mounts::Path(*graph);
         if (const std::optional<mounts::Mount> there = mounts::Find(target)) {
+            // Up already: as it is, whatever the options, as docker compose
+            // up. A note on stderr, the line of a start on stdout.
+            const std::optional<pid_t> pid = mounts::Daemon(target);
+            if (there->graph == source && pid) {
+                std::fprintf(
+                    stderr,
+                    "empiricd mounts %s at %s already\n",
+                    source.c_str(),
+                    target.c_str()
+                );
+                std::printf(
+                    "empiricd %d: %s at %s, %s, log %s\n",
+                    static_cast<int>(*pid),
+                    source.c_str(),
+                    target.c_str(),
+                    client::Server(target).c_str(),
+                    mounts::Stderr(*pid).c_str()
+                );
+                return;
+            }
             throw std::runtime_error(
-                target + ": empiricd mounts " + there->graph + " there already"
+                target + ": empiricd mounts " + there->graph + " there already" +
+                (pid ? "" : ", and is gone: empiric mount down " + target + " unmounts it")
             );
         }
         // Here, as empiricd checks it by a lock, so that its error is not in
         // the log only.
-        const std::string source = mounts::Path(*graph);
         for (const mounts::Mount& mount : mounts::List()) {
             if (mount.graph == source) {
                 throw std::runtime_error(mounts::MountedAlready(mount));
@@ -226,7 +250,7 @@ inline void EmpiricMountStart(CLI::App& mount) {
             // Its parents may be symbolic links: the path as the kernel has it.
             target = mounts::Path(*dir);
         }
-        const fs::path file = log->empty() ? start::DefaultLog() : fs::absolute(*log);
+        const fs::path file = log->empty() ? up::DefaultLog() : fs::absolute(*log);
         fs::create_directories(file.parent_path());
         const int fd = open(file.c_str(), O_WRONLY | O_CREAT | O_APPEND | O_CLOEXEC, 0644);
         if (fd < 0) {
@@ -234,18 +258,18 @@ inline void EmpiricMountStart(CLI::App& mount) {
         }
         const off_t offset = lseek(fd, 0, SEEK_END);
         std::vector<std::string> argv = {
-            start::Daemon().string(),
+            up::Daemon().string(),
             source,
             target,
             "--listen",
             endpoint::Text(address),
         };
-        if (const std::string verbose = start::Verbose(*level); !verbose.empty()) {
+        if (const std::string verbose = up::Verbose(*level); !verbose.empty()) {
             argv.push_back(verbose);
         }
         pid_t pid = 0;
         try {
-            pid = start::Spawn(argv, fd);
+            pid = up::Spawn(argv, fd);
         } catch (...) {
             close(fd);
             throw;
@@ -257,7 +281,7 @@ inline void EmpiricMountStart(CLI::App& mount) {
         while (!mounts::Find(target)) {
             int status = 0;
             if (waitpid(pid, &status, WNOHANG) == pid) {
-                std::cerr << start::Tail(file, offset, pid);
+                std::cerr << up::Tail(file, offset, pid);
                 throw std::runtime_error(
                     "empiricd did not start, exit code " +
                     std::to_string(

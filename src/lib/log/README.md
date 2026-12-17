@@ -12,7 +12,7 @@ in one format, and how many of them there are, by `-v`.
   Both in capitals.
 - empiricd, a daemon, writes the local time, its pid and columns: the pid in
   brackets 9 wide, the level 7, the scope 10; the next lines of a message
-  start under its first. Every empiricd of `empiric mount start` writes to one
+  start under its first. Every empiricd of `empiric mount up` writes to one
   log, and the pid tells their lines apart, as in syslog:
 
   ```

@@ -46,7 +46,7 @@ inline void EmpiricMountStatus(CLI::App& mount) {
             const std::optional<pid_t> pid = mounts::Daemon(mount.dir);
             std::string server = "-";
             std::string logdir = "-";
-            std::string process = "none: empiricd is gone, empiric mount stop unmounts it";
+            std::string process = "none: empiricd is gone, empiric mount down unmounts it";
             std::string log = "-";
             if (pid) {
                 process = std::to_string(*pid);

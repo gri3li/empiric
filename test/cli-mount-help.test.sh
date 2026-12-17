@@ -6,7 +6,7 @@ case $("$EMPIRIC" --help) in
 *) fail "empiric --help has no mount" ;;
 esac
 out=$("$EMPIRIC" mount) || fail "empiric mount: exit $?"
-for command in start stop status; do
+for command in up down status; do
     case $out in
     *"  $command "*) ;;
     *) fail "empiric mount has no $command: $out" ;;

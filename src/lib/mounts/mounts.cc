@@ -103,7 +103,7 @@ std::optional<Mount> Resolve(const std::string& name) {
 std::string MountedAlready(const Mount& mount) {
     return mount.graph + " is mounted at " + mount.dir +
         " already: two empiricd would overwrite each other's saves\nhint: use " + mount.dir +
-        ", stop it with empiric mount stop " + mount.dir + ", or mount a copy of the graph";
+        ", stop it with empiric mount down " + mount.dir + ", or mount a copy of the graph";
 }
 
 std::string Logdir(const std::string& graph) {

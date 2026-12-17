@@ -1,4 +1,4 @@
-// empiric mount stop [--lazy] target|source: stops the empiricd of a mount,
+// empiric mount down [--lazy] target|source: stops the empiricd of a mount,
 // which unmounts and exits, and waits for its end: then the graph is saved
 // and its port free. A mount whose empiricd died ("Transport endpoint is not
 // connected") is unmounted with fusermount3 -u.
@@ -31,8 +31,8 @@ extern char** environ;
 
 namespace empiric {
 
-// What only empiric mount stop uses.
-namespace stop {
+// What only empiric mount down uses.
+namespace down {
 
 // How long empiricd has to end after SIGTERM.
 constexpr std::chrono::seconds kWait{10};
@@ -44,7 +44,7 @@ inline std::string Busy(const std::string& dir, const std::vector<mounts::Holder
         text += "\n  " + holder.name + " " + std::to_string(holder.pid) + ": " + holder.what;
     }
     return text + "\nhint: cd to a directory outside " + dir +
-        " and close the files there, or empiric mount stop --lazy " + dir;
+        " and close the files there, or empiric mount down --lazy " + dir;
 }
 
 // Unmounts `dir` with fusermount3 -u, as a user may, not only root; with -z
@@ -69,11 +69,11 @@ inline void Unmount(const std::string& dir, bool lazy) {
     }
 }
 
-} // namespace stop
+} // namespace down
 
-inline void EmpiricMountStop(CLI::App& mount) {
+inline void EmpiricMountDown(CLI::App& mount) {
     CLI::App* command = mount.add_subcommand(
-        "stop",
+        "down",
         "Stops the empiricd of a mount and waits for its end: the mount is gone, the graph saved, "
         "the port free."
     );
@@ -83,7 +83,7 @@ inline void EmpiricMountStop(CLI::App& mount) {
     command->add_option("mount", *dir, "the target of the mount, or its source, the graph")
         ->type_name("<target|source>")
         ->required();
-    // No -l, as of umount: -l is --listen of empiric mount start.
+    // No -l, as of umount: -l is --listen of empiric mount up.
     command->add_flag(
         "--lazy",
         *lazy,
@@ -98,7 +98,7 @@ inline void EmpiricMountStop(CLI::App& mount) {
         if (!*lazy) {
             if (const std::vector<mounts::Holder> holders = mounts::Holders(target);
                 !holders.empty()) {
-                throw std::runtime_error(stop::Busy(target, holders));
+                throw std::runtime_error(down::Busy(target, holders));
             }
         }
         const std::optional<pid_t> pid = mounts::Daemon(target);
@@ -109,12 +109,12 @@ inline void EmpiricMountStop(CLI::App& mount) {
                     "empiricd " + std::to_string(*pid) + ": " + std::strerror(errno)
                 );
             }
-            const auto end = std::chrono::steady_clock::now() + stop::kWait;
+            const auto end = std::chrono::steady_clock::now() + down::kWait;
             while (mounts::Daemon(target) == pid) {
                 if (std::chrono::steady_clock::now() > end) {
                     throw std::runtime_error(
                         "empiricd " + std::to_string(*pid) + " did not end in " +
-                        std::to_string(stop::kWait.count()) + " s"
+                        std::to_string(down::kWait.count()) + " s"
                     );
                 }
                 std::this_thread::sleep_for(std::chrono::milliseconds(50));
@@ -122,7 +122,7 @@ inline void EmpiricMountStop(CLI::App& mount) {
             std::printf("empiricd %d stopped\n", static_cast<int>(*pid));
         }
         if (mounts::Find(target)) {
-            stop::Unmount(target, *lazy);
+            down::Unmount(target, *lazy);
             std::printf("unmounted %s\n", target.c_str());
         }
     });
