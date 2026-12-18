@@ -1,6 +1,6 @@
 // empiric node set <node> [-i n=input]... [--add-input input]...
 // [--rm-input n]... [--attr name=value]... [--rm-attr name]...
-// [--device device] [--dry-run]: changes some fields of a node file and
+// [--device device] [-c line... | --rm-comment] [--dry-run]: changes some fields of a node file and
 // leaves the rest, checked as empiric node mk checks a new node: a refused
 // change prints why and writes nothing.
 
@@ -90,10 +90,9 @@ inline void Change(
     }
     for (const std::string& name : dropped) {
         if (!node.attr().contains(name)) {
-            throw CLI::ValidationError(
-                "--rm-attr",
-                name + ": " + node.name() + " has no attribute " + name
-            );
+            std::string message = name + ": " + node.name();
+            message += " has no attribute " + name;
+            throw CLI::ValidationError("--rm-attr", message);
         }
         node.mutable_attr()->erase(name);
     }
@@ -118,6 +117,8 @@ inline CLI::App* EmpiricNodeSet(CLI::App& node) {
     auto attrs = std::make_shared<std::vector<std::string>>();
     auto dropped = std::make_shared<std::vector<std::string>>();
     auto device = std::make_shared<std::string>();
+    auto comment = std::make_shared<std::vector<std::string>>();
+    auto uncomment = std::make_shared<bool>(false);
     auto dry_run = std::make_shared<bool>(false);
     command->add_option("node", *file, "The node file to change, such as nodes/y.pbtxt")
         ->type_name("<node>")
@@ -141,10 +142,16 @@ inline CLI::App* EmpiricNodeSet(CLI::App& node) {
     CLI::Option* device_option =
         command->add_option("-d,--device", *device, "The device of the node, '' for none")
             ->type_name("<device>");
+    mk::AddComment(command, *comment, "in place of the one of the node");
+    command->add_flag("--rm-comment", *uncomment, "Remove the comment of the node");
     command
         ->add_flag("-n,--dry-run", *dry_run, "Check the change and print the node, write nothing");
     command->callback([=] {
         namespace fs = std::filesystem;
+        // Here, not by excludes(), which --help would print.
+        if (!comment->empty() && *uncomment) {
+            throw CLI::ValidationError("--comment and --rm-comment: one or the other");
+        }
         const fs::path path = fs::absolute(*file).lexically_normal();
         const client::NodeFile located = mk::NodeOf(*file);
         if (!fs::exists(path)) {
@@ -156,6 +163,13 @@ inline CLI::App* EmpiricNodeSet(CLI::App& node) {
         set::Change(def, *replaced, *added, *removed, *attrs, *dropped);
         if (device_option->count() > 0) {
             def.set_device(*device);
+        }
+        if (!comment->empty()) {
+            mk::SetComment(def, *comment);
+        } else if (*uncomment) {
+            if (def.mutable_attr()->erase(definition::kComment) == 0) {
+                throw CLI::ValidationError("--rm-comment", def.name() + " has no comment");
+            }
         }
         mk::Finish(located, path, def, false, *dry_run);
     });

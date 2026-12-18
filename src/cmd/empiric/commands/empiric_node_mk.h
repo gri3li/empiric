@@ -47,6 +47,30 @@ inline std::string Checked(const client::NodeFile& located, const tensorflow::No
     return layout::kShebang + std::string("\n") + definition::NodeText(checked);
 }
 
+// Adds -c, --comment to `command`, of `what`: "of the node" or such.
+inline void
+AddComment(CLI::App* command, std::vector<std::string>& lines, const std::string& what) {
+    command
+        ->add_option(
+            "-c,--comment",
+            lines,
+            "A line of the comment " + what + ", the lines of # at the top of its file"
+        )
+        ->type_name("<line>")
+        // One line an -c, so that the next argument is not a line; "" as a
+        // line too, an empty one.
+        ->allow_extra_args(false);
+}
+
+// Gives `node` the comment of `lines`, a line each, as -c gives them.
+inline void SetComment(tensorflow::NodeDef& node, const std::vector<std::string>& lines) {
+    std::string text = lines.front();
+    for (size_t i = 1; i < lines.size(); ++i) {
+        text += "\n" + lines[i];
+    }
+    (*node.mutable_attr())[definition::kComment].set_s(text);
+}
+
 // Writes the checked `text` to `path`.
 inline void Write(const std::filesystem::path& path, const std::string& text, bool create) {
     try {
@@ -145,16 +169,7 @@ inline CLI::App* EmpiricNodeMk(CLI::App& node) {
         )
         ->type_name("<name=value>");
     command->add_option("-d,--device", *device, "The device of the node")->type_name("<device>");
-    command
-        ->add_option(
-            "-c,--comment",
-            *comment,
-            "A line of the comment of the node, the lines of # at the top of its file"
-        )
-        ->type_name("<line>")
-        // One line an -c, so that the next argument is not a line; "" as a
-        // line too, an empty one.
-        ->allow_extra_args(false);
+    mk::AddComment(command, *comment, "of the node");
     command->add_flag("-n,--dry-run", *dry_run, "Check the node and print its text, write nothing");
     command->add_flag(
         "-m,--mkdir",
@@ -183,11 +198,7 @@ inline CLI::App* EmpiricNodeMk(CLI::App& node) {
         }
         def.set_device(*device);
         if (!comment->empty()) {
-            std::string text = comment->front();
-            for (size_t i = 1; i < comment->size(); ++i) {
-                text += "\n" + (*comment)[i];
-            }
-            (*def.mutable_attr())[definition::kComment].set_s(text);
+            mk::SetComment(def, *comment);
         }
         // An op TensorFlow does not know is refused as a node is, not as
         // a command line.

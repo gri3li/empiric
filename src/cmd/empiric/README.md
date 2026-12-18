@@ -146,11 +146,17 @@ not give.
   `Cast`. `set --attr dtype=float` of a `Const` converts its value too.
 - `empiric node set <node> [-i n=input]... [--add-input input]...
   [--rm-input n]... [--attr name=value]... [--rm-attr name]...
-  [--device device] [--dry-run]` changes fields of a node file and keeps the
-  rest, its comment too, checked as `mk` checks a node, by
+  [--device device] [-c line... | --rm-comment] [--dry-run]` changes fields
+  of a node file and keeps the rest, its comment too, checked as `mk` checks a node, by
   `definition::CheckPut()`. An index of an input is 0 for the first;
   `--input` replaces by the indexes before the change, then `--rm-input`
   removes, then `--add-input` adds at the end.
+- `-c, --comment` gives the node a comment in place of its own, a line an
+  `-c`, as `mk -c`; `--rm-comment` removes it, an error for a node with
+  none, as `--rm-attr` of an attribute it has not. Both at once is an
+  error. Without them the comment stays. A comment is the one field a
+  `sed` of the file gets wrong easily: it is the lines of `#` at the top,
+  after the shebang and its empty line.
 - A change of the inputs drops the attributes TensorFlow infers from them
   (`attr::Inferred()`), such as `T` and `N`, unless `--attr` gives them, so
   `--add-input` to an `AddN` makes `N` 3. `--rm-attr` gives an attribute its
