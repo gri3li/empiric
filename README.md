@@ -115,7 +115,7 @@ say why TensorFlow refuses a node, where a write tells
 only `Invalid argument`:
 
 ```bash
-empiric node mk nodes/z.pbtxt AddN -i y -i w
+empiric node mk nodes/z.pbtxt AddN -i y -i w -c 'z is y plus w.'
 empiric node mk nodes/c.pbtxt Const --attr 'value=[1 2]'
 empiric node set nodes/y.pbtxt --input 1=z    # the second input
 empiric node set nodes/w.pbtxt --attr value=5

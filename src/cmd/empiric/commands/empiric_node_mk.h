@@ -1,6 +1,6 @@
 // empiric node mk <node> <op> [-i input]... [--attr name=value]...
-// [--device device] [--dry-run] [--mkdir]: makes a node file of a mount without writing
-// its text by hand. It builds the NodeDef, checks it as empiricd does, against
+// [--device device] [-c line]... [--dry-run] [--mkdir]: makes a node file of a
+// mount without writing its text by hand. It builds the NodeDef, checks it as empiricd does, against
 // one version of graph.pbtxt, and prints why it is refused, before it writes
 // anything. Then it writes the file, as cp would; --dry-run prints the text
 // instead.
@@ -40,10 +40,11 @@ inline client::NodeFile NodeOf(const std::string& file) {
 }
 
 // The text of `node` checked against one version of graph.pbtxt: as
-// TensorFlow completes it, with the shebang.
+// TensorFlow completes it, with the shebang and an empty line, as the file
+// reads after (tree/), so --dry-run prints what cat will.
 inline std::string Checked(const client::NodeFile& located, const tensorflow::NodeDef& node) {
     const tensorflow::NodeDef checked = definition::CheckPut(client::ReadGraph(located.root), node);
-    return layout::kShebang + definition::NodeText(checked);
+    return layout::kShebang + std::string("\n") + definition::NodeText(checked);
 }
 
 // Writes the checked `text` to `path`.
@@ -123,6 +124,7 @@ inline CLI::App* EmpiricNodeMk(CLI::App& node) {
     auto inputs = std::make_shared<std::vector<std::string>>();
     auto attrs = std::make_shared<std::vector<std::string>>();
     auto device = std::make_shared<std::string>();
+    auto comment = std::make_shared<std::vector<std::string>>();
     auto dry_run = std::make_shared<bool>(false);
     auto mkdir = std::make_shared<bool>(false);
     command->add_option("node", *file, "The node file to make, such as nodes/z.pbtxt")
@@ -143,13 +145,23 @@ inline CLI::App* EmpiricNodeMk(CLI::App& node) {
         )
         ->type_name("<name=value>");
     command->add_option("-d,--device", *device, "The device of the node")->type_name("<device>");
+    command
+        ->add_option(
+            "-c,--comment",
+            *comment,
+            "A line of the comment of the node, the lines of # at the top of its file"
+        )
+        ->type_name("<line>")
+        // One line an -c, so that the next argument is not a line; "" as a
+        // line too, an empty one.
+        ->allow_extra_args(false);
     command->add_flag("-n,--dry-run", *dry_run, "Check the node and print its text, write nothing");
     command->add_flag(
         "-m,--mkdir",
         *mkdir,
         "Make the scopes of the node that are missing, as mkdir -p"
     );
-    command->callback([file, op, inputs, attrs, device, dry_run, mkdir] {
+    command->callback([file, op, inputs, attrs, device, comment, dry_run, mkdir] {
         namespace fs = std::filesystem;
         const fs::path path = fs::absolute(*file).lexically_normal();
         const client::NodeFile located = mk::NodeOf(*file);
@@ -170,6 +182,13 @@ inline CLI::App* EmpiricNodeMk(CLI::App& node) {
             def.add_input(input);
         }
         def.set_device(*device);
+        if (!comment->empty()) {
+            std::string text = comment->front();
+            for (size_t i = 1; i < comment->size(); ++i) {
+                text += "\n" + (*comment)[i];
+            }
+            (*def.mutable_attr())[definition::kComment].set_s(text);
+        }
         // An op TensorFlow does not know is refused as a node is, not as
         // a command line.
         const tensorflow::OpDef op_def = attr::OpDefOf(*op);

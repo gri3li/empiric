@@ -107,7 +107,7 @@ not give.
   files in that order. If empiricd refuses one anyway, the graph changed
   after the check: then it points to the log, and the ones before are gone.
 - `empiric node mk <node> <op> [-i input]... [--attr name=value]...
-  [--device device] [--dry-run] [--mkdir]` makes a node file of `nodes/` without its
+  [--device device] [-c line]... [--dry-run] [--mkdir]` makes a node file of `nodes/` without its
   text by hand. A write of a file tells only an errno, and empiricd logs why;
   `mk` tells why itself: it builds the `NodeDef`, checks it against one
   version of `graph.pbtxt` as empiricd does (`definition::Put()`, then
@@ -120,6 +120,12 @@ not give.
   `shape='[? 3]'`, `value='[1 2]'`, a list as `[a b]`, anything else as an
   `AttrValue` in braces. A tensor of no `dtype` gets a type guessed from its
   text, as Python does, and sets `dtype` too.
+- `-c, --comment` gives the comment of the node, a line an `-c`, `''` an
+  empty one: the lines of `#` at the top of its file, after the shebang, as
+  `node show` tells them. One line an option, as `-i`, so that a line is
+  never taken for the node; and no `$'a\nb'` is needed for two.
+- `--dry-run` prints the text as the file reads after: the shebang, an
+  empty line, the comment, the node.
 - `mk` does not replace a node. A scope that is not there is an error that
   says `--mkdir makes it`; `--mkdir` (`-m`) makes the scopes, as
   `mkdir -p`, after the check, so a refused node makes none. empiricd removes
