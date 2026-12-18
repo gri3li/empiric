@@ -35,7 +35,7 @@ flowchart TB
     end
 
     file[("graph file, source of empiricd")]
-    logdir[("graph.events/ next to it:<br/>the logdir, events of TensorBoard")]
+    logdir[("graph.events/ next to it:<br/>the logdir, events of TensorBoard,<br/>dumps of Debugger V2")]
 
     person -->|files| fs
     edits -->|"check on a snapshot,<br/>then files"| fs
@@ -47,7 +47,8 @@ flowchart TB
     runs -->|"own session,<br/>snapshot of graph.pbtxt"| rm
     runs -->|"read graph.pbtxt,<br/>.empiric/server"| fs
     definition -->|"the graph, at load and save;<br/>flock: one empiricd per graph"| logdir
-    rm -->|"summary ops of a run"| logdir
+    rm -->|"summary ops of a run;<br/>debug ops of --debug, flushed each second"| logdir
+    runs -->|"--debug: the graph of the run,<br/>tfdbg_events.*.empiric"| logdir
     board -->|"graph.pbtxt → graph.events/"| logdir
 ```
 
@@ -64,6 +65,9 @@ The two halves differ in everything, so they are apart in the code too:
 The events of TensorBoard in the logdir are neither: they are a view, written
 by the two and owned by neither. empiricd writes the graph there, as it writes
 `graph.pbtxt`; the summary ops of a run write the rest on the server. The
+dumps of Debugger V2 of a run with `--debug` are such a view too: the client
+writes the graph of its run, its debug ops on the server write the tensors,
+all in the root of the logdir, where the plugin reads them. The
 logdir is a directory on disk, not in the mount, so the events outlive it.
 It belongs to the graph, not to the mount: `<graph>.events/` next to the
 graph file, always, with no option, so a graph names it, mounted or not; the
