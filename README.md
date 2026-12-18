@@ -82,6 +82,14 @@ empiric board status
 empiric board down /tmp/vfs.pbtxt    # by the graph, after the unmount too
 ```
 
+`empiric node run --debug` writes a summary of each tensor of the run for
+the tab Debugger V2 of a board: where a NaN or an Inf comes from first.
+
+```bash
+empiric node run nodes/y.pbtxt --input x=nan --debug    # full-health
+empiric node run nodes/y.pbtxt --input x=3 --debug=shape
+```
+
 `empiric ref` is the reference of the ops of TensorFlow, for `node mk`:
 
 ```bash

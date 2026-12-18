@@ -192,6 +192,17 @@ message (`tf::Clean`) and followed by a `hint:` from the snapshot: the
 `--input` of each placeholder the run needs, with its type and shape, or the
 node that sets a variable with no value yet.
 
+**A run with --debug.** For Debugger V2 of TensorBoard. The client adds
+debug ops to its own graph of the run, after the import: a summary of each
+output of the nodes it runs, then an op that writes it, named
+`empiric_debug/...`, as targets of the run (`lib/tfdbg`). They run on the
+server and write to the root of the logdir, the one place the plugin reads.
+The graph of the run is the client's, so it writes it there too, in a file
+set of its own, the main one: the reader takes graphs only from the first
+set. One id of run per logdir joins the sets of all the clients and servers
+of the graph. The writer of TensorFlow keeps the traces in a buffer, so
+empiricd flushes it each second. `graph.pbtxt` does not change.
+
 **The reference.** `empiric reference` reads the registry of ops of the
 TensorFlow that empiric links: no mount, no server. It is the same registry
 that checks the definition, so what it tells is what `Commit()` accepts.
@@ -216,6 +227,7 @@ flowchart TB
         tensor["tensor<br/>tensor ↔ text"]
         attr["attr<br/>attributes from text,<br/>the registry of ops"]
         events["events<br/>the graph for TensorBoard"]
+        tfdbg["tfdbg<br/>Debugger V2: debug ops,<br/>graphs, flush"]
         definition["definition<br/>GraphDef, edits, load, save,<br/>check, times, declared resources"]
         resources["resources<br/>read, destroy a resource"]
         layout["layout<br/>path ↔ name"]
@@ -243,6 +255,8 @@ flowchart TB
     attr --> definition
     events --> definition
     events --> tensorflow
+    tfdbg --> tf
+    tfdbg --> definition
     resources --> tf
     resources --> tensor
     version --> tensorflow
@@ -255,6 +269,7 @@ flowchart TB
     empiricd --> tree
     empiricd --> definition
     empiricd --> events
+    empiricd --> tfdbg
     empiricd --> resources
     empiricd --> fuse
     empiricd --> mounts
@@ -266,6 +281,7 @@ flowchart TB
     empiric --> mounts
     empiric --> endpoint
     empiric --> tensor
+    empiric --> tfdbg
     empiric --> log & version & cli11
     empiric -.->|"session: to move to lib"| tensorflow
 ```
@@ -299,6 +315,7 @@ by the names the definition declares.
 | times of nodes | done: `_btime`, `_mtime`, `_ctime` in `definition/times`, shown by `getattr`, set by `utimens` | |
 | reference | done: `empiric reference ops`, `op`, from the registry through `lib/attr` | descriptions of ops: the package of TensorFlow has few |
 | run | done: `empiric node run`, the shebang in node files, the file `.empiric/server` at the root; a killed run stops its step on the server, and closes its session unless killed with `SIGKILL`; an error is cleaned and gets a `hint:` | |
+| Debugger V2 | done: `node run --debug[=<mode>]`, debug ops in the graph of the run only, the main file set of the client, one run id per logdir, the flush of empiricd each second | `full-tensor`, once TensorBoard does not deadlock on it; loops of control flow |
 | TensorBoard | done: `<graph>.events/` next to the graph, told in `.empiric/logdir`; the graph in `<logdir>/graph/` at the load and each save; `empiric board up`, `down`, `status` by target or source; logs in `<graph>.logs/`, at `warning` by default, a process of its own, found in `/proc` | |
 | mounts | done: one per graph, by a check of `mount up` and `flock` of empiricd; named by target or source; `mount up` is up once; `mount down` refuses a busy mount with its processes, `--lazy` stops it | |
 | addresses | done: `--listen` of `lib/endpoint` for empiricd, `mount up`, `board up`; a port in use is an error with a free one in its `hint:` | |
@@ -326,6 +343,11 @@ The steps, each checked with `tool/compare.sh`:
   a mount, shows many logdirs, and fails apart. empiricd only tells the
   logdir; the address of a board is of `empiric board status`, not of the
   mount.
+- **`full-tensor` of `--debug`.** The plugin of TensorBoard deadlocks on
+  its traces: its monitor of NaN reads the file of traces under a lock that
+  its reader holds already. The values are what `node run` prints.
+- **The debug ops in the definition.** They are of one run, as its feeds:
+  the client adds them to its own copy of the graph.
 - **Records of boards or mounts.** What runs comes from `/proc`: a pid file
   goes stale when a process dies.
 - **A port picked in place of one in use.** `--listen` of a mount and of a

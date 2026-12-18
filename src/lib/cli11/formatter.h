@@ -55,8 +55,28 @@ public:
      * @brief CLI11's type and the rest, without "(Env:NAME)" and " ..." and with
      * TEXT for a choice type "{a,b}": they go to the description, see make_option_desc.
      */
+    /**
+     * @brief The names without the value of a flag that takes one, "--debug"
+     * of "--debug{full-health}": its type shows it, see make_option_opts.
+     */
+    std::string make_option_name(const CLI::Option* opt, bool positional) const override {
+        std::string name = CLI::Formatter::make_option_name(opt, positional);
+        for (size_t open = name.find('{'); open != std::string::npos; open = name.find('{')) {
+            const size_t close = name.find('}', open);
+            if (close == std::string::npos) {
+                break;
+            }
+            name.erase(open, close - open + 1);
+        }
+        return name;
+    }
+
     std::string make_option_opts(const CLI::Option* opt) const override {
         std::string opts = CLI::Formatter::make_option_opts(opt);
+        if (opt->get_expected_min() == 0 && !opt->get_type_name().empty()) {
+            // A flag with a value after "=", such as --debug[=<mode>].
+            return "[=" + opt->get_type_name() + "]";
+        }
 #if CLI11_VERSION_MAJOR == 2 && CLI11_VERSION_MINOR < 7
         // Before 2.7 there is no enable_option_defaults(false): the default
         // goes from here as it would not come.

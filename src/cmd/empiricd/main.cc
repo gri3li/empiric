@@ -53,6 +53,7 @@
 #include "operations/utimens.h"
 #include "operations/write.h"
 #include "tf/server.h"
+#include "tfdbg/tfdbg.h"
 #include "version/version.h"
 
 namespace {
@@ -305,5 +306,8 @@ int main(int argc, char* argv[]) {
         empiric::log::Warning("the graph is read-only: " + definition->ReadOnly());
     }
     definition->Read([&write](const empiric::definition::Graph& loaded) { write(loaded.def); });
+    // The dumps of Debugger V2 that the runs of empiric node run --debug
+    // write on this server, to the disk each second.
+    const empiric::tfdbg::Flusher dumps(events.string());
     return Serve(*definition, graph, info, mountpoint);
 }

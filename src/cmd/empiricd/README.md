@@ -115,6 +115,10 @@ graph, and runs a server of TensorFlow for it, in the foreground.
   load and after each save, by `Definition::Saved`, in the order of the
   saves. It is not the truth, the graph file is: an error of it is a
   warning in the log, and the change stays made.
+- The runs of `empiric node run --debug` write the dumps of Debugger V2 to
+  the root of the logdir, by debug ops on this server. TensorFlow keeps them
+  in a buffer, so empiricd writes them to the disk each second and at its
+  end (`tfdbg::Flusher`, [src/lib/tfdbg/](../../lib/tfdbg/README.md)).
 - The resources are of [src/lib/resources/](../../lib/resources/README.md): `resources/` has
   the resources that the definition declares, and empiricd keeps none of their
   values. `open` of a resource reads its value from the server into the

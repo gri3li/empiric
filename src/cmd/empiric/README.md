@@ -257,6 +257,17 @@ not give.
   TensorFlow's too (`test/run-signal-closes.test.sh`).
 - `SIGKILL` or a crash leaves the session and its graph on the server until
   empiricd stops, as `kill -9` leaves a lock file.
+- `--debug[=<mode>]` writes a summary of each tensor of the run for the tab
+  Debugger V2 of TensorBoard, to the root of the logdir of the mount, where
+  `empiric board up` shows it; each run is a graph of its own there, and the
+  runs of all the empiricd of the graph are one run of the plugin. The modes
+  are the `TensorDebugMode` of TensorFlow: `no-tensor`, `curt-health`,
+  `concise-health`, `full-health` (without a value: the counts of NaN, ±Inf,
+  zeros and signs, which the alerts of the plugin need) and `shape`. The
+  value goes after `=`, as the node is the next argument. Debug ops are added
+  to the graph of this run only, for the outputs of the nodes it runs;
+  `graph.pbtxt` does not change. How, and why there is no `full-tensor`, is
+  in [src/lib/tfdbg/](../../lib/tfdbg/README.md).
 - An input `x`, `x:1` or `^x` is the node `x`. In the body of a function,
   `mul:z:0` is the node `mul`, and an argument has no file: it is left out.
 - The names and paths are of [src/lib/layout/](../../lib/layout/README.md) and

@@ -27,6 +27,9 @@ The modules the commands share, a directory per module.
   destroyed there.
 - [tensor](tensor/README.md) — a tensor as text, both ways.
 - [tf](tf/README.md) — the C API of TensorFlow: its errors, a server.
+- [tfdbg](tfdbg/README.md) — the dumps of Debugger V2 of TensorBoard for
+  `empiric node run --debug`: its debug ops, its graphs, the flush of the
+  server.
 - [tree](tree/README.md) — the tree of a mount, made from a graph.
 - [version](version/README.md) — the versions of empiric and TensorFlow, for `--version`.
 

@@ -1,5 +1,6 @@
-// empiric node run <node> [--input name=value]... [--output name]...: runs a
-// node of a mount on its server and prints its outputs. A node file starts
+// empiric node run <node> [--input name=value]... [--output name]...
+// [--debug[=<mode>]]: runs a node of a mount on its server and prints its
+// outputs. A node file starts
 // with the shebang `#!/usr/bin/env -S empiric node run`, so
 // `./y.pbtxt --input x=3` is the same.
 //
@@ -35,6 +36,7 @@
 #include "tensorflow/c/c_api.h"
 #include "tensorflow/core/framework/graph.pb.h"
 #include "tf/status.h"
+#include "tfdbg/tfdbg.h"
 
 namespace empiric {
 
@@ -157,6 +159,8 @@ public:
     }
 
     const std::shared_ptr<Session>& session() const { return session_; }
+
+    TF_Graph* graph() const { return graph_; }
 
     Run(const Run&) = delete;
     Run& operator=(const Run&) = delete;
@@ -365,6 +369,7 @@ inline void EmpiricNodeRun(CLI::App& node) {
     auto file = std::make_shared<std::string>();
     auto inputs = std::make_shared<std::vector<std::string>>();
     auto outputs = std::make_shared<std::vector<std::string>>();
+    auto mode = std::make_shared<std::string>();
     command->add_option("node", *file, "a node file of nodes/ of a mount")
         ->type_name("<node>")
         ->required();
@@ -384,7 +389,28 @@ inline void EmpiricNodeRun(CLI::App& node) {
             "^x to run x and print nothing"
         )
         ->type_name("<name>");
-    command->callback([file, inputs, outputs] {
+    std::string modes;
+    for (const tfdbg::Mode& each : tfdbg::kModes) {
+        modes += std::string(modes.empty() ? "" : ", ") + each.name;
+    }
+    command
+        ->add_flag(
+            std::string("--debug{") + tfdbg::kDefault + "}",
+            *mode,
+            "write a summary of each tensor of the run for Debugger V2 of\n"
+            "TensorBoard, to the logdir of the mount: " +
+                modes + ";\n" + tfdbg::kDefault + " when no mode is given"
+        )
+        ->type_name("<mode>")
+        ->check([](const std::string& value) {
+            try {
+                tfdbg::ModeOf(value);
+                return std::string();
+            } catch (const std::invalid_argument& error) {
+                return std::string(error.what());
+            }
+        });
+    command->callback([file, inputs, outputs, mode] {
         const client::NodeFile node = client::Locate(*file);
         if (!node.location.function.empty()) {
             throw std::runtime_error(*file + ": a node of a function is not run alone");
@@ -426,6 +452,36 @@ inline void EmpiricNodeRun(CLI::App& node) {
                 throw CLI::ValidationError("--input " + name + ": " + error.what());
             }
             fed.push_back(named[0]);
+        }
+        if (!mode->empty()) {
+            std::vector<std::string> starts;
+            for (TF_Output output : fetches) {
+                starts.emplace_back(TF_OperationName(output.oper));
+            }
+            for (TF_Operation* target : targets) {
+                starts.emplace_back(TF_OperationName(target));
+            }
+            std::set<std::string> given;
+            for (TF_Output output : fed) {
+                given.insert(TF_OperationName(output.oper));
+            }
+            const std::string logdir = client::Logdir(node.root);
+            const std::string id = tfdbg::RunId(logdir);
+            const std::string context = tfdbg::ContextId();
+            const tfdbg::Instrumented added = tfdbg::Instrument(
+                run.graph(),
+                tfdbg::Needed(def, starts, given),
+                tfdbg::ModeOf(*mode),
+                logdir,
+                id,
+                context
+            );
+            tfdbg::WriteGraph(logdir, id, context, def, run.graph(), added.ops);
+            targets.insert(targets.end(), added.targets.begin(), added.targets.end());
+            log::Info(
+                "debug " + *mode + ": " + std::to_string(added.tensors) + " tensors of " +
+                std::to_string(added.ops.size()) + " nodes to " + logdir
+            );
         }
         std::vector<TF_Tensor*> raw;
         raw.reserve(values.size());
