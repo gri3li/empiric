@@ -1,5 +1,5 @@
 // empiric node: the commands on a node file of a mount, for what files alone
-// do not give: its inputs, its consumers, a run. Without a command, it prints
+// do not give: the nodes around it, a run. Without a command, it prints
 // its help.
 
 #pragma once

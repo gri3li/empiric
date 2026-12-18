@@ -12,8 +12,8 @@ not give.
 ## Rules
 
 - A command is in `empiric` only if files and the usual tools do not do it:
-  it knows what a graph means, or runs it. So there is no `empiric node cat`
-  or `ls`: `cat nodes/y.pbtxt` is enough.
+  it knows what a graph means, or runs it. So there is no `empiric node cat`:
+  `cat nodes/y.pbtxt` is enough.
 - The commands are a tree by what they work on, and `--help` of each level
   lists the next: `empiric node` has the commands on a node file. A group
   without a command prints its help.
@@ -29,38 +29,58 @@ not give.
   shebang. The groups are in the order of what they work on: `node`,
   `mount`, `board`, then `ref`, which needs no mount. The commands of a group
   are under `Commands:`.
-- `empiric node inputs [-r] <node>...` prints the files of the inputs of a
-  node, one per line, so that `cat $(empiric node inputs nodes/y.pbtxt)`
-  works. `--recursive` gives the inputs of the inputs too. Each file is printed once.
-  It reads the node files, as empiricd reads them, by
-  `definition::ParseNode()`.
-- `empiric node consumers [-r] <node>...` prints the files of the nodes that
-  take the node as an input, a control input (`^x`) too, in the order of the
-  graph, each once. `--recursive` gives the consumers of the consumers too. The
-  consumers are in the files of all the other nodes, so it reads
-  `graph.pbtxt` once instead: one version of the graph.
-- `empiric node feeds <node>... [-i name[=value]]...` prints the
-  placeholders a run of the nodes needs a value for, one per line, as
-  `name type shape`: `x float [? 3]`, `?` for what is unknown. It goes
-  through the inputs, control inputs too, as a run does, and reads
-  `graph.pbtxt` once. An output given with `--input`, in the form of
-  `empiric node run`, is fed: what only it needs is left out. A
-  `PlaceholderWithDefault` needs no value: its default is gone through.
-- `empiric node graph [-d <n>] [-c] <node or dir>...` prints the graph
-  around a node, its inputs, drawn as a tree, one file per line, with its op
-  and the type and the shape of its output when its attributes tell them:
-  `├─ nodes/y.pbtxt  Mul float`. It is a graph, not a tree: "tree" in empiric
-  is the files of a mount. A node met before is `nodes/x.pbtxt (↑)` and is
-  not opened again, so every node and every edge is there once, and a graph
-  that shares its nodes stays as long as it is. The files are relative when
-  the first one given is, as with `node consumers`. A directory, `nodes/` or
-  a scope in it, stands for the nodes in it that start the drawing: those
-  that no other node in it takes (with `--consumers`, that take none of
-  them). An input of another output is `nodes/x.pbtxt:1`, a control input
-  `^nodes/x.pbtxt`. `--depth` stops at that many levels, and a node with more
-  below ends in `…`. `-c, --consumers` shows its consumers instead, as
-  `node consumers`; not up or down, which depend on how a graph is drawn. It
-  reads `graph.pbtxt` once.
+- `empiric node show [-L <n> | -R] [--inputs] [--consumers] [--feeds]
+  [-i name[=value]]... [-o field]... <node>...` prints a node and the nodes
+  around it, from one version of `graph.pbtxt`: its fields, a field a line
+  as a status, `name`, `op`, `type`, `shape`, `device`, `file`, `-` for none;
+  then its parts, each under its name, drawn as a tree, a node a line with
+  its op and the type and shape its attributes tell: `inputs`, the nodes it
+  takes; `consumers`, the nodes that take it, a control input too;
+  `feeds`, the placeholders a run of it needs a value for. A part with no
+  node is `-`. More nodes are apart by an empty line.
+
+  ```
+  name    y
+  op      Mul
+  type    float
+  shape   -
+  device  -
+  file    nodes/y.pbtxt
+
+  inputs
+  ├─ nodes/x.pbtxt  Placeholder float
+  └─ nodes/w.pbtxt  Const float
+
+  consumers
+  -
+
+  feeds
+  └─ nodes/x.pbtxt  Placeholder float
+  ```
+
+  One command for what were `inputs`, `consumers`, `feeds` and `graph`:
+  they are of the same data, so they are shown alike, and set by the same
+  options.
+- `--inputs`, `--consumers` and `--feeds` show only those parts, without
+  the fields. `-L <n>` shows that many levels of inputs and consumers, 1 by
+  default, and a node with more below ends in `…`; `-R` shows them all.
+  Not `--depth`: `-L` is of `tree`. They are a graph, not a tree: a node
+  shown before is `nodes/x.pbtxt (↑)` and is not opened again, so every node
+  and every edge is there once. An input of another output is
+  `nodes/x.pbtxt:1`, a control input `^nodes/x.pbtxt`.
+- `feeds` goes through all the inputs, control inputs too, as a run does,
+  whatever `-L`. An output given with `-i, --input`, in the form of
+  `empiric node run`, has a value: it is `(fed)` in `inputs`, not opened,
+  and what only it needs is no feed. A `PlaceholderWithDefault` needs no
+  value: its default is gone through.
+- `-o <field>` prints the values of fields, apart by a tab, a line per
+  node, for a script, as `-o` of a status: the node itself, or with a part
+  given the nodes of that part, each once. So
+  `cat $(empiric node show -R --inputs -o file nodes/y.pbtxt)` gives the
+  text of all its inputs.
+- A node of the body of a function is shown among the nodes of that body;
+  its arguments have no file and are no inputs. What is around a node is of
+  [src/lib/walk/](../../lib/walk/README.md), which `node run` uses too.
 - `empiric node rm [-r] [--dry-run] <node>...` removes node files. `rm`
   of a node that others take tells only `Device or resource busy`, and
   empiricd logs why; `node rm` tells it first, from one version of
@@ -288,7 +308,7 @@ not give.
 - An error of TensorFlow is its message alone, cleaned by `tf::Clean()`,
   then a line `hint:` for the errors met first: for a placeholder with no
   value, an `--input` of each placeholder the run needs and `--input` does
-  not give, as `empiric node feeds` finds them, with its type and its shape
+  not give, as `empiric node show --feeds` finds them, with its type and its shape
   when known, `hint: --input x=<float> --input k=<int32 [? 3]>`
   (TensorFlow tells only the first); and for a variable with none the node that sets
   it, an `Assign` or `AssignVariableOp` of it: `hint: v has no value yet: run
@@ -330,8 +350,8 @@ not give.
   function `Empiric<Group><Command>(CLI::App& group)` that adds the command and
   its callback, where the work is done, to the parent it is given, and
   returns it, so that `main.cc` adds it to the root too and sets its group;
-  `empiric node inputs` is
-  `empiric_node_inputs.h` with `EmpiricNodeInputs()`. A group is
+  `empiric node show` is
+  `empiric_node_show.h` with `EmpiricNodeShow()`. A group is
   `empiric_<group>.h` with `Empiric<Group>()`, which adds the group and returns
   it for its commands; `empiric.h` is `empiric` itself.
 - `commands/` has the endpoints only: the options of a command and its

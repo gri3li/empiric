@@ -43,10 +43,30 @@ declares, read from the server at each open, such as `cat resources/dense/kernel
 the value; an edit of the graph never touches values. See
 [ARCHITECTURE.md](ARCHITECTURE.md).
 
-The client `empiric` gives what files alone do not, such as the inputs of a node:
+The client `empiric` gives what files alone do not, such as a node with the
+nodes around it, its inputs, its consumers and the placeholders a run of it
+needs, with the op, type and shape of each:
 
 ```bash
-cat $(empiric node inputs nodes/y.pbtxt)
+empiric node show nodes/y.pbtxt
+# name    y
+# op      Mul
+# ...
+# inputs
+# ├─ nodes/x.pbtxt  Placeholder float
+# └─ nodes/w.pbtxt  Const float
+#
+# consumers
+# -
+#
+# feeds
+# └─ nodes/x.pbtxt  Placeholder float
+```
+
+`-R` shows all the levels, and `-o` the values of fields, for a script:
+
+```bash
+cat $(empiric node show -R --inputs -o file nodes/y.pbtxt)
 ```
 
 A node file runs its node on the server of the mount, by its first line
@@ -54,22 +74,6 @@ A node file runs its node on the server of the mount, by its first line
 
 ```bash
 ./nodes/y.pbtxt --input x=3 --output w
-```
-
-`empiric node feeds` tells which placeholders a run needs, with their types
-and shapes:
-
-```bash
-empiric node feeds nodes/y.pbtxt    # x float ?
-```
-
-`empiric node graph` shows what a node is made of, `--consumers` what uses it:
-
-```bash
-empiric node graph nodes/y.pbtxt
-# nodes/y.pbtxt  Mul float
-# ├─ nodes/x.pbtxt  Placeholder float
-# └─ nodes/w.pbtxt  Const float
 ```
 
 `empiric board` runs TensorBoard on the logdir of a graph, `<graph>.events/`

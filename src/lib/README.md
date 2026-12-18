@@ -36,6 +36,8 @@ The modules the commands share, a directory per module.
   server.
 - [tree](tree/README.md) — the tree of a mount, made from a graph.
 - [version](version/README.md) — the versions of empiric and TensorFlow, for `--version`.
+- [walk](walk/README.md) — the nodes around a node of a graph: its inputs,
+  its consumers, the placeholders a run of it needs.
 
 ## Rules
 

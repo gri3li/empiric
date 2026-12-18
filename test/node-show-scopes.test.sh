@@ -1,0 +1,12 @@
+# empiric node show goes through scopes and control inputs, each node once.
+. "$(dirname "$0")/lib.sh"
+start test/data/scopes.pbtxt
+cd "$VFS/nodes"
+expect "$("$EMPIRIC" node show -R --inputs -o file layer.pbtxt | tr '\n' ' ')" \
+    "layer/mul.pbtxt x.pbtxt layer/c.pbtxt " "the inputs of layer"
+expect "$("$EMPIRIC" node show --consumers -o file layer/c.pbtxt | tr '\n' ' ')" \
+    "layer/mul.pbtxt " "the consumers of layer/c"
+expect "$("$EMPIRIC" node show -R --consumers -o file layer/c.pbtxt | tr '\n' ' ')" \
+    "layer/mul.pbtxt layer.pbtxt " "all the consumers of layer/c"
+expect "$("$EMPIRIC" node show --consumers -o file x.pbtxt | tr '\n' ' ')" \
+    "layer/mul.pbtxt layer.pbtxt " "the consumers of x, ^x of layer too"

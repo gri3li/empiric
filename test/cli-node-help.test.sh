@@ -8,7 +8,7 @@ esac
 for args in "node" "node --help"; do
     # shellcheck disable=SC2086 # the words of $args are the arguments
     out=$("$EMPIRIC" $args) || fail "empiric $args: exit $?"
-    for command in inputs consumers run; do
+    for command in show run; do
         case $out in
         *"  $command "*) ;;
         *) fail "empiric $args has no $command: $out" ;;

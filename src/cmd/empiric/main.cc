@@ -20,14 +20,11 @@
 #include "commands/empiric_mount_status.h"
 #include "commands/empiric_mount_up.h"
 #include "commands/empiric_node.h"
-#include "commands/empiric_node_consumers.h"
-#include "commands/empiric_node_feeds.h"
-#include "commands/empiric_node_graph.h"
-#include "commands/empiric_node_inputs.h"
 #include "commands/empiric_node_mk.h"
 #include "commands/empiric_node_rm.h"
 #include "commands/empiric_node_run.h"
 #include "commands/empiric_node_set.h"
+#include "commands/empiric_node_show.h"
 #include "commands/empiric_ref.h"
 #include "commands/empiric_ref_op.h"
 #include "commands/empiric_ref_ops.h"
@@ -39,10 +36,7 @@ int main(int argc, char* argv[]) {
     app.formatter(std::make_shared<empiric::cli11::Formatter>());
     empiric::Empiric(app);
     CLI::App& node = empiric::EmpiricNode(app);
-    empiric::EmpiricNodeInputs(node);
-    empiric::EmpiricNodeConsumers(node);
-    empiric::EmpiricNodeFeeds(node);
-    empiric::EmpiricNodeGraph(node);
+    empiric::EmpiricNodeShow(node);
     // The commands used most, at the root too, as docker run is docker
     // container run: the same function adds each to both, no copy of it.
     // `empiric run` is `empiric node run`; a node file runs as the latter.

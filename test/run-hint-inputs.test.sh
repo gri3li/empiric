@@ -1,5 +1,5 @@
 # The hint of a placeholder with no value names every placeholder the run
-# needs, as empiric node feeds, not those --input gives.
+# needs, as empiric node show --feeds, not those --input gives.
 . "$(dirname "$0")/lib.sh"
 start
 cd "$VFS"

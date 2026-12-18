@@ -236,6 +236,7 @@ flowchart TB
         resources["resources<br/>read, destroy a resource"]
         layout["layout<br/>path ↔ name"]
         tree["tree<br/>the tree of a mount"]
+        walk["walk<br/>inputs, consumers, feeds<br/>of a node"]
         client["client<br/>the root of a mount,<br/>.empiric/ server, logdir"]
         mounts["mounts<br/>the mounts of empiricd:<br/>by target or source, logdir, busy"]
         boards["boards<br/>the boards of TensorBoard:<br/>by target or source, listen"]
@@ -248,7 +249,7 @@ flowchart TB
 
     subgraph cmd["cmd"]
         empiricd["empiricd<br/>FUSE, definition store,<br/>resource access"]
-        empiric["empiric<br/>common: mk, set, rm, run<br/>node: inputs, consumers, feeds, graph,<br/>mk, set, rm, run<br/>mount: up, down, status, ls<br/>board: up, down, status, ls<br/>ref: ops, op"]
+        empiric["empiric<br/>common: mk, set, rm, run<br/>node: show, mk, set, rm, run<br/>mount: up, down, status, ls<br/>board: up, down, status, ls<br/>ref: ops, op"]
     end
 
     tf --> tensorflow
@@ -270,6 +271,8 @@ flowchart TB
     cli11 --> cli
     tree --> definition
     tree --> layout
+    walk --> definition
+    walk --> attr
     client --> layout
     boards --> mounts
     spawn --> mounts
@@ -292,6 +295,7 @@ flowchart TB
     empiric --> spawn
     empiric --> tensor
     empiric --> tfdbg
+    empiric --> walk
     empiric --> log & version & cli11
     empiric -.->|"session: to move to lib"| tensorflow
 ```

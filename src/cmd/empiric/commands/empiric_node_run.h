@@ -29,7 +29,6 @@
 
 #include "client/client.h"
 #include "definition/definition.h"
-#include "empiric_node_feeds.h"
 #include "layout/layout.h"
 #include "log/log.h"
 #include "tensor/tensor.h"
@@ -37,6 +36,7 @@
 #include "tensorflow/core/framework/graph.pb.h"
 #include "tf/status.h"
 #include "tfdbg/tfdbg.h"
+#include "walk/walk.h"
 
 namespace empiric {
 
@@ -290,14 +290,15 @@ inline std::string Word(const std::string& message, const std::string& before) {
 // The value of a placeholder as --input wants it: x=<float>, with its shape
 // when it is known, x=<float [? 3]>.
 inline std::string InputOf(const tensorflow::NodeDef& node) {
-    const std::string shape = feeds::ShapeText(node);
-    return "--input " + node.name() + "=<" + feeds::TypeText(node) +
-        (shape == "?" ? "" : " " + shape) + ">";
+    const std::string type = walk::TypeOf(node);
+    const std::string shape = walk::ShapeOf(node);
+    return "--input " + node.name() + "=<" + (type.empty() ? "?" : type) +
+        (shape.empty() || shape == "?" ? "" : " " + shape) + ">";
 }
 
 // What to do about an error of a run, for the errors a user meets first: for
 // a placeholder with no value, an --input of each placeholder that the run of
-// `starts` needs and `fed` does not give, as empiric node feeds finds them,
+// `starts` needs and `fed` does not give, as empiric node show --feeds finds them,
 // "hint: --input x=<float> --input k=<int32 [3]>"; for a variable with no
 // value, the node that sets it. "" for the others.
 inline std::string Hint(
@@ -310,7 +311,7 @@ inline std::string Hint(
     if (!placeholder.empty()) {
         std::string inputs;
         bool named = false;
-        for (const tensorflow::NodeDef* node : feeds::Of(def, starts, fed)) {
+        for (const tensorflow::NodeDef* node : walk::Feeds(def, starts, fed)) {
             inputs += (inputs.empty() ? "" : " ") + InputOf(*node);
             named = named || node->name() == placeholder;
         }

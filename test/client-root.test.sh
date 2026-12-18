@@ -6,6 +6,6 @@ mkdir -p "$WORK/copy/nodes"
 cp "$VFS/graph.pbtxt" "$WORK/copy/graph.pbtxt"
 cp "$VFS/nodes/y.pbtxt" "$WORK/copy/nodes/y.pbtxt"
 expect_error "$WORK/copy/nodes/y.pbtxt: not a node of a mount of empiricd" \
-    "$EMPIRIC" node inputs "$WORK/copy/nodes/y.pbtxt"
-expect "$("$EMPIRIC" node inputs "$VFS/nodes/y.pbtxt")" "$VFS/nodes/x.pbtxt
+    "$EMPIRIC" node show "$WORK/copy/nodes/y.pbtxt"
+expect "$("$EMPIRIC" node show -o file --inputs "$VFS/nodes/y.pbtxt")" "$VFS/nodes/x.pbtxt
 $VFS/nodes/w.pbtxt" "the inputs in the mount"

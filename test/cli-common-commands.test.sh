@@ -20,7 +20,7 @@ Management Commands:"*) ;;
         "$("$EMPIRIC" node "$command" --help | head -n 1 | sed 's/empiric node /empiric /')" \
         "the usage of $command at the root"
 done
-for command in inputs consumers feeds graph; do
+for command in show; do
     expect_error "not expected: $command" "$EMPIRIC" "$command" nodes/y.pbtxt
 done
 expect "$("$EMPIRIC" run nodes/y.pbtxt --input x=3)" "$("$EMPIRIC" node run nodes/y.pbtxt --input x=3)" \
