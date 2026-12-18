@@ -9,6 +9,7 @@ type    float
 shape   -
 device  -
 file    nodes/y.pbtxt
+comment -
 
 inputs
 ├─ nodes/x.pbtxt  Placeholder float

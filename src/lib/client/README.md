@@ -20,7 +20,9 @@ commands of [empiric](../../cmd/empiric/README.md).
   the mount, such as `grpc://127.0.0.1:1561` (`Server()`); the directory of
   the events of TensorBoard, that of `.empiric/logdir` (`Logdir()`).
 - `ReadGraph()` reads `graph.pbtxt` once: a command that needs more than one
-  node sees one version of the graph.
+  node sees one version of the graph. It reads it as empiricd writes it
+  ([definition/text.h](../definition/README.md)), so a node has its comment,
+  its attribute `_comment`.
 - `Display()` prints a path as the user gave the node: relative to the
   current directory, or absolute.
 - `WriteNode()` writes a node file as `cp` does and tells of an error of

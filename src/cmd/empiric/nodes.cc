@@ -3,12 +3,14 @@
 #include <utility>
 
 #include "client/client.h"
+#include "definition/text.h"
 #include "layout/layout.h"
 #include "walk/walk.h"
 
 namespace empiric::nodes {
 
-const std::vector<std::string> kFields = {"name", "op", "type", "shape", "device", "file"};
+const std::vector<std::string> kFields =
+    {"name", "op", "type", "shape", "device", "file", "comment"};
 
 Selection AddField(CLI::App* command, const std::string& lines) {
     auto fields = std::make_shared<std::vector<std::string>>();
@@ -73,6 +75,11 @@ std::string Area::Value(const std::string& name, const std::string& field) const
         value = node.device();
     } else if (field == "file") {
         value = File(name);
+    } else if (field == "comment") {
+        const auto it = node.attr().find(definition::kComment);
+        if (it != node.attr().end()) {
+            value = it->second.s();
+        }
     }
     return value.empty() ? "-" : value;
 }
@@ -80,7 +87,9 @@ std::string Area::Value(const std::string& name, const std::string& field) const
 std::string Area::Values(const std::string& name, const std::vector<std::string>& fields) const {
     std::string line;
     for (const std::string& field : fields) {
-        line += (line.empty() ? "" : "\t") + Value(name, field);
+        // The first line of a value of many, a comment, so a node is a line.
+        const std::string value = Value(name, field);
+        line += (line.empty() ? "" : "\t") + value.substr(0, value.find('\n'));
     }
     return line;
 }

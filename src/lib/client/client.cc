@@ -12,7 +12,7 @@
 #include <system_error>
 #include <unistd.h>
 
-#include "google/protobuf/text_format.h"
+#include "definition/text.h"
 
 namespace empiric::client {
 namespace {
@@ -103,11 +103,13 @@ std::string Logdir(const fs::path& root) {
 }
 
 tensorflow::GraphDef ReadGraph(const fs::path& root) {
-    tensorflow::GraphDef def;
-    if (!google::protobuf::TextFormat::ParseFromString(ReadFile(root, "graph.pbtxt"), &def)) {
-        throw std::runtime_error((root / "graph.pbtxt").string() + ": not a GraphDef");
+    try {
+        return definition::ParseGraph(ReadFile(root, "graph.pbtxt"));
+    } catch (const std::invalid_argument& error) {
+        throw std::runtime_error(
+            (root / "graph.pbtxt").string() + ": not a GraphDef: " + error.what()
+        );
     }
-    return def;
 }
 
 std::string Display(const fs::path& path, bool relative) {

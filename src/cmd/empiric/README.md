@@ -55,6 +55,7 @@ not give.
   shape   -
   device  -
   file    nodes/y.pbtxt
+  comment -
 
   inputs
   ├─ nodes/x.pbtxt  Placeholder float
@@ -70,6 +71,10 @@ not give.
   One command for what were `inputs`, `consumers`, `feeds` and `graph`:
   they are of the same data, so they are shown alike, and set by the same
   options.
+- `comment` is the comment of the node, the lines of `#` at the top of its
+  file, each line of it a line of the block, under the column of the values;
+  `-` for none. It is why the node is there, which the other fields cannot
+  tell. `-o comment` gives its first line, so a node stays a line.
 - `--inputs`, `--consumers` and `--feeds` show only those parts, without
   the fields. `-L <n>` shows that many levels of inputs and consumers, 1 by
   default, and a node with more below ends in `…`; `-R` shows them all.

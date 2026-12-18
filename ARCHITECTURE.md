@@ -274,6 +274,7 @@ flowchart TB
     walk --> definition
     walk --> attr
     client --> layout
+    client --> definition
     boards --> mounts
     spawn --> mounts
 

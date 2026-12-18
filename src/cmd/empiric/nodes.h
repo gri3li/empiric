@@ -7,6 +7,8 @@
 //   shape   -              of its attribute shape (walk::ShapeOf())
 //   device  -
 //   file    nodes/y.pbtxt  as the path was given: relative or absolute
+//   comment y is x times w the lines of # at the top of its file, of many
+//           lines; -o gives the first
 
 #pragma once
 
@@ -51,11 +53,12 @@ public:
     // nodes/layer/.
     std::string Directory(const std::string& scope) const;
 
-    // The value of `field` of the node `name`, "-" for none.
+    // The value of `field` of the node `name`, "-" for none. A comment may
+    // have many lines.
     std::string Value(const std::string& name, const std::string& field) const;
 
     // The values of `fields` of the node `name`, apart by a tab, as -o prints
-    // them.
+    // them: a line, with the first line of a comment.
     std::string Values(const std::string& name, const std::vector<std::string>& fields) const;
 
     // The op, type and shape of the node `name`, those it has, apart by a space:

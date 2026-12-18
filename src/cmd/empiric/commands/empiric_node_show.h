@@ -10,6 +10,7 @@
 //   shape   -
 //   device  -
 //   file    nodes/y.pbtxt
+//   comment y is x times w.
 //
 //   inputs
 //   ├─ nodes/x.pbtxt  Placeholder float
@@ -132,6 +133,21 @@ inline std::vector<Line> Part(
     return lines;
 }
 
+// A value of many lines, a comment, under the column of the values of the
+// block: each line past the first after 8 spaces, an empty one empty.
+inline std::string Indent(const std::string& value) {
+    std::string text;
+    size_t start = 0;
+    for (size_t end = value.find('\n'); end != std::string::npos; end = value.find('\n', start)) {
+        text += value.substr(start, end - start) + "\n";
+        start = end + 1;
+        if (start < value.size() && value[start] != '\n') {
+            text += std::string(8, ' ');
+        }
+    }
+    return text + value.substr(start);
+}
+
 } // namespace node_show
 
 inline CLI::App* EmpiricNodeShow(CLI::App& node) {
@@ -248,7 +264,11 @@ inline CLI::App* EmpiricNodeShow(CLI::App& node) {
             bool blank = false;
             if (!chosen) {
                 for (const std::string& field : nodes::kFields) {
-                    std::printf("%-7s %s\n", field.c_str(), shown.Value(name, field).c_str());
+                    std::printf(
+                        "%-7s %s\n",
+                        field.c_str(),
+                        node_show::Indent(shown.Value(name, field)).c_str()
+                    );
                 }
                 blank = true;
             }
