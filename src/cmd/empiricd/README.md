@@ -49,8 +49,12 @@ graph, and runs a server of TensorFlow for it, in the foreground.
 - SIGINT, SIGTERM, SIGHUP or `fusermount3 -u` end the loop; empiricd unmounts
   and exits 0. A signal that the parent ignores, such as SIGINT of `cmd &` in
   a shell without job control, stays ignored.
-- The server starts with these signals blocked, so its threads keep them
-  blocked and they come to the main thread, where the loop waits.
+- `main()` blocks these signals first, so every thread it starts, those of
+  the server among them, keeps them blocked; they come to the main thread
+  once the handlers of FUSE are set, where the loop waits. One that comes
+  while empiricd starts, as `empiric mount down` right after `up`, waits for
+  them: empiricd mounts, unmounts at once and exits 0, and never dies with a
+  mount left behind.
 - A mount runs a server of TensorFlow (`tf::StartServer()`). Clients reach it
   at the address in the file `.empiric/server`, `grpc://127.0.0.1:<port>` by default. A
   client can run any operation, reading and writing files included, so the

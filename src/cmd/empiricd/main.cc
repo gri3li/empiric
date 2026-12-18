@@ -90,25 +90,18 @@ void LogOfFuse(fuse_log_level level, const char* format, va_list arguments) {
     empiric::log::Write(empiric::log::Scope::kFuse, ours, message);
 }
 
-// Starts the server with SIGINT, SIGTERM and SIGHUP blocked. Its threads keep
-// the mask, so these signals come to the main thread, where the loop of FUSE
-// waits for them. The threads of FUSE block them too.
-TF_Server* StartServerWithoutSignals(const std::string& address) {
-    sigset_t signals, old;
+// The signals that end empiricd: SIGINT, SIGTERM and SIGHUP. main() blocks
+// them first, so every thread it starts, those of the server among them,
+// keeps them blocked; Serve() lets them come to its thread only once the
+// handlers of FUSE are set. One that comes while empiricd starts waits for
+// them, so it never kills empiricd with a mount left behind.
+sigset_t Ending() {
+    sigset_t signals;
     sigemptyset(&signals);
     sigaddset(&signals, SIGINT);
     sigaddset(&signals, SIGTERM);
     sigaddset(&signals, SIGHUP);
-    pthread_sigmask(SIG_BLOCK, &signals, &old);
-    TF_Server* server = nullptr;
-    try {
-        server = empiric::tf::StartServer(address);
-    } catch (...) {
-        pthread_sigmask(SIG_SETMASK, &old, nullptr);
-        throw;
-    }
-    pthread_sigmask(SIG_SETMASK, &old, nullptr);
-    return server;
+    return signals;
 }
 
 // Mounts the graph of `definition`, read from the file `graph`, and the
@@ -163,6 +156,10 @@ int Serve(
         );
         fuse_session* session = fuse_get_session(fuse);
         if (fuse_set_signal_handlers(session) == 0) {
+            // A signal that came before ends the loop at its start. The
+            // threads of FUSE block them, so they come here.
+            const sigset_t ending = Ending();
+            pthread_sigmask(SIG_UNBLOCK, &ending, nullptr);
             // The API of FUSE 3.1: no clone of /dev/fuse per thread.
             const int result = fuse_loop_mt(fuse, 0);
             code = result < 0 ? 1 : 0;
@@ -208,6 +205,9 @@ bool LockGraph(const std::filesystem::path& logdir, const std::string& graph) {
 } // namespace
 
 int main(int argc, char* argv[]) {
+    // Before any thread starts: see Ending().
+    const sigset_t ending = Ending();
+    pthread_sigmask(SIG_BLOCK, &ending, nullptr);
     // The command line, with no variables of the environment: what it says is
     // all there is. source and target are positional, as those of mount(8):
     // empiricd graph.pbtxt /mnt/graph.
@@ -296,7 +296,7 @@ int main(int argc, char* argv[]) {
     std::unique_ptr<empiric::Definition> definition;
     try {
         definition = std::make_unique<empiric::Definition>(graph, write);
-        StartServerWithoutSignals(address);
+        empiric::tf::StartServer(address);
     } catch (const std::exception& error) {
         empiric::log::Error(error.what());
         return 1;
