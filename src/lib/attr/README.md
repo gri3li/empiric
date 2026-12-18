@@ -4,7 +4,7 @@
 
 The attributes of a node from short text, as a command line gives them:
 `T=float`, `shape='[? 3]'`, `value='[1 2]'`. For `empiric node mk` and
-`empiric node set`; the ops of TensorFlow, for `empiric reference`.
+`empiric node set`; the ops of TensorFlow, for `empiric ref`.
 
 ## Rules
 
@@ -17,7 +17,7 @@ The attributes of a node from short text, as a command line gives them:
   of their names in lower case (`matmul` gives `MatMul`), or else those that
   have the name in them; internal ops, `_Send` and the like, are left out.
 - `AllOps()` is the registry of TensorFlow, and `Devices()` the devices
-  that an op has a kernel for, for `empiric reference`.
+  that an op has a kernel for, for `empiric ref`.
 - `Set()` returns the type it guessed for a tensor, so a command can note an
   int32 that the user may not want. A `dtype` it changes, with no tensor
   given, converts the tensors of the node by `Convert()`: TensorFlow does not

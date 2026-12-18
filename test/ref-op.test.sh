@@ -1,4 +1,4 @@
-# empiric reference op tells one op: its signature, attributes, kernels and
+# empiric ref op tells one op: its signature, attributes, kernels and
 # an example of node mk; an unknown one gives the names near it.
 . "$(dirname "$0")/lib.sh"
 out=$("$EMPIRIC" ref op AddN)

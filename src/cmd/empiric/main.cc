@@ -28,9 +28,9 @@
 #include "commands/empiric_node_rm.h"
 #include "commands/empiric_node_run.h"
 #include "commands/empiric_node_set.h"
-#include "commands/empiric_reference.h"
-#include "commands/empiric_reference_op.h"
-#include "commands/empiric_reference_ops.h"
+#include "commands/empiric_ref.h"
+#include "commands/empiric_ref_op.h"
+#include "commands/empiric_ref_ops.h"
 #include "log/log.h"
 
 int main(int argc, char* argv[]) {
@@ -56,9 +56,6 @@ int main(int argc, char* argv[]) {
         add(node);
         add(app)->group(empiric::cli11::kCommon);
     }
-    CLI::App& reference = empiric::EmpiricReference(app);
-    empiric::EmpiricReferenceOps(reference);
-    empiric::EmpiricReferenceOp(reference);
     CLI::App& mount = empiric::EmpiricMount(app);
     empiric::EmpiricMountUp(mount);
     empiric::EmpiricMountDown(mount);
@@ -69,9 +66,13 @@ int main(int argc, char* argv[]) {
     empiric::EmpiricBoardDown(board);
     empiric::EmpiricBoardStatus(board);
     empiric::EmpiricBoardLs(board);
+    // The last group: it is of TensorFlow, not of a mount.
+    CLI::App& ref = empiric::EmpiricRef(app);
+    empiric::EmpiricRefOps(ref);
+    empiric::EmpiricRefOp(ref);
     // After their commands: CLI11 gives a new command the group of its
     // parent, and the commands of a group are under "Commands:".
-    for (CLI::App* group : {&node, &reference, &mount, &board}) {
+    for (CLI::App* group : {&node, &mount, &board, &ref}) {
         group->group(empiric::cli11::kManagement);
     }
 

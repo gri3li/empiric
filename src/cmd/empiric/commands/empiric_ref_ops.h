@@ -1,4 +1,4 @@
-// empiric reference ops [-a] [-k]: the ops of TensorFlow, one per line, by
+// empiric ref ops [-a] [-k]: the ops of TensorFlow, one per line, by
 // name, as `name<TAB>summary`, the summary when TensorFlow has one. Made for
 // pipes, so it has no filter of its own:
 //
@@ -23,8 +23,8 @@
 
 namespace empiric {
 
-// What empiric reference ops and op share.
-namespace reference {
+// What empiric ref ops and op share.
+namespace ref {
 
 // A text on one line: its line breaks as spaces.
 inline std::string OneLine(std::string text) {
@@ -38,13 +38,11 @@ inline bool Runs(const std::string& op) {
     return std::find(devices.begin(), devices.end(), "CPU") != devices.end();
 }
 
-} // namespace reference
+} // namespace ref
 
-inline CLI::App* EmpiricReferenceOps(CLI::App& reference) {
-    CLI::App* command = reference.add_subcommand(
-        "ops",
-        "List the ops of TensorFlow, one per line: name<TAB>summary"
-    );
+inline CLI::App* EmpiricRefOps(CLI::App& ref) {
+    CLI::App* command =
+        ref.add_subcommand("ops", "List the ops of TensorFlow, one per line: name<TAB>summary");
     // The values live as long as the command: its callback holds them.
     auto all = std::make_shared<bool>(false);
     auto kernel = std::make_shared<bool>(false);
@@ -58,7 +56,7 @@ inline CLI::App* EmpiricReferenceOps(CLI::App& reference) {
         const tensorflow::OpList list = attr::AllOps();
         std::vector<const tensorflow::OpDef*> ops;
         for (const tensorflow::OpDef& op : list.op()) {
-            if ((*all || !op.name().starts_with('_')) && (!*kernel || reference::Runs(op.name()))) {
+            if ((*all || !op.name().starts_with('_')) && (!*kernel || ref::Runs(op.name()))) {
                 ops.push_back(&op);
             }
         }
@@ -66,7 +64,7 @@ inline CLI::App* EmpiricReferenceOps(CLI::App& reference) {
             return a->name() < b->name();
         });
         for (const tensorflow::OpDef* op : ops) {
-            const std::string summary = reference::OneLine(op->summary());
+            const std::string summary = ref::OneLine(op->summary());
             std::printf(
                 "%s%s%s\n",
                 op->name().c_str(),

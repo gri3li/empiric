@@ -207,7 +207,7 @@ set. One id of run per logdir joins the sets of all the clients and servers
 of the graph. The writer of TensorFlow keeps the traces in a buffer, so
 empiricd flushes it each second. `graph.pbtxt` does not change.
 
-**The reference.** `empiric reference` reads the registry of ops of the
+**The reference.** `empiric ref` reads the registry of ops of the
 TensorFlow that empiric links: no mount, no server. It is the same registry
 that checks the definition, so what it tells is what `Commit()` accepts.
 
@@ -248,7 +248,7 @@ flowchart TB
 
     subgraph cmd["cmd"]
         empiricd["empiricd<br/>FUSE, definition store,<br/>resource access"]
-        empiric["empiric<br/>node: inputs, consumers, feeds, graph,<br/>mk, set, rm, run<br/>mount: up, down, status, ls<br/>board: up, down, status, ls<br/>reference: ops, op"]
+        empiric["empiric<br/>common: mk, set, rm, run<br/>node: inputs, consumers, feeds, graph,<br/>mk, set, rm, run<br/>mount: up, down, status, ls<br/>board: up, down, status, ls<br/>ref: ops, op"]
     end
 
     tf --> tensorflow
@@ -323,7 +323,7 @@ by the names the definition declares.
 | tensor as text | done, both ways: `lib/tensor` | |
 | edits by commands | done: `empiric node mk`, `set`, `rm`, checked on a snapshot by `definition::CheckPut` before the write | |
 | times of nodes | done: `_btime`, `_mtime`, `_ctime` in `definition/times`, shown by `getattr`, set by `utimens` | |
-| reference | done: `empiric reference ops`, `op`, from the registry through `lib/attr` | descriptions of ops: the package of TensorFlow has few |
+| reference | done: `empiric ref ops`, `op`, from the registry through `lib/attr` | descriptions of ops: the package of TensorFlow has few |
 | run | done: `empiric node run`, the shebang in node files, the file `.empiric/server` at the root; a killed run stops its step on the server, and closes its session unless killed with `SIGKILL`; an error is cleaned and gets a `hint:` | |
 | Debugger V2 | done: `node run --debug[=<mode>]`, debug ops in the graph of the run only, the main file set of the client, one run id per logdir, the flush of empiricd each second | `full-tensor`, once TensorBoard does not deadlock on it; loops of control flow |
 | TensorBoard | done: `<graph>.events/` next to the graph, told in `.empiric/logdir`; the graph in `<logdir>/graph/` at the load and each save; `empiric board up`, `down`, `status` by target or source, `ls`; logs in `<graph>.logs/`, at `warning` by default, a process of its own, found in `/proc` | |

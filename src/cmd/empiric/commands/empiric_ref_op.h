@@ -1,4 +1,4 @@
-// empiric reference op [--raw] <Op>: one op of TensorFlow, as `node mk`
+// empiric ref op [--raw] <Op>: one op of TensorFlow, as `node mk`
 // needs it: its signature, its summary and description when TensorFlow has
 // them, its attributes with their types, allowed values and defaults, the
 // devices of its kernels, and an example of `empiric node mk`:
@@ -27,15 +27,15 @@
 
 #include "attr/attr.h"
 #include "definition/text.h"
-#include "empiric_reference_ops.h"
+#include "empiric_ref_ops.h"
 #include "tensorflow/core/framework/attr_value.pb.h"
 #include "tensorflow/core/framework/op_def.pb.h"
 #include "tensorflow/core/framework/types.h"
 
 namespace empiric {
 
-// What only empiric reference op uses.
-namespace reference_op {
+// What only empiric ref op uses.
+namespace ref_op {
 
 // The type of an argument: T, float, N * T, a list Tlist, ref T.
 inline std::string ArgType(const tensorflow::OpDef::ArgDef& arg) {
@@ -122,7 +122,7 @@ inline std::string ValueText(const tensorflow::AttrValue& value) {
         default:
             break;
     }
-    return "{ " + reference::OneLine(definition::MessageText(value)) + "}";
+    return "{ " + ref::OneLine(definition::MessageText(value)) + "}";
 }
 
 // The text of an attribute after its name: its type, what it may be, its
@@ -216,10 +216,10 @@ inline std::string Text(const tensorflow::OpDef& def) {
     return text;
 }
 
-} // namespace reference_op
+} // namespace ref_op
 
-inline CLI::App* EmpiricReferenceOp(CLI::App& reference) {
-    CLI::App* command = reference.add_subcommand(
+inline CLI::App* EmpiricRefOp(CLI::App& ref) {
+    CLI::App* command = ref.add_subcommand(
         "op",
         "Print one op of TensorFlow: its inputs, outputs, attributes, kernels and an example of "
         "node mk"
@@ -233,7 +233,7 @@ inline CLI::App* EmpiricReferenceOp(CLI::App& reference) {
     command->add_flag("--raw", *raw, "Print its OpDef in the text format of protobuf instead");
     command->callback([op, raw] {
         const tensorflow::OpDef def = attr::OpDefOf(*op);
-        const std::string text = *raw ? definition::MessageText(def) : reference_op::Text(def);
+        const std::string text = *raw ? definition::MessageText(def) : ref_op::Text(def);
         std::fputs(text.c_str(), stdout);
     });
     return command;

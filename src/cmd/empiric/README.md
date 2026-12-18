@@ -26,7 +26,9 @@ not give.
   `set`, `rm` and `run` of `empiric node`; the others stay in their group, as
   a name at the root is taken for every command after (a `graph` at the root
   would be of the whole graph). A node file runs as `empiric node run`, its
-  shebang. The commands of a group are under `Commands:`.
+  shebang. The groups are in the order of what they work on: `node`,
+  `mount`, `board`, then `ref`, which needs no mount. The commands of a group
+  are under `Commands:`.
 - `empiric node inputs [-r] <node>...` prints the files of the inputs of a
   node, one per line, so that `cat $(empiric node inputs nodes/y.pbtxt)`
   works. `--recursive` gives the inputs of the inputs too. Each file is printed once.
@@ -122,16 +124,16 @@ not give.
 - The commands read the files of the mount only: no connection to empiricd.
   The root of the mount, the graph and the address of its server are of
   [src/lib/client/](../../lib/client/README.md).
-- `empiric reference` (alias `ref`) is the reference of TensorFlow as
+- `empiric ref` is the reference of TensorFlow as
   empiric builds it in; it needs no mount. Its output is for pipes, so its
   commands have no filter of their own: `empiric ref ops | grep -i matmul`.
-- `empiric reference ops [-a] [-k]` prints the ops, one per line, by name, as
+- `empiric ref ops [-a] [-k]` prints the ops, one per line, by name, as
   `name<TAB>summary`; `cut -f1` gives the names. TensorFlow has a summary
   for few ops: the texts are in its `api_def` files, which its package does
   not ship. The internal ops, of `_`, are left out unless `--all`;
   `--kernel` keeps the ops with a kernel for CPU, which a server of empiricd
   runs (not `PyFunc`, which needs Python).
-- `empiric reference op [--raw] <Op>` prints one op: its signature,
+- `empiric ref op [--raw] <Op>` prints one op: its signature,
   `AddN(inputs: N * T) -> sum: T`, its summary and description when there
   are, its attributes with their types, allowed values, minimum and default,
   the devices of its kernels, and a command of `empiric node mk` that makes
