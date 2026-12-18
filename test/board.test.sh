@@ -1,23 +1,28 @@
 # empiric board starts TensorBoard on the logdir of a graph, named by the
 # target or the source of its mount, tells it by status, as mount status
-# does, starts it once, and stops it, by the graph after the unmount too; its
-# run graph is the graph of the mount.
+# does, with the mount of its graph, lists it, starts it once, and stops it,
+# by the graph after the unmount too; its run graph is the graph of the
+# mount.
 . "$(dirname "$0")/lib.sh"
 start
 board=$((PORT + 3000))
 trap '"$EMPIRIC" board down "$GRAPH" >/dev/null 2>&1 || true; cleanup' EXIT
 up=$("$EMPIRIC" board up --listen ":$board" "$VFS")
 pid=$("$EMPIRIC" board status -o pid "$GRAPH")
-expect "$up" "http://localhost:$board
-  state   up
-  pid     $pid
-  listen  http://127.0.0.1:$board
-  graph   $GRAPH
-  logdir  $WORK/graph.events
-  log     $WORK/graph.logs/tensorboard.log" "what board up says"
+expect "$up" "state   up
+pid     $pid
+listen  http://127.0.0.1:$board
+graph   $GRAPH
+mount   $VFS
+logdir  $WORK/graph.events
+log     $WORK/graph.logs/tensorboard.log" "what board up says"
 expect "$("$EMPIRIC" board status "$VFS")" "$up" "the status by the target"
-expect "$("$EMPIRIC" board status "$GRAPH" | head -1)" "http://localhost:$board" \
-    "the status by the source"
+expect "$("$EMPIRIC" board status "$GRAPH")" "$up" "the status by the source"
+"$EMPIRIC" board list >"$WORK/list"
+grep -qx "$GRAPH" "$WORK/list" || fail "no $GRAPH in board list: $(cat "$WORK/list")"
+"$EMPIRIC" board list -o graph,mount,pid >"$WORK/list"
+grep -qx "$GRAPH	$VFS	$pid" "$WORK/list" || fail "no line with -o in board list: $(cat "$WORK/list")"
+expect_error "graph is required" "$EMPIRIC" board status
 expect "$("$EMPIRIC" board status -o listen,logdir "$GRAPH")" \
     "http://127.0.0.1:$board	$WORK/graph.events" "fields, a tab apart"
 expect "$(curl -s "http://localhost:$board/data/runs")" '["graph"]' "the runs of TensorBoard"
@@ -33,6 +38,7 @@ expect_error "$WORK/nothing.pbtxt: no such graph" "$EMPIRIC" board up "$WORK/not
 mkdir "$WORK/dir"
 expect_error "$WORK/dir: no mount of empiricd" "$EMPIRIC" board status "$WORK/dir"
 stop
+expect "$("$EMPIRIC" board status -o graph,mount "$GRAPH")" "$GRAPH	-" "the status after the unmount"
 expect_ok "$EMPIRIC" board down "$GRAPH"
 expect_error "$GRAPH: no board of tensorboard" "$EMPIRIC" board status "$GRAPH"
 expect_error "$GRAPH: no board of tensorboard" "$EMPIRIC" board down "$GRAPH"

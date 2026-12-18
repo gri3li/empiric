@@ -14,9 +14,20 @@ std::string Or(const std::string& value) {
     return value.empty() ? "-" : value;
 }
 
+// The values of `fields` of `one`, apart by a tab.
+std::string Line(const Status& one, const std::vector<std::string>& fields) {
+    std::string line;
+    for (const std::string& field : fields) {
+        const size_t at = std::find(kFields.begin(), kFields.end(), field) - kFields.begin();
+        line += (line.empty() ? "" : "\t") + one.values[at];
+    }
+    return line;
+}
+
 } // namespace
 
-const std::vector<std::string> kFields = {"state", "pid", "listen", "graph", "logdir", "log"};
+const std::vector<std::string> kFields =
+    {"state", "pid", "listen", "graph", "mount", "logdir", "log"};
 
 Selection AddField(CLI::App* command) {
     auto fields = std::make_shared<std::vector<std::string>>();
@@ -41,21 +52,25 @@ Selection AddField(CLI::App* command) {
 
 void Print(const std::vector<Status>& all, const std::vector<std::string>& fields) {
     for (size_t i = 0; i < all.size(); ++i) {
-        const Status& one = all[i];
         if (!fields.empty()) {
-            std::string line;
-            for (const std::string& field : fields) {
-                const size_t at =
-                    std::find(kFields.begin(), kFields.end(), field) - kFields.begin();
-                line += (line.empty() ? "" : "\t") + one.values[at];
-            }
-            std::printf("%s\n", line.c_str());
+            std::printf("%s\n", Line(all[i], fields).c_str());
             continue;
         }
-        std::printf("%s%s\n", i > 0 ? "\n" : "", one.name.c_str());
-        for (size_t f = 0; f < kFields.size(); ++f) {
-            std::printf("  %-7s %s\n", kFields[f].c_str(), one.values[f].c_str());
+        if (i > 0) {
+            std::printf("\n");
         }
+        for (size_t f = 0; f < kFields.size(); ++f) {
+            std::printf("%-7s %s\n", kFields[f].c_str(), all[i].values[f].c_str());
+        }
+    }
+}
+
+void List(const std::vector<Status>& all, const std::vector<std::string>& fields) {
+    for (const Status& one : all) {
+        std::printf(
+            "%s\n",
+            Line(one, fields.empty() ? std::vector<std::string>{"graph"} : fields).c_str()
+        );
     }
 }
 
@@ -84,12 +99,12 @@ Status Of(const mounts::Mount& mount) {
         );
     }
     return {
-        .name = mount.dir,
         .values = {
             pid ? "up" : "dead",
             pid ? std::to_string(*pid) : "-",
             Or(listen),
             Or(mount.graph),
+            Or(mount.dir),
             Or(logdir),
             Or(log)
         },
@@ -97,13 +112,20 @@ Status Of(const mounts::Mount& mount) {
 }
 
 Status Of(const boards::Board& board) {
+    const std::string graph = board.logdir.empty() ? "" : boards::GraphOfLogdir(board.logdir);
+    std::string mount;
+    for (const mounts::Mount& one : mounts::List()) {
+        if (!graph.empty() && one.graph == graph) {
+            mount = one.dir;
+        }
+    }
     return {
-        .name = boards::Url(board),
         .values = {
             "up",
             std::to_string(board.pid),
             boards::Listen(board),
-            Or(board.logdir.empty() ? "" : boards::GraphOfLogdir(board.logdir)),
+            Or(graph),
+            Or(mount),
             Or(board.logdir),
             Or(mounts::Stderr(board.pid))
         },

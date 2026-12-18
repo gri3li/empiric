@@ -4,8 +4,8 @@
 
 The boards of this machine, the processes of TensorBoard, as `/proc` shows
 them: the logdir each shows, where it listens, and the graph of that logdir.
-For `empiric board` and `empiric mount status`, as
-[mounts](../mounts/README.md) is for the mounts of empiricd.
+For `empiric board`, as [mounts](../mounts/README.md) is for the mounts of
+empiricd.
 
 ## Rules
 
@@ -24,7 +24,7 @@ For `empiric board` and `empiric mount status`, as
 - The way back, `GraphOfLogdir()`: the graph of a mount whose logdir it is,
   else a file next to the logdir with that logdir; none for a logdir of no
   graph.
-- `Url()` is where a browser opens a board, `localhost` for the loopback and
-  all the interfaces; `Listen()` is where it listens, as it was told.
+- `Listen()` is where a board listens, as it was told:
+  `http://127.0.0.1:6006`, `localhost` when no host was.
 - Only the processes of this user, and of the namespace of this process, are
   seen: a container sees its own. Linux only.

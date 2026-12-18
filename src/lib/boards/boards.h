@@ -27,10 +27,6 @@ struct Board {
 // --logdir, --port, --host and --bind_all. A zombie is not one.
 std::vector<Board> List();
 
-// Where a browser opens a board: localhost when it listens at all the
-// interfaces or at the loopback. http://localhost:6006.
-std::string Url(const Board& board);
-
 // Where a board listens, as it was told: its host, localhost when none.
 // http://127.0.0.1:6006.
 std::string Listen(const Board& board);

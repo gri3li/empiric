@@ -11,10 +11,12 @@
 #include "commands/empiric.h"
 #include "commands/empiric_board.h"
 #include "commands/empiric_board_down.h"
+#include "commands/empiric_board_list.h"
 #include "commands/empiric_board_status.h"
 #include "commands/empiric_board_up.h"
 #include "commands/empiric_mount.h"
 #include "commands/empiric_mount_down.h"
+#include "commands/empiric_mount_list.h"
 #include "commands/empiric_mount_status.h"
 #include "commands/empiric_mount_up.h"
 #include "commands/empiric_node.h"
@@ -52,10 +54,12 @@ int main(int argc, char* argv[]) {
     empiric::EmpiricMountUp(mount);
     empiric::EmpiricMountDown(mount);
     empiric::EmpiricMountStatus(mount);
+    empiric::EmpiricMountList(mount);
     CLI::App& board = empiric::EmpiricBoard(app);
     empiric::EmpiricBoardUp(board);
     empiric::EmpiricBoardDown(board);
     empiric::EmpiricBoardStatus(board);
+    empiric::EmpiricBoardList(board);
 
     try {
         app.parse(argc, argv);

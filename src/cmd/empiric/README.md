@@ -186,25 +186,31 @@ not give.
   hint says to cd out and close them, or `--lazy`, which stops it all the
   same: the mount leaves the tree at once, and those processes keep a
   directory of no mount. `--lazy` has no `-l`, which is `--listen`.
-- `empiric mount status [-o <field>] [target|source]` prints each mount of
-  empiricd, or that one, as a status below. A mount whose empiricd died is
+- `empiric mount status [-o <field>] <target|source>` prints the mount of
+  a directory or a graph, as a status below. A mount whose empiricd died is
   `dead`, with no `pid` nor `listen`, so that it is seen, and a note on
-  stderr says that `empiric mount down` unmounts it.
+  stderr says that `empiric mount down` unmounts it. The mount is required:
+  all of them are of `mount list`.
+- `empiric mount list [-o <field>]` prints every mount of empiricd, a line
+  each: its graph, which names it to `mount status`, so that
+  `empiric mount list | xargs -n1 empiric mount status` works; with `-o`, the
+  values of those fields of a status, apart by a tab, as columns. A dead
+  mount is there too.
 - A status, of `mount status`, `mount up`, `board status` and `board up`
-  alike (`status.h`), is a block per object: a line that
-  names it, the target of a mount or the address of a board, then a field a
-  line, in this order: `state` (`up` or `dead`), `pid`, `listen`, then the
-  paths, `graph`, `logdir` and `log`; `-` for none. Blocks are apart by an
-  empty line:
+  alike (`status.h`), is a field a line, in this order: `state` (`up` or
+  `dead`), `pid`, `listen`, then the paths, `graph`, `mount` and `logdir`
+  and `log`; `-` for none. No line names the object: the command was given
+  it, and `mount` and `graph` tell it. More objects, as boards by hand on
+  one logdir, are apart by an empty line:
 
   ```
-  /mnt/graph
-    state   up
-    pid     19
-    listen  grpc://127.0.0.1:1561
-    graph   /g/graph.pbtxt
-    logdir  /g/graph.events
-    log     /g/graph.logs/empiricd.log
+  state   up
+  pid     19
+  listen  grpc://127.0.0.1:1561
+  graph   /g/graph.pbtxt
+  mount   /mnt/graph
+  logdir  /g/graph.events
+  log     /g/graph.logs/empiricd.log
   ```
 
   `-o <field>` prints only the values, a line per object, for a script: one
@@ -239,13 +245,15 @@ not give.
   `127.0.0.1:6006` unless `--listen`, as that of `mount up`:
   `--listen 0.0.0.0` from out of a container. If TensorBoard exits first, it
   prints what TensorBoard wrote and exits 1.
-- `empiric board status [-o <field>] [target|source]` prints each board as
-  a status above, named by its address, where a browser opens it;
-  `listen` is where it listens, as told, `http://127.0.0.1:6006`; `graph`
-  is the graph of its logdir, of a mount or a file next to it, `-` for a
-  logdir of no graph. A board is always `up`: one that is gone is no board.
-  With a graph, only those on its logdir, and none is an error,
+- `empiric board status [-o <field>] <target|source>` prints the board on
+  the logdir of a graph as a status above: `listen` is where it listens, as
+  told, `http://127.0.0.1:6006`; `graph` is the graph of its logdir, and
+  `mount` its mount, `-` when it is not mounted. A board is always `up`: one
+  that is gone is no board. None is an error,
   `<graph>: no board of tensorboard`, as of `board down`.
+- `empiric board list [-o <field>]` prints every board, a line each, as
+  `mount list`: the graph of its logdir, `-` for a logdir of no graph, of
+  TensorBoard by hand, which `-o logdir` tells.
 - `empiric board down <target|source>` sends SIGTERM to the boards on the
   logdir of the graph, and waits for their end.
 - `empiric node run <node> [--input name=value]... [--output name]...` runs a node of

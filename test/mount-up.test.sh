@@ -14,10 +14,10 @@ expect "$(sed -n 's/^  op: "\(.*\)"$/\1/p' "$VFS/nodes/y.pbtxt")" "Mul" "the op 
 log=$WORK/graph.logs/empiricd.log
 pid=$(pgrep -f "empiricd $WORK/graph.pbtxt")
 grep -q "\[$pid\] *INFO    EMPIRICD   mounted at $VFS" "$log" || fail "the log: $(cat "$log")"
-expect "$out" "$VFS
-  state   up
-  pid     $pid
-  listen  grpc://127.0.0.1:$PORT
-  graph   $WORK/graph.pbtxt
-  logdir  $WORK/graph.events
-  log     $log" "what mount up says"
+expect "$out" "state   up
+pid     $pid
+listen  grpc://127.0.0.1:$PORT
+graph   $WORK/graph.pbtxt
+mount   $VFS
+logdir  $WORK/graph.events
+log     $log" "what mount up says"

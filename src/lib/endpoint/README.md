@@ -1,4 +1,4 @@
-#src / lib / endpoint /
+# src/lib/endpoint/
 
 ## Purpose
 

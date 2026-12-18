@@ -95,14 +95,6 @@ std::optional<Board> BoardOf(pid_t pid) {
     return board;
 }
 
-// http://<host>:<port>, an address of IPv6 in brackets.
-std::string Address(std::string host, int port) {
-    if (host.find(':') != std::string::npos) {
-        host = "[" + host + "]";
-    }
-    return "http://" + host + ":" + std::to_string(port);
-}
-
 } // namespace
 
 std::vector<Board> List() {
@@ -123,14 +115,12 @@ std::vector<Board> List() {
     return boards;
 }
 
-std::string Url(const Board& board) {
-    const bool local = board.host.empty() || board.host == "0.0.0.0" || board.host == "127.0.0.1" ||
-        board.host == "::";
-    return Address(local ? "localhost" : board.host, board.port);
-}
-
 std::string Listen(const Board& board) {
-    return Address(board.host.empty() ? "localhost" : board.host, board.port);
+    std::string host = board.host.empty() ? "localhost" : board.host;
+    if (host.find(':') != std::string::npos) {
+        host = "[" + host + "]";
+    }
+    return "http://" + host + ":" + std::to_string(board.port);
 }
 
 std::string GraphOfLogdir(const std::string& logdir) {
