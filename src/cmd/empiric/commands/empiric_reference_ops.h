@@ -43,17 +43,16 @@ inline bool Runs(const std::string& op) {
 inline CLI::App* EmpiricReferenceOps(CLI::App& reference) {
     CLI::App* command = reference.add_subcommand(
         "ops",
-        "the ops of TensorFlow, one per line, by name: name<TAB>summary;\n"
-        "for grep, cut -f1, fzf"
+        "List the ops of TensorFlow, one per line: name<TAB>summary"
     );
     // The values live as long as the command: its callback holds them.
     auto all = std::make_shared<bool>(false);
     auto kernel = std::make_shared<bool>(false);
-    command->add_flag("-a,--all", *all, "the internal ops too, those of _, such as _Send");
+    command->add_flag("-a,--all", *all, "List the internal ops too, those of _, such as _Send");
     command->add_flag(
         "-k,--kernel",
         *kernel,
-        "only the ops a server of empiricd runs: those with a kernel for CPU"
+        "List only the ops a server of empiricd runs: those with a kernel for CPU"
     );
     command->callback([all, kernel] {
         const tensorflow::OpList list = attr::AllOps();

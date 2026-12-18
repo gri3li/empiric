@@ -105,21 +105,19 @@ Of(const tensorflow::GraphDef& def,
 inline CLI::App* EmpiricNodeFeeds(CLI::App& node) {
     CLI::App* command = node.add_subcommand(
         "feeds",
-        "the placeholders a run of the nodes needs a value for, one per line:\n"
-        "name type shape, such as x float [? 3]"
+        "Print the placeholders a run of the nodes needs a value for: name type shape"
     );
     // The values live as long as the command: its callback holds them.
     auto files = std::make_shared<std::vector<std::string>>();
     auto inputs = std::make_shared<std::vector<std::string>>();
-    command->add_option("node", *files, "a node file of nodes/ of a mount")
+    command->add_option("node", *files, "A node file of nodes/ of a mount")
         ->type_name("<node>")
         ->required();
     command
         ->add_option(
             "-i,--input",
             *inputs,
-            "an output with a value already, as --input of empiric node run:\n"
-            "x or x=3; what only it needs is not printed"
+            "An output with a value already, as --input of node run: x or x=3"
         )
         ->type_name("<name>[=<value>]");
     command->callback([files, inputs] {

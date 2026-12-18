@@ -13,7 +13,7 @@ namespace empiric {
 inline CLI::App& EmpiricReference(CLI::App& empiric) {
     CLI::App* group = empiric.add_subcommand(
         "reference",
-        "the reference of TensorFlow: its ops, their inputs and attributes; no mount needed"
+        "Show the ops of TensorFlow, their inputs and attributes; no mount needed"
     );
     group->alias("ref");
     group->callback([group] {

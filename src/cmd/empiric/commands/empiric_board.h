@@ -14,7 +14,7 @@ namespace empiric {
 inline CLI::App& EmpiricBoard(CLI::App& empiric) {
     CLI::App* group = empiric.add_subcommand(
         "board",
-        "the processes of TensorBoard on this machine: start one on the logdir of a graph"
+        "Manage the boards of TensorBoard on the logdirs of graphs"
     );
     group->callback([group] {
         if (group->get_subcommands().empty()) {

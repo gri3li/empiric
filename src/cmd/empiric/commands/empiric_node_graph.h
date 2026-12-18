@@ -203,23 +203,27 @@ private:
 inline CLI::App* EmpiricNodeGraph(CLI::App& node) {
     CLI::App* command = node.add_subcommand(
         "graph",
-        "the graph around a node: its inputs, drawn as a tree, with the op, the\n"
-        "type and the shape of each; a node met before is (↑)"
+        "Print the graph around a node drawn as a tree, with the op, type and shape of each"
     );
     // The values live as long as the command: its callback holds them.
     auto files = std::make_shared<std::vector<std::string>>();
     auto depth = std::make_shared<int>(-1);
     auto consumers = std::make_shared<bool>(false);
-    command->add_option("node", *files, "a node file of nodes/ of a mount, or a directory of them")
+    command->add_option("node", *files, "A node file of nodes/ of a mount, or a directory of them")
         ->type_name("<node>")
         ->required();
-    command->add_option("-d,--depth", *depth, "the levels from the node; … marks a node with more")
+    command
+        ->add_option(
+            "-d,--depth",
+            *depth,
+            "Stop at this many levels from the node; … marks a node with more"
+        )
         ->type_name("<n>")
         ->check(CLI::NonNegativeNumber);
     command->add_flag(
         "-c,--consumers",
         *consumers,
-        "the consumers instead of the inputs, as node consumers: the nodes that take it"
+        "Show the consumers instead of the inputs, as node consumers"
     );
     command->callback([files, depth, consumers] {
         std::filesystem::path root;

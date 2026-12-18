@@ -39,7 +39,7 @@ Selection AddField(CLI::App* command) {
         ->add_option(
             "-o,--field",
             *fields,
-            "print only the values of these fields, a line per object: " + names
+            "Print only the values of these fields, a line per object: " + names
         )
         ->type_name("<field>")
         // One value an -o, so that the next argument is not a field; all of

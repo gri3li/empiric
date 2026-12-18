@@ -69,16 +69,14 @@ inline std::vector<fs::path> Inputs(const fs::path& file) {
 } // namespace inputs
 
 inline CLI::App* EmpiricNodeInputs(CLI::App& node) {
-    CLI::App* command = node.add_subcommand(
-        "inputs",
-        "the files of the inputs of a node, such as nodes/y.pbtxt, one per line;\n"
-        "an argument of a function has no file and is left out"
-    );
+    CLI::App* command =
+        node.add_subcommand("inputs", "Print the files of the inputs of a node, one per line");
     // The values live as long as the command: its callback holds them.
     auto recursive = std::make_shared<bool>(false);
     auto files = std::make_shared<std::vector<std::string>>();
-    command->add_flag("-r,--recursive", *recursive, "the inputs of the inputs too, each once");
-    command->add_option("node", *files, "a node file of a mount")->type_name("<node>")->required();
+    command
+        ->add_flag("-r,--recursive", *recursive, "Print the inputs of the inputs too, each once");
+    command->add_option("node", *files, "A node file of a mount")->type_name("<node>")->required();
     command->callback([recursive, files] {
         namespace fs = std::filesystem;
         std::set<fs::path> printed;

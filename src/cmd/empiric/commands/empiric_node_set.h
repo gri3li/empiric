@@ -109,8 +109,7 @@ inline void Change(
 inline CLI::App* EmpiricNodeSet(CLI::App& node) {
     CLI::App* command = node.add_subcommand(
         "set",
-        "change fields of a node file and keep the rest, checked as empiricd\n"
-        "checks it: a refused change prints why and writes nothing"
+        "Change fields of a node file and keep the rest, checked as empiricd checks it"
     );
     auto file = std::make_shared<std::string>();
     auto replaced = std::make_shared<std::vector<std::string>>();
@@ -120,30 +119,30 @@ inline CLI::App* EmpiricNodeSet(CLI::App& node) {
     auto dropped = std::make_shared<std::vector<std::string>>();
     auto device = std::make_shared<std::string>();
     auto dry_run = std::make_shared<bool>(false);
-    command->add_option("node", *file, "the node file to change, such as nodes/y.pbtxt")
+    command->add_option("node", *file, "The node file to change, such as nodes/y.pbtxt")
         ->type_name("<node>")
         ->required();
-    command->add_option("-i,--input", *replaced, "replace the input n, 0 the first: 1=z")
+    command->add_option("-i,--input", *replaced, "Replace the input n, 0 the first: 1=z")
         ->type_name("<n=input>");
-    command->add_option("--add-input", *added, "add an input at the end: x, x:1, ^x")
+    command->add_option("--add-input", *added, "Add an input at the end: x, x:1 or ^x")
         ->type_name("<input>");
-    command->add_option("--rm-input", *removed, "remove the input n, 0 the first")
+    command->add_option("--rm-input", *removed, "Remove the input n, 0 the first")
         ->type_name("<n>");
     command
         ->add_option(
             "-a,--attr",
             *attrs,
-            "set an attribute, name=value, as empiric node mk reads it; a change\n"
-            "of the inputs infers T and the like anew, unless given here"
+            "Set an attribute, as node mk reads it; a change of the inputs infers T and the like "
+            "anew"
         )
         ->type_name("<name=value>");
-    command->add_option("--rm-attr", *dropped, "remove an attribute, back to its default")
+    command->add_option("--rm-attr", *dropped, "Remove an attribute, back to its default")
         ->type_name("<name>");
     CLI::Option* device_option =
-        command->add_option("-d,--device", *device, "the device of the node, '' for none")
+        command->add_option("-d,--device", *device, "The device of the node, '' for none")
             ->type_name("<device>");
     command
-        ->add_flag("-n,--dry-run", *dry_run, "check the change and print the node, write nothing");
+        ->add_flag("-n,--dry-run", *dry_run, "Check the change and print the node, write nothing");
     command->callback([=] {
         namespace fs = std::filesystem;
         const fs::path path = fs::absolute(*file).lexically_normal();

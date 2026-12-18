@@ -20,11 +20,11 @@ namespace empiric {
 inline CLI::App* EmpiricMountStatus(CLI::App& mount) {
     CLI::App* command = mount.add_subcommand(
         "status",
-        "The mount of a directory or a graph: its state, pid, listen, graph, mount, logdir and log."
+        "Print the state, pid, listen and paths of the mount of a graph"
     );
     // The values live as long as the command: its callback holds them.
     auto dir = std::make_shared<std::string>();
-    command->add_option("graph", *dir, "the target of a mount, or its source: a graph")
+    command->add_option("graph", *dir, "The target of a mount, or its source: a graph")
         ->type_name("<target|source>")
         ->required();
     const status::Selection fields = status::AddField(command);

@@ -122,8 +122,7 @@ inline void WriteInScopes(
 inline CLI::App* EmpiricNodeMk(CLI::App& node) {
     CLI::App* command = node.add_subcommand(
         "mk",
-        "make a node file from its op, inputs and attributes, checked as empiricd\n"
-        "checks it: a refused node prints why and writes nothing"
+        "Make a node file from its op, inputs and attributes, checked as empiricd checks it"
     );
     auto file = std::make_shared<std::string>();
     auto op = std::make_shared<std::string>();
@@ -132,28 +131,29 @@ inline CLI::App* EmpiricNodeMk(CLI::App& node) {
     auto device = std::make_shared<std::string>();
     auto dry_run = std::make_shared<bool>(false);
     auto mkdir = std::make_shared<bool>(false);
-    command->add_option("node", *file, "the node file to make, such as nodes/z.pbtxt")
+    command->add_option("node", *file, "The node file to make, such as nodes/z.pbtxt")
         ->type_name("<node>")
         ->required();
-    command->add_option("op", *op, "the op of the node, such as AddN")
+    command->add_option("op", *op, "The op of the node, such as AddN")
         ->type_name("<op>")
         ->required();
-    command->add_option("-i,--input", *inputs, "an input, in order: x, x:1, ^x for a control input")
+    command
+        ->add_option("-i,--input", *inputs, "An input, in order: x, x:1, or ^x for a control input")
         ->type_name("<input>");
     command
         ->add_option(
             "-a,--attr",
             *attrs,
-            "an attribute, name=value: T=float, shape='[? 3]', value='[1 2]',\n"
-            "or an AttrValue in braces; a type such as T is inferred from the inputs"
+            "An attribute: T=float, shape='[? 3]', value='[1 2]' or an AttrValue in braces; T and "
+            "the like are inferred"
         )
         ->type_name("<name=value>");
-    command->add_option("-d,--device", *device, "the device of the node")->type_name("<device>");
-    command->add_flag("-n,--dry-run", *dry_run, "check the node and print its text, write nothing");
+    command->add_option("-d,--device", *device, "The device of the node")->type_name("<device>");
+    command->add_flag("-n,--dry-run", *dry_run, "Check the node and print its text, write nothing");
     command->add_flag(
         "-m,--mkdir",
         *mkdir,
-        "make the scopes of the node that are not there, as mkdir -p"
+        "Make the scopes of the node that are missing, as mkdir -p"
     );
     command->callback([file, op, inputs, attrs, device, dry_run, mkdir] {
         namespace fs = std::filesystem;

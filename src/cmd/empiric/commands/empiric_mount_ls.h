@@ -17,10 +17,8 @@
 namespace empiric {
 
 inline CLI::App* EmpiricMountLs(CLI::App& mount) {
-    CLI::App* command = mount.add_subcommand(
-        "ls",
-        "The mounts of empiricd on this machine, a line each: its graph, or the fields of -o."
-    );
+    CLI::App* command =
+        mount.add_subcommand("ls", "List the mounts of empiricd on this machine, a line each");
     const status::Selection fields = status::AddField(command);
     command->callback([fields] {
         std::vector<status::Status> all;

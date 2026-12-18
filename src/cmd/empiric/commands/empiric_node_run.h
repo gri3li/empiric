@@ -360,33 +360,30 @@ inline std::string OutputName(TF_Output output) {
 } // namespace run
 
 inline CLI::App* EmpiricNodeRun(CLI::App& node) {
-    CLI::App* command = node.add_subcommand(
-        "run",
-        "runs a node of a mount on its server and prints its outputs:\n"
-        "one alone as its value, more as <name>:<n> = <value>"
-    );
+    CLI::App* command =
+        node.add_subcommand("run", "Run a node on the server of its mount and print its outputs");
     // The values live as long as the command: its callback holds them.
     auto file = std::make_shared<std::string>();
     auto inputs = std::make_shared<std::vector<std::string>>();
     auto outputs = std::make_shared<std::vector<std::string>>();
     auto mode = std::make_shared<std::string>();
-    command->add_option("node", *file, "a node file of nodes/ of a mount")
+    command->add_option("node", *file, "A node file of nodes/ of a mount")
         ->type_name("<node>")
         ->required();
     command
         ->add_option(
             "-i,--input",
             *inputs,
-            "a value for an output, such as a placeholder: x=3, x=1,2,3, x=[[1 2] [3 4]],\n"
-            "x=@file, x=@- for stdin; of the type of that output"
+            "A value for an output, such as a placeholder: x=3, x=1,2,3, x='[[1 2] [3 4]]', "
+            "x=@file, x=@- for stdin"
         )
         ->type_name("<name>=<value>");
     command
         ->add_option(
             "-o,--output",
             *outputs,
-            "more to print after the node: x for all the outputs of x, x:1 for one,\n"
-            "^x to run x and print nothing"
+            "More to print after the node: x for all the outputs of x, x:1 for one, ^x to run x "
+            "and print nothing"
         )
         ->type_name("<name>");
     std::string modes;
@@ -397,9 +394,9 @@ inline CLI::App* EmpiricNodeRun(CLI::App& node) {
         ->add_flag(
             std::string("--debug{") + tfdbg::kDefault + "}",
             *mode,
-            "write a summary of each tensor of the run for Debugger V2 of\n"
-            "TensorBoard, to the logdir of the mount: " +
-                modes + ";\n" + tfdbg::kDefault + " when no mode is given"
+            "Write a summary of each tensor for Debugger V2 of TensorBoard to the logdir of the "
+            "mount: " +
+                modes + "; " + tfdbg::kDefault + " when no mode is given"
         )
         ->type_name("<mode>")
         ->check([](const std::string& value) {

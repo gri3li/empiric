@@ -212,34 +212,34 @@ int main(int argc, char* argv[]) {
     // all there is. source and target are positional, as those of mount(8):
     // empiricd graph.pbtxt /mnt/graph.
     CLI::App app(
-        "Runs a runtime of TensorFlow in the foreground and exposes it as a virtual filesystem.",
+        "Run a runtime of TensorFlow in the foreground and expose it as a file system",
         "empiricd"
     );
     app.formatter(std::make_shared<empiric::cli11::Formatter>());
     // A flag says what it does; an option names its value. Both start with a
     // small letter and have no period, as in mount -h.
-    app.set_help_flag("-h,--help", "print this help and exit");
+    app.set_help_flag("-h,--help", "Print this help and exit");
     // -V: TensorFlow as loaded, then empiric, as empiric -V.
-    app.set_version_flag("-V,--version", empiric::version::Text, "print the versions and exit");
+    app.set_version_flag("-V,--version", empiric::version::Text, "Print the versions and exit");
     std::string graph;
     std::string mountpoint;
     std::string listen = "127.0.0.1:1561";
     int verbosity = 0;
-    app.add_option("source", graph, "the graph to mount: a .pbtxt or .pb file")
+    app.add_option("source", graph, "The graph to mount: a .pbtxt or .pb file")
         ->type_name("<path>")
         ->required();
-    app.add_option("target", mountpoint, "where to mount it")->type_name("<dir>")->required();
+    app.add_option("target", mountpoint, "Where to mount it")->type_name("<dir>")->required();
     app.add_option(
            "-l,--listen",
            listen,
-           "where to listen: <host:port>, <host> or :<port>; 0.0.0.0 for all"
+           "Where to listen: <host:port>, <host> or :<port>; 0.0.0.0 for all"
     )
         ->type_name("<host:port>")
         ->capture_default_str();
     app.add_flag(
            "-v,--verbose",
            verbosity,
-           "print more: -v WARNING, -vv INFO, -vvv DEBUG" // src/lib/log
+           "Print more: -v WARNING, -vv INFO, -vvv DEBUG" // src/lib/log
     )
         ->default_str(""); // a count: its default 0 says nothing
     try {

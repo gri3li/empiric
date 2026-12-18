@@ -34,7 +34,7 @@
 #include "log/log.h"
 
 int main(int argc, char* argv[]) {
-    CLI::App app("The client of a mount of empiricd.", "empiric");
+    CLI::App app("The client of a mount of empiricd", "empiric");
     // Before the commands, which take it from their parent.
     app.formatter(std::make_shared<empiric::cli11::Formatter>());
     empiric::Empiric(app);

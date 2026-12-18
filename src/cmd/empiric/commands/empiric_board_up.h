@@ -81,11 +81,8 @@ inline fs::path Program() {
 } // namespace board_up
 
 inline CLI::App* EmpiricBoardUp(CLI::App& board) {
-    CLI::App* command = board.add_subcommand(
-        "up",
-        "Starts TensorBoard in the background on the logdir of a graph, and prints it as status "
-        "does."
-    );
+    CLI::App* command =
+        board.add_subcommand("up", "Start TensorBoard in the background on the logdir of a graph");
     // The values live as long as the command: its callback holds them.
     auto dir = std::make_shared<std::string>();
     auto listen = std::make_shared<std::string>("127.0.0.1:6006");
@@ -95,7 +92,7 @@ inline CLI::App* EmpiricBoardUp(CLI::App& board) {
         ->add_option(
             "graph",
             *dir,
-            "the target of a mount, or its source: a graph, whose <graph>.events it shows"
+            "The target of a mount, or its source: a graph, whose <graph>.events it shows"
         )
         ->type_name("<target|source>")
         ->required();
@@ -104,11 +101,11 @@ inline CLI::App* EmpiricBoardUp(CLI::App& board) {
         ->add_option(
             "-l,--listen",
             *listen,
-            "where to listen: <host:port>, <host> or :<port>; 0.0.0.0 for all"
+            "Where to listen: <host:port>, <host> or :<port>; 0.0.0.0 for all"
         )
         ->type_name("<host:port>")
         ->capture_default_str();
-    command->add_option("-f,--log-file", *log, "where TensorBoard writes, appended")
+    command->add_option("-f,--log-file", *log, "Where TensorBoard writes, appended")
         ->type_name("<file>")
         ->default_str(board_up::kLog);
     // As --log-level of empiric mount up.
@@ -116,7 +113,7 @@ inline CLI::App* EmpiricBoardUp(CLI::App& board) {
         ->add_option(
             "-e,--log-level",
             *level,
-            "what TensorBoard writes: error, warning, info or debug"
+            "What TensorBoard writes: error, warning, info or debug"
         )
         ->type_name("<level>")
         ->check(CLI::IsMember(spawn::kLevels).description(""))

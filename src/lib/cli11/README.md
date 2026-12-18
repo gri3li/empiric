@@ -31,6 +31,12 @@ of `--help` that empiric and empiricd share (`formatter.h`).
   an option go to the end of its description, `(repeatable; one of: ...;
   default: ...; env: ...)`, so a description does not write them. An option in
   the group `kHiddenGroup` works but is not listed.
+- A description, of a command, an option or a positional, is one sentence,
+  as docker's: from a capital letter, on one line, with no period at the end,
+  `Print the files it would remove, remove nothing`; a command says what it
+  does, `Start empiricd …`, `List the mounts …`. What does not fit a line is
+  in the `README.md` of the command. `test/cli-help-descriptions.test.sh`
+  checks every command, found from the help of the root.
 - The commands are a block per group: `kCommon`, `Common Commands:`, first,
   then the others in the order of their first command, such as
   `kManagement`, `Management Commands:`; CLI11's default group is

@@ -37,11 +37,11 @@ inline bool Alive(pid_t pid) {
 inline CLI::App* EmpiricBoardDown(CLI::App& board) {
     CLI::App* command = board.add_subcommand(
         "down",
-        "Stops the boards on the logdir of a graph and waits for their end."
+        "Stop the boards on the logdir of a graph and wait for their end"
     );
     // The values live as long as the command: its callback holds them.
     auto what = std::make_shared<std::string>();
-    command->add_option("graph", *what, "the target of a mount, or its source: a graph")
+    command->add_option("graph", *what, "The target of a mount, or its source: a graph")
         ->type_name("<target|source>")
         ->required();
     command->callback([what] {

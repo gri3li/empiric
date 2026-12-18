@@ -221,16 +221,16 @@ inline std::string Text(const tensorflow::OpDef& def) {
 inline CLI::App* EmpiricReferenceOp(CLI::App& reference) {
     CLI::App* command = reference.add_subcommand(
         "op",
-        "one op of TensorFlow: its inputs and outputs, attributes, kernels,\n"
-        "and an example of empiric node mk"
+        "Print one op of TensorFlow: its inputs, outputs, attributes, kernels and an example of "
+        "node mk"
     );
     // The values live as long as the command: its callback holds them.
     auto op = std::make_shared<std::string>();
     auto raw = std::make_shared<bool>(false);
-    command->add_option("op", *op, "the name of the op, such as MatMul")
+    command->add_option("op", *op, "The name of the op, such as MatMul")
         ->type_name("<Op>")
         ->required();
-    command->add_flag("--raw", *raw, "its OpDef in the text format of protobuf instead");
+    command->add_flag("--raw", *raw, "Print its OpDef in the text format of protobuf instead");
     command->callback([op, raw] {
         const tensorflow::OpDef def = attr::OpDefOf(*op);
         const std::string text = *raw ? definition::MessageText(def) : reference_op::Text(def);

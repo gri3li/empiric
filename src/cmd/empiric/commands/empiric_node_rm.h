@@ -135,8 +135,7 @@ inline std::vector<std::string> Order(
 inline CLI::App* EmpiricNodeRm(CLI::App& node) {
     CLI::App* command = node.add_subcommand(
         "rm",
-        "remove node files, or say why not: the nodes that take one as an input\n"
-        "stay, and -r removes them too"
+        "Remove node files, or say which nodes still take them as inputs"
     );
     // The values live as long as the command: its callback holds them.
     auto files = std::make_shared<std::vector<std::string>>();
@@ -145,10 +144,10 @@ inline CLI::App* EmpiricNodeRm(CLI::App& node) {
     command->add_flag(
         "-r,--recursive",
         *recursive,
-        "remove the nodes that take one as an input too, and theirs"
+        "Remove the nodes that take one as an input too, and theirs"
     );
-    command->add_flag("-n,--dry-run", *dry_run, "print the files it would remove, remove nothing");
-    command->add_option("node", *files, "a node file of nodes/ of a mount")
+    command->add_flag("-n,--dry-run", *dry_run, "Print the files it would remove, remove nothing");
+    command->add_option("node", *files, "A node file of nodes/ of a mount")
         ->type_name("<node>")
         ->required();
     command->callback([files, recursive, dry_run] {

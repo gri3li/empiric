@@ -80,15 +80,17 @@ inline Consumers Of(const tensorflow::GraphDef& def, const std::string& function
 inline CLI::App* EmpiricNodeConsumers(CLI::App& node) {
     CLI::App* command = node.add_subcommand(
         "consumers",
-        "the files of the nodes that take a node as an input, one per line;\n"
-        "a control input counts"
+        "Print the files of the nodes that take a node as an input, one per line"
     );
     // The values live as long as the command: its callback holds them.
     auto recursive = std::make_shared<bool>(false);
     auto files = std::make_shared<std::vector<std::string>>();
-    command
-        ->add_flag("-r,--recursive", *recursive, "the consumers of the consumers too, each once");
-    command->add_option("node", *files, "a node file of a mount")->type_name("<node>")->required();
+    command->add_flag(
+        "-r,--recursive",
+        *recursive,
+        "Print the consumers of the consumers too, each once"
+    );
+    command->add_option("node", *files, "A node file of a mount")->type_name("<node>")->required();
     command->callback([recursive, files] {
         namespace fs = std::filesystem;
         std::set<fs::path> printed;

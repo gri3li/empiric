@@ -12,7 +12,7 @@ namespace empiric {
 inline CLI::App& EmpiricMount(CLI::App& empiric) {
     CLI::App* group = empiric.add_subcommand(
         "mount",
-        "the mounts of empiricd on this machine: a graph at a directory, with its server"
+        "Manage the mounts of empiricd: a graph at a directory, with its server"
     );
     group->callback([group] {
         if (group->get_subcommands().empty()) {

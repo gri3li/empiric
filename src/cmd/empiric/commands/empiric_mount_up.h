@@ -80,10 +80,8 @@ inline fs::path Daemon() {
 } // namespace up
 
 inline CLI::App* EmpiricMountUp(CLI::App& mount) {
-    CLI::App* command = mount.add_subcommand(
-        "up",
-        "Starts empiricd in the background with a graph at a directory."
-    );
+    CLI::App* command =
+        mount.add_subcommand("up", "Start empiricd in the background with a graph at a directory");
     // The values live as long as the command: its callback holds them.
     auto graph = std::make_shared<std::string>();
     auto dir = std::make_shared<std::string>();
@@ -92,20 +90,20 @@ inline CLI::App* EmpiricMountUp(CLI::App& mount) {
     auto level = std::make_shared<std::string>(spawn::kLevel);
     auto mkdir = std::make_shared<bool>(false);
     // As those of empiricd: source and target, as in mount(8).
-    command->add_option("source", *graph, "the graph to mount: a .pbtxt or .pb file")
+    command->add_option("source", *graph, "The graph to mount: a .pbtxt or .pb file")
         ->type_name("<path>")
         ->required();
-    command->add_option("target", *dir, "where to mount it")->type_name("<dir>")->required();
+    command->add_option("target", *dir, "Where to mount it")->type_name("<dir>")->required();
     // As --listen of empiricd, which checks it.
     command
         ->add_option(
             "-l,--listen",
             *listen,
-            "where to listen: <host:port>, <host> or :<port>; 0.0.0.0 for all"
+            "Where to listen: <host:port>, <host> or :<port>; 0.0.0.0 for all"
         )
         ->type_name("<host:port>")
         ->capture_default_str();
-    command->add_option("-f,--log-file", *log, "where empiricd writes, appended")
+    command->add_option("-f,--log-file", *log, "Where empiricd writes, appended")
         ->type_name("<file>")
         ->default_str(up::kLog);
     // warning, not the error of empiricd: what goes wrong, as the terminal
@@ -114,7 +112,7 @@ inline CLI::App* EmpiricMountUp(CLI::App& mount) {
         ->add_option(
             "-e,--log-level",
             *level,
-            "what empiricd writes: error, warning, info or debug"
+            "What empiricd writes: error, warning, info or debug"
         )
         ->type_name("<level>")
         // The levels are in the description: not again after <level>.
@@ -122,7 +120,7 @@ inline CLI::App* EmpiricMountUp(CLI::App& mount) {
         ->capture_default_str();
     // As mount --mkdir of util-linux: only when asked, so that a typo in the
     // target is an error, not a new directory.
-    command->add_flag("-m,--mkdir", *mkdir, "create the target directory if it is missing");
+    command->add_flag("-m,--mkdir", *mkdir, "Create the target directory if it is missing");
     const status::Selection fields = status::AddField(command);
     command->callback([graph, dir, listen, log, level, mkdir, fields] {
         namespace fs = std::filesystem;

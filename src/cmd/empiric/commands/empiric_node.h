@@ -13,7 +13,7 @@ namespace empiric {
 inline CLI::App& EmpiricNode(CLI::App& empiric) {
     CLI::App* group = empiric.add_subcommand(
         "node",
-        "the commands on a node file of a mount, such as nodes/y.pbtxt"
+        "Work with the node files of a mount, such as nodes/y.pbtxt"
     );
     group->callback([group] {
         if (group->get_subcommands().empty()) {
