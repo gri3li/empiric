@@ -13,7 +13,12 @@ not give.
 
 - A command is in `empiric` only if files and the usual tools do not do it:
   it knows what a graph means, or runs it. So there is no `empiric node cat`:
-  `cat nodes/y.pbtxt` is enough.
+  `cat nodes/y.pbtxt` is enough. Nor `empiric node ls`: a scope is a
+  directory and a node a file, so `ls` and `find` list them, and
+  `grep -rl 'op: "Placeholder"' nodes/` finds the nodes of an op. A table of
+  what files do not tell, the type of an output, is `node show -o` of the
+  files `find` gives:
+  `empiric node show -o file,op,type,shape $(find nodes -name '*.pbtxt')`.
 - The commands are a tree by what they work on, and `--help` of each level
   lists the next: `empiric node` has the commands on a node file. A group
   without a command prints its help.
@@ -29,6 +34,8 @@ not give.
   shebang. The groups are in the order of what they work on: `node`,
   `mount`, `board`, then `ref`, which needs no mount. The commands of a group
   are under `Commands:`.
+- What a node is, its fields and their `-o`, is in `nodes.h` next to
+  `main.cc`: `name`, `op`, `type`, `shape`, `device`, `file`.
 - `empiric node show [-L <n> | -R] [--inputs] [--consumers] [--feeds]
   [-i name[=value]]... [-o field]... <node>...` prints a node and the nodes
   around it, from one version of `graph.pbtxt`: its fields, a field a line
@@ -363,7 +370,8 @@ not give.
     graph, a mount, a board, a process or the system, such as
     `lib/boards` and `lib/spawn`;
   - next to `main.cc`, in `src/cmd/empiric/`, when it is of the interface of
-    `empiric` only, such as `status.h`, the format of a status and its `-o`.
+    `empiric` only, such as `status.h`, the format of a status and its `-o`,
+    and `nodes.h`, the fields of a node and their `-o`.
     `make` builds its `.cc` into `empiric`; a command includes it as
     `"../status.h"`.
 - The values of the options of a command live in `std::shared_ptr`s that its

@@ -9,3 +9,6 @@ expect "$("$EMPIRIC" node show -o name -o device nodes/x.pbtxt nodes/x.pbtxt)" "
 expect "$("$EMPIRIC" node show -o file --inputs "$VFS/nodes/y.pbtxt")" "$VFS/nodes/x.pbtxt
 $VFS/nodes/w.pbtxt" "absolute as given"
 expect_error "nope not in" "$EMPIRIC" node show -o nope nodes/y.pbtxt
+expect "$("$EMPIRIC" node show -o file,op,type $(find nodes -name '*.pbtxt' | sort))" \
+    "$(printf 'nodes/w.pbtxt\tConst\tfloat\nnodes/x.pbtxt\tPlaceholder\tfloat\nnodes/y.pbtxt\tMul\tfloat')" \
+    "a table of the files of find, as README.md tells"

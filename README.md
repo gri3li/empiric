@@ -69,6 +69,13 @@ empiric node show nodes/y.pbtxt
 cat $(empiric node show -R --inputs -o file nodes/y.pbtxt)
 ```
 
+The nodes themselves are listed by `ls` and `find`; with `node show -o`, as
+a table, with the types of their outputs, which no file tells:
+
+```bash
+empiric node show -o file,op,type,shape $(find nodes/ -name '*.pbtxt')
+```
+
 A node file runs its node on the server of the mount, by its first line
 `#!/usr/bin/env -S empiric node run`, a comment of the text format:
 
