@@ -36,7 +36,7 @@ ref" "the groups, ref last"
 case $("$EMPIRIC" node --help) in
 *"
 Commands:
-  show "*) ;;
+  run "*) ;;
 *) fail "empiric node --help has no Commands: $("$EMPIRIC" node --help)" ;;
 esac
 if printf '%s\n' "$out" | grep -q ' $'; then

@@ -1,12 +1,11 @@
-# The commands used most, mk, set, rm and run of empiric node, are at the root
-# too, in "Common Commands:", as docker run is docker container run: the same
-# command, so the same help and the same result; the other commands of
-# empiric node are not there.
+# The commands of empiric node, run, show, mk, set and rm, are at the root
+# too, in "Common Commands:", in that order, by use, as docker run is docker
+# container run: the same command, so the same help and the same result.
 . "$(dirname "$0")/lib.sh"
 start
 cd "$VFS"
 out=$("$EMPIRIC" --help)
-for command in mk set rm run; do
+for command in run show mk set rm; do
     case $out in
     *"
 Common Commands:
@@ -20,9 +19,18 @@ Management Commands:"*) ;;
         "$("$EMPIRIC" node "$command" --help | head -n 1 | sed 's/empiric node /empiric /')" \
         "the usage of $command at the root"
 done
-for command in show; do
-    expect_error "not expected: $command" "$EMPIRIC" "$command" nodes/y.pbtxt
-done
+expect "$(printf '%s\n' "$out" | sed -n '/^Common Commands:$/,/^$/p' | awk 'NF { print $1 }' | tail -n +2)" \
+    "run
+show
+mk
+set
+rm" "the common commands, by use"
+expect "$("$EMPIRIC" node --help | sed -n '/^Commands:$/,$p' | awk 'NF { print $1 }' | tail -n +2)" "run
+show
+mk
+set
+rm" "the commands of node, in the same order"
+expect "$("$EMPIRIC" show -o op nodes/y.pbtxt)" "Mul" "empiric show is empiric node show"
 expect "$("$EMPIRIC" run nodes/y.pbtxt --input x=3)" "$("$EMPIRIC" node run nodes/y.pbtxt --input x=3)" \
     "empiric run is empiric node run"
 expect_ok "$EMPIRIC" mk nodes/k.pbtxt Const -a value=1.5

@@ -36,16 +36,17 @@ int main(int argc, char* argv[]) {
     app.formatter(std::make_shared<empiric::cli11::Formatter>());
     empiric::Empiric(app);
     CLI::App& node = empiric::EmpiricNode(app);
-    empiric::EmpiricNodeShow(node);
     // The commands used most, at the root too, as docker run is docker
     // container run: the same function adds each to both, no copy of it.
     // `empiric run` is `empiric node run`; a node file runs as the latter.
+    // By use, as docker's: run and look first, rm, which loses, last.
     using Add = CLI::App* (*)(CLI::App&);
     for (const Add add : {
+             &empiric::EmpiricNodeRun,
+             &empiric::EmpiricNodeShow,
              &empiric::EmpiricNodeMk,
              &empiric::EmpiricNodeSet,
              &empiric::EmpiricNodeRm,
-             &empiric::EmpiricNodeRun,
          }) {
         add(node);
         add(app)->group(empiric::cli11::kCommon);
