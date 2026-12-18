@@ -16,7 +16,7 @@
 // line per object, for a script: `empiric board status -o pid /mnt/g`; more
 // fields, by -o a,b or -o a -o b, are on one line, apart by a tab.
 //
-// empiric mount list and board list print the same objects, a line each:
+// empiric mount ls and board ls print the same objects, a line each:
 // their graph, which names them to status, or the fields of -o.
 
 #pragma once

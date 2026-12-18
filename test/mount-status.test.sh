@@ -1,7 +1,7 @@
 # empiric mount status prints the mount of a target or a source, a field a
 # line: its state, pid, listen, graph, mount, logdir and log; -o prints only
 # the values of fields, apart by a tab, and a field it does not know is an
-# error. The mount is required: all the mounts are of empiric mount list.
+# error. The mount is required: all the mounts are of empiric mount ls.
 . "$(dirname "$0")/lib.sh"
 start
 mkdir -p "$WORK/two"

@@ -2,7 +2,7 @@
 // of a graph, in the format of status.h, as empiric mount status: its state,
 // pid, listen, graph, mount, logdir and log, a line each. None is an error;
 // more, of TensorBoard by hand, are apart by an empty line. All the boards
-// are of empiric board list.
+// are of empiric board ls.
 
 #pragma once
 

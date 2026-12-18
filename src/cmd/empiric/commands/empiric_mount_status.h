@@ -2,7 +2,7 @@
 // or a graph, in the format of status.h, as empiric board status: its state,
 // pid, listen, graph, mount, logdir and log, a line each. A mount whose
 // empiricd died shows too, dead, so that it is seen and stopped. All the
-// mounts are of empiric mount list.
+// mounts are of empiric mount ls.
 
 #pragma once
 

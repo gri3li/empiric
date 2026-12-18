@@ -78,7 +78,7 @@ write the rest. A board is named as a mount is, by its target or its source:
 
 ```bash
 empiric board up /tmp/vfs         # its state, pid, listen, paths
-empiric board list                # the graph of each board
+empiric board ls                # the graph of each board
 empiric board status -o listen /tmp/vfs    # http://127.0.0.1:6006
 empiric board down /tmp/vfs.pbtxt    # by the graph, after the unmount too
 ```
@@ -121,7 +121,7 @@ written node, `rm`, `mv`, `mkdir` and `rmdir` change the graph: TensorFlow
 checks each change, and the graph file is saved after it. The functions are
 read-only. `empiric node run`, or a node file itself, runs a node on the server.
 `empiric mount up <graph> <dir>` starts empiricd in the background,
-`empiric mount list` lists the mounts, `empiric mount status <target|source>` tells one, and `empiric mount down <target|source>` ends one.
+`empiric mount ls` lists the mounts, `empiric mount status <target|source>` tells one, and `empiric mount down <target|source>` ends one.
 A graph is mounted once at most.
 The lines of `#` at the top of a node file, or above a node in
 `graph.pbtxt`, are the comment of the node, kept in the graph and in its file.

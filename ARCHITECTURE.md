@@ -248,7 +248,7 @@ flowchart TB
 
     subgraph cmd["cmd"]
         empiricd["empiricd<br/>FUSE, definition store,<br/>resource access"]
-        empiric["empiric<br/>node: inputs, consumers, feeds, tree,<br/>mk, set, rm, run<br/>mount: up, down, status, list<br/>board: up, down, status, list<br/>reference: ops, op"]
+        empiric["empiric<br/>node: inputs, consumers, feeds, tree,<br/>mk, set, rm, run<br/>mount: up, down, status, ls<br/>board: up, down, status, ls<br/>reference: ops, op"]
     end
 
     tf --> tensorflow
@@ -326,7 +326,7 @@ by the names the definition declares.
 | reference | done: `empiric reference ops`, `op`, from the registry through `lib/attr` | descriptions of ops: the package of TensorFlow has few |
 | run | done: `empiric node run`, the shebang in node files, the file `.empiric/server` at the root; a killed run stops its step on the server, and closes its session unless killed with `SIGKILL`; an error is cleaned and gets a `hint:` | |
 | Debugger V2 | done: `node run --debug[=<mode>]`, debug ops in the graph of the run only, the main file set of the client, one run id per logdir, the flush of empiricd each second | `full-tensor`, once TensorBoard does not deadlock on it; loops of control flow |
-| TensorBoard | done: `<graph>.events/` next to the graph, told in `.empiric/logdir`; the graph in `<logdir>/graph/` at the load and each save; `empiric board up`, `down`, `status` by target or source, `list`; logs in `<graph>.logs/`, at `warning` by default, a process of its own, found in `/proc` | |
+| TensorBoard | done: `<graph>.events/` next to the graph, told in `.empiric/logdir`; the graph in `<logdir>/graph/` at the load and each save; `empiric board up`, `down`, `status` by target or source, `ls`; logs in `<graph>.logs/`, at `warning` by default, a process of its own, found in `/proc` | |
 | mounts | done: one per graph, by a check of `mount up` and `flock` of empiricd; named by target or source; `mount up` is up once; `mount down` refuses a busy mount with its processes, `--lazy` stops it | |
 | addresses | done: `--listen` of `lib/endpoint` for empiricd, `mount up`, `board up`; a port in use is an error with a free one in its `hint:` | |
 | read of a file | done: one text per open, a snapshot in the handle; a resource gives one value per open | |

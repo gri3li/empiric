@@ -1,9 +1,9 @@
-// empiric mount list [-o field]: the mounts of empiricd on this machine, a
+// empiric mount ls [-o field]: the mounts of empiricd on this machine, a
 // line each: its graph, which names it to empiric mount status, or the
 // fields of -o of status.h, apart by a tab. A mount whose empiricd died is
 // there too.
 //
-//   $ empiric mount list -o graph,mount,state
+//   $ empiric mount ls -o graph,mount,state
 //   /g/graph.pbtxt	/mnt/graph	up
 
 #pragma once
@@ -16,9 +16,9 @@
 
 namespace empiric {
 
-inline void EmpiricMountList(CLI::App& mount) {
+inline void EmpiricMountLs(CLI::App& mount) {
     CLI::App* command = mount.add_subcommand(
-        "list",
+        "ls",
         "The mounts of empiricd on this machine, a line each: its graph, or the fields of -o."
     );
     const status::Selection fields = status::AddField(command);

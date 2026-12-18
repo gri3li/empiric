@@ -190,10 +190,10 @@ not give.
   a directory or a graph, as a status below. A mount whose empiricd died is
   `dead`, with no `pid` nor `listen`, so that it is seen, and a note on
   stderr says that `empiric mount down` unmounts it. The mount is required:
-  all of them are of `mount list`.
-- `empiric mount list [-o <field>]` prints every mount of empiricd, a line
+  all of them are of `mount ls`.
+- `empiric mount ls [-o <field>]` prints every mount of empiricd, a line
   each: its graph, which names it to `mount status`, so that
-  `empiric mount list | xargs -n1 empiric mount status` works; with `-o`, the
+  `empiric mount ls | xargs -n1 empiric mount status` works; with `-o`, the
   values of those fields of a status, apart by a tab, as columns. A dead
   mount is there too.
 - A status, of `mount status`, `mount up`, `board status` and `board up`
@@ -251,8 +251,8 @@ not give.
   `mount` its mount, `-` when it is not mounted. A board is always `up`: one
   that is gone is no board. None is an error,
   `<graph>: no board of tensorboard`, as of `board down`.
-- `empiric board list [-o <field>]` prints every board, a line each, as
-  `mount list`: the graph of its logdir, `-` for a logdir of no graph, of
+- `empiric board ls [-o <field>]` prints every board, a line each, as
+  `mount ls`: the graph of its logdir, `-` for a logdir of no graph, of
   TensorBoard by hand, which `-o logdir` tells.
 - `empiric board down <target|source>` sends SIGTERM to the boards on the
   logdir of the graph, and waits for their end.

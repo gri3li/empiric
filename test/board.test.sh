@@ -18,10 +18,10 @@ logdir  $WORK/graph.events
 log     $WORK/graph.logs/tensorboard.log" "what board up says"
 expect "$("$EMPIRIC" board status "$VFS")" "$up" "the status by the target"
 expect "$("$EMPIRIC" board status "$GRAPH")" "$up" "the status by the source"
-"$EMPIRIC" board list >"$WORK/list"
-grep -qx "$GRAPH" "$WORK/list" || fail "no $GRAPH in board list: $(cat "$WORK/list")"
-"$EMPIRIC" board list -o graph,mount,pid >"$WORK/list"
-grep -qx "$GRAPH	$VFS	$pid" "$WORK/list" || fail "no line with -o in board list: $(cat "$WORK/list")"
+"$EMPIRIC" board ls >"$WORK/list"
+grep -qx "$GRAPH" "$WORK/list" || fail "no $GRAPH in board ls: $(cat "$WORK/list")"
+"$EMPIRIC" board ls -o graph,mount,pid >"$WORK/list"
+grep -qx "$GRAPH	$VFS	$pid" "$WORK/list" || fail "no line with -o in board ls: $(cat "$WORK/list")"
 expect_error "graph is required" "$EMPIRIC" board status
 expect "$("$EMPIRIC" board status -o listen,logdir "$GRAPH")" \
     "http://127.0.0.1:$board	$WORK/graph.events" "fields, a tab apart"
