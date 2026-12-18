@@ -119,7 +119,7 @@ inline void WriteInScopes(
 
 } // namespace mk
 
-inline void EmpiricNodeMk(CLI::App& node) {
+inline CLI::App* EmpiricNodeMk(CLI::App& node) {
     CLI::App* command = node.add_subcommand(
         "mk",
         "make a node file from its op, inputs and attributes, checked as empiricd\n"
@@ -200,6 +200,7 @@ inline void EmpiricNodeMk(CLI::App& node) {
             );
         }
     });
+    return command;
 }
 
 } // namespace empiric

@@ -102,7 +102,7 @@ Of(const tensorflow::GraphDef& def,
 
 } // namespace feeds
 
-inline void EmpiricNodeFeeds(CLI::App& node) {
+inline CLI::App* EmpiricNodeFeeds(CLI::App& node) {
     CLI::App* command = node.add_subcommand(
         "feeds",
         "the placeholders a run of the nodes needs a value for, one per line:\n"
@@ -166,6 +166,7 @@ inline void EmpiricNodeFeeds(CLI::App& node) {
             );
         }
     });
+    return command;
 }
 
 } // namespace empiric

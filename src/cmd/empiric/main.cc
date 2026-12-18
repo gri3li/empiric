@@ -43,10 +43,19 @@ int main(int argc, char* argv[]) {
     empiric::EmpiricNodeConsumers(node);
     empiric::EmpiricNodeFeeds(node);
     empiric::EmpiricNodeGraph(node);
-    empiric::EmpiricNodeMk(node);
-    empiric::EmpiricNodeSet(node);
-    empiric::EmpiricNodeRm(node);
-    empiric::EmpiricNodeRun(node);
+    // The commands used most, at the root too, as docker run is docker
+    // container run: the same function adds each to both, no copy of it.
+    // `empiric run` is `empiric node run`; a node file runs as the latter.
+    using Add = CLI::App* (*)(CLI::App&);
+    for (const Add add : {
+             &empiric::EmpiricNodeMk,
+             &empiric::EmpiricNodeSet,
+             &empiric::EmpiricNodeRm,
+             &empiric::EmpiricNodeRun,
+         }) {
+        add(node);
+        add(app)->group(empiric::cli11::kCommon);
+    }
     CLI::App& reference = empiric::EmpiricReference(app);
     empiric::EmpiricReferenceOps(reference);
     empiric::EmpiricReferenceOp(reference);
@@ -60,6 +69,11 @@ int main(int argc, char* argv[]) {
     empiric::EmpiricBoardDown(board);
     empiric::EmpiricBoardStatus(board);
     empiric::EmpiricBoardLs(board);
+    // After their commands: CLI11 gives a new command the group of its
+    // parent, and the commands of a group are under "Commands:".
+    for (CLI::App* group : {&node, &reference, &mount, &board}) {
+        group->group(empiric::cli11::kManagement);
+    }
 
     try {
         app.parse(argc, argv);

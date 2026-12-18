@@ -106,7 +106,7 @@ inline void Change(
 
 } // namespace set
 
-inline void EmpiricNodeSet(CLI::App& node) {
+inline CLI::App* EmpiricNodeSet(CLI::App& node) {
     CLI::App* command = node.add_subcommand(
         "set",
         "change fields of a node file and keep the rest, checked as empiricd\n"
@@ -160,6 +160,7 @@ inline void EmpiricNodeSet(CLI::App& node) {
         }
         mk::Finish(located, path, def, false, *dry_run);
     });
+    return command;
 }
 
 } // namespace empiric

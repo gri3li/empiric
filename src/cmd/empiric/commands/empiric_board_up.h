@@ -80,7 +80,7 @@ inline fs::path Program() {
 
 } // namespace board_up
 
-inline void EmpiricBoardUp(CLI::App& board) {
+inline CLI::App* EmpiricBoardUp(CLI::App& board) {
     CLI::App* command = board.add_subcommand(
         "up",
         "Starts TensorBoard in the background on the logdir of a graph, and prints it as status "
@@ -210,6 +210,7 @@ inline void EmpiricBoardUp(CLI::App& board) {
         const boards::Board started{.pid = pid, .logdir = logdir, .port = at.port, .host = at.host};
         status::Print({status::Of(started)}, *fields);
     });
+    return command;
 }
 
 } // namespace empiric

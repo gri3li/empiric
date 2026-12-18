@@ -16,7 +16,7 @@
 
 namespace empiric {
 
-inline void EmpiricBoardLs(CLI::App& board) {
+inline CLI::App* EmpiricBoardLs(CLI::App& board) {
     CLI::App* command = board.add_subcommand(
         "ls",
         "The boards of this machine, a line each: the graph of its logdir, or the fields of -o."
@@ -29,6 +29,7 @@ inline void EmpiricBoardLs(CLI::App& board) {
         }
         status::List(all, *fields);
     });
+    return command;
 }
 
 } // namespace empiric

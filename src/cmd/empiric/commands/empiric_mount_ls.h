@@ -16,7 +16,7 @@
 
 namespace empiric {
 
-inline void EmpiricMountLs(CLI::App& mount) {
+inline CLI::App* EmpiricMountLs(CLI::App& mount) {
     CLI::App* command = mount.add_subcommand(
         "ls",
         "The mounts of empiricd on this machine, a line each: its graph, or the fields of -o."
@@ -29,6 +29,7 @@ inline void EmpiricMountLs(CLI::App& mount) {
         }
         status::List(all, *fields);
     });
+    return command;
 }
 
 } // namespace empiric

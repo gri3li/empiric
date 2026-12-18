@@ -71,7 +71,7 @@ inline void Unmount(const std::string& dir, bool lazy) {
 
 } // namespace down
 
-inline void EmpiricMountDown(CLI::App& mount) {
+inline CLI::App* EmpiricMountDown(CLI::App& mount) {
     CLI::App* command = mount.add_subcommand(
         "down",
         "Stops the empiricd of a mount and waits for its end: the mount is gone, the graph saved, "
@@ -126,6 +126,7 @@ inline void EmpiricMountDown(CLI::App& mount) {
             std::printf("unmounted %s\n", target.c_str());
         }
     });
+    return command;
 }
 
 } // namespace empiric

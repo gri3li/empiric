@@ -218,7 +218,7 @@ inline std::string Text(const tensorflow::OpDef& def) {
 
 } // namespace reference_op
 
-inline void EmpiricReferenceOp(CLI::App& reference) {
+inline CLI::App* EmpiricReferenceOp(CLI::App& reference) {
     CLI::App* command = reference.add_subcommand(
         "op",
         "one op of TensorFlow: its inputs and outputs, attributes, kernels,\n"
@@ -236,6 +236,7 @@ inline void EmpiricReferenceOp(CLI::App& reference) {
         const std::string text = *raw ? definition::MessageText(def) : reference_op::Text(def);
         std::fputs(text.c_str(), stdout);
     });
+    return command;
 }
 
 } // namespace empiric

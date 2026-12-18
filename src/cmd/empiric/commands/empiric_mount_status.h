@@ -17,7 +17,7 @@
 
 namespace empiric {
 
-inline void EmpiricMountStatus(CLI::App& mount) {
+inline CLI::App* EmpiricMountStatus(CLI::App& mount) {
     CLI::App* command = mount.add_subcommand(
         "status",
         "The mount of a directory or a graph: its state, pid, listen, graph, mount, logdir and log."
@@ -35,6 +35,7 @@ inline void EmpiricMountStatus(CLI::App& mount) {
         }
         status::Print({status::Of(*one)}, *fields);
     });
+    return command;
 }
 
 } // namespace empiric

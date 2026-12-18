@@ -34,7 +34,7 @@ inline bool Alive(pid_t pid) {
 
 } // namespace board_down
 
-inline void EmpiricBoardDown(CLI::App& board) {
+inline CLI::App* EmpiricBoardDown(CLI::App& board) {
     CLI::App* command = board.add_subcommand(
         "down",
         "Stops the boards on the logdir of a graph and waits for their end."
@@ -76,6 +76,7 @@ inline void EmpiricBoardDown(CLI::App& board) {
             std::printf("tensorboard %d stopped\n", static_cast<int>(one.pid));
         }
     });
+    return command;
 }
 
 } // namespace empiric

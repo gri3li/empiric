@@ -79,7 +79,7 @@ inline fs::path Daemon() {
 
 } // namespace up
 
-inline void EmpiricMountUp(CLI::App& mount) {
+inline CLI::App* EmpiricMountUp(CLI::App& mount) {
     CLI::App* command = mount.add_subcommand(
         "up",
         "Starts empiricd in the background with a graph at a directory."
@@ -220,6 +220,7 @@ inline void EmpiricMountUp(CLI::App& mount) {
         }
         status::Print({status::Of(*mounts::Find(target))}, *fields);
     });
+    return command;
 }
 
 } // namespace empiric

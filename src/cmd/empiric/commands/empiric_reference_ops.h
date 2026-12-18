@@ -40,7 +40,7 @@ inline bool Runs(const std::string& op) {
 
 } // namespace reference
 
-inline void EmpiricReferenceOps(CLI::App& reference) {
+inline CLI::App* EmpiricReferenceOps(CLI::App& reference) {
     CLI::App* command = reference.add_subcommand(
         "ops",
         "the ops of TensorFlow, one per line, by name: name<TAB>summary;\n"
@@ -76,6 +76,7 @@ inline void EmpiricReferenceOps(CLI::App& reference) {
             );
         }
     });
+    return command;
 }
 
 } // namespace empiric

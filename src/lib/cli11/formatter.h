@@ -24,6 +24,15 @@ namespace empiric::cli11 {
 inline constexpr char kHiddenGroup[] = "Hidden";
 
 /**
+ * @brief The groups of commands of the root, as docker's: the commands used
+ * most, then the groups of commands. A command of kCommon is one of a group
+ * too, added to the root a second time by the same function: `empiric run`
+ * is `empiric node run`. Commands of no group are under "Commands:".
+ */
+inline constexpr char kCommon[] = "Common Commands";
+inline constexpr char kManagement[] = "Management Commands";
+
+/**
  * @brief --help of every command: "Usage: ..." first, then the description,
  * with one blank line between; the rest (options, commands) as CLI11 makes
  * it, but with "Options:" instead of "OPTIONS:". The usage line has the
@@ -46,6 +55,9 @@ public:
         long_option_alignment_ratio(6.f / kNameWidth);
         right_column_width(10000);
         label("POSITIONALS", "Positionals"); // the title of their group only
+        // In the usage line, as docker's: "Usage: empiric [OPTIONS] [COMMAND]".
+        label("SUBCOMMAND", "COMMAND");
+        label("SUBCOMMANDS", "COMMAND");
 #if CLI11_VERSION_MAJOR > 2 || CLI11_VERSION_MINOR >= 7
         enable_option_defaults(false); // in the description, see make_option_desc
 #endif
@@ -157,14 +169,42 @@ public:
     }
 
     /**
-     * @brief The commands, under "Commands:": CLI11 titles them with the name
-     * of their default group, "SUBCOMMANDS".
+     * @brief The commands, a block per group, as CLI11 makes them, but with
+     * kCommon first, whatever the order they were added in, and "Commands:"
+     * for CLI11's default group, "SUBCOMMANDS". The other groups keep the
+     * order of their first command.
      */
     std::string make_subcommands(const CLI::App* app, CLI::AppFormatMode mode) const override {
-        std::string out = CLI::Formatter::make_subcommands(app, mode);
-        const std::string title = "\nSUBCOMMANDS:\n";
-        if (const size_t at = out.find(title); at != std::string::npos) {
-            out.replace(at, title.size(), "\nCommands:\n");
+        std::string out;
+        std::vector<std::string> groups;
+        for (const CLI::App* command : app->get_subcommands({})) {
+            const std::string& group = command->get_group();
+            if (command->get_name().empty()) {
+                // An option group of CLI11, a command with no name: as CLI11.
+                if (!group.empty() && group.front() != '+') {
+                    out += make_expanded(command, mode);
+                }
+                continue;
+            }
+            if (!group.empty() && std::find(groups.begin(), groups.end(), group) == groups.end()) {
+                groups.push_back(group);
+            }
+        }
+        std::stable_partition(groups.begin(), groups.end(), [](const std::string& group) {
+            return group == kCommon;
+        });
+        for (const std::string& group : groups) {
+            out += "\n" + (group == "SUBCOMMANDS" ? std::string("Commands") : group) + ":\n";
+            for (const CLI::App* command : app->get_subcommands([&group](const CLI::App* one) {
+                     return one->get_group() == group;
+                 })) {
+                if (command->get_name().empty()) {
+                    continue;
+                }
+                out += mode == CLI::AppFormatMode::All
+                    ? command->help(command->get_name(), CLI::AppFormatMode::Sub) + "\n"
+                    : make_subcommand(command);
+            }
         }
         return out;
     }

@@ -200,7 +200,7 @@ private:
 
 } // namespace node_graph
 
-inline void EmpiricNodeGraph(CLI::App& node) {
+inline CLI::App* EmpiricNodeGraph(CLI::App& node) {
     CLI::App* command = node.add_subcommand(
         "graph",
         "the graph around a node: its inputs, drawn as a tree, with the op, the\n"
@@ -264,6 +264,7 @@ inline void EmpiricNodeGraph(CLI::App& node) {
             printer.Print(name);
         }
     });
+    return command;
 }
 
 } // namespace empiric

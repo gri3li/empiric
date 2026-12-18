@@ -359,7 +359,7 @@ inline std::string OutputName(TF_Output output) {
 
 } // namespace run
 
-inline void EmpiricNodeRun(CLI::App& node) {
+inline CLI::App* EmpiricNodeRun(CLI::App& node) {
     CLI::App* command = node.add_subcommand(
         "run",
         "runs a node of a mount on its server and prints its outputs:\n"
@@ -518,6 +518,7 @@ inline void EmpiricNodeRun(CLI::App& node) {
             }
         }
     });
+    return command;
 }
 
 } // namespace empiric

@@ -17,6 +17,16 @@ not give.
 - The commands are a tree by what they work on, and `--help` of each level
   lists the next: `empiric node` has the commands on a node file. A group
   without a command prints its help.
+- `--help` of the root has two blocks, as docker's: `Common Commands:`, the
+  commands used most, then `Management Commands:`, the groups. A common
+  command is a command of a group, added to the root too by the same
+  function, in `main.cc`: `empiric run` is `empiric node run`, with the same
+  options, help and result, and its errors and `Usage:` name the path it was
+  called by. No code of its own, so the two never differ. They are `mk`,
+  `set`, `rm` and `run` of `empiric node`; the others stay in their group, as
+  a name at the root is taken for every command after (a `graph` at the root
+  would be of the whole graph). A node file runs as `empiric node run`, its
+  shebang. The commands of a group are under `Commands:`.
 - `empiric node inputs [-r] <node>...` prints the files of the inputs of a
   node, one per line, so that `cat $(empiric node inputs nodes/y.pbtxt)`
   works. `--recursive` gives the inputs of the inputs too. Each file is printed once.
@@ -316,7 +326,9 @@ not give.
   error of a command (a file that is not a node), 2 a wrong command line.
 - One command per header in `commands/`: `empiric_<group>_<command>.h` with one
   function `Empiric<Group><Command>(CLI::App& group)` that adds the command and
-  its callback, where the work is done; `empiric node inputs` is
+  its callback, where the work is done, to the parent it is given, and
+  returns it, so that `main.cc` adds it to the root too and sets its group;
+  `empiric node inputs` is
   `empiric_node_inputs.h` with `EmpiricNodeInputs()`. A group is
   `empiric_<group>.h` with `Empiric<Group>()`, which adds the group and returns
   it for its commands; `empiric.h` is `empiric` itself.

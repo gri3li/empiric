@@ -132,7 +132,7 @@ inline std::vector<std::string> Order(
 
 } // namespace rm
 
-inline void EmpiricNodeRm(CLI::App& node) {
+inline CLI::App* EmpiricNodeRm(CLI::App& node) {
     CLI::App* command = node.add_subcommand(
         "rm",
         "remove node files, or say why not: the nodes that take one as an input\n"
@@ -199,6 +199,7 @@ inline void EmpiricNodeRm(CLI::App& node) {
             }
         }
     });
+    return command;
 }
 
 } // namespace empiric

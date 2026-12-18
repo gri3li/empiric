@@ -17,7 +17,7 @@
 
 namespace empiric {
 
-inline void EmpiricBoardStatus(CLI::App& board) {
+inline CLI::App* EmpiricBoardStatus(CLI::App& board) {
     CLI::App* command = board.add_subcommand(
         "status",
         "The board on the logdir of a graph: its state, pid, listen, graph, mount, logdir and log."
@@ -41,6 +41,7 @@ inline void EmpiricBoardStatus(CLI::App& board) {
         }
         status::Print(statuses, *fields);
     });
+    return command;
 }
 
 } // namespace empiric

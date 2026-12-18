@@ -21,7 +21,8 @@ of `--help` that empiric and empiricd share (`formatter.h`).
 - `formatter.h` comes from tensord (`src/utils/cli11/formatter.h`), with `std`
   in place of absl. A change of the layout goes to both. Here it also does
   what CLI11 2.6 does not: the default out of the name column (2.7 has
-  `enable_option_defaults()`), `Positionals:` and `Commands:` as titles, no
+  `enable_option_defaults()`), `Positionals:` and `Commands:` as titles,
+  `COMMAND` in the usage line, as docker's, no
   spaces at the ends of lines. And one thing of its own: `-h` and `--version`
   come last in their group, after what the command does.
 - The layout, as docker's: `Usage:` first, the description, then
@@ -30,5 +31,10 @@ of `--help` that empiric and empiricd share (`formatter.h`).
   an option go to the end of its description, `(repeatable; one of: ...;
   default: ...; env: ...)`, so a description does not write them. An option in
   the group `kHiddenGroup` works but is not listed.
+- The commands are a block per group: `kCommon`, `Common Commands:`, first,
+  then the others in the order of their first command, such as
+  `kManagement`, `Management Commands:`; CLI11's default group is
+  `Commands:`. CLI11 gives a new command the group of its parent, so a group
+  is set on a command after its own commands are added.
 - A command sets it on the root, before it adds commands, which take it from
   their parent: `app.formatter(std::make_shared<empiric::cli11::Formatter>())`.

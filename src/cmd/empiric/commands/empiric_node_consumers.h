@@ -77,7 +77,7 @@ inline Consumers Of(const tensorflow::GraphDef& def, const std::string& function
 
 } // namespace consumers
 
-inline void EmpiricNodeConsumers(CLI::App& node) {
+inline CLI::App* EmpiricNodeConsumers(CLI::App& node) {
     CLI::App* command = node.add_subcommand(
         "consumers",
         "the files of the nodes that take a node as an input, one per line;\n"
@@ -117,6 +117,7 @@ inline void EmpiricNodeConsumers(CLI::App& node) {
             }
         }
     });
+    return command;
 }
 
 } // namespace empiric

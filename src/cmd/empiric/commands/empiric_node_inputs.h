@@ -68,7 +68,7 @@ inline std::vector<fs::path> Inputs(const fs::path& file) {
 
 } // namespace inputs
 
-inline void EmpiricNodeInputs(CLI::App& node) {
+inline CLI::App* EmpiricNodeInputs(CLI::App& node) {
     CLI::App* command = node.add_subcommand(
         "inputs",
         "the files of the inputs of a node, such as nodes/y.pbtxt, one per line;\n"
@@ -104,6 +104,7 @@ inline void EmpiricNodeInputs(CLI::App& node) {
             }
         }
     });
+    return command;
 }
 
 } // namespace empiric
