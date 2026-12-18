@@ -63,10 +63,10 @@ and shapes:
 empiric node feeds nodes/y.pbtxt    # x float ?
 ```
 
-`empiric node tree` shows what a node is made of, `--down` what uses it:
+`empiric node graph` shows what a node is made of, `--consumers` what uses it:
 
 ```bash
-empiric node tree nodes/y.pbtxt
+empiric node graph nodes/y.pbtxt
 # nodes/y.pbtxt  Mul float
 # ├─ nodes/x.pbtxt  Placeholder float
 # └─ nodes/w.pbtxt  Const float

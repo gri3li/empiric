@@ -34,18 +34,21 @@ not give.
   `graph.pbtxt` once. An output given with `--input`, in the form of
   `empiric node run`, is fed: what only it needs is left out. A
   `PlaceholderWithDefault` needs no value: its default is gone through.
-- `empiric node tree [-d <n>] [--down] <node or dir>...` prints the inputs of the
-  node as a tree, one file per line, with its op and the type and the shape
-  of its output when its attributes tell them: `├─ nodes/y.pbtxt  Mul
-  float`. The files are relative when the first one given is, as with
-  `node consumers`. A directory, `nodes/` or a scope in it, stands for the
-  nodes in it that start its trees: those that no other node in it takes
-  (with `--down`, that take none of them). An input of another output is `nodes/x.pbtxt:1`, a
-  control input `^nodes/x.pbtxt`. A node met before is `nodes/x.pbtxt (↑)`
-  and is not opened again, so a graph that shares its nodes stays as
-  long as it is. `--depth` stops at that many levels, and a node with more
-  below ends in `…`. `--down` shows its consumers instead. It reads
-  `graph.pbtxt` once.
+- `empiric node graph [-d <n>] [-c] <node or dir>...` prints the graph
+  around a node, its inputs, drawn as a tree, one file per line, with its op
+  and the type and the shape of its output when its attributes tell them:
+  `├─ nodes/y.pbtxt  Mul float`. It is a graph, not a tree: "tree" in empiric
+  is the files of a mount. A node met before is `nodes/x.pbtxt (↑)` and is
+  not opened again, so every node and every edge is there once, and a graph
+  that shares its nodes stays as long as it is. The files are relative when
+  the first one given is, as with `node consumers`. A directory, `nodes/` or
+  a scope in it, stands for the nodes in it that start the drawing: those
+  that no other node in it takes (with `--consumers`, that take none of
+  them). An input of another output is `nodes/x.pbtxt:1`, a control input
+  `^nodes/x.pbtxt`. `--depth` stops at that many levels, and a node with more
+  below ends in `…`. `-c, --consumers` shows its consumers instead, as
+  `node consumers`; not up or down, which depend on how a graph is drawn. It
+  reads `graph.pbtxt` once.
 - `empiric node rm [-r] [--dry-run] <node>...` removes node files. `rm`
   of a node that others take tells only `Device or resource busy`, and
   empiricd logs why; `node rm` tells it first, from one version of

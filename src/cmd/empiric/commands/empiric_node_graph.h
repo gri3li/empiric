@@ -1,20 +1,23 @@
-// empiric node tree [-d depth] [--down] <node>...: the inputs of a node as a
-// tree, one file per line, with its op and, when the node tells them, the
-// type and the shape of its output:
+// empiric node graph [-d depth] [-c] <node>...: the graph around a node, its
+// inputs, one file per line, drawn as a tree, with its op and, when the node
+// tells them, the type and the shape of its output:
 //
 //   nodes/y.pbtxt  AddN float
 //   ├─ nodes/x.pbtxt  Placeholder float [? 3]
 //   └─ ^nodes/c.pbtxt  NoOp
 //
-// A directory, nodes/ or a scope in it, stands for the nodes in it that start
-// its trees: those that no other node in it takes, as an input, or with
-// --down as a consumer. The files are relative when the first one given is,
-// as with empiric node consumers. An input of an output other than 0 is shown as nodes/x.pbtxt:1,
-// a control input as ^nodes/x.pbtxt. A node met before is not opened again:
-// `nodes/x.pbtxt (↑)`; so a graph that shares its
-// nodes stays as long as it is. --depth stops at that many levels, and a node
-// with more below ends in `…`. --down shows the consumers instead: the nodes
-// that take it. It reads graph.pbtxt once, one version of the graph.
+// A graph, not a tree: a node met before is not opened again, but shown as
+// `nodes/x.pbtxt (↑)`; so every node and every edge is there, once, and a
+// graph that shares its nodes stays as long as it is. ("tree" is the files
+// of a mount in empiric.) A directory, nodes/ or a scope in it, stands for
+// the nodes in it that start the drawing: those that no other node in it
+// takes, as an input, or with --consumers as a consumer. The files are
+// relative when the first one given is, as with empiric node consumers. An
+// input of an output other than 0 is shown as nodes/x.pbtxt:1, a control
+// input as ^nodes/x.pbtxt. --depth stops at that many levels, and a node with
+// more below ends in `…`. --consumers shows the consumers instead, as empiric
+// node consumers: the nodes that take it. It reads graph.pbtxt once, one
+// version of the graph.
 
 #pragma once
 
@@ -38,10 +41,10 @@
 
 namespace empiric {
 
-// What only empiric node tree uses.
-namespace tree {
+// What only empiric node graph uses.
+namespace node_graph {
 
-// An edge of the tree: the node it goes to, and what goes around its file:
+// An edge of the drawing: the node it goes to, and what goes around its file:
 // ^ before a control input, :1 after an input of output 1.
 struct Edge {
     std::string node;
@@ -49,10 +52,10 @@ struct Edge {
     std::string after;
 };
 
-// The edges of each node of the graph: its inputs, or with `down` its
+// The edges of each node of the graph: its inputs, or with `consumers` its
 // consumers, in the order of the graph.
 inline std::map<std::string, std::vector<Edge>>
-EdgesOf(const tensorflow::GraphDef& def, bool down) {
+EdgesOf(const tensorflow::GraphDef& def, bool consumers) {
     std::map<std::string, std::vector<Edge>> edges;
     for (const tensorflow::NodeDef& node : def.node()) {
         edges[node.name()];
@@ -62,7 +65,7 @@ EdgesOf(const tensorflow::GraphDef& def, bool down) {
         for (const std::string& input : node.input()) {
             const bool control = input.starts_with('^');
             const std::string from = definition::InputNode(control ? input.substr(1) : input);
-            if (!down) {
+            if (!consumers) {
                 std::string after = control ? "" : input.substr(from.size());
                 if (after == ":0") {
                     after.clear();
@@ -94,7 +97,7 @@ inline std::string ShapeOf(const tensorflow::NodeDef& node) {
     return it == node.attr().end() || !it->second.has_shape() ? "" : feeds::ShapeText(node);
 }
 
-// The nodes of the scope `scope` ("" for all) that start its trees: none of
+// The nodes of the scope `scope` ("" for all) that start its drawing: none of
 // the others in it goes to them, as `edges` go. In the order of the graph. A
 // hidden node, such as <scope>/.keep, is left out; so is all of a scope where
 // every node has another going to it, a cycle.
@@ -134,11 +137,11 @@ public:
     // `file` gives the file of a node, as it is printed.
     Printer(
         const tensorflow::GraphDef& def,
-        bool down,
+        bool consumers,
         int depth,
         std::function<std::string(const std::string&)> file
     )
-        : edges_(EdgesOf(def, down))
+        : edges_(EdgesOf(def, consumers))
         , depth_(depth)
         , file_(std::move(file)) {
         for (const tensorflow::NodeDef& node : def.node()) {
@@ -195,32 +198,36 @@ private:
     std::function<std::string(const std::string&)> file_;
 };
 
-} // namespace tree
+} // namespace node_graph
 
-inline void EmpiricNodeTree(CLI::App& node) {
+inline void EmpiricNodeGraph(CLI::App& node) {
     CLI::App* command = node.add_subcommand(
-        "tree",
-        "the inputs of a node as a tree, with the op, the type and the shape\n"
-        "of each; a node met before is (↑)"
+        "graph",
+        "the graph around a node: its inputs, drawn as a tree, with the op, the\n"
+        "type and the shape of each; a node met before is (↑)"
     );
     // The values live as long as the command: its callback holds them.
     auto files = std::make_shared<std::vector<std::string>>();
     auto depth = std::make_shared<int>(-1);
-    auto down = std::make_shared<bool>(false);
+    auto consumers = std::make_shared<bool>(false);
     command->add_option("node", *files, "a node file of nodes/ of a mount, or a directory of them")
         ->type_name("<node>")
         ->required();
-    command->add_option("-d,--depth", *depth, "the levels below the node; … marks a node with more")
+    command->add_option("-d,--depth", *depth, "the levels from the node; … marks a node with more")
         ->type_name("<n>")
         ->check(CLI::NonNegativeNumber);
-    command->add_flag("--down", *down, "the consumers instead: the nodes that take it");
-    command->callback([files, depth, down] {
+    command->add_flag(
+        "-c,--consumers",
+        *consumers,
+        "the consumers instead of the inputs, as node consumers: the nodes that take it"
+    );
+    command->callback([files, depth, consumers] {
         std::filesystem::path root;
         std::vector<client::NodeFile> located;
         for (const std::string& file : *files) {
             const client::NodeFile node = client::LocateNodes(file);
             if (!node.location.function.empty()) {
-                throw std::runtime_error(file + ": a node of a function has no tree yet");
+                throw std::runtime_error(file + ": a node of a function has no graph yet");
             }
             if (!root.empty() && node.root != root) {
                 throw std::runtime_error(file + ": of another mount");
@@ -231,10 +238,11 @@ inline void EmpiricNodeTree(CLI::App& node) {
         const tensorflow::GraphDef def = client::ReadGraph(root);
         // Relative as the first file given, as empiric node consumers.
         const bool relative = std::filesystem::path(files->front()).is_relative();
-        tree::Printer printer(def, *down, *depth, [&root, relative](const std::string& name) {
-            return client::Display(root / layout::NodePath("", name), relative);
-        });
-        // A directory stands for the roots of its trees.
+        node_graph::Printer
+            printer(def, *consumers, *depth, [&root, relative](const std::string& name) {
+                return client::Display(root / layout::NodePath("", name), relative);
+            });
+        // A directory stands for the nodes that start its drawing.
         std::vector<std::string> names;
         for (size_t i = 0; i < located.size(); ++i) {
             const layout::Location& location = located[i].location;
@@ -245,7 +253,8 @@ inline void EmpiricNodeTree(CLI::App& node) {
                 names.push_back(location.name);
                 continue;
             }
-            const std::vector<std::string> roots = tree::Roots(def, printer.Edges(), location.name);
+            const std::vector<std::string> roots =
+                node_graph::Roots(def, printer.Edges(), location.name);
             if (roots.empty()) {
                 throw std::runtime_error((*files)[i] + ": no nodes in it");
             }

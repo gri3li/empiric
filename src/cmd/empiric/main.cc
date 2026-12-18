@@ -22,12 +22,12 @@
 #include "commands/empiric_node.h"
 #include "commands/empiric_node_consumers.h"
 #include "commands/empiric_node_feeds.h"
+#include "commands/empiric_node_graph.h"
 #include "commands/empiric_node_inputs.h"
 #include "commands/empiric_node_mk.h"
 #include "commands/empiric_node_rm.h"
 #include "commands/empiric_node_run.h"
 #include "commands/empiric_node_set.h"
-#include "commands/empiric_node_tree.h"
 #include "commands/empiric_reference.h"
 #include "commands/empiric_reference_op.h"
 #include "commands/empiric_reference_ops.h"
@@ -42,7 +42,7 @@ int main(int argc, char* argv[]) {
     empiric::EmpiricNodeInputs(node);
     empiric::EmpiricNodeConsumers(node);
     empiric::EmpiricNodeFeeds(node);
-    empiric::EmpiricNodeTree(node);
+    empiric::EmpiricNodeGraph(node);
     empiric::EmpiricNodeMk(node);
     empiric::EmpiricNodeSet(node);
     empiric::EmpiricNodeRm(node);
