@@ -52,7 +52,8 @@ public:
 
     // The changes, each one Commit(); they throw ChangeError.
 
-    // Adds a node, or replaces the node of its name.
+    // Adds a node, or replaces the node of its name. It removes the NoOps
+    // .keep of the scopes above it, unless it is a .keep: it keeps them.
     void Put(const tensorflow::NodeDef& node);
     void Remove(const std::string& name);
     // A rename removes the NoOps .keep of the scopes above `to`: the node or

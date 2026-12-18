@@ -35,14 +35,21 @@ void Structural(const std::function<void()>& edit) {
 }
 
 // Removes the NoOps .keep that mkdir made in the scopes above `name`, a node
-// or a scope just moved there: it keeps them now, as a node of node mk does.
-// A .keep that another node takes as an input stays.
-void RemoveKeeps(tensorflow::GraphDef& def, const std::string& name) {
+// just written or moved there, or a scope moved there: it keeps them now.
+// A .keep removes none, so mkdir -p keeps every scope it makes, and a .keep
+// that another node takes as an input stays. Whether one went.
+bool RemoveKeeps(tensorflow::GraphDef& def, const std::string& name) {
+    const size_t last = name.rfind('/');
+    if (last != std::string::npos && name.substr(last + 1) == layout::kKeep) {
+        return false;
+    }
+    bool removed = false;
     for (size_t slash = name.find('/'); slash != std::string::npos;
          slash = name.find('/', slash + 1)) {
         const std::string keep = name.substr(0, slash + 1) + layout::kKeep;
         try {
             definition::Remove(def, keep);
+            removed = true;
         } catch (const definition::EditError& error) {
             // Not there, or an input of another node: it stays.
             if (error.fault != definition::Fault::kNotFound &&
@@ -51,6 +58,7 @@ void RemoveKeeps(tensorflow::GraphDef& def, const std::string& name) {
             }
         }
     }
+    return removed;
 }
 
 } // namespace
@@ -77,10 +85,11 @@ void Definition::Put(const tensorflow::NodeDef& node) {
     RequireChecked();
     tensorflow::GraphDef def = graph_.def;
     Structural([&] { definition::Put(def, node); });
+    const bool removed = RemoveKeeps(def, node.name());
 
     std::unique_ptr<definition::Checked> next;
     tensorflow::NodeDef canonical;
-    if (!graph_.nodes.contains(node.name())) {
+    if (!graph_.nodes.contains(node.name()) && !removed) {
         // A new node goes into the checked graph as it is: no new one is made.
         try {
             canonical = checked_->Extend(node);
@@ -91,8 +100,9 @@ void Definition::Put(const tensorflow::NodeDef& node) {
             throw ChangeError(EINVAL, error.what());
         }
     } else {
-        // A node in place of another: TensorFlow fills its attributes as for a
-        // new one, then checks the whole graph in a new checked graph.
+        // A node in place of another, or one that took the place of a .keep,
+        // which Extend() cannot remove: TensorFlow fills its attributes as for
+        // a new one, then checks the whole graph in a new checked graph.
         try {
             Structural([&] { definition::Put(def, checked_->Complete(node)); });
             next = std::make_unique<definition::Checked>(def);

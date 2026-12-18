@@ -128,7 +128,7 @@ graph, and runs a server of TensorFlow for it, in the foreground.
 
   | Operation | Change of the graph | Refused with |
   |---|---|---|
-  | write a `.pbtxt` in `nodes/`, new or not | `Put()` of the node at its close | `EINVAL`: not a `NodeDef`, or TensorFlow refused it |
+  | write a `.pbtxt` in `nodes/`, new or not | `Put()` of the node at its close; the `.keep` of the scopes above it goes | `EINVAL`: not a `NodeDef`, or TensorFlow refused it |
   | write `graph.pbtxt` | `PutGraph()` at its close | `EINVAL` |
   | `rm` of a node | `Remove()` | `EBUSY`: an input of another node |
   | `mv` of a node | `Rename()`, and the inputs follow; the `.keep` of the scopes above it goes | `EEXIST`: the name is taken |

@@ -11,6 +11,7 @@
 #include <cstdio>
 #include <filesystem>
 #include <memory>
+#include <ranges>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -85,35 +86,28 @@ inline std::vector<std::filesystem::path> Missing(const std::filesystem::path& p
     return missing;
 }
 
-// Makes `dirs`, the deepest first as Missing() gives them, writes `text` to
-// `path`, then removes the NoOps .keep that mkdir made in them: the node keeps
-// the scopes. If the write fails, the scopes go again.
+// Makes `dirs`, the deepest first as Missing() gives them, and writes `text`
+// to `path`. empiricd removes the NoOps .keep that mkdir made in them: the
+// node keeps the scopes. If the write fails, the scopes go again.
 inline void WriteInScopes(
     const std::vector<std::filesystem::path>& dirs,
     const std::filesystem::path& path,
     const std::string& text
 ) {
     namespace fs = std::filesystem;
-    const auto keep = [](const fs::path& dir) {
-        return dir / layout::NodeFile(layout::kKeep);
-    };
     std::vector<fs::path> made;
     try {
-        for (auto it = dirs.rbegin(); it != dirs.rend(); ++it) {
-            fs::create_directory(*it);
-            made.push_back(*it);
+        for (const fs::path& dir : std::views::reverse(dirs)) {
+            fs::create_directory(dir);
+            made.push_back(dir);
         }
         Write(path, text, true);
     } catch (...) {
-        for (auto it = made.rbegin(); it != made.rend(); ++it) {
+        for (const fs::path& dir : std::views::reverse(made)) {
             std::error_code ignored;
-            fs::remove(keep(*it), ignored);
+            fs::remove(dir, ignored);
         }
         throw;
-    }
-    for (auto it = made.rbegin(); it != made.rend(); ++it) {
-        std::error_code ignored;
-        fs::remove(keep(*it), ignored);
     }
 }
 

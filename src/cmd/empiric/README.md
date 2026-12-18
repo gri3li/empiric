@@ -117,9 +117,9 @@ not give.
   text, as Python does, and sets `dtype` too.
 - `mk` does not replace a node. A scope that is not there is an error that
   says `--mkdir makes it`; `--mkdir` (`-m`) makes the scopes, as
-  `mkdir -p`, after the check, so a refused node makes none. Then it removes
-  the NoOps `.keep` that `mkdir` made: the node keeps its scopes. If the
-  write fails, the scopes go again.
+  `mkdir -p`, after the check, so a refused node makes none. empiricd removes
+  the NoOps `.keep` that `mkdir` made when the node is written: the node
+  keeps its scopes. If the write fails, the scopes go again.
 - An op TensorFlow does not know is refused as a node is, exit 1, with the
   ops near its name: `no op matmul in TensorFlow`, `hint: did you mean
   MatMul?`.
