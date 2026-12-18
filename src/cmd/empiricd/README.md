@@ -131,10 +131,10 @@ graph, and runs a server of TensorFlow for it, in the foreground.
   | write a `.pbtxt` in `nodes/`, new or not | `Put()` of the node at its close | `EINVAL`: not a `NodeDef`, or TensorFlow refused it |
   | write `graph.pbtxt` | `PutGraph()` at its close | `EINVAL` |
   | `rm` of a node | `Remove()` | `EBUSY`: an input of another node |
-  | `mv` of a node | `Rename()`, and the inputs follow | `EEXIST`: the name is taken |
+  | `mv` of a node | `Rename()`, and the inputs follow; the `.keep` of the scopes above it goes | `EEXIST`: the name is taken |
   | `mkdir` | `MakeScope()`: a `NoOp` `<scope>/.keep` | `EEXIST` |
   | `rmdir` | `RemoveScope()`: its `.keep` | `ENOTEMPTY`: other nodes |
-  | `mv` of a directory | `RenameScope()` | `EEXIST` |
+  | `mv` of a directory | `RenameScope()`; the `.keep` of the scopes above it goes | `EEXIST` |
   | any other file, a directory named `*.pbtxt` | — | `EPERM` |
   | anything in `functions/` | — | `EROFS` |
   | `rm` of a resource | none: `resources::Destroy()` of it; the file stays while declared | `EPERM`: a `VariableV2` |

@@ -55,6 +55,8 @@ public:
     // Adds a node, or replaces the node of its name.
     void Put(const tensorflow::NodeDef& node);
     void Remove(const std::string& name);
+    // A rename removes the NoOps .keep of the scopes above `to`: the node or
+    // the scope moved there keeps them.
     void Rename(const std::string& from, const std::string& to);
     void RenameScope(const std::string& from, const std::string& to);
     // Makes a scope with a NoOp "<scope>/.keep", as mkdir does. EEXIST when

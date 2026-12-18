@@ -34,6 +34,25 @@ void Structural(const std::function<void()>& edit) {
     }
 }
 
+// Removes the NoOps .keep that mkdir made in the scopes above `name`, a node
+// or a scope just moved there: it keeps them now, as a node of node mk does.
+// A .keep that another node takes as an input stays.
+void RemoveKeeps(tensorflow::GraphDef& def, const std::string& name) {
+    for (size_t slash = name.find('/'); slash != std::string::npos;
+         slash = name.find('/', slash + 1)) {
+        const std::string keep = name.substr(0, slash + 1) + layout::kKeep;
+        try {
+            definition::Remove(def, keep);
+        } catch (const definition::EditError& error) {
+            // Not there, or an input of another node: it stays.
+            if (error.fault != definition::Fault::kNotFound &&
+                error.fault != definition::Fault::kInUse) {
+                throw;
+            }
+        }
+    }
+}
+
 } // namespace
 
 Definition::Definition(const std::string& path, Saved saved)
@@ -91,11 +110,17 @@ void Definition::Remove(const std::string& name) {
 }
 
 void Definition::Rename(const std::string& from, const std::string& to) {
-    Commit([&](tensorflow::GraphDef& def) { definition::Rename(def, from, to); });
+    Commit([&](tensorflow::GraphDef& def) {
+        definition::Rename(def, from, to);
+        RemoveKeeps(def, to);
+    });
 }
 
 void Definition::RenameScope(const std::string& from, const std::string& to) {
-    Commit([&](tensorflow::GraphDef& def) { definition::RenameScope(def, from, to); });
+    Commit([&](tensorflow::GraphDef& def) {
+        definition::RenameScope(def, from, to);
+        RemoveKeeps(def, to);
+    });
 }
 
 void Definition::MakeScope(const std::string& scope) {
