@@ -19,7 +19,9 @@ directory and process. For `empiric mount` and empiricd.
   the kernel. The process of a mount, `Daemon()`, is an empiricd of
   `/proc/<pid>/exe` whose command line names the directory, relative
   arguments taken from its `/proc/<pid>/cwd`. A zombie is not one: it has
-  ended, its parent did not wait for it yet.
+  ended, its parent did not wait for it yet. An empiricd whose file was
+  replaced, as by a rebuild, is one still: the kernel shows its `exe` as
+  `empiricd (deleted)`.
 - `Stderr()` is where a process writes its stderr, `/proc/<pid>/fd/2`: the
   log of an empiricd that `empiric mount up` started.
 - Only the processes and mounts of this user, and of the mount namespace of

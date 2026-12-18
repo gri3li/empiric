@@ -5,6 +5,7 @@
 #include <filesystem>
 #include <fstream>
 #include <sstream>
+#include <string_view>
 #include <system_error>
 #include <unistd.h>
 
@@ -55,6 +56,15 @@ fs::path Normal(const fs::path& path) {
         normal = normal.parent_path();
     }
     return normal;
+}
+
+// The program of /proc/<pid>/exe, without the " (deleted)" that the kernel
+// adds when its file is gone, as after a rebuild of empiricd, which replaces
+// it while the process runs on.
+fs::path Program(const fs::path& exe) {
+    constexpr std::string_view kDeleted = " (deleted)";
+    const std::string text = exe.string();
+    return text.ends_with(kDeleted) ? fs::path(text.substr(0, text.size() - kDeleted.size())) : exe;
 }
 
 } // namespace
@@ -168,7 +178,7 @@ std::optional<pid_t> Daemon(const std::string& dir) {
         if (name.empty() || name.find_first_not_of("0123456789") != std::string::npos) {
             continue;
         }
-        const fs::path exe = fs::read_symlink(entry.path() / "exe", error);
+        const fs::path exe = Program(fs::read_symlink(entry.path() / "exe", error));
         if (error || exe.filename() != "empiricd" || IsZombie(entry.path())) {
             error.clear();
             continue;
