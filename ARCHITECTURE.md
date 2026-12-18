@@ -238,7 +238,9 @@ flowchart TB
         tree["tree<br/>the tree of a mount"]
         client["client<br/>the root of a mount,<br/>.empiric/ server, logdir"]
         mounts["mounts<br/>the mounts of empiricd:<br/>by target or source, logdir, busy"]
-        endpoint["endpoint<br/>--listen, a port in use"]
+        boards["boards<br/>the boards of TensorBoard:<br/>by target or source, address"]
+        endpoint["endpoint<br/>--listen, a port in use,<br/>a server that answers"]
+        spawn["spawn<br/>a program in the background,<br/>its log"]
         log["log<br/>messages, -v"]
         version["version<br/>--version"]
         cli11["cli11<br/>--help"]
@@ -269,6 +271,8 @@ flowchart TB
     tree --> definition
     tree --> layout
     client --> layout
+    boards --> mounts
+    spawn --> mounts
 
     empiricd --> tree
     empiricd --> definition
@@ -283,7 +287,9 @@ flowchart TB
     empiric --> attr
     empiric --> client
     empiric --> mounts
+    empiric --> boards
     empiric --> endpoint
+    empiric --> spawn
     empiric --> tensor
     empiric --> tfdbg
     empiric --> log & version & cli11

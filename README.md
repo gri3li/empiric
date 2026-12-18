@@ -77,8 +77,9 @@ next to it, where empiricd writes the graph and the summary ops of the graph
 write the rest. A board is named as a mount is, by its target or its source:
 
 ```bash
-empiric board up /tmp/vfs         # http://localhost:6006
+empiric board up /tmp/vfs         # http://localhost:6006, its pid, listen, logs
 empiric board status
+empiric board status -o listen /tmp/vfs    # http://127.0.0.1:6006
 empiric board down /tmp/vfs.pbtxt    # by the graph, after the unmount too
 ```
 

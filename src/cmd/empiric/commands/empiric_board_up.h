@@ -1,14 +1,13 @@
 // empiric board up [--listen <host:port>] target|source: starts
 // TensorBoard in the background on a logdir, in a session of its own, with its
-// output in a log, and returns once it answers. It prints its address alone,
-// for a pipe: `xdg-open "$(empiric board up /mnt/g)"`.
-//
-//   http://localhost:6006
+// output in a log, and returns once it answers. It prints the board as
+// empiric board status does, -o too (status.h); its address alone,
+// for a pipe: `xdg-open "$(empiric board up -o listen /mnt/g)"`.
 //
 // The board shows the logdir of the graph, <graph>.events next to it: a
 // mount names it by its target or its source, and a graph file, mounted or
-// not, by itself. A board on that logdir already is not started again: its
-// address is printed, and a note on stderr.
+// not, by itself. A board on that logdir already is not started again: it
+// is printed, and a note on stderr.
 // --listen is as that of empiric mount up (src/lib/endpoint), at
 // 127.0.0.1:6006 by default; a port in use is an error with a free one in its
 // hint. If TensorBoard exits first, it prints what TensorBoard wrote and exits
@@ -17,7 +16,6 @@
 #pragma once
 
 #include <CLI/CLI.hpp>
-#include <arpa/inet.h>
 #include <cerrno>
 #include <chrono>
 #include <cstdio>
@@ -27,18 +25,17 @@
 #include <filesystem>
 #include <iostream>
 #include <memory>
-#include <netinet/in.h>
 #include <stdexcept>
 #include <string>
-#include <sys/socket.h>
 #include <sys/wait.h>
 #include <thread>
 #include <unistd.h>
 #include <vector>
 
-#include "empiric_board.h"
-#include "empiric_mount_up.h"
+#include "../status.h"
+#include "boards/boards.h"
 #include "endpoint/endpoint.h"
+#include "spawn/spawn.h"
 
 namespace empiric {
 
@@ -51,12 +48,12 @@ namespace fs = std::filesystem;
 // the logs of the graph.
 inline const char kLog[] = "<graph>.logs/tensorboard.log";
 
-// --verbosity of TensorBoard, of absl.logging, for a level of up::kLevels.
+// --verbosity of TensorBoard, of absl.logging, for a level of spawn::kLevels.
 inline std::string Verbosity(const std::string& level) {
     return level == "error" ? "-2" : level == "warning" ? "-1" : level == "info" ? "0" : "1";
 }
 
-// TF_CPP_MIN_LOG_LEVEL for a level of up::kLevels: the C++ of TensorFlow
+// TF_CPP_MIN_LOG_LEVEL for a level of spawn::kLevels: the C++ of TensorFlow
 // that TensorBoard loads, which absl does not tell.
 inline std::string MinLogLevel(const std::string& level) {
     return level == "error" ? "2" : level == "warning" ? "1" : "0";
@@ -81,52 +78,19 @@ inline fs::path Program() {
     throw std::runtime_error("no tensorboard in PATH; pip install tensorboard");
 }
 
-// Whether a socket connects to `endpoint`; at the loopback for all the
-// interfaces.
-inline bool Answers(const endpoint::Endpoint& at) {
-    endpoint::Endpoint to = at;
-    if (to.host == "0.0.0.0") {
-        to.host = "127.0.0.1";
-    } else if (to.host == "::") {
-        to.host = "::1";
-    }
-    const bool v6 = to.host.find(':') != std::string::npos;
-    const int fd = socket(v6 ? AF_INET6 : AF_INET, SOCK_STREAM | SOCK_CLOEXEC, 0);
-    if (fd < 0) {
-        return false;
-    }
-    int result = -1;
-    if (v6) {
-        sockaddr_in6 address{};
-        address.sin6_family = AF_INET6;
-        address.sin6_port = htons(static_cast<uint16_t>(to.port));
-        inet_pton(AF_INET6, to.host.c_str(), &address.sin6_addr);
-        // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): the API of sockets
-        result = connect(fd, reinterpret_cast<const sockaddr*>(&address), sizeof(address));
-    } else {
-        sockaddr_in address{};
-        address.sin_family = AF_INET;
-        address.sin_port = htons(static_cast<uint16_t>(to.port));
-        inet_pton(AF_INET, to.host.c_str(), &address.sin_addr);
-        // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): the API of sockets
-        result = connect(fd, reinterpret_cast<const sockaddr*>(&address), sizeof(address));
-    }
-    close(fd);
-    return result == 0;
-}
-
 } // namespace board_up
 
 inline void EmpiricBoardUp(CLI::App& board) {
     CLI::App* command = board.add_subcommand(
         "up",
-        "Starts TensorBoard in the background on the logdir of a graph, and prints its address."
+        "Starts TensorBoard in the background on the logdir of a graph, and prints it as status "
+        "does."
     );
     // The values live as long as the command: its callback holds them.
     auto dir = std::make_shared<std::string>();
     auto listen = std::make_shared<std::string>("127.0.0.1:6006");
     auto log = std::make_shared<std::string>();
-    auto level = std::make_shared<std::string>(up::kLevel);
+    auto level = std::make_shared<std::string>(spawn::kLevel);
     command
         ->add_option(
             "graph",
@@ -155,19 +119,20 @@ inline void EmpiricBoardUp(CLI::App& board) {
             "what TensorBoard writes: error, warning, info or debug"
         )
         ->type_name("<level>")
-        ->check(CLI::IsMember(up::kLevels).description(""))
+        ->check(CLI::IsMember(spawn::kLevels).description(""))
         ->capture_default_str();
-    command->callback([dir, listen, log, level] {
+    const status::Selection fields = status::AddField(command);
+    command->callback([dir, listen, log, level, fields] {
         namespace fs = std::filesystem;
         endpoint::Endpoint at;
         try {
-            at = endpoint::Parse(*listen, {.host = "127.0.0.1", .port = board::kPort});
+            at = endpoint::Parse(*listen, {.host = "127.0.0.1", .port = boards::kPort});
         } catch (const std::invalid_argument& error) {
             throw CLI::ValidationError("--listen", error.what());
         }
-        const std::string graph = board::GraphOf(*dir);
+        const std::string graph = boards::GraphOf(*dir);
         const std::string logdir = mounts::Logdir(graph);
-        for (const board::Board& running : board::List()) {
+        for (const boards::Board& running : boards::List()) {
             if (running.logdir == logdir) {
                 std::fprintf(
                     stderr,
@@ -175,7 +140,7 @@ inline void EmpiricBoardUp(CLI::App& board) {
                     static_cast<int>(running.pid),
                     logdir.c_str()
                 );
-                std::printf("%s\n", board::Url(running).c_str());
+                status::Print({status::Of(running)}, *fields);
                 return;
             }
         }
@@ -191,7 +156,7 @@ inline void EmpiricBoardUp(CLI::App& board) {
             throw std::runtime_error(endpoint::InUse(at));
         }
 
-        const fs::path file = up::LogFile(*log, graph, "tensorboard");
+        const fs::path file = spawn::LogFile(*log, graph, "tensorboard");
         const int fd = open(file.c_str(), O_WRONLY | O_CREAT | O_APPEND | O_CLOEXEC, 0644);
         if (fd < 0) {
             throw std::runtime_error(file.string() + ": " + std::strerror(errno));
@@ -212,7 +177,7 @@ inline void EmpiricBoardUp(CLI::App& board) {
         setenv("TF_CPP_MIN_LOG_LEVEL", board_up::MinLogLevel(*level).c_str(), 1);
         pid_t pid = 0;
         try {
-            pid = up::Spawn(argv, fd);
+            pid = spawn::Spawn(argv, fd);
         } catch (...) {
             close(fd);
             throw;
@@ -222,10 +187,10 @@ inline void EmpiricBoardUp(CLI::App& board) {
         // Until it answers, or exits first. Nothing waits for it after: it
         // lives on, in its own session.
         const auto end = std::chrono::steady_clock::now() + board_up::kWait;
-        while (!board_up::Answers(at)) {
+        while (!endpoint::Answers(at)) {
             int status = 0;
             if (waitpid(pid, &status, WNOHANG) == pid) {
-                std::cerr << up::Tail(file, offset, pid);
+                std::cerr << spawn::Tail(file, offset, pid);
                 throw std::runtime_error(
                     "tensorboard did not start, exit code " +
                     std::to_string(
@@ -242,8 +207,8 @@ inline void EmpiricBoardUp(CLI::App& board) {
             }
             std::this_thread::sleep_for(std::chrono::milliseconds(100));
         }
-        const board::Board started{.pid = pid, .logdir = logdir, .port = at.port, .host = at.host};
-        std::printf("%s\n", board::Url(started).c_str());
+        const boards::Board started{.pid = pid, .logdir = logdir, .port = at.port, .host = at.host};
+        status::Print({status::Of(started)}, *fields);
     });
 }
 

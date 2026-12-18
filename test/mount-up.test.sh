@@ -1,7 +1,7 @@
 # empiric mount up mounts a graph in the background and returns once it is
 # mounted: the table of mounts has the graph as the source, of the type
 # fuse.empiricd, and the log is <graph>.logs/empiricd.log next to the graph,
-# its lines with the pid of empiricd.
+# its lines with the pid of empiricd. It prints the mount as mount status.
 . "$(dirname "$0")/lib.sh"
 cp example/mul.pbtxt "$WORK/graph.pbtxt"
 mkdir -p "$VFS"
@@ -14,7 +14,10 @@ expect "$(sed -n 's/^  op: "\(.*\)"$/\1/p' "$VFS/nodes/y.pbtxt")" "Mul" "the op 
 log=$WORK/graph.logs/empiricd.log
 pid=$(pgrep -f "empiricd $WORK/graph.pbtxt")
 grep -q "\[$pid\] *INFO    EMPIRICD   mounted at $VFS" "$log" || fail "the log: $(cat "$log")"
-case $out in
-*"$WORK/graph.pbtxt at $VFS, grpc://127.0.0.1:$PORT, log $log") ;;
-*) fail "mount up says '$out'" ;;
-esac
+expect "$out" "$VFS
+  state   up
+  pid     $pid
+  listen  grpc://127.0.0.1:$PORT
+  graph   $WORK/graph.pbtxt
+  logdir  $WORK/graph.events
+  log     $log" "what mount up says"

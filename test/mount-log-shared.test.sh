@@ -7,12 +7,8 @@ cp example/mul.pbtxt "$WORK/graph.pbtxt"
 mkdir -p "$VFS"
 for time in one two; do
     expect_ok "$EMPIRIC" mount up --log-level info --listen "127.0.0.1:$PORT" "$WORK/graph.pbtxt" "$VFS"
-    status=$("$EMPIRIC" mount status "$VFS")
-    pid=$(printf '%s\n' "$status" | sed -n 's/^  pid     //p')
-    case $status in
-    *"  log     $log"*) ;;
-    *) fail "the log of the $time start: $status" ;;
-    esac
+    pid=$("$EMPIRIC" mount status -o pid "$VFS")
+    expect "$("$EMPIRIC" mount status -o log "$VFS")" "$log" "the log of the $time start"
     grep -q "\[$pid\] *INFO    EMPIRICD   mounted at $VFS," "$log" ||
         fail "no line of the $time start with its pid $pid: $(cat "$log")"
     expect_ok "$EMPIRIC" mount down "$VFS"

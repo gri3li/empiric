@@ -219,4 +219,36 @@ std::string InUse(const Endpoint& endpoint) {
     return text;
 }
 
+bool Answers(const Endpoint& endpoint) {
+    Endpoint to = endpoint;
+    if (to.host == "0.0.0.0") {
+        to.host = "127.0.0.1";
+    } else if (to.host == "::") {
+        to.host = "::1";
+    }
+    const bool v6 = to.host.find(':') != std::string::npos;
+    const int fd = socket(v6 ? AF_INET6 : AF_INET, SOCK_STREAM | SOCK_CLOEXEC, 0);
+    if (fd < 0) {
+        return false;
+    }
+    int result = -1;
+    if (v6) {
+        sockaddr_in6 address{};
+        address.sin6_family = AF_INET6;
+        address.sin6_port = htons(static_cast<uint16_t>(to.port));
+        inet_pton(AF_INET6, to.host.c_str(), &address.sin6_addr);
+        // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): the API of sockets
+        result = connect(fd, reinterpret_cast<const sockaddr*>(&address), sizeof(address));
+    } else {
+        sockaddr_in address{};
+        address.sin_family = AF_INET;
+        address.sin_port = htons(static_cast<uint16_t>(to.port));
+        inet_pton(AF_INET, to.host.c_str(), &address.sin_addr);
+        // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): the API of sockets
+        result = connect(fd, reinterpret_cast<const sockaddr*>(&address), sizeof(address));
+    }
+    close(fd);
+    return result == 0;
+}
+
 } // namespace empiric::endpoint

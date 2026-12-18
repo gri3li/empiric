@@ -11,4 +11,4 @@ expect_ok "$EMPIRIC" mount up --mkdir --log-file "$WORK/log" --listen "127.0.0.1
 mountpoint -q "$WORK/new/vfs" || fail "not mounted at $WORK/new/vfs"
 expect_ok "$EMPIRIC" mount down "$WORK/new/vfs"
 expect_error "$WORK/graph.pbtxt: not a directory" \
-    "$EMPIRIC" mount up --mkdir --log-file "$WORK/log" "$WORK/graph.pbtxt" "$WORK/graph.pbtxt"
+    "$EMPIRIC" mount up --mkdir --log-file "$WORK/log" --listen "127.0.0.1:$PORT" "$WORK/graph.pbtxt" "$WORK/graph.pbtxt"

@@ -30,6 +30,10 @@ std::string Text(const Endpoint& endpoint);
 // is not of this machine is for the server to tell.
 bool Free(const Endpoint& endpoint);
 
+// Whether a socket connects to `endpoint` now: a server answers there. At
+// the loopback for all the interfaces, 0.0.0.0 and ::.
+bool Answers(const Endpoint& endpoint);
+
 // The first port after that of `endpoint` that is Free() at its host; none in
 // the next 100.
 std::optional<int> NextFree(const Endpoint& endpoint);

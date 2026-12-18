@@ -29,4 +29,7 @@ TensorBoard alike: one syntax and one check of a port in use. For
 
 - `Free()` binds as a server does, with `SO_REUSEADDR`: a socket in
   `TIME_WAIT` after a server ended does not hold the port.
+- `Answers()` is whether a server answers at an address now, a socket that
+  connects, at the loopback for all the interfaces: for a command that starts
+  a server in the background and waits for it, as `empiric board up`.
 - An error of `Parse()` throws `std::invalid_argument`, the text first.

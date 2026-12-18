@@ -17,7 +17,7 @@
 #include <thread>
 #include <vector>
 
-#include "empiric_board.h"
+#include "boards/boards.h"
 
 namespace empiric {
 
@@ -28,8 +28,8 @@ namespace board_down {
 constexpr std::chrono::seconds kWait{10};
 
 inline bool Alive(pid_t pid) {
-    const std::vector<board::Board> boards = board::List();
-    return std::any_of(boards.begin(), boards.end(), [pid](const auto& b) { return b.pid == pid; });
+    const std::vector<boards::Board> all = boards::List();
+    return std::any_of(all.begin(), all.end(), [pid](const auto& b) { return b.pid == pid; });
 }
 
 } // namespace board_down
@@ -45,17 +45,17 @@ inline void EmpiricBoardDown(CLI::App& board) {
         ->type_name("<target|source>")
         ->required();
     command->callback([what] {
-        const std::string logdir = board::LogdirOf(*what);
-        std::vector<board::Board> chosen;
-        for (const board::Board& one : board::List()) {
+        const std::string logdir = boards::LogdirOf(*what);
+        std::vector<boards::Board> chosen;
+        for (const boards::Board& one : boards::List()) {
             if (one.logdir == logdir) {
                 chosen.push_back(one);
             }
         }
         if (chosen.empty()) {
-            throw std::runtime_error(logdir + ": no board shows it");
+            throw std::runtime_error(boards::NoBoard(*what));
         }
-        for (const board::Board& one : chosen) {
+        for (const boards::Board& one : chosen) {
             if (kill(one.pid, SIGTERM) != 0) {
                 throw std::runtime_error(
                     "tensorboard " + std::to_string(one.pid) + ": " + std::strerror(errno)
@@ -63,7 +63,7 @@ inline void EmpiricBoardDown(CLI::App& board) {
             }
         }
         const auto end = std::chrono::steady_clock::now() + board_down::kWait;
-        for (const board::Board& one : chosen) {
+        for (const boards::Board& one : chosen) {
             while (board_down::Alive(one.pid)) {
                 if (std::chrono::steady_clock::now() > end) {
                     throw std::runtime_error(

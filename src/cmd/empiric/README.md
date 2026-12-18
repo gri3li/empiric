@@ -7,7 +7,7 @@ not give.
 
 ## Subfolders
 
-- `commands/` — the commands, a header per command.
+- `commands/` — the commands, a header per command: the endpoints only.
 
 ## Rules
 
@@ -129,7 +129,8 @@ not give.
 - `empiric mount up [--listen <host:port>] [--log-file <file>]
   [--log-level <level>] [--mkdir] source target` starts empiricd in the background, in a session of its own, with stdin from
   `/dev/null` and its output appended to the log, and returns once the graph
-  is mounted. If empiricd exits first, it prints what empiricd wrote this
+  is mounted, and prints the mount as `mount status` does, `-o` too. If
+  empiricd exits first, it prints what empiricd wrote this
   time and exits 1. It is up once, as `docker compose up`: the same graph at
   the same target, mounted already, is left as it is, whatever the options,
   and printed as by a start, with a note on stderr, exit code 0. Another
@@ -185,9 +186,31 @@ not give.
   hint says to cd out and close them, or `--lazy`, which stops it all the
   same: the mount leaves the tree at once, and those processes keep a
   directory of no mount. `--lazy` has no `-l`, which is `--listen`.
-- `empiric mount status [target|source]` prints each mount of empiricd, or
-  that one: its directory, then `graph`, `server`, `logdir`, `pid` and `log`, a line
-  each. A mount whose empiricd died has no process, so that it is seen.
+- `empiric mount status [-o <field>] [target|source]` prints each mount of
+  empiricd, or that one, as a status below. A mount whose empiricd died is
+  `dead`, with no `pid` nor `listen`, so that it is seen, and a note on
+  stderr says that `empiric mount down` unmounts it.
+- A status, of `mount status`, `mount up`, `board status` and `board up`
+  alike (`status.h`), is a block per object: a line that
+  names it, the target of a mount or the address of a board, then a field a
+  line, in this order: `state` (`up` or `dead`), `pid`, `listen`, then the
+  paths, `graph`, `logdir` and `log`; `-` for none. Blocks are apart by an
+  empty line:
+
+  ```
+  /mnt/graph
+    state   up
+    pid     19
+    listen  grpc://127.0.0.1:1561
+    graph   /g/graph.pbtxt
+    logdir  /g/graph.events
+    log     /g/graph.logs/empiricd.log
+  ```
+
+  `-o <field>` prints only the values, a line per object, for a script: one
+  command, not a `cut` of a column. More fields, `-o pid,log` or
+  `-o pid -o log`, are on one line, apart by a tab. A field it does not know
+  is an error of the command line.
 - What a mount is comes from `/proc`, by
   [src/lib/mounts/](../../lib/mounts/README.md): no pid file, nothing of its
   own.
@@ -208,16 +231,21 @@ not give.
   `--log-level` is as that of `mount up`: `--verbosity` of TensorBoard
   (absl.logging), `-2` to `1`, and `TF_CPP_MIN_LOG_LEVEL`, `2` to `0`, for the
   C++ of TensorFlow it loads. Its banner, `TensorBoard … at …`, is a print,
-  at every level. It returns once it answers. It prints its address alone, for a pipe:
-  `http://localhost:6006`. A graph file that is not there is an error; its
+  at every level. It returns once it answers. It prints the board as
+  `board status` does, `-o` too: its address alone, for a pipe, is
+  `-o listen`. A graph file that is not there is an error; its
   logdir is created. A board on that logdir already is not started
-  again: its address is printed, and a note on stderr. It listens at
+  again: it is printed, and a note on stderr. It listens at
   `127.0.0.1:6006` unless `--listen`, as that of `mount up`:
   `--listen 0.0.0.0` from out of a container. If TensorBoard exits first, it
   prints what TensorBoard wrote and exits 1.
-- `empiric board status [target|source]` prints each board,
-  `address<TAB>logdir<TAB>pid`; with a graph, only those on its logdir, and
-  none is an error.
+- `empiric board status [-o <field>] [target|source]` prints each board as
+  a status above, named by its address, where a browser opens it;
+  `listen` is where it listens, as told, `http://127.0.0.1:6006`; `graph`
+  is the graph of its logdir, of a mount or a file next to it, `-` for a
+  logdir of no graph. A board is always `up`: one that is gone is no board.
+  With a graph, only those on its logdir, and none is an error,
+  `<graph>: no board of tensorboard`, as of `board down`.
 - `empiric board down <target|source>` sends SIGTERM to the boards on the
   logdir of the graph, and waits for their end.
 - `empiric node run <node> [--input name=value]... [--output name]...` runs a node of
@@ -281,9 +309,18 @@ not give.
   `empiric_node_inputs.h` with `EmpiricNodeInputs()`. A group is
   `empiric_<group>.h` with `Empiric<Group>()`, which adds the group and returns
   it for its commands; `empiric.h` is `empiric` itself.
-- What only one command uses is in the namespace of the command, such as
-  `empiric::inputs`; what a second command needs goes to
-  [src/lib/](../../lib/README.md).
+- `commands/` has the endpoints only: the options of a command and its
+  callback. A small helper that only one command uses, and that does not
+  touch the system (`/proc`, sockets, processes), may stay inline in the
+  namespace of the command, such as `empiric::board_up::Verbosity`. What a
+  second command needs, or what touches the system, goes out:
+  - to [src/lib/](../../lib/README.md), as a module, when it is about the
+    graph, a mount, a board, a process or the system, such as
+    `lib/boards` and `lib/spawn`;
+  - next to `main.cc`, in `src/cmd/empiric/`, when it is of the interface of
+    `empiric` only, such as `status.h`, the format of a status and its `-o`.
+    `make` builds its `.cc` into `empiric`; a command includes it as
+    `"../status.h"`.
 - The values of the options of a command live in `std::shared_ptr`s that its
   callback holds, so they live as long as the command. Options for every
   command, when there are some, will be a `Context` of `empiric.h`, filled by

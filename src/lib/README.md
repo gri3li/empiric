@@ -8,6 +8,8 @@ The modules the commands share, a directory per module.
 
 - [attr](attr/README.md) — the attributes of a node from short text, by the
   types of its op.
+- [boards](boards/README.md) — the processes of TensorBoard on this
+  machine, from `/proc`: their logdir, address and graph.
 - [cli11](cli11/README.md) — CLI11, compiled once, and the layout of `--help`.
 - [client](client/README.md) — what a client of a mount needs from its
   files: the root, a node file, the address of the server.
@@ -25,6 +27,8 @@ The modules the commands share, a directory per module.
   `/proc`: their graph, directory and process.
 - [resources](resources/README.md) — the resources of the server, read and
   destroyed there.
+- [spawn](spawn/README.md) — a program in the background, in a session of
+  its own, with its log: empiricd and TensorBoard.
 - [tensor](tensor/README.md) — a tensor as text, both ways.
 - [tf](tf/README.md) — the C API of TensorFlow: its errors, a server.
 - [tfdbg](tfdbg/README.md) — the dumps of Debugger V2 of TensorBoard for
