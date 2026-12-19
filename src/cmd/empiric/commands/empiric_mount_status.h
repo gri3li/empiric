@@ -27,7 +27,7 @@ inline CLI::App* EmpiricMountStatus(CLI::App& mount) {
     command->add_option("graph", *dir, "The target of a mount, or its source: a graph")
         ->type_name("<target|source>")
         ->required();
-    const status::Selection fields = status::AddField(command);
+    const status::Selection fields = status::AddField(command, status::Kind::kMount);
     command->callback([dir, fields] {
         const std::optional<mounts::Mount> one = mounts::Resolve(*dir);
         if (!one) {

@@ -15,7 +15,11 @@ listen  http://127.0.0.1:$board
 graph   $GRAPH
 mount   $VFS
 logdir  $WORK/graph.events
-log     $WORK/graph.logs/tensorboard.log" "what board up says"
+log     $WORK/graph.logs/tensorboard.log
+samples -
+purge   true
+reload  5
+title   graph.pbtxt" "what board up says"
 expect "$("$EMPIRIC" board status "$VFS")" "$up" "the status by the target"
 expect "$("$EMPIRIC" board status "$GRAPH")" "$up" "the status by the source"
 "$EMPIRIC" board ls >"$WORK/list"

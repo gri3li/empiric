@@ -274,6 +274,19 @@ not give.
   log     /g/graph.logs/empiricd.log
   ```
 
+  A board has four fields more, at the end, so that its status tells what
+  it runs with: the options of TensorBoard that `board up` passes, from the
+  command line of its process, or the defaults of TensorBoard when not
+  given, as for a board started by hand. `mount status` has none of them,
+  nor its `-o`:
+
+  ```
+  samples scalars=0
+  purge   true
+  reload  5
+  title   graph.pbtxt
+  ```
+
   `-o <field>` prints only the values, a line per object, for a script: one
   command, not a `cut` of a column. More fields, `-o pid,log` or
   `-o pid -o log`, are on one line, apart by a tab. A field it does not know

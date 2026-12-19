@@ -18,7 +18,8 @@ std::string Or(const std::string& value) {
 std::string Line(const Status& one, const std::vector<std::string>& fields) {
     std::string line;
     for (const std::string& field : fields) {
-        const size_t at = std::find(kFields.begin(), kFields.end(), field) - kFields.begin();
+        const std::vector<std::string>& all = Fields(one.kind);
+        const size_t at = std::find(all.begin(), all.end(), field) - all.begin();
         line += (line.empty() ? "" : "\t") + one.values[at];
     }
     return line;
@@ -26,13 +27,22 @@ std::string Line(const Status& one, const std::vector<std::string>& fields) {
 
 } // namespace
 
-const std::vector<std::string> kFields =
-    {"state", "pid", "listen", "graph", "mount", "logdir", "log"};
+const std::vector<std::string>& Fields(Kind kind) {
+    static const std::vector<std::string> mount =
+        {"state", "pid", "listen", "graph", "mount", "logdir", "log"};
+    static const std::vector<std::string> board = [] {
+        std::vector<std::string> fields = mount;
+        fields.insert(fields.end(), {"samples", "purge", "reload", "title"});
+        return fields;
+    }();
+    return kind == Kind::kMount ? mount : board;
+}
 
-Selection AddField(CLI::App* command) {
+Selection AddField(CLI::App* command, Kind kind) {
+    const std::vector<std::string>& all = Fields(kind);
     auto fields = std::make_shared<std::vector<std::string>>();
     std::string names;
-    for (const std::string& field : kFields) {
+    for (const std::string& field : all) {
         names += (names.empty() ? "" : ", ") + field;
     }
     command
@@ -46,7 +56,7 @@ Selection AddField(CLI::App* command) {
         // them kept, a,b as a and b.
         ->allow_extra_args(false)
         ->delimiter(',')
-        ->check(CLI::IsMember(kFields).description(""));
+        ->check(CLI::IsMember(all).description(""));
     return fields;
 }
 
@@ -59,8 +69,9 @@ void Print(const std::vector<Status>& all, const std::vector<std::string>& field
         if (i > 0) {
             std::printf("\n");
         }
-        for (size_t f = 0; f < kFields.size(); ++f) {
-            std::printf("%-7s %s\n", kFields[f].c_str(), all[i].values[f].c_str());
+        const std::vector<std::string>& names = Fields(all[i].kind);
+        for (size_t f = 0; f < names.size(); ++f) {
+            std::printf("%-7s %s\n", names[f].c_str(), all[i].values[f].c_str());
         }
     }
 }
@@ -99,6 +110,7 @@ Status Of(const mounts::Mount& mount) {
         );
     }
     return {
+        .kind = Kind::kMount,
         .values = {
             pid ? "up" : "dead",
             pid ? std::to_string(*pid) : "-",
@@ -120,6 +132,7 @@ Status Of(const boards::Board& board) {
         }
     }
     return {
+        .kind = Kind::kBoard,
         .values = {
             "up",
             std::to_string(board.pid),
@@ -127,7 +140,11 @@ Status Of(const boards::Board& board) {
             Or(graph),
             Or(mount),
             Or(board.logdir),
-            Or(mounts::Stderr(board.pid))
+            Or(mounts::Stderr(board.pid)),
+            Or(board.samples),
+            Or(board.purge),
+            Or(board.reload),
+            Or(board.title)
         },
     };
 }

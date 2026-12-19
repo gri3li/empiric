@@ -29,6 +29,7 @@
 #include <filesystem>
 #include <iostream>
 #include <memory>
+#include <sstream>
 #include <stdexcept>
 #include <string>
 #include <sys/wait.h>
@@ -77,6 +78,14 @@ inline std::string Samples(const std::vector<std::string>& samples) {
         text += (text.empty() ? "" : ",") + sample;
     }
     return text;
+}
+
+// A number as a person writes it, as --reload_interval and board status tell
+// it: 5, 0.5.
+inline std::string Number(double value) {
+    std::ostringstream text;
+    text << value;
+    return text.str();
 }
 
 // How long TensorBoard has to answer: it loads TensorFlow first.
@@ -142,7 +151,7 @@ inline CLI::App* EmpiricBoardUp(CLI::App& board) {
         ->type_name("<level>")
         ->check(CLI::IsMember(spawn::kLevels).description(""))
         ->capture_default_str();
-    const status::Selection fields = status::AddField(command);
+    const status::Selection fields = status::AddField(command, status::Kind::kBoard);
     // The options of TensorBoard, rarely given: no short names. With its
     // defaults but the title.
     command
@@ -188,6 +197,8 @@ inline CLI::App* EmpiricBoardUp(CLI::App& board) {
         }
         const std::string graph = boards::GraphOf(*dir);
         const std::string logdir = mounts::Logdir(graph);
+        const std::string window_title =
+            title->empty() ? fs::path(graph).filename().string() : *title;
         for (const boards::Board& running : boards::List()) {
             if (running.logdir == logdir) {
                 std::fprintf(
@@ -231,10 +242,10 @@ inline CLI::App* EmpiricBoardUp(CLI::App& board) {
             "--purge_orphaned_data",
             *purge ? "true" : "false",
             "--reload_interval",
-            std::to_string(*reload),
+            board_up::Number(*reload),
             // The tab of each board says which graph it shows.
             "--window_title",
-            title->empty() ? fs::path(graph).filename().string() : *title,
+            window_title,
         };
         if (!samples_per_plugin.empty()) {
             argv.insert(argv.end(), {"--samples_per_plugin", samples_per_plugin});
@@ -273,7 +284,16 @@ inline CLI::App* EmpiricBoardUp(CLI::App& board) {
             }
             std::this_thread::sleep_for(std::chrono::milliseconds(100));
         }
-        const boards::Board started{.pid = pid, .logdir = logdir, .port = at.port, .host = at.host};
+        const boards::Board started{
+            .pid = pid,
+            .logdir = logdir,
+            .port = at.port,
+            .host = at.host,
+            .samples = samples_per_plugin,
+            .purge = *purge ? "true" : "false",
+            .reload = board_up::Number(*reload),
+            .title = window_title,
+        };
         status::Print({status::Of(started)}, *fields);
     });
     return command;

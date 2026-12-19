@@ -13,8 +13,11 @@ empiricd.
   mount, and one may show many logdirs. What a board is comes from `/proc`,
   as what a mount is: the processes whose program, or first argument after
   python, is `tensorboard`, by their `--logdir`, `--port`, `--host` and
-  `--bind_all`. No pid file, nothing of its own; so a TensorBoard started by
-  hand is one too. A zombie is not one.
+  `--bind_all`, and the options that `empiric board up` passes:
+  `--samples_per_plugin`, `--purge_orphaned_data`, `--reload_interval` and
+  `--window_title`, each as given, or the default of TensorBoard. No pid
+  file, nothing of its own; so a TensorBoard started by hand is one too. A
+  zombie is not one.
 - A board is named as a mount is, by its target or its source, and shows the
   logdir of the graph, `<graph>.events/` next to it (`mounts::Logdir()`):
   `GraphOf()`, `LogdirOf()`. So a graph names its board when it is not

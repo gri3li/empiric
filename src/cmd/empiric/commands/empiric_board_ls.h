@@ -18,7 +18,7 @@ namespace empiric {
 
 inline CLI::App* EmpiricBoardLs(CLI::App& board) {
     CLI::App* command = board.add_subcommand("ls", "List the boards of this machine, a line each");
-    const status::Selection fields = status::AddField(command);
+    const status::Selection fields = status::AddField(command, status::Kind::kBoard);
     command->callback([fields] {
         std::vector<status::Status> all;
         for (const boards::Board& one : boards::List()) {

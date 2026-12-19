@@ -27,7 +27,7 @@ inline CLI::App* EmpiricBoardStatus(CLI::App& board) {
     command->add_option("graph", *dir, "The target of a mount, or its source: a graph")
         ->type_name("<target|source>")
         ->required();
-    const status::Selection fields = status::AddField(command);
+    const status::Selection fields = status::AddField(command, status::Kind::kBoard);
     command->callback([dir, fields] {
         const std::string logdir = boards::LogdirOf(*dir);
         std::vector<status::Status> statuses;

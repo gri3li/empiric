@@ -21,10 +21,18 @@ struct Board {
     std::string logdir; // as it was given, made absolute; "" for none
     int port;
     std::string host; // "" when not given: TensorBoard takes localhost
+    // The options of TensorBoard that empiric board up passes, as given, with
+    // the defaults of TensorBoard when not given.
+    std::string samples{}; // --samples_per_plugin, "" for none
+    std::string purge = "true"; // --purge_orphaned_data
+    std::string reload = "5"; // --reload_interval, in seconds
+    std::string title{}; // --window_title, "" for none
 };
 
 // The boards of this machine, by pid: the processes of tensorboard, by their
-// --logdir, --port, --host and --bind_all. A zombie is not one.
+// --logdir, --port, --host and --bind_all, and --samples_per_plugin,
+// --purge_orphaned_data, --reload_interval and --window_title. A zombie is
+// not one.
 std::vector<Board> List();
 
 // Where a board listens, as it was told: its host, localhost when none.

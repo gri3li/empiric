@@ -121,7 +121,7 @@ inline CLI::App* EmpiricMountUp(CLI::App& mount) {
     // As mount --mkdir of util-linux: only when asked, so that a typo in the
     // target is an error, not a new directory.
     command->add_flag("-m,--mkdir", *mkdir, "Create the target directory if it is missing");
-    const status::Selection fields = status::AddField(command);
+    const status::Selection fields = status::AddField(command, status::Kind::kMount);
     command->callback([graph, dir, listen, log, level, mkdir, fields] {
         namespace fs = std::filesystem;
         std::string target = mounts::Path(*dir);

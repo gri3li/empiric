@@ -90,6 +90,14 @@ std::optional<Board> BoardOf(pid_t pid) {
             board.host = *host;
         } else if ((*args)[i] == "--bind_all") {
             board.host = "0.0.0.0";
+        } else if (const auto samples = value(i, "--samples_per_plugin")) {
+            board.samples = *samples;
+        } else if (const auto purge = value(i, "--purge_orphaned_data")) {
+            board.purge = *purge;
+        } else if (const auto reload = value(i, "--reload_interval")) {
+            board.reload = *reload;
+        } else if (const auto title = value(i, "--window_title")) {
+            board.title = *title;
         }
     }
     return board;

@@ -11,6 +11,15 @@
 //   logdir  /g/graph.events
 //   log     /g/graph.logs/empiricd.log
 //
+// A board has four fields more, at the end: the options of TensorBoard that
+// empiric board up passes, from its command line, with the defaults of
+// TensorBoard when not given.
+//
+//   samples scalars=0
+//   purge   true
+//   reload  5
+//   title   graph.pbtxt
+//
 // A field with no value is "-". More objects, as boards by hand on one
 // logdir, are apart by an empty line. With -o <field>, only the values, a
 // line per object, for a script: `empiric board status -o pid /mnt/g`; more
@@ -31,19 +40,24 @@
 
 namespace empiric::status {
 
-// The fields, in the order of a block.
-extern const std::vector<std::string> kFields;
+// What a status is of.
+enum class Kind { kMount, kBoard };
 
-// A mount or a board: its fields, those of kFields, in that order.
+// The fields of a mount, or of a board, in the order of a block.
+const std::vector<std::string>& Fields(Kind kind);
+
+// A mount or a board: its fields, those of Fields(kind), in that order.
 struct Status {
-    std::vector<std::string> values; // a value per field of kFields, "-" for none
+    Kind kind;
+    std::vector<std::string> values; // a value per field, "-" for none
 };
 
 // The fields of -o, as given: the command checks them.
 using Selection = std::shared_ptr<std::vector<std::string>>;
 
-// Adds -o, --field to `command`, and returns what it gets.
-Selection AddField(CLI::App* command);
+// Adds -o, --field of the fields of `kind` to `command`, and returns what it
+// gets.
+Selection AddField(CLI::App* command, Kind kind);
 
 // Prints `all` as status does: blocks, or with `fields` their values only.
 void Print(const std::vector<Status>& all, const std::vector<std::string>& fields);

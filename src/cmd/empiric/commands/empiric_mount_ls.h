@@ -19,7 +19,7 @@ namespace empiric {
 inline CLI::App* EmpiricMountLs(CLI::App& mount) {
     CLI::App* command =
         mount.add_subcommand("ls", "List the mounts of empiricd on this machine, a line each");
-    const status::Selection fields = status::AddField(command);
+    const status::Selection fields = status::AddField(command, status::Kind::kMount);
     command->callback([fields] {
         std::vector<status::Status> all;
         for (const mounts::Mount& one : mounts::List()) {
