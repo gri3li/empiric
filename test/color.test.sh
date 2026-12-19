@@ -1,12 +1,12 @@
 # --color says when empiric colors what it prints: auto, the default, on a
 # terminal without NO_COLOR and TERM=dumb; always, as --color with no value;
-# never. An error has its level red and its hint: yellow. The tests run
+# never. An error is red, line by line, but its hint:, cyan. The tests run
 # empiric in a pipe, so auto colors nothing; script(1) gives it a terminal.
 . "$(dirname "$0")/lib.sh"
 esc=$(printf '\033')
-red="$esc[1;31mEMPIRIC ERROR$esc[0m: no op matmul in TensorFlow
-$esc[33mhint:$esc[0m did you mean MatMul?"
-plain="EMPIRIC ERROR: no op matmul in TensorFlow
+red="$esc[31mempiric error: no op matmul in TensorFlow$esc[0m
+$esc[36mhint: did you mean MatMul?$esc[0m"
+plain="empiric error: no op matmul in TensorFlow
 hint: did you mean MatMul?"
 # on <args>: the stderr of empiric op show matmul with <args>, in a pipe.
 on() {

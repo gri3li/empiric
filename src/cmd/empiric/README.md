@@ -40,9 +40,26 @@ not give.
   passes on what it does not know. `--color[=auto|always|never]` colors what
   a command prints by the role of each piece, of
   [src/lib/style/](../../lib/style/README.md): `auto`, the default, on a
-  terminal without `NO_COLOR`. So far an error: its level and its `hint:`.
+  terminal without `NO_COLOR`. A piece is painted by what it is, the same in
+  every command (the table of [src/lib/style/](../../lib/style/README.md)):
+  a label, of a field, an attribute, a column or a part, as it is; a value
+  bright blue, every value alike; `-` faint; `up` bold green, `dead`, no
+  kernel and a disorder of steps bold red; the op of `op show` bold, its
+  title, and in its signature the names of the arguments labels, their
+  types values, and `(`, `,`, `)`, `->` faint. An error is red and its `hint:` cyan; red and yellow are of what is
+  wrong only. The trees of `node show` keep their own colors for now:
+  branches and marks faint, files blue, ops magenta, types cyan. A note of a
+  command on stderr, `empiric note: ...`, as that a mount is up already, is
+  of `log::Note()`: always shown, of no color, its `hint:` cyan. `mount down`
+  and `board down` paint the pid they stopped and the path they unmounted,
+  values. `node run` paints nothing: its names are labels, its values data.
+  Cut the colors, and the text is the same. What is for a script, `-o`,
+  `ls`, `op show --raw`, `node rm --dry-run`, and the example of `op show`,
+  a command to copy, are never painted.
 - What a node is, its fields and their `-o`, is in `nodes.h` next to
-  `main.cc`: `name`, `op`, `type`, `shape`, `device`, `file`.
+  `main.cc`: `name`, `op`, `type`, `shape`, `device`, `file`, `comment`.
+  The block of `node show` has no `file`: it is the path given, and
+  `-o file` gives it, for a script.
 - `empiric node show [-L <n> | -R] [--inputs] [--consumers] [--feeds]
   [-i name[=value]]... [-o field]... <node>...` prints a node and the nodes
   around it, from one version of `graph.pbtxt`: its fields, a field a line
@@ -59,7 +76,6 @@ not give.
   type    float
   shape   -
   device  -
-  file    nodes/y.pbtxt
   comment -
 
   inputs
@@ -140,9 +156,9 @@ not give.
   ops near its name: `no op matmul in TensorFlow`, `hint: did you mean
   MatMul?`.
 - A tensor of no `dtype` is int32 when its text has integers, as in Python,
-  and a trap in a graph of floats: `mk` notes it on stderr, `note: c is int32,
-  guessed from the value; --attr dtype=float makes it float`, and still
-  makes the node.
+  and a trap in a graph of floats: `mk` notes it on stderr,
+  `empiric note: c is int32, guessed from the value`, then
+  `hint: --attr dtype=float makes it float`, and still makes the node.
 - Inputs that disagree on a type are told by their names, before TensorFlow
   would tell it with its whole `OpDef`: `m: inputs disagree on T: p is float,
   c is int32`, then how to change the one at fault: a `Const` before a
@@ -192,6 +208,12 @@ not give.
   not inferred. An op TensorFlow does not know is an error with the names
   near it, as of `node mk`, from the same `attr::OpDefOf()`. `--raw` prints
   its `OpDef` instead.
+- What a command shows of one thing has one form, in `node show` and
+  `op show` alike: its fields, a name and a value, the names in a column as
+  wide as the longest and a space; then its parts, each a heading on a line
+  of its own, with no colon, `-` for an empty one, a blank line between
+  them. A table, as `board inspect`, has its columns two spaces apart, as
+  `docker ps`.
 - `empiric mount up [--listen <host:port>] [--log-file <file>]
   [--log-level <level>] [--mkdir] source target` starts empiricd in the background, in a session of its own, with stdin from
   `/dev/null` and its output appended to the log, and returns once the graph
@@ -255,7 +277,7 @@ not give.
 - `empiric mount show [-o <field>] <target|source>` prints the mount of
   a directory or a graph, as a status below. A mount whose empiricd died is
   `dead`, with no `pid` nor `listen`, so that it is seen, and a note on
-  stderr says that `empiric mount down` unmounts it. The mount is required:
+  stderr, with a `hint:` that `empiric mount down` unmounts it. The mount is required:
   all of them are of `mount ls`.
 - `empiric mount ls [-o <field>]` prints every mount of empiricd, a line
   each: its graph, which names it to `mount show`, so that
@@ -296,6 +318,12 @@ not give.
   command, not a `cut` of a column. More fields, `-o pid,log` or
   `-o pid -o log`, are on one line, apart by a tab. A field it does not know
   is an error of the command line.
+
+  With `--color`, the labels are as they are, the values bright blue,
+  `state` bold green when `up` and bold red when `dead`, `-` faint; the
+  columns are as they are once the colors are cut. The values of `-o` and
+  the lines of `ls` are data: never painted. The note of a dead mount on
+  stderr has no color, and its `hint:` is cyan.
 - What a mount is comes from `/proc`, by
   [src/lib/mounts/](../../lib/mounts/README.md): no pid file, nothing of its
   own.

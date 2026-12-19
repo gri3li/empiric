@@ -18,6 +18,7 @@
 #include <vector>
 
 #include "boards/boards.h"
+#include "style/style.h"
 
 namespace empiric {
 
@@ -73,7 +74,11 @@ inline CLI::App* EmpiricBoardDown(CLI::App& board) {
                 }
                 std::this_thread::sleep_for(std::chrono::milliseconds(50));
             }
-            std::printf("tensorboard %d stopped\n", static_cast<int>(one.pid));
+            const std::string number = std::to_string(one.pid);
+            std::printf(
+                "tensorboard %s stopped\n",
+                style::Paint(style::Stream::kOut, style::Role::kValue, number).c_str()
+            );
         }
     });
     return command;

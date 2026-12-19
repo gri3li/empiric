@@ -21,6 +21,7 @@
 #include "definition/check.h"
 #include "definition/text.h"
 #include "layout/layout.h"
+#include "log/log.h"
 #include "tensorflow/core/framework/node_def.pb.h"
 #include "tensorflow/core/framework/types.pb.h"
 
@@ -217,10 +218,9 @@ inline CLI::App* EmpiricNodeMk(CLI::App& node) {
         }
         if (guessed == tensorflow::DT_INT32) {
             // As Python does, and a trap for a graph of floats.
-            std::fprintf(
-                stderr,
-                "note: %s is int32, guessed from the value; --attr dtype=float makes it float\n",
-                located.location.name.c_str()
+            log::Note(
+                located.location.name +
+                " is int32, guessed from the value\nhint: --attr dtype=float makes it float"
             );
         }
     });

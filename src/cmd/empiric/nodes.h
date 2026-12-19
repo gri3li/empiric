@@ -6,7 +6,8 @@
 //   type    float          of output 0, "-" for none (walk::TypeOf())
 //   shape   -              of its attribute shape (walk::ShapeOf())
 //   device  -
-//   file    nodes/y.pbtxt  as the path was given: relative or absolute
+//   file    nodes/y.pbtxt  as the path was given: relative or absolute; of
+//                          -o only, not of the block of node show
 //   comment y is x times w the lines of # at the top of its file, of many
 //           lines; -o gives the first
 

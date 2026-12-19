@@ -7,11 +7,11 @@
 //   2026-12-15 14:03:11.002 [28566]   WARNING TENSORFLOW From /job:localhost/...:
 //                                                        Out of range: End of sequence
 //
-// empiric, a command line, writes them short, the level only when it is not
-// INFO or DEBUG:
+// empiric, a command line, writes them short, in small letters, the level
+// only when it is not INFO or DEBUG:
 //
-//   EMPIRIC: run y on grpc://localhost:1561
-//   EMPIRIC ERROR: open session at grpc://localhost:1561: ...
+//   empiric: run y on grpc://localhost:1561
+//   empiric error: open session at grpc://localhost:1561: ...
 //
 // How many of them there are goes by -v, the same for every scope: FATAL and
 // ERROR always, WARNING with -v, INFO with -vv, DEBUG with -vvv.
@@ -28,8 +28,10 @@ namespace empiric::log {
 enum class Scope { kCommand, kTensorFlow, kGrpc, kFuse };
 
 // How bad it is: the name is printed as is, in capitals. Each -v shows one
-// more level: kWarning with -v, kInfo with -vv, kDebug with -vvv.
-enum class Level { kFatal, kError, kWarning, kInfo, kDebug };
+// more level: kWarning with -v, kInfo with -vv, kDebug with -vvv. kNote is
+// of the command itself, what it tells the person who ran it, as that a
+// mount is up already: always shown, as an error, but not one.
+enum class Level { kFatal, kError, kNote, kWarning, kInfo, kDebug };
 
 // The line with the time and columns, for empiricd; the short one, for empiric.
 enum class Format { kDaemon, kCommandLine };
@@ -50,6 +52,7 @@ void Write(Scope scope, Level level, std::string_view message);
 // The messages of the command itself. An error is printed whole: one of
 // TensorFlow may have lines, and its first may say only where it came from.
 void Error(const std::string& message);
+void Note(const std::string& message);
 void Warning(const std::string& message);
 void Info(const std::string& message);
 void Debug(const std::string& message);

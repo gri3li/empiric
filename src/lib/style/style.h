@@ -2,7 +2,7 @@
 // color: a command marks a piece with a role, and this module alone knows the
 // color of a role and whether a stream takes colors at all.
 //
-//   std::fputs(style::Paint(style::Stream::kErr, style::Role::kError, "EMPIRIC ERROR").c_str(),
+//   std::fputs(style::Paint(style::Stream::kErr, style::Role::kError, "empiric error").c_str(),
 //              stderr);
 //
 // --color of empiric says when, for stdout and stderr each: auto, the
@@ -12,6 +12,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -30,11 +31,23 @@ When WhenOf(const std::string& name);
 // Where a text goes.
 enum class Stream { kOut, kErr };
 
-// What a piece of text is.
+// What a piece of text is. A label, the name of a field or a part, has no
+// role: it is not painted. A value is, the same for all.
 enum class Role {
-    kError, // the level of an error: EMPIRIC ERROR
-    kWarning, // the level of a warning: EMPIRIC WARNING
-    kHint, // what to do about an error: hint:
+    kError, // an error: empiric error: ...
+    kWarning, // a warning: empiric warning: ...
+    kHint, // what to do about an error: a line of hint:
+    kGood, // a state that is well: up
+    kBad, // a state that is not: dead, no kernel
+    kTitle, // what a whole output is of: the op of op show
+    kValue, // the value of a label: of a field, an attribute, a column
+    kNone, // no value: -
+    // Of the trees of node show only, as they were drawn before labels and
+    // values: their branches and marks, the file, op and type of a node.
+    kTree,
+    kPath,
+    kOp,
+    kType,
 };
 
 // Decides for stdout and stderr each, once the command line is parsed.
@@ -47,5 +60,9 @@ bool On(Stream stream);
 // a text last, once it is padded: the codes have no width on a terminal, but
 // have it in a string.
 std::string Paint(Stream stream, Role role, std::string_view text);
+
+// A label before a value in a column, not painted: `text`, then spaces up to
+// `width`, at least one: "state   " of a status.
+std::string Label(std::string_view text, std::size_t width);
 
 } // namespace empiric::style

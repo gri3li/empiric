@@ -6,6 +6,8 @@
 #include <stdexcept>
 
 #include "client/client.h"
+#include "log/log.h"
+#include "style/style.h"
 
 namespace empiric::status {
 namespace {
@@ -23,6 +25,22 @@ std::string Line(const Status& one, const std::vector<std::string>& fields) {
         line += (line.empty() ? "" : "\t") + one.values[at];
     }
     return line;
+}
+
+// The width of the names of a block: the longest, samples, and a space.
+constexpr size_t kNameWidth = 8;
+
+// A line of a block, "state   up": the label as is, the value painted, the
+// state as a state, green when up and red when dead, - faint. Values are data:
+// -o prints them, never painted (Line).
+std::string BlockLine(const std::string& name, const std::string& value) {
+    style::Role role = style::Role::kValue;
+    if (value == "-") {
+        role = style::Role::kNone;
+    } else if (name == "state") {
+        role = value == "up" ? style::Role::kGood : style::Role::kBad;
+    }
+    return style::Label(name, kNameWidth) + style::Paint(style::Stream::kOut, role, value);
 }
 
 } // namespace
@@ -71,7 +89,7 @@ void Print(const std::vector<Status>& all, const std::vector<std::string>& field
         }
         const std::vector<std::string>& names = Fields(all[i].kind);
         for (size_t f = 0; f < names.size(); ++f) {
-            std::printf("%-7s %s\n", names[f].c_str(), all[i].values[f].c_str());
+            std::printf("%s\n", BlockLine(names[f], all[i].values[f]).c_str());
         }
     }
 }
@@ -102,11 +120,8 @@ Status Of(const mounts::Mount& mount) {
             logdir = mounts::Logdir(mount.graph);
         }
     } else {
-        std::fprintf(
-            stderr,
-            "%s: empiricd is gone; empiric mount down %s unmounts it\n",
-            mount.dir.c_str(),
-            mount.dir.c_str()
+        log::Note(
+            mount.dir + ": empiricd is gone\nhint: empiric mount down " + mount.dir + " unmounts it"
         );
     }
     return {

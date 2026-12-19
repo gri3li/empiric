@@ -512,6 +512,7 @@ inline CLI::App* EmpiricNodeRun(CLI::App& node) {
             if (results.size() == 1) {
                 std::fputs(text.c_str(), stdout);
             } else {
+                // The name a label, the value data: neither is painted.
                 std::printf("%s = %s", run::OutputName(fetches[i]).c_str(), text.c_str());
             }
         }

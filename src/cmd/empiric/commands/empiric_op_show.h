@@ -5,12 +5,17 @@
 //
 //   MatMul(a: T, b: T) -> product: T
 //
-//   attrs:
-//     T            type, one of bfloat16 half float ...
-//     transpose_a  bool = false
-//   kernels: CPU
-//   example:
+//   kernels CPU
+//
+//   attrs
+//     T           type, one of bfloat16 half float ...
+//     transpose_a bool = false
+//
+//   example
 //     empiric node mk nodes/matmul.pbtxt MatMul -i a -i b
+//
+// The same form as node show: its fields, a name and a value, then its
+// parts, each a heading on a line of its own.
 //
 // An op TensorFlow does not know is an error with the names near it, as of
 // `node mk`. --raw prints its OpDef in the text format instead.
@@ -23,11 +28,13 @@
 #include <cstdio>
 #include <memory>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "attr/attr.h"
 #include "definition/text.h"
 #include "empiric_op_ls.h"
+#include "style/style.h"
 #include "tensorflow/core/framework/attr_value.pb.h"
 #include "tensorflow/core/framework/op_def.pb.h"
 #include "tensorflow/core/framework/types.h"
@@ -36,6 +43,11 @@ namespace empiric {
 
 // What only empiric op show uses.
 namespace op_show {
+
+// `text` painted on stdout as `role`.
+inline std::string Paint(style::Role role, std::string_view text) {
+    return style::Paint(style::Stream::kOut, role, text);
+}
 
 // The type of an argument: T, float, N * T, a list Tlist, ref T.
 inline std::string ArgType(const tensorflow::OpDef::ArgDef& arg) {
@@ -53,16 +65,17 @@ inline std::string ArgType(const tensorflow::OpDef::ArgDef& arg) {
     return arg.is_ref() ? "ref " + type : type;
 }
 
-// The arguments as `a: T, b: T`.
+// The arguments as `a: T, b: T`: each a label and a value, the name as it is
+// and the type painted, the commas faint.
 inline std::string Args(const google::protobuf::RepeatedPtrField<tensorflow::OpDef::ArgDef>& args) {
     std::string text;
-    for (const tensorflow::OpDef::ArgDef& arg : args) {
-        if (!text.empty()) {
-            text += ", ";
+    for (int i = 0; i < args.size(); ++i) {
+        if (i > 0) {
+            text += Paint(style::Role::kNone, ",") + " ";
         }
-        text += arg.name();
+        text += args[i].name();
         text += ": ";
-        text += ArgType(arg);
+        text += Paint(style::Role::kValue, ArgType(args[i]));
     }
     return text;
 }
@@ -183,36 +196,47 @@ inline std::string Indented(const std::string& text, const std::string& indent) 
     return out;
 }
 
+// The text of the op. With --color, its name bold, the title of all; the
+// labels, kernels and attributes, the names of the arguments, and the parts
+// as they are; each value painted, the types of the arguments too, the kernels too, but none, red. The example is a command to copy,
+// as is; --raw is data, never painted.
 inline std::string Text(const tensorflow::OpDef& def) {
-    std::string text =
-        def.name() + "(" + Args(def.input_arg()) + ") -> " + Args(def.output_arg()) + "\n";
+    // The signature: the op bold, the title of all, its arguments, and what
+    // only draws it, ( ) and ->, faint.
+    std::string text = Paint(style::Role::kTitle, def.name()) + Paint(style::Role::kNone, "(") +
+        Args(def.input_arg()) + Paint(style::Role::kNone, ")") + " " +
+        Paint(style::Role::kNone, "->") + " " + Args(def.output_arg()) + "\n";
     if (!def.summary().empty()) {
         text += "\n" + Indented(def.summary(), "  ");
     }
     if (!def.description().empty()) {
         text += "\n" + Indented(def.description(), "  ");
     }
-    if (def.attr_size() > 0) {
-        size_t width = 0;
-        for (const tensorflow::OpDef::AttrDef& attr : def.attr()) {
-            width = std::max(width, attr.name().size());
-        }
-        text += "\nattrs:\n";
-        for (const tensorflow::OpDef::AttrDef& attr : def.attr()) {
-            text += "  " + attr.name() + std::string(width - attr.name().size() + 2, ' ') +
-                AttrText(attr) + "\n";
-        }
-    } else {
-        text += "\n";
-    }
+    // Its fields, as the block of node show: a label, as it is, in a column
+    // as wide as the longest and a space, and a value.
     std::string devices;
     for (const std::string& device : attr::Devices(def.name())) {
         devices += devices.empty() ? device : ", " + device;
     }
-    text +=
-        "kernels: " + (devices.empty() ? "none: a server of empiricd does not run it" : devices) +
+    text += "\n" + style::Label("kernels", 8) +
+        (devices.empty() ? Paint(style::Role::kBad, "none: a server of empiricd does not run it")
+                         : Paint(style::Role::kValue, devices)) +
         "\n";
-    text += "example:\n  " + Example(def) + "\n";
+    // Then its parts, as those of node show: a heading on a line of its own,
+    // - for none.
+    text += "\nattrs\n";
+    size_t width = 0;
+    for (const tensorflow::OpDef::AttrDef& attr : def.attr()) {
+        width = std::max(width, attr.name().size());
+    }
+    for (const tensorflow::OpDef::AttrDef& attr : def.attr()) {
+        text += "  " + style::Label(attr.name(), width + 1) +
+            Paint(style::Role::kValue, AttrText(attr)) + "\n";
+    }
+    if (def.attr_size() == 0) {
+        text += Paint(style::Role::kNone, "-") + "\n";
+    }
+    text += "\nexample\n  " + Example(def) + "\n";
     return text;
 }
 

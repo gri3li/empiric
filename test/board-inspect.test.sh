@@ -18,6 +18,24 @@ train  loss  scalars  5       3      0     2   3     0.25  3    1" "the table of
 expect "$("$EMPIRIC" board inspect -o run,tag,kind "$VFS")" "$(printf 'graph\t-\tgraph\ntrain\tloss\tscalars')" \
     "a line per tag, the graph of the mount first"
 expect "$("$EMPIRIC" board inspect -o last --tag loss "$GRAPH")" "3" "by the source"
+# With --color, the header, labels, as it is, each value painted, a disorder
+# red, - faint; once the colors are cut, the same columns. -o: never
+# painted.
+esc=$(printf '\033')
+p() {
+    printf '%s[%sm%s%s[0m' "$esc" "$1" "$2" "$esc"
+}
+expect "$("$EMPIRIC" board inspect --color --run train "$VFS")" \
+    "run    tag   kind     points  steps  from  to  last  min   max  disorder
+$(p 94 train)  $(p 94 loss)  $(p 94 scalars)  $(p 94 5)       $(p 94 3)      $(p 94 0)     $(p 94 2)   $(p 94 3)     $(p 94 0.25)  $(p 94 3)    $(p '1;31' 1)" \
+    "the table painted"
+expect "$("$EMPIRIC" board inspect --color "$VFS" | sed -n 2p | sed "s/$esc\[[0-9;]*m//g")" \
+    "$("$EMPIRIC" board inspect "$VFS" | sed -n 2p)" "the same columns without the colors"
+"$EMPIRIC" board inspect --color --run graph "$VFS" | sed -n 2p | grep -Fq "$(p 2 -)" ||
+    fail "no - faint"
+case $("$EMPIRIC" board inspect --color -o run,disorder "$VFS") in
+*"$esc"*) fail "-o painted" ;;
+esac
 expect_error "no tag of --run and --tag" "$EMPIRIC" board inspect --tag nope "$VFS"
 expect_error "nope not in" "$EMPIRIC" board inspect -o nope "$VFS"
 cp "$ROOT/example/mul.pbtxt" "$WORK/other.pbtxt"

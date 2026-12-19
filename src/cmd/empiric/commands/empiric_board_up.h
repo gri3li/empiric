@@ -40,6 +40,7 @@
 #include "../status.h"
 #include "boards/boards.h"
 #include "endpoint/endpoint.h"
+#include "log/log.h"
 #include "spawn/spawn.h"
 
 namespace empiric {
@@ -201,11 +202,8 @@ inline CLI::App* EmpiricBoardUp(CLI::App& board) {
             title->empty() ? fs::path(graph).filename().string() : *title;
         for (const boards::Board& running : boards::List()) {
             if (running.logdir == logdir) {
-                std::fprintf(
-                    stderr,
-                    "tensorboard %d shows %s already\n",
-                    static_cast<int>(running.pid),
-                    logdir.c_str()
+                log::Note(
+                    "tensorboard " + std::to_string(running.pid) + " shows " + logdir + " already"
                 );
                 status::Print({status::Of(running)}, *fields);
                 return;

@@ -4,6 +4,7 @@
 start
 cd "$VFS"
 note=$("$EMPIRIC" node mk nodes/c.pbtxt Const --attr 'value=[1 2]' 2>&1 >/dev/null)
-expect "$note" "note: c is int32, guessed from the value; --attr dtype=float makes it float" "the note"
+expect "$note" "empiric note: c is int32, guessed from the value
+hint: --attr dtype=float makes it float" "the note"
 expect "$("$EMPIRIC" node mk nodes/f.pbtxt Const --attr dtype=float --attr 'value=[1 2]' 2>&1)" "" "a dtype given"
 expect "$("$EMPIRIC" node mk nodes/g.pbtxt Const --attr 'value=[1.5 2]' 2>&1)" "" "a float"

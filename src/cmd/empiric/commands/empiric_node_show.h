@@ -9,7 +9,6 @@
 //   type    float
 //   shape   -
 //   device  -
-//   file    nodes/y.pbtxt
 //   comment y is x times w.
 //
 //   inputs
@@ -24,7 +23,10 @@
 //
 // --inputs, --consumers and --feeds show only those parts. -L gives the
 // levels of inputs and consumers, 1 by default, -R all of them. -o prints
-// the values of fields, a line per node, for a script.
+// the values of fields, a line per node, for a script, never painted. The
+// block has no file: it is the one given, and -o file gives it. With --color,
+// the labels and parts are as they are, the values painted, - faint
+// (src/lib/style).
 
 #pragma once
 
@@ -37,12 +39,15 @@
 #include <set>
 #include <stdexcept>
 #include <string>
+#include <string_view>
+#include <utility>
 #include <vector>
 
 #include "../nodes.h"
 #include "client/client.h"
 #include "definition/definition.h"
 #include "layout/layout.h"
+#include "style/style.h"
 #include "tensorflow/core/framework/graph.pb.h"
 #include "walk/walk.h"
 
@@ -92,14 +97,72 @@ inline void Draw(
     }
 }
 
-// A line as drawn: the file, then the op, type and shape.
+// A value of many lines, a comment, under the column of the values of the
+// block: each line past the first after 8 spaces, an empty one empty.
+inline std::string Indent(const std::string& value) {
+    std::string text;
+    size_t start = 0;
+    for (size_t end = value.find('\n'); end != std::string::npos; end = value.find('\n', start)) {
+        text += value.substr(start, end - start) + "\n";
+        start = end + 1;
+        if (start < value.size() && value[start] != '\n') {
+            text += std::string(8, ' ');
+        }
+    }
+    return text + value.substr(start);
+}
+
+// `text` painted on stdout as `role`.
+inline std::string Paint(style::Role role, std::string_view text) {
+    return style::Paint(style::Stream::kOut, role, text);
+}
+
+// The op, type and shape of a node, as Area::Summary(), each in its color.
+inline std::string Summary(const nodes::Area& area, const std::string& name) {
+    const tensorflow::NodeDef& node = area.Node(name);
+    std::string text = Paint(style::Role::kOp, node.op());
+    for (const auto& [role, part] :
+         {std::pair{style::Role::kType, walk::TypeOf(node)},
+          std::pair{style::Role::kValue, walk::ShapeOf(node)}}) {
+        if (!part.empty()) {
+            text += " " + Paint(role, part);
+        }
+    }
+    return text;
+}
+
+// A line as drawn: the file, then the op, type and shape. With --color, the
+// branches and marks faint, ^ too, the file a path; an output after it, :1, a
+// value. The trees keep these colors of their own, for now.
 inline std::string Text(const nodes::Area& area, const Line& line) {
     const std::string& name = line.edge.node;
-    const std::string text = line.lead + line.edge.before + area.File(name) + line.edge.after;
+    const std::string text = Paint(style::Role::kTree, line.lead + line.edge.before) +
+        Paint(style::Role::kPath, area.File(name)) + Paint(style::Role::kValue, line.edge.after);
     if (line.again) {
-        return text + " (↑)";
+        return text + " " + Paint(style::Role::kTree, "(↑)");
     }
-    return text + "  " + area.Summary(name) + (line.fed ? " (fed)" : "") + (line.more ? " …" : "");
+    std::string marks;
+    if (line.fed) {
+        marks += " " + Paint(style::Role::kTree, "(fed)");
+    }
+    if (line.more) {
+        marks += " " + Paint(style::Role::kTree, "…");
+    }
+    return text + "  " + Summary(area, name) + marks;
+}
+
+// A line of the block of fields, "op      Mul": the label as is, the value
+// painted, - faint; a comment of many lines a line at a time, then indented
+// (Indent).
+inline std::string Field(const std::string& field, const std::string& value) {
+    const style::Role role = value == "-" ? style::Role::kNone : style::Role::kValue;
+    std::string painted;
+    size_t start = 0;
+    for (size_t end = value.find('\n'); end != std::string::npos; end = value.find('\n', start)) {
+        painted += Paint(role, value.substr(start, end - start)) + "\n";
+        start = end + 1;
+    }
+    return style::Label(field, 8) + Indent(painted + Paint(role, value.substr(start)));
 }
 
 // The lines of a part of the node `name`: "inputs", "consumers" or "feeds".
@@ -131,21 +194,6 @@ inline std::vector<Line> Part(
         lines
     );
     return lines;
-}
-
-// A value of many lines, a comment, under the column of the values of the
-// block: each line past the first after 8 spaces, an empty one empty.
-inline std::string Indent(const std::string& value) {
-    std::string text;
-    size_t start = 0;
-    for (size_t end = value.find('\n'); end != std::string::npos; end = value.find('\n', start)) {
-        text += value.substr(start, end - start) + "\n";
-        start = end + 1;
-        if (start < value.size() && value[start] != '\n') {
-            text += std::string(8, ' ');
-        }
-    }
-    return text + value.substr(start);
 }
 
 } // namespace node_show
@@ -264,11 +312,12 @@ inline CLI::App* EmpiricNodeShow(CLI::App& node) {
             bool blank = false;
             if (!chosen) {
                 for (const std::string& field : nodes::kFields) {
-                    std::printf(
-                        "%-7s %s\n",
-                        field.c_str(),
-                        node_show::Indent(shown.Value(name, field)).c_str()
-                    );
+                    // The file is the one given: -o file gives it, for a
+                    // script.
+                    if (field == "file") {
+                        continue;
+                    }
+                    std::printf("%s\n", node_show::Field(field, shown.Value(name, field)).c_str());
                 }
                 blank = true;
             }
@@ -281,7 +330,7 @@ inline CLI::App* EmpiricNodeShow(CLI::App& node) {
                 const std::vector<node_show::Line> lines =
                     node_show::Part(shown, part, name, fed, depth);
                 if (lines.empty()) {
-                    std::printf("-\n");
+                    std::printf("%s\n", node_show::Paint(style::Role::kNone, "-").c_str());
                 }
                 for (const node_show::Line& line : lines) {
                     std::printf("%s\n", node_show::Text(shown, line).c_str());

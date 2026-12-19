@@ -20,10 +20,12 @@
 //   reload  5
 //   title   graph.pbtxt
 //
-// A field with no value is "-". More objects, as boards by hand on one
-// logdir, are apart by an empty line. With -o <field>, only the values, a
-// line per object, for a script: `empiric board show -o pid /mnt/g`; more
-// fields, by -o a,b or -o a -o b, are on one line, apart by a tab.
+// With --color, the names are as they are, the values bright blue, the state
+// bold green when up and bold red when dead (src/lib/style). A field with no
+// value is "-". More objects, as boards by hand on one logdir, are apart by
+// an empty line. With -o <field>, only the values, a line per object, for a
+// script: `empiric board show -o pid /mnt/g`; more fields, by -o a,b or
+// -o a -o b, are on one line, apart by a tab.
 //
 // empiric mount ls and board ls print the same objects, a line each:
 // their graph, which names them to status, or the fields of -o.

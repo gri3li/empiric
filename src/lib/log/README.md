@@ -7,9 +7,11 @@ in one format, and how many of them there are, by `-v`.
 
 ## Rules
 
-- A message has a level, `FATAL`, `ERROR`, `WARNING`, `INFO` or `DEBUG`, and a
-  scope: the command (`EMPIRICD`, `EMPIRIC`), `TENSORFLOW`, `GRPC`, `FUSE`.
-  Both in capitals.
+- A message has a level, `FATAL`, `ERROR`, `NOTE`, `WARNING`, `INFO` or
+  `DEBUG`, and a scope: the command (`EMPIRICD`, `EMPIRIC`), `TENSORFLOW`,
+  `GRPC`, `FUSE`.
+  Both in capitals in a log of empiricd, a column each; in small letters on
+  the command line of empiric, as git and gcc.
 - empiricd, a daemon, writes the local time, its pid and columns: the pid in
   brackets 9 wide, the level 7, the scope 10; the next lines of a message
   start under its first. Every empiricd of `empiric mount up` writes to one
@@ -22,12 +24,12 @@ in one format, and how many of them there are, by `-v`.
   ```
 
   empiric, a command line, writes them short, the level only for what is not
-  INFO or DEBUG: `EMPIRIC: run y on ...`, `EMPIRIC ERROR: run: ...`. One colon
-  a line.
+  INFO or DEBUG: `empiric: run y on ...`, `empiric error: run: ...`,
+  `tensorflow warning: ...`. One colon a line.
 - On a terminal, by `--color` of empiric
-  ([style/](../style/README.md)), the level of empiric is colored, an error
-  red and a warning yellow, and so is each `hint:` that starts a line of the
-  message. empiricd never colors: it writes to a log.
+  ([style/](../style/README.md)), an error of empiric is red and a warning
+  yellow, whole, a line at a time, as a pager resets the color at a line end;
+  a line of `hint:` is cyan. empiricd never colors: it writes to a log.
 - An error names what failed and why: `write /nodes/e.pbtxt: 1:5: ...`. It is
   printed whole: an error of TensorFlow may have more lines, and its first may
   say only where it came from (`From /job:localhost/...:`).
@@ -47,7 +49,12 @@ in one format, and how many of them there are, by `-v`.
   `absl::InitializeLog()` does, which TensorFlow does not export).
 - A log of absl from a file under `external/grpc/` is of `GRPC`, the rest of
   `TENSORFLOW`. `VLOG` comes as `DEBUG`.
+- `NOTE` is of the command itself only: what it tells the person who ran
+  it and that is not wrong, as that a mount is up already, or that a type is
+  guessed. Always shown, as an error, and of no color; a `hint:` in it is
+  cyan, as in an error. A note goes through `Note()`, never a `fprintf` of
+  its own, so that every message on stderr has one form.
 - `Write()` prints a message if its level is shown: of the command through
-  `Error()`, `Warning()`, `Info()`, `Debug()`, of FUSE through `LogOfFuse()`
-  of empiricd.
+  `Error()`, `Note()`, `Warning()`, `Info()`, `Debug()`, of FUSE through
+  `LogOfFuse()` of empiricd.
 - No lock: a message is one `fwrite`, which does not mix it with another.

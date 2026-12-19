@@ -13,7 +13,8 @@ graph   $GRAPH
 mount   $VFS
 logdir  $WORK/graph.events
 log     -" "the status of a dead mount"
-expect "$(cat "$WORK/err")" "$VFS: empiricd is gone; empiric mount down $VFS unmounts it" \
+expect "$(cat "$WORK/err")" "empiric note: $VFS: empiricd is gone
+hint: empiric mount down $VFS unmounts it" \
     "the note of a dead mount"
 expect "$("$EMPIRIC" mount down "$VFS")" "unmounted $VFS" "what mount down says"
 mountpoint -q "$VFS" && fail "still mounted"

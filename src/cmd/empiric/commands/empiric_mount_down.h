@@ -26,6 +26,7 @@
 #include <vector>
 
 #include "mounts/mounts.h"
+#include "style/style.h"
 
 extern char** environ;
 
@@ -113,11 +114,18 @@ inline CLI::App* EmpiricMountDown(CLI::App& mount) {
                 }
                 std::this_thread::sleep_for(std::chrono::milliseconds(50));
             }
-            std::printf("empiricd %d stopped\n", static_cast<int>(*pid));
+            const std::string number = std::to_string(*pid);
+            std::printf(
+                "empiricd %s stopped\n",
+                style::Paint(style::Stream::kOut, style::Role::kValue, number).c_str()
+            );
         }
         if (mounts::Find(target)) {
             down::Unmount(target, *lazy);
-            std::printf("unmounted %s\n", target.c_str());
+            std::printf(
+                "unmounted %s\n",
+                style::Paint(style::Stream::kOut, style::Role::kValue, target).c_str()
+            );
         }
     });
     return command;

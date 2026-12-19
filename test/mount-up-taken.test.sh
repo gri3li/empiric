@@ -7,7 +7,8 @@ out=$("$EMPIRIC" mount up --log-file "$WORK/log" "$GRAPH" "$VFS" 2>"$WORK/err") 
 expect "$out" "$("$EMPIRIC" mount show "$VFS")" "a second up"
 expect "$("$EMPIRIC" mount up -o pid,listen "$GRAPH" "$VFS" 2>/dev/null)" \
     "$PID	grpc://127.0.0.1:$PORT" "a second up with -o"
-expect "$(cat "$WORK/err")" "empiricd mounts $GRAPH at $VFS already" "the note of a second up"
+expect "$(cat "$WORK/err")" "empiric note: empiricd mounts $GRAPH at $VFS already" \
+    "the note of a second up"
 cp example/square.pbtxt "$WORK/other.pbtxt"
 expect_error "$VFS: empiricd mounts $GRAPH there already" \
     "$EMPIRIC" mount up --log-file "$WORK/log" "$WORK/other.pbtxt" "$VFS"

@@ -1,6 +1,7 @@
 #include "log/log.h"
 
 #include <algorithm>
+#include <cctype>
 #include <chrono>
 #include <cstdio>
 #include <ctime>
@@ -56,6 +57,8 @@ std::string LevelName(Level level) {
             return "FATAL";
         case Level::kError:
             return "ERROR";
+        case Level::kNote:
+            return "NOTE";
         case Level::kWarning:
             return "WARNING";
         case Level::kInfo:
@@ -81,33 +84,43 @@ std::string Now() {
     return text;
 }
 
-// The prefix of a line of empiric, "EMPIRIC ERROR", in the color of its level
-// when stderr takes colors: an error red, a warning yellow.
-std::string Prefix(Scope scope, Level level) {
-    if (level == Level::kInfo || level == Level::kDebug) {
-        return ScopeName(scope);
+// A line of empiric, "empiric error: ...", with the lines after it: the scope
+// and the level in small letters, as of git and gcc, and in the color of its
+// level when stderr takes colors: an error red, a warning yellow, each line
+// whole, a note none; a line of "hint:" in the color of a hint. INFO and
+// DEBUG have no level and no color.
+std::string Painted(Scope scope, Level level, std::string_view message) {
+    std::string text = ScopeName(scope);
+    const bool plain = level == Level::kInfo || level == Level::kDebug;
+    if (!plain) {
+        text += " " + LevelName(level);
+    }
+    std::transform(text.begin(), text.end(), text.begin(), [](unsigned char c) {
+        return static_cast<char>(std::tolower(c));
+    });
+    text += ": ";
+    if (plain) {
+        text += message;
+        return text;
     }
     const style::Role role = level == Level::kWarning ? style::Role::kWarning : style::Role::kError;
-    return style::Paint(style::Stream::kErr, role, ScopeName(scope) + " " + LevelName(level));
-}
-
-// The message with each "hint:" that starts a line in the color of a hint.
-std::string Hinted(std::string_view message) {
-    constexpr std::string_view kHint = "hint:";
-    std::string text;
+    std::string painted;
+    // A line at a time: a pager such as less -R resets the color at a line end.
     for (std::size_t start = 0;;) {
         const std::size_t end = message.find('\n', start);
-        const std::string_view line = message.substr(start, end - start);
-        if (line.starts_with(kHint)) {
-            text += style::Paint(style::Stream::kErr, style::Role::kHint, kHint);
-            text += line.substr(kHint.size());
+        text += message.substr(start, end - start);
+        if (text.starts_with("hint:")) {
+            painted += style::Paint(style::Stream::kErr, style::Role::kHint, text);
+        } else if (level == Level::kNote) {
+            painted += text; // nothing wrong: no color
         } else {
-            text += line;
+            painted += style::Paint(style::Stream::kErr, role, text);
         }
         if (end == std::string_view::npos) {
-            return text;
+            return painted;
         }
-        text += '\n';
+        painted += '\n';
+        text.clear();
         start = end + 1;
     }
 }
@@ -176,6 +189,7 @@ bool Shown(Level level) {
     switch (level) {
         case Level::kFatal:
         case Level::kError:
+        case Level::kNote:
             return true;
         case Level::kWarning:
             return state.verbosity >= 1;
@@ -216,9 +230,7 @@ void Write(Scope scope, Level level, std::string_view message) {
             text += indent;
         }
     } else {
-        text = Prefix(scope, level);
-        text += ": ";
-        text += Hinted(message);
+        text = Painted(scope, level, message);
         text += '\n';
     }
     // One write: the messages of two threads do not mix.
@@ -227,6 +239,10 @@ void Write(Scope scope, Level level, std::string_view message) {
 
 void Error(const std::string& message) {
     Write(Scope::kCommand, Level::kError, message);
+}
+
+void Note(const std::string& message) {
+    Write(Scope::kCommand, Level::kNote, message);
 }
 
 void Warning(const std::string& message) {

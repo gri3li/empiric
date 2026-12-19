@@ -42,6 +42,7 @@
 
 #include "../status.h"
 #include "endpoint/endpoint.h"
+#include "log/log.h"
 #include "mounts/mounts.h"
 #include "spawn/spawn.h"
 
@@ -131,12 +132,7 @@ inline CLI::App* EmpiricMountUp(CLI::App& mount) {
             // up. A note on stderr, the line of a start on stdout.
             const std::optional<pid_t> pid = mounts::Daemon(target);
             if (there->graph == source && pid) {
-                std::fprintf(
-                    stderr,
-                    "empiricd mounts %s at %s already\n",
-                    source.c_str(),
-                    target.c_str()
-                );
+                log::Note("empiricd mounts " + source + " at " + target + " already");
                 status::Print({status::Of(*there)}, *fields);
                 return;
             }
