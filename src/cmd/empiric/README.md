@@ -25,15 +25,15 @@ not give.
 - `--help` of the root has two blocks, as docker's: `Common Commands:`, the
   commands used most, then `Management Commands:`, the groups. A common
   command is a command of a group, added to the root too by the same
-  function, in `main.cc`: `empiric run` is `empiric node run`, with the same
+  function, in `main.cc`: `empiric show` is `empiric node show`, with the same
   options, help and result, and its errors and `Usage:` name the path it was
-  called by. No code of its own, so the two never differ. They are all
-  the commands of `empiric node`, `run`, `show`, `mk`, `ch` and `rm`, in
-  this order, by use, as docker's: what runs and what looks first, `rm`,
-  which loses, last, and in `empiric node --help` alike. A command of
-  another group stays in it, as a name at the root is taken for every
-  command after. A node file runs as `empiric node run`, its
-  shebang. The groups are in the order of what they work on: `node`,
+  called by. No code of its own, so the two never differ. They are
+  the commands of `empiric node` but `run`: `show`, `mk`, `ch` and `rm`, in
+  this order, by use, as docker's: what looks first, `rm`, which loses,
+  last, and in `empiric node --help` alike, after `run`. `run` is of `node`
+  only. A command of another group stays in it, as a name at the root is
+  taken for every command after. A node file runs as `empiric node run`,
+  its shebang. The groups are in the order of what they work on: `node`,
   `mount`, `board`, then `op`, which needs no mount. The commands of a group
   are under `Commands:`.
 - What a node is, its fields and their `-o`, is in `nodes.h` next to

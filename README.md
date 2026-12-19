@@ -133,9 +133,9 @@ says otherwise: `empiricd --help` lists the options. A
 written node, `rm`, `mv`, `mkdir` and `rmdir` change the graph: TensorFlow
 checks each change, and the graph file is saved after it. The functions are
 read-only. `empiric node run`, or a node file itself, runs a node on the server.
-The commands of `empiric node`, `run`, `show`, `mk`, `ch` and `rm`, are at
+The commands `show`, `mk`, `ch` and `rm` of `empiric node` are at
 the root too, as `docker run` is `docker container run`:
-`empiric run nodes/y.pbtxt`, `empiric show nodes/y.pbtxt`.
+`empiric show nodes/y.pbtxt` is `empiric node show nodes/y.pbtxt`.
 `empiric mount up <graph> <dir>` starts empiricd in the background,
 `empiric mount ls` lists the mounts, `empiric mount show <target|source>` tells one, and `empiric mount down <target|source>` ends one.
 A graph is mounted once at most.

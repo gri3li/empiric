@@ -249,7 +249,7 @@ flowchart TB
 
     subgraph cmd["cmd"]
         empiricd["empiricd<br/>FUSE, definition store,<br/>resource access"]
-        empiric["empiric<br/>common: run, show, mk, ch, rm<br/>node: run, show, mk, ch, rm<br/>mount: up, down, show, ls<br/>board: up, down, show, ls, inspect<br/>op: ls, show"]
+        empiric["empiric<br/>common: show, mk, ch, rm<br/>node: run, show, mk, ch, rm<br/>mount: up, down, show, ls<br/>board: up, down, show, ls, inspect<br/>op: ls, show"]
     end
 
     tf --> tensorflow

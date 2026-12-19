@@ -6,12 +6,12 @@
 . "$(dirname "$0")/lib.sh"
 start test/data/summary.pbtxt
 cd "$VFS"
-"$EMPIRIC" run nodes/create.pbtxt -i "logdir=$WORK/graph.events/train" >/dev/null || fail "create"
+"$EMPIRIC" node run nodes/create.pbtxt -i "logdir=$WORK/graph.events/train" >/dev/null || fail "create"
 for point in 0=1.5 1=nan 2=0.25 2=0.75 1=3; do
-    "$EMPIRIC" run nodes/write.pbtxt -i "step=${point%=*}" -i "value=${point#*=}" >/dev/null ||
+    "$EMPIRIC" node run nodes/write.pbtxt -i "step=${point%=*}" -i "value=${point#*=}" >/dev/null ||
         fail "write $point"
 done
-"$EMPIRIC" run nodes/flush.pbtxt >/dev/null || fail "flush"
+"$EMPIRIC" node run nodes/flush.pbtxt >/dev/null || fail "flush"
 expect "$("$EMPIRIC" board inspect --run train "$VFS")" \
     "run    tag   kind     points  steps  from  to  last  min   max  disorder
 train  loss  scalars  5       3      0     2   3     0.25  3    1" "the table of train"

@@ -37,13 +37,15 @@ int main(int argc, char* argv[]) {
     app.formatter(std::make_shared<empiric::cli11::Formatter>());
     empiric::Empiric(app);
     CLI::App& node = empiric::EmpiricNode(app);
+    // run is of node only: a node file runs itself, by its shebang
+    // `empiric node run`, so the root needs none.
+    empiric::EmpiricNodeRun(node);
     // The commands used most, at the root too, as docker run is docker
     // container run: the same function adds each to both, no copy of it.
-    // `empiric run` is `empiric node run`; a node file runs as the latter.
-    // By use, as docker's: run and look first, rm, which loses, last.
+    // `empiric show` is `empiric node show`. By use, as docker's: look
+    // first, rm, which loses, last.
     using Add = CLI::App* (*)(CLI::App&);
     for (const Add add : {
-             &empiric::EmpiricNodeRun,
              &empiric::EmpiricNodeShow,
              &empiric::EmpiricNodeMk,
              &empiric::EmpiricNodeCh,
