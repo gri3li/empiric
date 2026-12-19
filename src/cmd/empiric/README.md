@@ -292,8 +292,8 @@ not give.
   that is no mount is an error: it has no graph. No port: a board is of a
   graph.
 - `empiric board up [--listen <host:port>] [--log-file <file>]
-  [--log-level <level>] [-s plugin=n]... [--purge <bool>] [-r seconds]
-  [-t title] <target|source>` starts `tensorboard` of `PATH` in the
+  [--log-level <level>] [-o <field>]... [--samples plugin=n]...
+  [--purge <bool>] [--reload seconds] [--title title] <target|source>` starts `tensorboard` of `PATH` in the
   background, in a session of its own, with its output appended to
   `<graph>.logs/tensorboard.log`, next to that of empiricd, by default.
   `--log-level` is as that of `mount up`: `--verbosity` of TensorBoard
@@ -308,14 +308,15 @@ not give.
   `--listen 0.0.0.0` from out of a container. If TensorBoard exits first, it
   prints what TensorBoard wrote and exits 1.
 - The options of TensorBoard that `board up` passes, each with the default of
-  TensorBoard, but the title:
+  TensorBoard, but the title. They are given rarely, so they have long names
+  only, and come last in `--help`, after `-o`:
 
   | Option | Of TensorBoard | Default |
   |---|---|---|
-  | `-s, --samples <plugin=n>`, a,b as a and b | `--samples_per_plugin` | none: 1000 points a tag of scalars; `scalars=0` keeps all |
+  | `--samples <plugin=n>`, a,b as a and b | `--samples_per_plugin` | none: 1000 points a tag of scalars; `scalars=0` keeps all |
   | `--purge <bool>` | `--purge_orphaned_data` | `true`: a writer that starts again from an earlier step drops the points after it |
-  | `-r, --reload <seconds>` | `--reload_interval` | `5` |
-  | `-t, --title <text>` | `--window_title` | the file of the graph, `graph.pbtxt`: with boards of several graphs open, a tab tells which is which |
+  | `--reload <seconds>` | `--reload_interval` | `5` |
+  | `--title <text>` | `--window_title` | the file of the graph, `graph.pbtxt`: with boards of several graphs open, a tab tells which is which |
 
   The others of TensorBoard are not passed: a board of empiric is one
   logdir, that of its graph, on one address.

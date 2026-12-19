@@ -1,5 +1,5 @@
-// empiric board up [--listen <host:port>] [-s plugin=n]... [--purge <bool>]
-// [-r seconds] [-t title] target|source: starts
+// empiric board up [--listen <host:port>] [--samples plugin=n]...
+// [--purge <bool>] [--reload seconds] [--title title] target|source: starts
 // TensorBoard in the background on a logdir, in a session of its own, with its
 // output in a log, and returns once it answers. It prints the board as
 // empiric board status does, -o too (status.h); its address alone,
@@ -142,17 +142,19 @@ inline CLI::App* EmpiricBoardUp(CLI::App& board) {
         ->type_name("<level>")
         ->check(CLI::IsMember(spawn::kLevels).description(""))
         ->capture_default_str();
-    // The options of TensorBoard, with its defaults but the title.
+    const status::Selection fields = status::AddField(command);
+    // The options of TensorBoard, rarely given: no short names. With its
+    // defaults but the title.
     command
         ->add_option(
-            "-s,--samples",
+            "--samples",
             *samples,
             "How many points a tag keeps, of a plugin: scalars=0 keeps all; TensorBoard has 1000 "
             "for scalars"
         )
         ->type_name("<plugin=n>")
-        // One value an -s, so that the next argument is not one; a,b as a
-        // and b.
+        // One value a --samples, so that the next argument is not one; a,b
+        // as a and b.
         ->allow_extra_args(false)
         ->delimiter(',');
     command
@@ -165,17 +167,16 @@ inline CLI::App* EmpiricBoardUp(CLI::App& board) {
         ->default_str("true");
     command
         ->add_option(
-            "-r,--reload",
+            "--reload",
             *reload,
             "How often TensorBoard reads the logdir again, in seconds"
         )
         ->type_name("<seconds>")
         ->check(CLI::NonNegativeNumber.description(""))
         ->capture_default_str();
-    command->add_option("-t,--title", *title, "The title of the page of TensorBoard")
+    command->add_option("--title", *title, "The title of the page of TensorBoard")
         ->type_name("<text>")
         ->default_str("the file of the graph");
-    const status::Selection fields = status::AddField(command);
     command->callback([dir, listen, log, level, samples, purge, reload, title, fields] {
         namespace fs = std::filesystem;
         const std::string samples_per_plugin = board_up::Samples(*samples);
