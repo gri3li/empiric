@@ -1,5 +1,5 @@
 # empiric board starts TensorBoard on the logdir of a graph, named by the
-# target or the source of its mount, tells it by status, as mount status
+# target or the source of its mount, tells it by board show, as mount show
 # does, with the mount of its graph, lists it, starts it once, and stops it,
 # by the graph after the unmount too; its run graph is the graph of the
 # mount, and the title of its page the file of the graph.
@@ -8,7 +8,7 @@ start
 board=$((PORT + 3000))
 trap '"$EMPIRIC" board down "$GRAPH" >/dev/null 2>&1 || true; cleanup' EXIT
 up=$("$EMPIRIC" board up --listen ":$board" "$VFS")
-pid=$("$EMPIRIC" board status -o pid "$GRAPH")
+pid=$("$EMPIRIC" board show -o pid "$GRAPH")
 expect "$up" "state   up
 pid     $pid
 listen  http://127.0.0.1:$board
@@ -20,14 +20,14 @@ samples -
 purge   true
 reload  5
 title   graph.pbtxt" "what board up says"
-expect "$("$EMPIRIC" board status "$VFS")" "$up" "the status by the target"
-expect "$("$EMPIRIC" board status "$GRAPH")" "$up" "the status by the source"
+expect "$("$EMPIRIC" board show "$VFS")" "$up" "the status by the target"
+expect "$("$EMPIRIC" board show "$GRAPH")" "$up" "the status by the source"
 "$EMPIRIC" board ls >"$WORK/list"
 grep -qx "$GRAPH" "$WORK/list" || fail "no $GRAPH in board ls: $(cat "$WORK/list")"
 "$EMPIRIC" board ls -o graph,mount,pid >"$WORK/list"
 grep -qx "$GRAPH	$VFS	$pid" "$WORK/list" || fail "no line with -o in board ls: $(cat "$WORK/list")"
-expect_error "graph is required" "$EMPIRIC" board status
-expect "$("$EMPIRIC" board status -o listen,logdir "$GRAPH")" \
+expect_error "graph is required" "$EMPIRIC" board show
+expect "$("$EMPIRIC" board show -o listen,logdir "$GRAPH")" \
     "http://127.0.0.1:$board	$WORK/graph.events" "fields, a tab apart"
 expect "$(curl -s "http://localhost:$board/data/runs")" '["graph"]' "the runs of TensorBoard"
 curl -s "http://localhost:$board/data/environment" | grep -q '"window_title": *"graph.pbtxt"' ||
@@ -42,9 +42,9 @@ expect_error "127.0.0.1:$board is in use by tensorboard" "$EMPIRIC" board up --l
 expect_error "hint: --listen 127.0.0.1:$((board + 1)) is free" "$EMPIRIC" board up --listen ":$board" "$WORK/other.pbtxt"
 expect_error "$WORK/nothing.pbtxt: no such graph" "$EMPIRIC" board up "$WORK/nothing.pbtxt"
 mkdir "$WORK/dir"
-expect_error "$WORK/dir: no mount of empiricd" "$EMPIRIC" board status "$WORK/dir"
+expect_error "$WORK/dir: no mount of empiricd" "$EMPIRIC" board show "$WORK/dir"
 stop
-expect "$("$EMPIRIC" board status -o graph,mount "$GRAPH")" "$GRAPH	-" "the status after the unmount"
+expect "$("$EMPIRIC" board show -o graph,mount "$GRAPH")" "$GRAPH	-" "the status after the unmount"
 expect_ok "$EMPIRIC" board down "$GRAPH"
-expect_error "$GRAPH: no board of tensorboard" "$EMPIRIC" board status "$GRAPH"
+expect_error "$GRAPH: no board of tensorboard" "$EMPIRIC" board show "$GRAPH"
 expect_error "$GRAPH: no board of tensorboard" "$EMPIRIC" board down "$GRAPH"

@@ -1,5 +1,5 @@
 # empiric mount ls prints every mount of empiricd, a line each: its graph,
-# which names it to empiric mount status, or with -o the values of fields,
+# which names it to empiric mount show, or with -o the values of fields,
 # apart by a tab. A mount whose empiricd died is there too.
 . "$(dirname "$0")/lib.sh"
 start

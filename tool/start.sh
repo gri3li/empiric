@@ -22,7 +22,7 @@ cd "$(dirname "$0")/.."
 make build
 if [ -z "$graph" ]; then
     # Not over the graph of a running empiricd: the copy would replace it.
-    if build/bin/empiric mount status "$dir" >/dev/null 2>&1; then
+    if build/bin/empiric mount show "$dir" >/dev/null 2>&1; then
         echo "$0: empiricd already runs at $dir" >&2
         exit 1
     fi

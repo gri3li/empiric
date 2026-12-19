@@ -1,5 +1,5 @@
 // empiric board ls [-o field]: the boards of this machine, a line each:
-// the graph of its logdir, which names it to empiric board status, or the
+// the graph of its logdir, which names it to empiric board show, or the
 // fields of -o of status.h, apart by a tab. A board on a logdir of no graph,
 // of TensorBoard by hand, has "-" for its graph: -o logdir tells it.
 //

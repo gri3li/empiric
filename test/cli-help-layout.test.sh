@@ -32,7 +32,7 @@ Management Commands:" "the groups of commands of the root, in order"
 expect "$(printf '%s\n' "$out" | sed -n '/^Management Commands:$/,$p' | awk 'NR > 1 { print $1 }')" "node
 mount
 board
-ref" "the groups, ref last"
+op" "the groups, op last"
 case $("$EMPIRIC" node --help) in
 *"
 Commands:

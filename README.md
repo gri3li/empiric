@@ -90,7 +90,7 @@ write the rest. A board is named as a mount is, by its target or its source:
 ```bash
 empiric board up /tmp/vfs         # its state, pid, listen, paths
 empiric board ls                # the graph of each board
-empiric board status -o listen /tmp/vfs    # http://127.0.0.1:6006
+empiric board show -o listen /tmp/vfs  # http://127.0.0.1:6006
 empiric board down /tmp/vfs.pbtxt    # by the graph, after the unmount too
 empiric board inspect /tmp/vfs     # the tags its runs wrote, from the files
 ```
@@ -103,11 +103,11 @@ empiric node run nodes/y.pbtxt --input x=nan --debug    # full-health
 empiric node run nodes/y.pbtxt --input x=3 --debug=shape
 ```
 
-`empiric ref` is the reference of the ops of TensorFlow, for `node mk`:
+`empiric op` is the reference of the ops of TensorFlow, for `node mk`:
 
 ```bash
-empiric ref ops | grep -i matmul    # the ops, one per line
-empiric ref op MatMul               # inputs, attributes, an example
+empiric op ls | grep -i matmul    # the ops, one per line
+empiric op show MatMul            # inputs, attributes, an example
 ```
 
 A node can be written by hand, as any file; `empiric node mk` makes one from
@@ -137,7 +137,7 @@ The commands of `empiric node`, `run`, `show`, `mk`, `set` and `rm`, are at
 the root too, as `docker run` is `docker container run`:
 `empiric run nodes/y.pbtxt`, `empiric show nodes/y.pbtxt`.
 `empiric mount up <graph> <dir>` starts empiricd in the background,
-`empiric mount ls` lists the mounts, `empiric mount status <target|source>` tells one, and `empiric mount down <target|source>` ends one.
+`empiric mount ls` lists the mounts, `empiric mount show <target|source>` tells one, and `empiric mount down <target|source>` ends one.
 A graph is mounted once at most.
 The lines of `#` at the top of a node file, or above a node in
 `graph.pbtxt`, are the comment of the node, kept in the graph and in its file.

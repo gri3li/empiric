@@ -207,7 +207,7 @@ set. One id of run per logdir joins the sets of all the clients and servers
 of the graph. The writer of TensorFlow keeps the traces in a buffer, so
 empiricd flushes it each second. `graph.pbtxt` does not change.
 
-**The reference.** `empiric ref` reads the registry of ops of the
+**The reference.** `empiric op` reads the registry of ops of the
 TensorFlow that empiric links: no mount, no server. It is the same registry
 that checks the definition, so what it tells is what `Commit()` accepts.
 
@@ -249,7 +249,7 @@ flowchart TB
 
     subgraph cmd["cmd"]
         empiricd["empiricd<br/>FUSE, definition store,<br/>resource access"]
-        empiric["empiric<br/>common: run, show, mk, set, rm<br/>node: run, show, mk, set, rm<br/>mount: up, down, status, ls<br/>board: up, down, status, ls, inspect<br/>ref: ops, op"]
+        empiric["empiric<br/>common: run, show, mk, set, rm<br/>node: run, show, mk, set, rm<br/>mount: up, down, show, ls<br/>board: up, down, show, ls, inspect<br/>op: ls, show"]
     end
 
     tf --> tensorflow
@@ -329,10 +329,10 @@ by the names the definition declares.
 | tensor as text | done, both ways: `lib/tensor` | |
 | edits by commands | done: `empiric node mk`, `set`, `rm`, checked on a snapshot by `definition::CheckPut` before the write | |
 | times of nodes | done: `_btime`, `_mtime`, `_ctime` in `definition/times`, shown by `getattr`, set by `utimens` | |
-| reference | done: `empiric ref ops`, `op`, from the registry through `lib/attr` | descriptions of ops: the package of TensorFlow has few |
+| reference | done: `empiric op ls`, `show`, from the registry through `lib/attr` | descriptions of ops: the package of TensorFlow has few |
 | run | done: `empiric node run`, the shebang in node files, the file `.empiric/server` at the root; a killed run stops its step on the server, and closes its session unless killed with `SIGKILL`; an error is cleaned and gets a `hint:` | |
 | Debugger V2 | done: `node run --debug[=<mode>]`, debug ops in the graph of the run only, the main file set of the client, one run id per logdir, the flush of empiricd each second | `full-tensor`, once TensorBoard does not deadlock on it; loops of control flow |
-| TensorBoard | done: `<graph>.events/` next to the graph, told in `.empiric/logdir`; the graph in `<logdir>/graph/` at the load and each save; `empiric board up`, `down`, `status` by target or source, `ls`; logs in `<graph>.logs/`, at `warning` by default, a process of its own, found in `/proc` | |
+| TensorBoard | done: `<graph>.events/` next to the graph, told in `.empiric/logdir`; the graph in `<logdir>/graph/` at the load and each save; `empiric board up`, `down`, `show` by target or source, `ls`; logs in `<graph>.logs/`, at `warning` by default, a process of its own, found in `/proc` | |
 | mounts | done: one per graph, by a check of `mount up` and `flock` of empiricd; named by target or source; `mount up` is up once; `mount down` refuses a busy mount with its processes, `--lazy` stops it | |
 | addresses | done: `--listen` of `lib/endpoint` for empiricd, `mount up`, `board up`; a port in use is an error with a free one in its `hint:` | |
 | read of a file | done: one text per open, a snapshot in the handle; a resource gives one value per open | |
@@ -357,7 +357,7 @@ The steps, each checked with `tool/compare.sh`:
   print is the client's.
 - **TensorBoard in empiricd.** A board is a process of its own: it outlives
   a mount, shows many logdirs, and fails apart. empiricd only tells the
-  logdir; the address of a board is of `empiric board status`, not of the
+  logdir; the address of a board is of `empiric board show`, not of the
   mount.
 - **`full-tensor` of `--debug`.** The plugin of TensorBoard deadlocks on
   its traces: its monitor of NaN reads the file of traces under a lock that

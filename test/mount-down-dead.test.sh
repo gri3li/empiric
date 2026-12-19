@@ -1,4 +1,4 @@
-# A mount whose empiricd died shows in empiric mount status, dead, with no
+# A mount whose empiricd died shows in empiric mount show, dead, with no
 # process nor listen, with a note of how to unmount it on stderr; empiric
 # mount down unmounts it.
 . "$(dirname "$0")/lib.sh"
@@ -6,7 +6,7 @@ start
 kill -9 "$PID"
 wait "$PID" 2>/dev/null || true
 PID=
-expect "$("$EMPIRIC" mount status "$VFS" 2>"$WORK/err")" "state   dead
+expect "$("$EMPIRIC" mount show "$VFS" 2>"$WORK/err")" "state   dead
 pid     -
 listen  -
 graph   $GRAPH

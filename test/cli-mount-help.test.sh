@@ -6,9 +6,12 @@ case $("$EMPIRIC" --help) in
 *) fail "empiric --help has no mount" ;;
 esac
 out=$("$EMPIRIC" mount) || fail "empiric mount: exit $?"
-for command in up down status ls; do
+for command in up down show ls; do
     case $out in
     *"  $command "*) ;;
     *) fail "empiric mount has no $command: $out" ;;
     esac
 done
+# show was status, as of board: the name is gone.
+expect_error "not expected: status" "$EMPIRIC" mount status /mnt
+expect_error "not expected: status" "$EMPIRIC" board status /mnt

@@ -1,9 +1,9 @@
-// empiric ref ops [-a] [-k]: the ops of TensorFlow, one per line, by
+// empiric op ls [-a] [-k]: the ops of TensorFlow, one per line, by
 // name, as `name<TAB>summary`, the summary when TensorFlow has one. Made for
 // pipes, so it has no filter of its own:
 //
-//   empiric ref ops | grep -i matmul
-//   empiric ref ops | cut -f1
+//   empiric op ls | grep -i matmul
+//   empiric op ls | cut -f1
 //
 // The internal ops, _Send and the like, are left out unless --all.
 // --kernel keeps the ops that a server of empiricd runs: those with a kernel
@@ -23,8 +23,8 @@
 
 namespace empiric {
 
-// What empiric ref ops and op share.
-namespace ref {
+// What empiric op ls and op show share.
+namespace op_ls {
 
 // A text on one line: its line breaks as spaces.
 inline std::string OneLine(std::string text) {
@@ -38,11 +38,11 @@ inline bool Runs(const std::string& op) {
     return std::find(devices.begin(), devices.end(), "CPU") != devices.end();
 }
 
-} // namespace ref
+} // namespace op_ls
 
-inline CLI::App* EmpiricRefOps(CLI::App& ref) {
+inline CLI::App* EmpiricOpLs(CLI::App& group) {
     CLI::App* command =
-        ref.add_subcommand("ops", "List the ops of TensorFlow, one per line: name<TAB>summary");
+        group.add_subcommand("ls", "List the ops of TensorFlow, one per line: name<TAB>summary");
     // The values live as long as the command: its callback holds them.
     auto all = std::make_shared<bool>(false);
     auto kernel = std::make_shared<bool>(false);
@@ -56,7 +56,7 @@ inline CLI::App* EmpiricRefOps(CLI::App& ref) {
         const tensorflow::OpList list = attr::AllOps();
         std::vector<const tensorflow::OpDef*> ops;
         for (const tensorflow::OpDef& op : list.op()) {
-            if ((*all || !op.name().starts_with('_')) && (!*kernel || ref::Runs(op.name()))) {
+            if ((*all || !op.name().starts_with('_')) && (!*kernel || op_ls::Runs(op.name()))) {
                 ops.push_back(&op);
             }
         }
@@ -64,7 +64,7 @@ inline CLI::App* EmpiricRefOps(CLI::App& ref) {
             return a->name() < b->name();
         });
         for (const tensorflow::OpDef* op : ops) {
-            const std::string summary = ref::OneLine(op->summary());
+            const std::string summary = op_ls::OneLine(op->summary());
             std::printf(
                 "%s%s%s\n",
                 op->name().c_str(),

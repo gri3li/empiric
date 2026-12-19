@@ -1,7 +1,7 @@
 # empiric mount up mounts a graph in the background and returns once it is
 # mounted: the table of mounts has the graph as the source, of the type
 # fuse.empiricd, and the log is <graph>.logs/empiricd.log next to the graph,
-# its lines with the pid of empiricd. It prints the mount as mount status.
+# its lines with the pid of empiricd. It prints the mount as mount show.
 . "$(dirname "$0")/lib.sh"
 cp example/mul.pbtxt "$WORK/graph.pbtxt"
 mkdir -p "$VFS"

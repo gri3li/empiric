@@ -2,7 +2,7 @@
 // [--log-level <level>] [--mkdir] source target: starts empiricd in the background, in a session of its own, with its
 // output in a log, and returns once the graph is mounted. If empiricd exits
 // first, it prints what empiricd wrote and exits 1. It prints the mount as
-// empiric mount status does, -o too (status.h). As docker compose
+// empiric mount show does, -o too (status.h). As docker compose
 // up, it is up once: the same graph at the same target, mounted already, is
 // left as it is, whatever the options, and printed as by a start, with a
 // note on stderr.

@@ -2,7 +2,7 @@
 // [--purge <bool>] [--reload seconds] [--title title] target|source: starts
 // TensorBoard in the background on a logdir, in a session of its own, with its
 // output in a log, and returns once it answers. It prints the board as
-// empiric board status does, -o too (status.h); its address alone,
+// empiric board show does, -o too (status.h); its address alone,
 // for a pipe: `xdg-open "$(empiric board up -o listen /mnt/g)"`.
 //
 // The board shows the logdir of the graph, <graph>.events next to it: a
@@ -80,7 +80,7 @@ inline std::string Samples(const std::vector<std::string>& samples) {
     return text;
 }
 
-// A number as a person writes it, as --reload_interval and board status tell
+// A number as a person writes it, as --reload_interval and board show tell
 // it: 5, 0.5.
 inline std::string Number(double value) {
     std::ostringstream text;

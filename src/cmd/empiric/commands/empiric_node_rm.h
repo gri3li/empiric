@@ -193,7 +193,7 @@ inline CLI::App* EmpiricNodeRm(CLI::App& node) {
                 throw std::runtime_error(
                     client::Display(path, relative) + ": " + std::strerror(errno) +
                     "; the graph changed after the check, see the log of empiricd " +
-                    "(empiric mount status)"
+                    "(empiric mount show)"
                 );
             }
         }

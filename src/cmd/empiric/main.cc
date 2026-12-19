@@ -13,12 +13,12 @@
 #include "commands/empiric_board_down.h"
 #include "commands/empiric_board_inspect.h"
 #include "commands/empiric_board_ls.h"
-#include "commands/empiric_board_status.h"
+#include "commands/empiric_board_show.h"
 #include "commands/empiric_board_up.h"
 #include "commands/empiric_mount.h"
 #include "commands/empiric_mount_down.h"
 #include "commands/empiric_mount_ls.h"
-#include "commands/empiric_mount_status.h"
+#include "commands/empiric_mount_show.h"
 #include "commands/empiric_mount_up.h"
 #include "commands/empiric_node.h"
 #include "commands/empiric_node_mk.h"
@@ -26,9 +26,9 @@
 #include "commands/empiric_node_run.h"
 #include "commands/empiric_node_set.h"
 #include "commands/empiric_node_show.h"
-#include "commands/empiric_ref.h"
-#include "commands/empiric_ref_op.h"
-#include "commands/empiric_ref_ops.h"
+#include "commands/empiric_op.h"
+#include "commands/empiric_op_ls.h"
+#include "commands/empiric_op_show.h"
 #include "log/log.h"
 
 int main(int argc, char* argv[]) {
@@ -55,21 +55,21 @@ int main(int argc, char* argv[]) {
     CLI::App& mount = empiric::EmpiricMount(app);
     empiric::EmpiricMountUp(mount);
     empiric::EmpiricMountDown(mount);
-    empiric::EmpiricMountStatus(mount);
+    empiric::EmpiricMountShow(mount);
     empiric::EmpiricMountLs(mount);
     CLI::App& board = empiric::EmpiricBoard(app);
     empiric::EmpiricBoardUp(board);
     empiric::EmpiricBoardDown(board);
-    empiric::EmpiricBoardStatus(board);
+    empiric::EmpiricBoardShow(board);
     empiric::EmpiricBoardLs(board);
     empiric::EmpiricBoardInspect(board);
     // The last group: it is of TensorFlow, not of a mount.
-    CLI::App& ref = empiric::EmpiricRef(app);
-    empiric::EmpiricRefOps(ref);
-    empiric::EmpiricRefOp(ref);
+    CLI::App& op = empiric::EmpiricOp(app);
+    empiric::EmpiricOpLs(op);
+    empiric::EmpiricOpShow(op);
     // After their commands: CLI11 gives a new command the group of its
     // parent, and the commands of a group are under "Commands:".
-    for (CLI::App* group : {&node, &mount, &board, &ref}) {
+    for (CLI::App* group : {&node, &mount, &board, &op}) {
         group->group(empiric::cli11::kManagement);
     }
 

@@ -1,5 +1,5 @@
-// The status of a mount or a board, as empiric mount status, mount up, board
-// status and board up print it: one format for both, a field a line, in the
+// The status of a mount or a board, as empiric mount show, mount up, board
+// show and board up print it: one format for both, a field a line, in the
 // same order for both: what it is, then where it listens, then its paths. No
 // line names the object: the command was given it.
 //
@@ -22,7 +22,7 @@
 //
 // A field with no value is "-". More objects, as boards by hand on one
 // logdir, are apart by an empty line. With -o <field>, only the values, a
-// line per object, for a script: `empiric board status -o pid /mnt/g`; more
+// line per object, for a script: `empiric board show -o pid /mnt/g`; more
 // fields, by -o a,b or -o a -o b, are on one line, apart by a tab.
 //
 // empiric mount ls and board ls print the same objects, a line each:

@@ -79,7 +79,7 @@ inline void Write(const std::filesystem::path& path, const std::string& text, bo
         // Checked, yet refused: the graph changed in between.
         throw std::runtime_error(
             std::string(error.what()) +
-            "; the graph changed after the check, see the log of empiricd (empiric mount status)"
+            "; the graph changed after the check, see the log of empiricd (empiric mount show)"
         );
     }
 }

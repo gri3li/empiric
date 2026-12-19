@@ -1,5 +1,5 @@
 // empiric mount ls [-o field]: the mounts of empiricd on this machine, a
-// line each: its graph, which names it to empiric mount status, or the
+// line each: its graph, which names it to empiric mount show, or the
 // fields of -o of status.h, apart by a tab. A mount whose empiricd died is
 // there too.
 //

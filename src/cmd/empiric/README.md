@@ -34,7 +34,7 @@ not give.
   another group stays in it, as a name at the root is taken for every
   command after. A node file runs as `empiric node run`, its
   shebang. The groups are in the order of what they work on: `node`,
-  `mount`, `board`, then `ref`, which needs no mount. The commands of a group
+  `mount`, `board`, then `op`, which needs no mount. The commands of a group
   are under `Commands:`.
 - What a node is, its fields and their `-o`, is in `nodes.h` next to
   `main.cc`: `name`, `op`, `type`, `shape`, `device`, `file`.
@@ -170,16 +170,16 @@ not give.
 - The commands read the files of the mount only: no connection to empiricd.
   The root of the mount, the graph and the address of its server are of
   [src/lib/client/](../../lib/client/README.md).
-- `empiric ref` is the reference of TensorFlow as
+- `empiric op` is the reference of TensorFlow as
   empiric builds it in; it needs no mount. Its output is for pipes, so its
-  commands have no filter of their own: `empiric ref ops | grep -i matmul`.
-- `empiric ref ops [-a] [-k]` prints the ops, one per line, by name, as
+  commands have no filter of their own: `empiric op ls | grep -i matmul`.
+- `empiric op ls [-a] [-k]` prints the ops, one per line, by name, as
   `name<TAB>summary`; `cut -f1` gives the names. TensorFlow has a summary
   for few ops: the texts are in its `api_def` files, which its package does
   not ship. The internal ops, of `_`, are left out unless `--all`;
   `--kernel` keeps the ops with a kernel for CPU, which a server of empiricd
   runs (not `PyFunc`, which needs Python).
-- `empiric ref op [--raw] <Op>` prints one op: its signature,
+- `empiric op show [--raw] <Op>` prints one op: its signature,
   `AddN(inputs: N * T) -> sum: T`, its summary and description when there
   are, its attributes with their types, allowed values, minimum and default,
   the devices of its kernels, and a command of `empiric node mk` that makes
@@ -190,7 +190,7 @@ not give.
 - `empiric mount up [--listen <host:port>] [--log-file <file>]
   [--log-level <level>] [--mkdir] source target` starts empiricd in the background, in a session of its own, with stdin from
   `/dev/null` and its output appended to the log, and returns once the graph
-  is mounted, and prints the mount as `mount status` does, `-o` too. If
+  is mounted, and prints the mount as `mount show` does, `-o` too. If
   empiricd exits first, it prints what empiricd wrote this
   time and exits 1. It is up once, as `docker compose up`: the same graph at
   the same target, mounted already, is left as it is, whatever the options,
@@ -229,7 +229,7 @@ not give.
   directory that takes no `<graph>.logs/`, as one only for reading, is an
   error with `--log-file` in its hint, never another place in silence.
   Every empiricd of the graph appends to it, and the lines of each start with its pid, as in syslog, and
-  `empiric mount status` gives the pid and the log of each mount. On a start
+  `empiric mount show` gives the pid and the log of each mount. On a start
   that fails, only the lines of that pid are printed.
 - The empiricd it starts is the one next to empiric (`/proc/self/exe`):
   `make install` puts them together, and both are in `build/bin/`. An
@@ -247,17 +247,17 @@ not give.
   hint says to cd out and close them, or `--lazy`, which stops it all the
   same: the mount leaves the tree at once, and those processes keep a
   directory of no mount. `--lazy` has no `-l`, which is `--listen`.
-- `empiric mount status [-o <field>] <target|source>` prints the mount of
+- `empiric mount show [-o <field>] <target|source>` prints the mount of
   a directory or a graph, as a status below. A mount whose empiricd died is
   `dead`, with no `pid` nor `listen`, so that it is seen, and a note on
   stderr says that `empiric mount down` unmounts it. The mount is required:
   all of them are of `mount ls`.
 - `empiric mount ls [-o <field>]` prints every mount of empiricd, a line
-  each: its graph, which names it to `mount status`, so that
-  `empiric mount ls | xargs -n1 empiric mount status` works; with `-o`, the
+  each: its graph, which names it to `mount show`, so that
+  `empiric mount ls | xargs -n1 empiric mount show` works; with `-o`, the
   values of those fields of a status, apart by a tab, as columns. A dead
   mount is there too.
-- A status, of `mount status`, `mount up`, `board status` and `board up`
+- A status, of `mount show`, `mount up`, `board show` and `board up`
   alike (`status.h`), is a field a line, in this order: `state` (`up` or
   `dead`), `pid`, `listen`, then the paths, `graph`, `mount` and `logdir`
   and `log`; `-` for none. No line names the object: the command was given
@@ -277,7 +277,7 @@ not give.
   A board has four fields more, at the end, so that its status tells what
   it runs with: the options of TensorBoard that `board up` passes, from the
   command line of its process, or the defaults of TensorBoard when not
-  given, as for a board started by hand. `mount status` has none of them,
+  given, as for a board started by hand. `mount show` has none of them,
   nor its `-o`:
 
   ```
@@ -313,7 +313,7 @@ not give.
   (absl.logging), `-2` to `1`, and `TF_CPP_MIN_LOG_LEVEL`, `2` to `0`, for the
   C++ of TensorFlow it loads. Its banner, `TensorBoard … at …`, is a print,
   at every level. It returns once it answers. It prints the board as
-  `board status` does, `-o` too: its address alone, for a pipe, is
+  `board show` does, `-o` too: its address alone, for a pipe, is
   `-o listen`. A graph file that is not there is an error; its
   logdir is created. A board on that logdir already is not started
   again: it is printed, and a note on stderr. It listens at
@@ -333,7 +333,7 @@ not give.
 
   The others of TensorBoard are not passed: a board of empiric is one
   logdir, that of its graph, on one address.
-- `empiric board status [-o <field>] <target|source>` prints the board on
+- `empiric board show [-o <field>] <target|source>` prints the board on
   the logdir of a graph as a status above: `listen` is where it listens, as
   told, `http://127.0.0.1:6006`; `graph` is the graph of its logdir, and
   `mount` its mount, `-` when it is not mounted. A board is always `up`: one

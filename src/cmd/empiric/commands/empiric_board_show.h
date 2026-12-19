@@ -1,5 +1,5 @@
-// empiric board status [-o field] <target|source>: the board on the logdir
-// of a graph, in the format of status.h, as empiric mount status: its state,
+// empiric board show [-o field] <target|source>: the board on the logdir
+// of a graph, in the format of status.h, as empiric mount show: its state,
 // pid, listen, graph, mount, logdir and log, a line each. None is an error;
 // more, of TensorBoard by hand, are apart by an empty line. All the boards
 // are of empiric board ls.
@@ -17,9 +17,9 @@
 
 namespace empiric {
 
-inline CLI::App* EmpiricBoardStatus(CLI::App& board) {
+inline CLI::App* EmpiricBoardShow(CLI::App& board) {
     CLI::App* command = board.add_subcommand(
-        "status",
+        "show",
         "Print the state, pid, listen and paths of the board of a graph"
     );
     // The values live as long as the command: its callback holds them.

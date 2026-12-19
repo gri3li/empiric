@@ -1,5 +1,5 @@
-// empiric mount status [-o field] <target|source>: the mount of a directory
-// or a graph, in the format of status.h, as empiric board status: its state,
+// empiric mount show [-o field] <target|source>: the mount of a directory
+// or a graph, in the format of status.h, as empiric board show: its state,
 // pid, listen, graph, mount, logdir and log, a line each. A mount whose
 // empiricd died shows too, dead, so that it is seen and stopped. All the
 // mounts are of empiric mount ls.
@@ -17,9 +17,9 @@
 
 namespace empiric {
 
-inline CLI::App* EmpiricMountStatus(CLI::App& mount) {
+inline CLI::App* EmpiricMountShow(CLI::App& mount) {
     CLI::App* command = mount.add_subcommand(
-        "status",
+        "show",
         "Print the state, pid, listen and paths of the mount of a graph"
     );
     // The values live as long as the command: its callback holds them.
