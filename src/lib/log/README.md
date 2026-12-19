@@ -24,6 +24,10 @@ in one format, and how many of them there are, by `-v`.
   empiric, a command line, writes them short, the level only for what is not
   INFO or DEBUG: `EMPIRIC: run y on ...`, `EMPIRIC ERROR: run: ...`. One colon
   a line.
+- On a terminal, by `--color` of empiric
+  ([style/](../style/README.md)), the level of empiric is colored, an error
+  red and a warning yellow, and so is each `hint:` that starts a line of the
+  message. empiricd never colors: it writes to a log.
 - An error names what failed and why: `write /nodes/e.pbtxt: 1:5: ...`. It is
   printed whole: an error of TensorFlow may have more lines, and its first may
   say only where it came from (`From /job:localhost/...:`).

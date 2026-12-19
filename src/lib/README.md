@@ -29,6 +29,8 @@ The modules the commands share, a directory per module.
   destroyed there.
 - [spawn](spawn/README.md) — a program in the background, in a session of
   its own, with its log: empiricd and TensorBoard.
+- [style](style/README.md) — the colors of what a command prints, by role,
+  and `--color`.
 - [tensor](tensor/README.md) — a tensor as text, both ways.
 - [tf](tf/README.md) — the C API of TensorFlow: its errors, a server.
 - [tfdbg](tfdbg/README.md) — the dumps of Debugger V2 of TensorBoard for

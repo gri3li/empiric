@@ -14,6 +14,7 @@
 #include "absl/log/log_entry.h"
 #include "absl/log/log_sink.h"
 #include "absl/log/log_sink_registry.h"
+#include "style/style.h"
 
 namespace empiric::log {
 namespace {
@@ -78,6 +79,37 @@ std::string Now() {
     const std::size_t size = std::strftime(text, sizeof(text), "%Y-%m-%d %H:%M:%S", &local);
     std::snprintf(text + size, sizeof(text) - size, ".%03d", static_cast<int>(milliseconds));
     return text;
+}
+
+// The prefix of a line of empiric, "EMPIRIC ERROR", in the color of its level
+// when stderr takes colors: an error red, a warning yellow.
+std::string Prefix(Scope scope, Level level) {
+    if (level == Level::kInfo || level == Level::kDebug) {
+        return ScopeName(scope);
+    }
+    const style::Role role = level == Level::kWarning ? style::Role::kWarning : style::Role::kError;
+    return style::Paint(style::Stream::kErr, role, ScopeName(scope) + " " + LevelName(level));
+}
+
+// The message with each "hint:" that starts a line in the color of a hint.
+std::string Hinted(std::string_view message) {
+    constexpr std::string_view kHint = "hint:";
+    std::string text;
+    for (std::size_t start = 0;;) {
+        const std::size_t end = message.find('\n', start);
+        const std::string_view line = message.substr(start, end - start);
+        if (line.starts_with(kHint)) {
+            text += style::Paint(style::Stream::kErr, style::Role::kHint, kHint);
+            text += line.substr(kHint.size());
+        } else {
+            text += line;
+        }
+        if (end == std::string_view::npos) {
+            return text;
+        }
+        text += '\n';
+        start = end + 1;
+    }
 }
 
 std::string Padded(std::string text, std::size_t width) {
@@ -184,12 +216,9 @@ void Write(Scope scope, Level level, std::string_view message) {
             text += indent;
         }
     } else {
-        text = ScopeName(scope);
-        if (level != Level::kInfo && level != Level::kDebug) {
-            text += " " + LevelName(level);
-        }
+        text = Prefix(scope, level);
         text += ": ";
-        text += message;
+        text += Hinted(message);
         text += '\n';
     }
     // One write: the messages of two threads do not mix.

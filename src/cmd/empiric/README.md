@@ -36,6 +36,11 @@ not give.
   its shebang. The groups are in the order of what they work on: `node`,
   `mount`, `board`, then `op`, which needs no mount. The commands of a group
   are under `Commands:`.
+- `-v` and `--color` are of the root, and given after a command too, which
+  passes on what it does not know. `--color[=auto|always|never]` colors what
+  a command prints by the role of each piece, of
+  [src/lib/style/](../../lib/style/README.md): `auto`, the default, on a
+  terminal without `NO_COLOR`. So far an error: its level and its `hint:`.
 - What a node is, its fields and their `-o`, is in `nodes.h` next to
   `main.cc`: `name`, `op`, `type`, `shape`, `device`, `file`.
 - `empiric node show [-L <n> | -R] [--inputs] [--consumers] [--feeds]

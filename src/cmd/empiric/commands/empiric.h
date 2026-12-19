@@ -1,5 +1,5 @@
-// empiric itself: its help, version and -v. Without a command, it prints its
-// help.
+// empiric itself: its help, version, -v and --color. Without a command, it
+// prints its help.
 
 #pragma once
 
@@ -8,6 +8,7 @@
 #include <memory>
 
 #include "log/log.h"
+#include "style/style.h"
 #include "version/version.h"
 
 namespace empiric {
@@ -30,8 +31,21 @@ inline void Empiric(CLI::App& empiric) {
             "Print more: -v WARNING, -vv INFO, -vvv DEBUG" // src/lib/log
         )
         ->default_str(""); // a count: its default 0 says nothing
+    // --color anywhere too, as -v: auto when not given, always when given
+    // without a value, as git.
+    auto color = std::make_shared<std::string>("auto");
+    empiric
+        .add_flag(
+            "--color{always}",
+            *color,
+            "Color the output: auto, on a terminal without NO_COLOR, always or never; always "
+            "when no value is given" // src/lib/style
+        )
+        ->type_name("<when>")
+        ->check(CLI::IsMember(style::kWhens).description(""));
     empiric.fallthrough();
-    empiric.parse_complete_callback([verbosity] {
+    empiric.parse_complete_callback([verbosity, color] {
+        style::Setup(style::WhenOf(*color));
         log::Setup("EMPIRIC", *verbosity, log::Format::kCommandLine);
     });
     empiric.callback([&empiric] {
