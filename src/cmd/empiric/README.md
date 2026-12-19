@@ -28,7 +28,7 @@ not give.
   function, in `main.cc`: `empiric run` is `empiric node run`, with the same
   options, help and result, and its errors and `Usage:` name the path it was
   called by. No code of its own, so the two never differ. They are all
-  the commands of `empiric node`, `run`, `show`, `mk`, `set` and `rm`, in
+  the commands of `empiric node`, `run`, `show`, `mk`, `ch` and `rm`, in
   this order, by use, as docker's: what runs and what looks first, `rm`,
   which loses, last, and in `empiric node --help` alike. A command of
   another group stays in it, as a name at the root is taken for every
@@ -141,10 +141,10 @@ not give.
 - Inputs that disagree on a type are told by their names, before TensorFlow
   would tell it with its whole `OpDef`: `m: inputs disagree on T: p is float,
   c is int32`, then how to change the one at fault: a `Const` before a
-  placeholder, as its type is guessed, with `hint: empiric node set
+  placeholder, as its type is guessed, with `hint: empiric node ch
   nodes/c.pbtxt -a dtype=float`; the output of an op with no `dtype` with a
-  `Cast`. `set --attr dtype=float` of a `Const` converts its value too.
-- `empiric node set <node> [-i n=input]... [--add-input input]...
+  `Cast`. `ch --attr dtype=float` of a `Const` converts its value too.
+- `empiric node ch <node> [-i n=input]... [--add-input input]...
   [--rm-input n]... [--attr name=value]... [--rm-attr name]...
   [--device device] [-c line... | --rm-comment] [--dry-run]` changes fields
   of a node file and keeps the rest, its comment too, checked as `mk` checks a node, by
@@ -162,8 +162,8 @@ not give.
   `--add-input` to an `AddN` makes `N` 3. `--rm-attr` gives an attribute its
   default back. A tensor is read by the `dtype` of the node: another type
   needs `--attr dtype=...` with it.
-- `set` does not make a node and does not change its op: `rm`, then `mk`.
-- If empiricd refuses the write of `mk` or `set` anyway, the graph changed
+- `ch` does not make a node and does not change its op: `rm`, then `mk`.
+- If empiricd refuses the write of `mk` or `ch` anyway, the graph changed
   after the check: then it points to the log.
 - A relative path gives relative paths, from the current directory; an
   absolute one gives absolute paths.

@@ -97,7 +97,7 @@ inline std::vector<std::string> Order(
             if (!kept.empty()) {
                 throw std::runtime_error(
                     path(name) + ": an input of other nodes, which stay:" + kept +
-                    "\nhint: -r removes them too; empiric node set changes their inputs"
+                    "\nhint: -r removes them too; empiric node ch changes their inputs"
                 );
             }
         }

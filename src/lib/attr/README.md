@@ -4,7 +4,7 @@
 
 The attributes of a node from short text, as a command line gives them:
 `T=float`, `shape='[? 3]'`, `value='[1 2]'`. For `empiric node mk` and
-`empiric node set`; the ops of TensorFlow, for `empiric op`.
+`empiric node ch`; the ops of TensorFlow, for `empiric op`.
 
 ## Rules
 

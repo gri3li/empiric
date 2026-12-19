@@ -1,4 +1,4 @@
-// empiric node set <node> [-i n=input]... [--add-input input]...
+// empiric node ch <node> [-i n=input]... [--add-input input]...
 // [--rm-input n]... [--attr name=value]... [--rm-attr name]...
 // [--device device] [-c line... | --rm-comment] [--dry-run]: changes some fields of a node file and
 // leaves the rest, checked as empiric node mk checks a new node: a refused
@@ -24,8 +24,8 @@
 
 namespace empiric {
 
-// What only empiric node set uses.
-namespace set {
+// What only empiric node ch uses.
+namespace ch {
 
 // An index of an input of `node`: 0 is the first. Throws CLI::ValidationError.
 inline int
@@ -103,11 +103,11 @@ inline void Change(
     }
 }
 
-} // namespace set
+} // namespace ch
 
-inline CLI::App* EmpiricNodeSet(CLI::App& node) {
+inline CLI::App* EmpiricNodeCh(CLI::App& node) {
     CLI::App* command = node.add_subcommand(
-        "set",
+        "ch",
         "Change fields of a node file and keep the rest, checked as empiricd checks it"
     );
     auto file = std::make_shared<std::string>();
@@ -160,7 +160,7 @@ inline CLI::App* EmpiricNodeSet(CLI::App& node) {
         tensorflow::NodeDef def =
             definition::ParseNode(client::ReadFile(path.parent_path(), path.filename().string()));
         def.set_name(located.location.name); // the path is the name
-        set::Change(def, *replaced, *added, *removed, *attrs, *dropped);
+        ch::Change(def, *replaced, *added, *removed, *attrs, *dropped);
         if (device_option->count() > 0) {
             def.set_device(*device);
         }

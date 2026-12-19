@@ -6,9 +6,9 @@ cd "$VFS"
 expect_ok "$EMPIRIC" node mk nodes/c.pbtxt Const --attr 'value=[[1 2] [3 4]]'
 expect_ok "$EMPIRIC" node mk nodes/p.pbtxt Placeholder --attr dtype=float
 expect_error "m: inputs disagree on T: p is float, c is int32
-hint: empiric node set nodes/c.pbtxt -a dtype=float" "$EMPIRIC" node mk nodes/m.pbtxt MatMul -i p -i c
+hint: empiric node ch nodes/c.pbtxt -a dtype=float" "$EMPIRIC" node mk nodes/m.pbtxt MatMul -i p -i c
 case $out in
 *"Op<"* | *"NodeDef"*) fail "the error has the OpDef: '$out'" ;;
 esac
 expect_error "m: inputs disagree on T: c is int32, p is float
-hint: empiric node set nodes/c.pbtxt -a dtype=float" "$EMPIRIC" node mk nodes/m.pbtxt MatMul -i c -i p
+hint: empiric node ch nodes/c.pbtxt -a dtype=float" "$EMPIRIC" node mk nodes/m.pbtxt MatMul -i c -i p

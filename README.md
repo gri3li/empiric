@@ -111,16 +111,16 @@ empiric op show MatMul            # inputs, attributes, an example
 ```
 
 A node can be written by hand, as any file; `empiric node mk` makes one from
-its op and inputs, `empiric node set` changes some of its fields, and both
+its op and inputs, `empiric node ch` changes some of its fields, and both
 say why TensorFlow refuses a node, where a write tells
 only `Invalid argument`:
 
 ```bash
 empiric node mk nodes/z.pbtxt AddN -i y -i w -c 'z is y plus w.'
 empiric node mk nodes/c.pbtxt Const --attr 'value=[1 2]'
-empiric node set nodes/y.pbtxt --input 1=z    # the second input
-empiric node set nodes/w.pbtxt --attr value=5
-empiric node set nodes/w.pbtxt -c 'w is the weight.'
+empiric node ch nodes/y.pbtxt --input 1=z    # the second input
+empiric node ch nodes/w.pbtxt --attr value=5
+empiric node ch nodes/w.pbtxt -c 'w is the weight.'
 empiric node rm -r nodes/x.pbtxt               # x and the nodes that take it
 ```
 
@@ -133,7 +133,7 @@ says otherwise: `empiricd --help` lists the options. A
 written node, `rm`, `mv`, `mkdir` and `rmdir` change the graph: TensorFlow
 checks each change, and the graph file is saved after it. The functions are
 read-only. `empiric node run`, or a node file itself, runs a node on the server.
-The commands of `empiric node`, `run`, `show`, `mk`, `set` and `rm`, are at
+The commands of `empiric node`, `run`, `show`, `mk`, `ch` and `rm`, are at
 the root too, as `docker run` is `docker container run`:
 `empiric run nodes/y.pbtxt`, `empiric show nodes/y.pbtxt`.
 `empiric mount up <graph> <dir>` starts empiricd in the background,

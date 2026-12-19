@@ -22,7 +22,7 @@ an edit of the definition never migrates or deletes a resource. See
 flowchart TB
     person([a person: ls, cat, echo, rm, mv])
     runs([runs: empiric node run, ./node.pbtxt, other clients])
-    edits([edits: empiric node mk, set, rm])
+    edits([edits: empiric node mk, ch, rm])
     board([board: TensorBoard, http://127.0.0.1:6006])
 
     subgraph empiricd["empiricd: one process"]
@@ -123,7 +123,7 @@ TensorFlow checks it, the graph file is saved, and the new graph takes
 the place of the old one.
 
 **An edit by a command.** A write can tell only an errno, such as `Invalid
-argument`; empiricd logs why. So `empiric node mk`, `set` and `rm` read
+argument`; empiricd logs why. So `empiric node mk`, `ch` and `rm` read
 `graph.pbtxt` once, make the edit on that snapshot with the same check as
 `Commit()` (`definition::CheckPut`), and tell why TensorFlow refuses it, with a
 `hint:`. Only an edit that passes is written, as a file, and goes through
@@ -249,7 +249,7 @@ flowchart TB
 
     subgraph cmd["cmd"]
         empiricd["empiricd<br/>FUSE, definition store,<br/>resource access"]
-        empiric["empiric<br/>common: run, show, mk, set, rm<br/>node: run, show, mk, set, rm<br/>mount: up, down, show, ls<br/>board: up, down, show, ls, inspect<br/>op: ls, show"]
+        empiric["empiric<br/>common: run, show, mk, ch, rm<br/>node: run, show, mk, ch, rm<br/>mount: up, down, show, ls<br/>board: up, down, show, ls, inspect<br/>op: ls, show"]
     end
 
     tf --> tensorflow
@@ -327,7 +327,7 @@ by the names the definition declares.
 | check | done: `definition::Checked`, a `TF_Graph`, no session | |
 | resources | done: variables, tables and iterators in `lib/resources` and `resources/`; no `resources.cc` in empiricd, which keeps only the address of the server | queues, if needed |
 | tensor as text | done, both ways: `lib/tensor` | |
-| edits by commands | done: `empiric node mk`, `set`, `rm`, checked on a snapshot by `definition::CheckPut` before the write | |
+| edits by commands | done: `empiric node mk`, `ch`, `rm`, checked on a snapshot by `definition::CheckPut` before the write | |
 | times of nodes | done: `_btime`, `_mtime`, `_ctime` in `definition/times`, shown by `getattr`, set by `utimens` | |
 | reference | done: `empiric op ls`, `show`, from the registry through `lib/attr` | descriptions of ops: the package of TensorFlow has few |
 | run | done: `empiric node run`, the shebang in node files, the file `.empiric/server` at the root; a killed run stops its step on the server, and closes its session unless killed with `SIGKILL`; an error is cleaned and gets a `hint:` | |

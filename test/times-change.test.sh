@@ -6,7 +6,7 @@ start
 cd "$VFS"
 before=$(stat -c %Y nodes/y.pbtxt)
 sleep 1.1
-expect_ok "$EMPIRIC" node set nodes/w.pbtxt --attr value=5
+expect_ok "$EMPIRIC" node ch nodes/w.pbtxt --attr value=5
 [ "$(stat -c %Y nodes/w.pbtxt)" -gt "$before" ] || fail "the mtime of w did not change"
 [ "$(stat -c %Z nodes/w.pbtxt)" -gt "$before" ] || fail "the ctime of w did not change"
 [ "$(stat -c %Y graph.pbtxt)" -gt "$before" ] || fail "the mtime of graph.pbtxt did not change"

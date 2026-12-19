@@ -21,10 +21,10 @@
 #include "commands/empiric_mount_show.h"
 #include "commands/empiric_mount_up.h"
 #include "commands/empiric_node.h"
+#include "commands/empiric_node_ch.h"
 #include "commands/empiric_node_mk.h"
 #include "commands/empiric_node_rm.h"
 #include "commands/empiric_node_run.h"
-#include "commands/empiric_node_set.h"
 #include "commands/empiric_node_show.h"
 #include "commands/empiric_op.h"
 #include "commands/empiric_op_ls.h"
@@ -46,7 +46,7 @@ int main(int argc, char* argv[]) {
              &empiric::EmpiricNodeRun,
              &empiric::EmpiricNodeShow,
              &empiric::EmpiricNodeMk,
-             &empiric::EmpiricNodeSet,
+             &empiric::EmpiricNodeCh,
              &empiric::EmpiricNodeRm,
          }) {
         add(node);

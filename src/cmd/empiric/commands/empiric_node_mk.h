@@ -26,7 +26,7 @@
 
 namespace empiric {
 
-// What empiric node mk and set share; empiric_node_set.h includes it.
+// What empiric node mk and ch share; empiric_node_ch.h includes it.
 namespace mk {
 
 // The node file `file` of nodes/ and its node. Throws std::runtime_error for
@@ -181,7 +181,7 @@ inline CLI::App* EmpiricNodeMk(CLI::App& node) {
         const fs::path path = fs::absolute(*file).lexically_normal();
         const client::NodeFile located = mk::NodeOf(*file);
         if (fs::exists(path)) {
-            throw std::runtime_error(*file + ": the node exists; empiric node set changes it");
+            throw std::runtime_error(*file + ": the node exists; empiric node ch changes it");
         }
         const std::vector<fs::path> missing = mk::Missing(path);
         if (!missing.empty() && !*mkdir) {
