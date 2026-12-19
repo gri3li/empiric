@@ -5,6 +5,7 @@
 //   server                       the address of the server, grpc://localhost:<port>
 //   nodes/<scope>/<name>.pbtxt   the node <scope>/<name>; a directory is a scope
 //   nodes/<scope>/.keep.pbtxt    the NoOp that mkdir makes, so the scope exists
+//   nodes/tmp/<name>.pbtxt       a temporary node tmp/<name>: never saved
 //   functions/<f>.pbtxt          the function f, without its body
 //   functions/<f>/...            the nodes of its body, as in nodes/
 //   resources/<scope>/<name>     the value of the resource <scope>/<name>
@@ -64,5 +65,13 @@ extern const char kKeep[];
 // Whether a file name is of a node: it ends in ".pbtxt". A hidden one, such
 // as ".keep.pbtxt", is a node too.
 bool IsNodeFile(const std::string& file);
+
+// The scope of the temporary nodes, nodes/tmp/: there always, and its nodes
+// live as long as the mount, never saved to the file of the graph.
+extern const char kTemporary[];
+
+// Whether `name` is the scope of the temporary nodes or a node or a scope in
+// it: "tmp", "tmp/x", "tmp/a/b"; not "tmpx".
+bool IsTemporary(const std::string& name);
 
 } // namespace empiric::layout

@@ -89,6 +89,14 @@ the check of TensorFlow (`check.h`). Nothing here runs a graph: no session.
   - `Remove()` refuses a node that is an input of another (`kInUse`);
   - `Rename()` and `RenameScope()` rewrite the inputs (`x`, `x:1`, `^x`) and
     the colocations (`_class: "loc:@x"`) that name the nodes.
+- A node out of `tmp/`, the scope of the temporary nodes
+  ([layout/](../layout/README.md)), never takes a temporary one: it would name
+  no node once the graph is saved without them. `Put()` and `Check()` refuse
+  it with `kInvalid`, `Rename()` and `RenameScope()` with `kInUse`, as a node
+  out of `tmp/` takes the one that would move in. So the client tells it
+  before it writes, by `CheckPut()`, and empiricd at the write.
+- `Persistent()` is a graph without its temporary nodes: the graph as it is
+  saved, and as TensorBoard shows it.
 - A scope is the names with its prefix: `RenameScope("a", "b")` moves `a/...`
   to `b/...`, and the node `a` itself stays.
 - Whether TensorFlow accepts a graph is for `Checked` (`check.h`), a

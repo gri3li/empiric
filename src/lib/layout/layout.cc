@@ -1,5 +1,7 @@
 #include "layout/layout.h"
 
+#include <string>
+#include <string_view>
 #include <vector>
 
 namespace empiric::layout {
@@ -54,6 +56,13 @@ Location InArea(const std::string& function, std::vector<std::string> parts, siz
 
 const char kInfo[] = ".empiric";
 const char kKeep[] = ".keep";
+const char kTemporary[] = "tmp";
+
+bool IsTemporary(const std::string& name) {
+    const std::string_view scope = kTemporary;
+    return name.starts_with(scope) && (name.size() == scope.size() || name[scope.size()] == '/');
+}
+
 const char kShebang[] = "#!/usr/bin/env -S empiric node run\n";
 
 std::optional<Location> Parse(const std::string& path) {

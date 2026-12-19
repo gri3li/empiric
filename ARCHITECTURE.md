@@ -330,6 +330,7 @@ by the names the definition declares.
 | resources | done: variables, tables and iterators in `lib/resources` and `resources/`; no `resources.cc` in empiricd, which keeps only the address of the server | queues, if needed |
 | tensor as text | done, both ways: `lib/tensor` | |
 | edits by commands | done: `empiric node mk`, `ch`, `rm`, checked on a snapshot by `definition::CheckPut` before the write | |
+| temporary nodes | done: `nodes/tmp/`, always there (`tree`); its nodes live as long as the mount, never saved nor written for TensorBoard (`definition::Persistent`); no node out of it takes one (`edit.h`) | temporary functions, once `functions/` is writable |
 | times of nodes | done: `_btime`, `_mtime`, `_ctime` in `definition/times`, shown by `getattr`, set by `utimens` | |
 | reference | done: `empiric op ls`, `show`, from the registry through `lib/attr` | descriptions of ops: the package of TensorFlow has few |
 | run | done: `empiric node run`, the shebang in node files, the file `.empiric/server` at the root; a killed run stops its step on the server, and closes its session unless killed with `SIGKILL`; an error is cleaned and gets a `hint:` | |

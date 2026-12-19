@@ -60,6 +60,11 @@ void Reindex(Graph& graph);
 // std::runtime_error.
 void Save(const tensorflow::GraphDef& def, const std::string& path);
 
+// `def` without its temporary nodes, those of nodes/tmp/
+// (layout::IsTemporary()): the graph as it is saved, and as TensorBoard
+// shows it. No other node takes them (edit.h).
+tensorflow::GraphDef Persistent(const tensorflow::GraphDef& def);
+
 // The name of the resource that `node` declares, one that lives
 // on the server until it is destroyed: its shared_name, or without one the
 // name of the node for a variable (VarHandleOp, VariableV2) and for a table

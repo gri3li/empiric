@@ -95,6 +95,16 @@ graph, and runs a server of TensorFlow for it, in the foreground.
   a `TF_Graph` only grows.
 - The saved file is the `GraphDef` as empiricd keeps it: the comments of a
   `.pbtxt` go, and a changed node has all its attributes.
+- `nodes/tmp/` holds the temporary nodes, for a try: they run as any, live as
+  long as the mount, and are never saved, nor written for TensorBoard
+  (`definition::Persistent()`); a change of them alone writes no file, so
+  the graph in git stays as it is. `graph.pbtxt` of the mount has them, as
+  a client reads the graph there to run one. The scope is always there: it
+  cannot be made (`EEXIST`), removed or moved (`EBUSY`). A temporary node
+  takes any node, and no node out of `tmp/` takes one: `mv` out of `tmp/`
+  makes a node persistent, and `mv` into it is `EBUSY` while a node out of
+  it takes the node. A graph file with a node of `tmp/` is not mounted: its
+  nodes would be dropped at the next save.
 - Changes come one by one, under `Definition::writer_`; readers do not wait for the
   check of TensorFlow, only for the moment the change is put in place.
 - The tree is of [src/lib/tree/](../../lib/tree/README.md), and what a path
@@ -132,13 +142,13 @@ graph, and runs a server of TensorFlow for it, in the foreground.
 
   | Operation | Change of the graph | Refused with |
   |---|---|---|
-  | write a `.pbtxt` in `nodes/`, new or not | `Put()` of the node at its close; the `.keep` of the scopes above it goes | `EINVAL`: not a `NodeDef`, or TensorFlow refused it |
+  | write a `.pbtxt` in `nodes/`, new or not | `Put()` of the node at its close; the `.keep` of the scopes above it goes | `EINVAL`: not a `NodeDef`, TensorFlow refused it, or a node out of `tmp/` takes a temporary one |
   | write `graph.pbtxt` | `PutGraph()` at its close | `EINVAL` |
   | `rm` of a node | `Remove()` | `EBUSY`: an input of another node |
-  | `mv` of a node | `Rename()`, and the inputs follow; the `.keep` of the scopes above it goes | `EEXIST`: the name is taken |
-  | `mkdir` | `MakeScope()`: a `NoOp` `<scope>/.keep` | `EEXIST` |
-  | `rmdir` | `RemoveScope()`: its `.keep` | `ENOTEMPTY`: other nodes |
-  | `mv` of a directory | `RenameScope()`; the `.keep` of the scopes above it goes | `EEXIST` |
+  | `mv` of a node | `Rename()`, and the inputs follow; the `.keep` of the scopes above it goes | `EEXIST`: the name is taken; `EBUSY`: into `tmp/`, a node out of it takes it |
+  | `mkdir` | `MakeScope()`: a `NoOp` `<scope>/.keep` | `EEXIST`, `nodes/tmp` too |
+  | `rmdir` | `RemoveScope()`: its `.keep` | `ENOTEMPTY`: other nodes; `EBUSY`: `nodes/tmp` |
+  | `mv` of a directory | `RenameScope()`; the `.keep` of the scopes above it goes | `EEXIST`; `EBUSY`: `nodes/tmp`, or into `tmp/` while a node out of it takes one moved |
   | any other file, a directory named `*.pbtxt` | — | `EPERM` |
   | anything in `functions/` | — | `EROFS` |
   | `rm` of a resource | none: `resources::Destroy()` of it; the file stays while declared | `EPERM`: a `VariableV2` |

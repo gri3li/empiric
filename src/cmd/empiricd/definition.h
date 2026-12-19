@@ -33,11 +33,16 @@ struct ChangeError : std::runtime_error {
 class Definition {
 public:
     // Called with the graph after each save, in the order of the saves, such
-    // as to write it for TensorBoard. It must not throw: the change is made.
+    // as to write it for TensorBoard; without its temporary nodes, as saved.
+    // It must not throw: the change is made.
     using Saved = std::function<void(const tensorflow::GraphDef&)>;
 
     // Reads the graph in `path`, where every change is saved too, and has
-    // TensorFlow check it. Throws std::runtime_error when it cannot be read.
+    // TensorFlow check it. Throws std::runtime_error when it cannot be read,
+    // or has a node of tmp/, the scope of the temporary nodes: they live here
+    // only and are never saved, so a change of them alone writes no file.
+    // nodes/tmp/ is always there (tree.h): it cannot be made, removed or
+    // moved, EEXIST and EBUSY.
     explicit Definition(const std::string& path, Saved saved = {});
 
     // "", or why TensorFlow refused the graph: then the definition is read-only.

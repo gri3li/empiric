@@ -29,6 +29,10 @@ For the daemon and the client alike.
 - A node is a file that ends in `.pbtxt` (`IsNodeFile()`), a hidden one too.
   A directory is a scope as long as some node is in it: an empty one is kept
   by the `NoOp` `<scope>/.keep` (`kKeep`).
+- `nodes/tmp/` is the scope of the temporary nodes (`kTemporary`,
+  `IsTemporary()`): a node `tmp/x` lives as long as the mount and is never
+  saved. The layout names it only: what that means is of empiricd and of
+  [definition/](../definition/README.md).
 - Only the text of paths: whether a node, a scope or a function exists is for
   the code that has the graph. `Parse()` gives none only for a path outside
   the layout.

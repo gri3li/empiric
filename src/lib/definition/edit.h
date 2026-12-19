@@ -28,7 +28,11 @@ struct EditError : std::runtime_error {
 };
 
 // Each change is of the nodes of the graph, not of the bodies of functions. It
-// changes `def` or throws EditError and leaves `def` as it was.
+// changes `def` or throws EditError and leaves `def` as it was. A node out of
+// tmp/ never takes a temporary one (layout::IsTemporary()): it would name no
+// node once the graph is saved without them. Put and Check refuse it,
+// kInvalid; Rename and RenameScope, kInUse: a node out of tmp/ takes the one
+// that would move in.
 
 // Adds `node`, or replaces the node of its name. Its inputs are of nodes
 // that exist.

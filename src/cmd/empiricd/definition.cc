@@ -4,6 +4,7 @@
 #include <utility>
 
 #include "definition/edit.h"
+#include "definition/text.h"
 #include "definition/times.h"
 #include "layout/layout.h"
 #include "tf/status.h"
@@ -32,6 +33,22 @@ void Structural(const std::function<void()>& edit) {
     } catch (const definition::EditError& error) {
         throw ChangeError(Code(error.fault), error.what());
     }
+}
+
+// Refuses a change that would remove or move nodes/tmp/: the tree shows it
+// always, with no node in the graph to keep it.
+void KeepTemporary(const std::string& scope) {
+    if (scope == layout::kTemporary) {
+        throw ChangeError(
+            EBUSY,
+            std::string(layout::kTemporary) + " is the scope of the temporary nodes, always there"
+        );
+    }
+}
+
+// The persistent part of a graph as it is saved: two alike save the same.
+std::string SavedText(const tensorflow::GraphDef& def) {
+    return definition::GraphText(definition::Persistent(def), true);
 }
 
 // Removes the NoOps .keep that mkdir made in the scopes above `name`, a node
@@ -67,6 +84,14 @@ Definition::Definition(const std::string& path, Saved saved)
     : path_(path)
     , saved_(std::move(saved)) {
     definition::Load(graph_, path);
+    for (const tensorflow::NodeDef& node : graph_.def.node()) {
+        if (layout::IsTemporary(node.name())) {
+            throw std::runtime_error(
+                path + ": a node " + node.name() + " of the scope " + layout::kTemporary +
+                ", which is of the temporary nodes, never saved; rename the scope"
+            );
+        }
+    }
     try {
         checked_ = std::make_unique<definition::Checked>(graph_.def);
     } catch (const tf::Error& error) {
@@ -127,6 +152,7 @@ void Definition::Rename(const std::string& from, const std::string& to) {
 }
 
 void Definition::RenameScope(const std::string& from, const std::string& to) {
+    KeepTemporary(from);
     Commit([&](tensorflow::GraphDef& def) {
         definition::RenameScope(def, from, to);
         RemoveKeeps(def, to);
@@ -134,6 +160,9 @@ void Definition::RenameScope(const std::string& from, const std::string& to) {
 }
 
 void Definition::MakeScope(const std::string& scope) {
+    if (scope == layout::kTemporary) {
+        throw ChangeError(EEXIST, "the scope " + scope + " exists: it is always there");
+    }
     {
         const std::lock_guard writer(writer_);
         if (definition::IsScope(graph_.nodes, scope)) {
@@ -148,6 +177,7 @@ void Definition::MakeScope(const std::string& scope) {
 }
 
 void Definition::RemoveScope(const std::string& scope) {
+    KeepTemporary(scope);
     const std::string keep = scope + "/" + layout::kKeep;
     Commit([&](tensorflow::GraphDef& def) {
         const std::string prefix = scope + "/";
@@ -206,8 +236,13 @@ void Definition::Commit(const Edit& edit) {
 void Definition::Finish(tensorflow::GraphDef& def, std::unique_ptr<definition::Checked> next) {
     const int64_t now = definition::Now();
     definition::Stamp(def, graph_.def, now);
+    // The file and TensorBoard get the graph without nodes/tmp/: a change of
+    // temporary nodes alone saves nothing.
+    const bool persistent = SavedText(def) != SavedText(graph_.def);
     try {
-        definition::Save(def, path_);
+        if (persistent) {
+            definition::Save(definition::Persistent(def), path_);
+        }
     } catch (const std::exception& error) {
         if (!next) {
             // Extend() put a node into the checked graph: make it as saved.
@@ -225,8 +260,8 @@ void Definition::Finish(tensorflow::GraphDef& def, std::unique_ptr<definition::C
         checked_ = std::move(next);
     }
     // Under writer_, so in the order of the saves; graph_ changes only here.
-    if (saved_) {
-        saved_(graph_.def);
+    if (saved_ && persistent) {
+        saved_(definition::Persistent(graph_.def));
     }
 }
 

@@ -1,5 +1,6 @@
 #include "tree/tree.h"
 
+#include <algorithm>
 #include <set>
 
 #include "definition/text.h"
@@ -140,13 +141,24 @@ Untimed(const Graph& graph, const Info& info, const layout::Location* location, 
         entry.ctime = times.change;
         return entry;
     }
-    if (!definition::IsScope(*nodes, location->name)) {
+    // nodes/tmp/, of the temporary nodes, is always there, with no node to
+    // keep it: the structure of the tree tells that they can be.
+    const bool graph_area = location->function.empty();
+    const bool temporary = graph_area && location->name == layout::kTemporary;
+    if (!temporary && !definition::IsScope(*nodes, location->name)) {
         return std::nullopt;
     }
-    return Dir(
-        location->function.empty(),
-        list ? ScopeNames(*nodes, location->name) : std::vector<std::string>{}
-    );
+    std::vector<std::string> names;
+    if (list) {
+        names = ScopeNames(*nodes, location->name);
+        if (graph_area && location->name.empty()) {
+            const auto at = std::lower_bound(names.begin(), names.end(), layout::kTemporary);
+            if (at == names.end() || *at != layout::kTemporary) {
+                names.insert(at, layout::kTemporary);
+            }
+        }
+    }
+    return Dir(graph_area, names);
 }
 
 } // namespace

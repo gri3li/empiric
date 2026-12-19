@@ -305,7 +305,9 @@ int main(int argc, char* argv[]) {
     if (!definition->ReadOnly().empty()) {
         empiric::log::Warning("the graph is read-only: " + definition->ReadOnly());
     }
-    definition->Read([&write](const empiric::definition::Graph& loaded) { write(loaded.def); });
+    definition->Read([&write](const empiric::definition::Graph& loaded) {
+        write(empiric::definition::Persistent(loaded.def)); // as saved: no tmp/
+    });
     // The dumps of Debugger V2 that the runs of empiric node run --debug
     // write on this server, to the disk each second.
     const empiric::tfdbg::Flusher dumps(events.string());

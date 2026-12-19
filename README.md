@@ -132,7 +132,8 @@ An early prototype. It mounts a `GraphDef` of TensorFlow, from a `.pbtxt` or a
 says otherwise: `empiricd --help` lists the options. A
 written node, `rm`, `mv`, `mkdir` and `rmdir` change the graph: TensorFlow
 checks each change, and the graph file is saved after it. The functions are
-read-only. `empiric node run`, or a node file itself, runs a node on the server.
+read-only. `nodes/tmp/` is for a try: its nodes run as any, live as long as
+the mount and are never saved; `mv` out of it keeps a node. `empiric node run`, or a node file itself, runs a node on the server.
 The commands `show`, `mk`, `ch` and `rm` of `empiric node` are at
 the root too, as `docker run` is `docker container run`:
 `empiric show nodes/y.pbtxt` is `empiric node show nodes/y.pbtxt`.

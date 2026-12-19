@@ -9,6 +9,7 @@
 #include <unistd.h>
 
 #include "definition/text.h"
+#include "layout/layout.h"
 #include "tsl/platform/env.h"
 
 namespace empiric::definition {
@@ -99,6 +100,17 @@ std::optional<std::string> ResourceName(const tensorflow::NodeDef& node) {
         return node.name();
     }
     return std::nullopt;
+}
+
+tensorflow::GraphDef Persistent(const tensorflow::GraphDef& def) {
+    tensorflow::GraphDef kept = def;
+    kept.clear_node();
+    for (const tensorflow::NodeDef& node : def.node()) {
+        if (!layout::IsTemporary(node.name())) {
+            *kept.add_node() = node;
+        }
+    }
+    return kept;
 }
 
 void Save(const tensorflow::GraphDef& def, const std::string& path) {

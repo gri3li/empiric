@@ -7,6 +7,7 @@
 #include <utility>
 
 #include "definition/definition.h"
+#include "layout/layout.h"
 
 namespace empiric::definition {
 namespace {
@@ -87,6 +88,30 @@ void Apply(GraphDef& def, const Renaming& rename) {
     }
 }
 
+// A node out of tmp/ that names a temporary one would name no node once the
+// graph is saved without them: refused, kInvalid for a node written, kInUse
+// for a move, where a node out of tmp/ takes the one moved in.
+void CheckTemporary(const NodeDef& node, Fault fault = Fault::kInvalid) {
+    if (layout::IsTemporary(node.name())) {
+        return;
+    }
+    for (const std::string& name : Referred(node)) {
+        if (layout::IsTemporary(name)) {
+            throw EditError(
+                fault,
+                node.name() + " takes " + name + ", a temporary node: a node out of " +
+                    layout::kTemporary + "/ cannot take one"
+            );
+        }
+    }
+}
+
+void CheckTemporaries(const GraphDef& def, Fault fault = Fault::kInvalid) {
+    for (const NodeDef& node : def.node()) {
+        CheckTemporary(node, fault);
+    }
+}
+
 void CheckName(const std::string& name) {
     if (!IsValidName(name)) {
         throw EditError(Fault::kInvalid, "a bad name of a node: '" + name + "'");
@@ -103,6 +128,7 @@ void Put(GraphDef& def, const NodeDef& node) {
             throw EditError(Fault::kInvalid, node.name() + ": no node " + name);
         }
     }
+    CheckTemporary(node);
     const int i = Find(def, node.name());
     if (i < 0) {
         *def.add_node() = node;
@@ -135,7 +161,12 @@ void Rename(GraphDef& def, const std::string& from, const std::string& to) {
     if (Find(def, to) >= 0) {
         throw EditError(Fault::kExists, "a node " + to + " exists");
     }
-    Apply(def, [&](const std::string& name) { return name == from ? to : ""; });
+    // On a copy: a node that leaves tmp/ may take a temporary one, and a
+    // consumer out of tmp/ may come to take one.
+    GraphDef next = def;
+    Apply(next, [&](const std::string& name) { return name == from ? to : ""; });
+    CheckTemporaries(next, Fault::kInUse);
+    def = std::move(next);
 }
 
 void RenameScope(GraphDef& def, const std::string& from, const std::string& to) {
@@ -162,9 +193,12 @@ void RenameScope(GraphDef& def, const std::string& from, const std::string& to) 
     for (const std::string& name : moved) {
         CheckName(name);
     }
-    Apply(def, [&](const std::string& name) {
+    GraphDef next = def;
+    Apply(next, [&](const std::string& name) {
         return name.starts_with(prefix) ? to + "/" + name.substr(prefix.size()) : "";
     });
+    CheckTemporaries(next, Fault::kInUse);
+    def = std::move(next);
 }
 
 void Check(const GraphDef& def) {
@@ -182,6 +216,7 @@ void Check(const GraphDef& def) {
             }
         }
     }
+    CheckTemporaries(def);
 }
 
 bool IsValidName(const std::string& name) {

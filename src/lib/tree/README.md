@@ -12,6 +12,9 @@ file and the names in a directory.
   `node { ... }` of `graph.pbtxt`; `graph.pbtxt` the whole `GraphDef`;
   `functions/<f>.pbtxt` the `FunctionDef` without `node_def`. All of it is of
   `definition/text.h`.
+- `nodes/tmp/`, the scope of the temporary nodes, is always there, with no node
+  of the graph to keep it, so that the tree itself tells they can be; `nodes/`
+  lists it, its nodes or none.
 - Nothing is kept: `Resolve()` makes the entry at each request. The caller
   keeps the graph from changing meanwhile.
 - No FUSE and no locks: an `Entry` is a mode, a text and names, and a command
