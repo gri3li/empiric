@@ -344,6 +344,31 @@ not give.
   TensorBoard by hand, which `-o logdir` tells.
 - `empiric board down <target|source>` sends SIGTERM to the boards on the
   logdir of the graph, and waits for their end.
+- `empiric board inspect [-o <field>]... [--run <run>]... [--tag <tag>]...
+  <target|source>` prints the tags of the events in the logdir of the graph,
+  a line each, read from their files by
+  [src/lib/events/](../../lib/events/README.md): no board, nor HTTP, so a
+  script or an agent sees what a run wrote without a browser. A table with a
+  header, each column as wide as its values:
+
+  ```
+  run      tag    kind     points  steps  from  to    last      min       max       disorder
+  graph    -      graph    134     133    0     133   -         -         -         1
+  minutes  price  scalars  1440    1440   0     1439  94598.95  93000.48  95106.81  0
+  ```
+
+  `points` are all the points, not the sample a board keeps (1000 of
+  scalars); `steps` the steps apart, as `tensorboard --inspect` counts them:
+  a board shows a point a step, so fewer steps than points are points it
+  does not show. `from` and `to` are the least and the greatest step;
+  `last`, `min` and `max` the values of a scalar, as short as they read
+  back, `nan` too, NaN left out of `min` and `max`; `disorder` the points
+  whose step goes below that of the point before, as a writer that starts
+  again writes them, which a board purges. Not `tensorboard --inspect`: it
+  counts by kind, not by tag, tells no value, and starts Python.
+- `-o` prints the values of fields, apart by a tab, without the header;
+  `--run` and `--tag` keep those runs and tags only, and none left is an
+  error.
 - `empiric node run <node> [--input name=value]... [--output name]...` runs a node of
   `nodes/` on the server of the mount, as the run of ARCHITECTURE.md: it reads
   one version of `graph.pbtxt`, opens its own session at the address in

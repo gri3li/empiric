@@ -23,7 +23,8 @@ namespace empiric::events {
 extern const char kGraphRun[];
 
 // Writes a graph as an event, to one file of events in `dir` for its whole
-// life, each at the next step; TensorBoard shows the last. A graph the same as
+// life, each at the next step, after the steps of the files there; TensorBoard
+// shows the last. A graph the same as
 // the last written, but for the times of its nodes, is not written again.
 // Makes `dir` and its file at the first write.
 class GraphWriter {

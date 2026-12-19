@@ -92,6 +92,7 @@ empiric board up /tmp/vfs         # its state, pid, listen, paths
 empiric board ls                # the graph of each board
 empiric board status -o listen /tmp/vfs    # http://127.0.0.1:6006
 empiric board down /tmp/vfs.pbtxt    # by the graph, after the unmount too
+empiric board inspect /tmp/vfs     # the tags its runs wrote, from the files
 ```
 
 `empiric node run --debug` writes a summary of each tensor of the run for

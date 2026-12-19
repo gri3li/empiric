@@ -249,7 +249,7 @@ flowchart TB
 
     subgraph cmd["cmd"]
         empiricd["empiricd<br/>FUSE, definition store,<br/>resource access"]
-        empiric["empiric<br/>common: run, show, mk, set, rm<br/>node: run, show, mk, set, rm<br/>mount: up, down, status, ls<br/>board: up, down, status, ls<br/>ref: ops, op"]
+        empiric["empiric<br/>common: run, show, mk, set, rm<br/>node: run, show, mk, set, rm<br/>mount: up, down, status, ls<br/>board: up, down, status, ls, inspect<br/>ref: ops, op"]
     end
 
     tf --> tensorflow
@@ -297,6 +297,7 @@ flowchart TB
     empiric --> tensor
     empiric --> tfdbg
     empiric --> walk
+    empiric --> events
     empiric --> log & version & cli11
     empiric -.->|"session: to move to lib"| tensorflow
 ```

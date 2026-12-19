@@ -19,7 +19,7 @@ The modules the commands share, a directory per module.
 - [endpoint](endpoint/README.md) — an address to listen at, as `--listen`
   gives it: parsed, checked free, and who holds it.
 - [events](events/README.md) — the events of TensorBoard that empiric
-  writes: the graph of a mount.
+  writes, the graph of a mount, and reads, the tags of a logdir.
 - [layout](layout/README.md) — what a path of a mount means, the path of a
   node.
 - [log](log/README.md) — the messages of a command, TensorFlow, gRPC and FUSE on stderr, and `-v`.

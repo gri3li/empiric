@@ -11,6 +11,7 @@
 #include "commands/empiric.h"
 #include "commands/empiric_board.h"
 #include "commands/empiric_board_down.h"
+#include "commands/empiric_board_inspect.h"
 #include "commands/empiric_board_ls.h"
 #include "commands/empiric_board_status.h"
 #include "commands/empiric_board_up.h"
@@ -61,6 +62,7 @@ int main(int argc, char* argv[]) {
     empiric::EmpiricBoardDown(board);
     empiric::EmpiricBoardStatus(board);
     empiric::EmpiricBoardLs(board);
+    empiric::EmpiricBoardInspect(board);
     // The last group: it is of TensorFlow, not of a mount.
     CLI::App& ref = empiric::EmpiricRef(app);
     empiric::EmpiricRefOps(ref);

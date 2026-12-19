@@ -4,9 +4,11 @@
 #include <iterator>
 #include <stdexcept>
 #include <system_error>
+#include <unistd.h>
 #include <utility>
 
 #include "definition/times.h"
+#include "events/read.h"
 #include "google/protobuf/io/coded_stream.h"
 #include "google/protobuf/io/zero_copy_stream_impl_lite.h"
 #include "tensorflow/core/util/event.pb.h"
@@ -38,6 +40,21 @@ std::string Serialized(const tensorflow::GraphDef& def) {
     return bytes;
 }
 
+// The step after the last graph in `dir`, written by an empiricd before; 0
+// for none, or for files that cannot be read: a graph is still written.
+int64_t NextStep(const std::filesystem::path& dir) {
+    try {
+        for (const Tag& tag : Tags(dir)) {
+            if (tag.kind == "graph") {
+                return tag.to + 1;
+            }
+        }
+    } catch (const std::runtime_error&) {
+        return 0; // unread: from 0, as the first
+    }
+    return 0;
+}
+
 } // namespace
 
 GraphWriter::GraphWriter(std::filesystem::path dir)
@@ -57,7 +74,18 @@ void GraphWriter::Write(const tensorflow::GraphDef& def) {
         if (error) {
             throw std::runtime_error(dir_.string() + ": " + error.message());
         }
+        // After the steps of an empiricd before: TensorBoard drops the
+        // points after a step that goes back.
+        step_ = NextStep(dir_);
         writer_ = std::make_unique<tensorflow::EventsWriter>((dir_ / "events").string());
+        // The name has the time in seconds and the host: the pid too, so that
+        // an empiricd started again in the same second makes a file of its
+        // own, not one over that of the last.
+        if (const auto status = writer_->InitWithSuffix("." + std::to_string(getpid()));
+            !status.ok()) {
+            writer_.reset();
+            throw std::runtime_error(dir_.string() + ": " + std::string(status.message()));
+        }
     }
     tensorflow::Event event;
     event.set_wall_time(
