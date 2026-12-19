@@ -305,7 +305,9 @@ not give.
   again: it is printed, and a note on stderr. It listens at
   `127.0.0.1:6006` unless `--listen`, as that of `mount up`:
   `--listen 0.0.0.0` from out of a container. If TensorBoard exits first, it
-  prints what TensorBoard wrote and exits 1.
+  prints what TensorBoard wrote and exits 1. The title of its page,
+  `--window_title` of TensorBoard, is the file of the graph, `graph.pbtxt`:
+  with boards of several graphs open, a tab tells which is which.
 - `empiric board status [-o <field>] <target|source>` prints the board on
   the logdir of a graph as a status above: `listen` is where it listens, as
   told, `http://127.0.0.1:6006`; `graph` is the graph of its logdir, and

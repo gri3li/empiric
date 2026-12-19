@@ -7,7 +7,8 @@
 // The board shows the logdir of the graph, <graph>.events next to it: a
 // mount names it by its target or its source, and a graph file, mounted or
 // not, by itself. A board on that logdir already is not started again: it
-// is printed, and a note on stderr.
+// is printed, and a note on stderr. The title of its page is the file of
+// the graph, graph.pbtxt, so a tab tells which graph it shows.
 // --listen is as that of empiric mount up (src/lib/endpoint), at
 // 127.0.0.1:6006 by default; a port in use is an error with a free one in its
 // hint. If TensorBoard exits first, it prints what TensorBoard wrote and exits
@@ -65,7 +66,7 @@ constexpr std::chrono::seconds kWait{120};
 // tensorboard in PATH.
 inline fs::path Program() {
     const char* path = std::getenv("PATH");
-    std::string dirs = path == nullptr ? "" : path;
+    const std::string dirs = path == nullptr ? "" : path;
     size_t start = 0;
     while (start <= dirs.size()) {
         const size_t end = std::min(dirs.find(':', start), dirs.size());
@@ -169,6 +170,9 @@ inline CLI::App* EmpiricBoardUp(CLI::App& board) {
             std::to_string(at.port),
             "--verbosity",
             board_up::Verbosity(*level),
+            // The tab of each board says which graph it shows.
+            "--window_title",
+            fs::path(graph).filename().string(),
         };
         // To TensorBoard, through the environment it inherits.
         setenv("TF_CPP_MIN_LOG_LEVEL", board_up::MinLogLevel(*level).c_str(), 1);

@@ -2,7 +2,7 @@
 # target or the source of its mount, tells it by status, as mount status
 # does, with the mount of its graph, lists it, starts it once, and stops it,
 # by the graph after the unmount too; its run graph is the graph of the
-# mount.
+# mount, and the title of its page the file of the graph.
 . "$(dirname "$0")/lib.sh"
 start
 board=$((PORT + 3000))
@@ -26,6 +26,8 @@ expect_error "graph is required" "$EMPIRIC" board status
 expect "$("$EMPIRIC" board status -o listen,logdir "$GRAPH")" \
     "http://127.0.0.1:$board	$WORK/graph.events" "fields, a tab apart"
 expect "$(curl -s "http://localhost:$board/data/runs")" '["graph"]' "the runs of TensorBoard"
+curl -s "http://localhost:$board/data/environment" | grep -q '"window_title": *"graph.pbtxt"' ||
+    fail "not the file of the graph as the title: $(curl -s "http://localhost:$board/data/environment")"
 [ -f "$WORK/graph.logs/tensorboard.log" ] || fail "no $WORK/graph.logs/tensorboard.log"
 tr '\0' ' ' <"/proc/$pid/cmdline" | grep -q -- "--verbosity -1" || fail "not at warning: $(tr '\0' ' ' <"/proc/$pid/cmdline")"
 expect_error "log-level" "$EMPIRIC" board up --log-level loud "$GRAPH"
