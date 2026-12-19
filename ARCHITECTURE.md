@@ -228,7 +228,7 @@ flowchart TB
 
     subgraph lib["lib"]
         tf["tf<br/>status, server"]
-        tensor["tensor<br/>tensor ↔ text"]
+        tensor["tensor<br/>tensor ↔ text, .npy, .pb"]
         attr["attr<br/>attributes from text,<br/>the registry of ops"]
         events["events<br/>the graph for TensorBoard"]
         tfdbg["tfdbg<br/>Debugger V2: debug ops,<br/>graphs, flush"]

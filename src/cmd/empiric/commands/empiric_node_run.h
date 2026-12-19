@@ -1,6 +1,7 @@
-// empiric node run <node> [--input name=value]... [--output name]...
+// empiric node run <node> [--input name=value]... [--output name[=@file]]...
 // [--debug[=<mode>]]: runs a node of a mount on its server and prints its
-// outputs. A node file starts
+// outputs, or writes one to a file, .npy or .pb (tensor/file.h), for
+// --output x:1=@x.npy: then it is not printed. A node file starts
 // with the shebang `#!/usr/bin/env -S empiric node run`, so
 // `./y.pbtxt --input x=3` is the same.
 //
@@ -12,6 +13,7 @@
 #pragma once
 
 #include <CLI/CLI.hpp>
+#include <algorithm>
 #include <charconv>
 #include <csignal>
 #include <cstdio>
@@ -25,12 +27,14 @@
 #include <stdexcept>
 #include <string>
 #include <thread>
+#include <utility>
 #include <vector>
 
 #include "client/client.h"
 #include "definition/definition.h"
 #include "layout/layout.h"
 #include "log/log.h"
+#include "tensor/file.h"
 #include "tensor/tensor.h"
 #include "tensorflow/c/c_api.h"
 #include "tensorflow/core/framework/graph.pb.h"
@@ -354,6 +358,16 @@ inline std::string Hint(
     return "hint: " + variable + " has no value yet: run a node that sets it, such as an Assign";
 }
 
+// An -o split at its =@: "x:1=@x.npy" gives "x:1" and "x.npy"; "x" gives
+// "x" and "", printed.
+inline std::pair<std::string, std::string> OutputFile(const std::string& output) {
+    const size_t at = output.find("=@");
+    if (at == std::string::npos) {
+        return {output, ""};
+    }
+    return {output.substr(0, at), output.substr(at + 2)};
+}
+
 inline std::string OutputName(TF_Output output) {
     return std::string(TF_OperationName(output.oper)) + ":" + std::to_string(output.index);
 }
@@ -384,7 +398,7 @@ inline CLI::App* EmpiricNodeRun(CLI::App& node) {
             "-o,--output",
             *outputs,
             "More to print after the node: x for all the outputs of x, x:1 for one, ^x to run x "
-            "and print nothing"
+            "and print nothing, x:1=@file.npy or .pb to write one to a file instead"
         )
         ->type_name("<name>");
     std::string modes;
@@ -424,8 +438,39 @@ inline CLI::App* EmpiricNodeRun(CLI::App& node) {
         std::vector<TF_Output> fetches;
         std::vector<TF_Operation*> targets;
         run.Name(node.location.name, fetches, targets);
-        for (const std::string& name : *outputs) {
-            run.Name(name, fetches, targets);
+        // The file of each fetch, "" for one printed. An output to a file is
+        // not printed, the node's own too: one value, one place.
+        std::vector<std::string> files(fetches.size());
+        for (const std::string& output : *outputs) {
+            const auto [name, path] = run::OutputFile(output);
+            if (path.empty()) {
+                run.Name(name, fetches, targets);
+                files.resize(fetches.size());
+                continue;
+            }
+            if (!tensor::IsFile(path)) {
+                throw CLI::ValidationError("--output " + output + ": a file of .npy or .pb");
+            }
+            std::vector<TF_Output> one;
+            std::vector<TF_Operation*> none;
+            run.Name(name, one, none);
+            if (one.size() != 1 || !none.empty()) {
+                throw CLI::ValidationError(
+                    "--output " + output + ": a file takes one output; " + name + " has " +
+                    std::to_string(one.size()) + ", such as " + name + ":0=@" + path
+                );
+            }
+            size_t at = 0;
+            while (at < fetches.size() &&
+                   (fetches[at].oper != one[0].oper || fetches[at].index != one[0].index)) {
+                ++at;
+            }
+            if (at == fetches.size()) {
+                fetches.push_back(one[0]);
+                files.push_back(path);
+            } else {
+                files[at] = path;
+            }
         }
 
         std::vector<TF_Output> fed;
@@ -492,7 +537,8 @@ inline CLI::App* EmpiricNodeRun(CLI::App& node) {
             results = run.Go(fed, raw, fetches, targets);
         } catch (const tf::Error& error) {
             std::vector<std::string> starts = {node.location.name};
-            for (const std::string& name : *outputs) {
+            for (const std::string& output : *outputs) {
+                const std::string name = run::OutputFile(output).first;
                 starts.push_back(
                     definition::InputNode(name.starts_with('^') ? name.substr(1) : name)
                 );
@@ -507,9 +553,18 @@ inline CLI::App* EmpiricNodeRun(CLI::App& node) {
             }
             throw tf::Error(std::string(error.what()) + "\n" + hint);
         }
+        const auto printed = static_cast<size_t>(std::count(files.begin(), files.end(), ""));
         for (size_t i = 0; i < results.size(); ++i) {
+            if (!files[i].empty()) {
+                try {
+                    tensor::Save(results[i].get(), files[i]);
+                } catch (const std::exception& error) {
+                    throw std::runtime_error(run::OutputName(fetches[i]) + ": " + error.what());
+                }
+                continue;
+            }
             const std::string text = tensor::Text(results[i].get());
-            if (results.size() == 1) {
+            if (printed == 1) {
                 std::fputs(text.c_str(), stdout);
             } else {
                 // The name a label, the value data: neither is painted.

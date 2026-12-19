@@ -402,7 +402,7 @@ not give.
 - `-o` prints the values of fields, apart by a tab, without the header;
   `--run` and `--tag` keep those runs and tags only, and none left is an
   error.
-- `empiric node run <node> [--input name=value]... [--output name]...` runs a node of
+- `empiric node run <node> [--input name=value]... [--output name[=@file]]...` runs a node of
   `nodes/` on the server of the mount, as the run of ARCHITECTURE.md: it reads
   one version of `graph.pbtxt`, opens its own session at the address in
   `.empiric/server`, and prints the outputs of the node, then those of `--output`. One output
@@ -413,6 +413,14 @@ not give.
   in `PATH`.
 - Names are as the inputs of a `NodeDef`: `x` is all the outputs of `x`
   (`x:0` for `--input`), `x:1` one, `^x` runs `x` and prints nothing.
+- `--output x:1=@file` writes the output to a file instead of printing it, by
+  its extension ([src/lib/tensor/](../../lib/tensor/README.md)): `.npy`, the
+  format of NumPy, `np.load("x.npy")`; `.pb`, a `TensorProto` as
+  `SerializeTensor` writes it, `tf.io.parse_tensor`, which keeps any type, a
+  string too. An output of the node itself to a file is not printed either:
+  one value, one place; what is left is printed as without the files. A file
+  takes one output: `x` of more is an error that names `x:0`. A string has no
+  `.npy`, its elements no one size.
 - A value of `--input` is text of [src/lib/tensor/](../../lib/tensor/README.md),
   of the type of the output it feeds: `x=3`, `x=1,2,3`, `x='[[1 2] [3 4]]'`,
   `x=@file`, `x=@-` for stdin. In zsh, brackets need quotes.

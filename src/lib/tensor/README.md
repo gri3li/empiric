@@ -3,7 +3,8 @@
 ## Purpose
 
 A tensor as text, in one format for all that empiric shows and reads: a value
-in `resources/`, the inputs and outputs of `empiric node run`.
+in `resources/`, the inputs and outputs of `empiric node run`; and a tensor in
+a file, `.npy` or `.pb`, for `node run -o x=@file`.
 
 ## Rules
 
@@ -31,5 +32,13 @@ in `resources/`, the inputs and outputs of `empiric node run`.
   without brackets give a vector. A string is in double quotes, or alone
   and not in brackets the text as it is. A bool is `true`, `false`, `1` or
   `0`. A bad text throws `std::invalid_argument`, with where it is.
+- A tensor in a file (`file.h`), by the extension: `Npy()`, the format of
+  NumPy 1.0, a header of 64 bytes or more with its type, little-endian, and
+  shape, in the order of C, then the elements as they are; `Proto()`, a
+  `TensorProto` in the binary format, the elements in `tensor_content`, or in
+  `string_val` for strings, as `SerializeTensor` writes it. `Save()` writes
+  either; `.npy` of a string, or of a type NumPy has not, as `bfloat16`,
+  throws `std::invalid_argument` that names `.pb`. Neither needs more than
+  the C API and the protos of TensorFlow.
 - A command with this module links `libtensorflow_cc` and
   `libtensorflow_framework`.

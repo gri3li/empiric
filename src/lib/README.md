@@ -31,7 +31,7 @@ The modules the commands share, a directory per module.
   its own, with its log: empiricd and TensorBoard.
 - [style](style/README.md) — the colors of what a command prints, by role,
   and `--color`.
-- [tensor](tensor/README.md) — a tensor as text, both ways.
+- [tensor](tensor/README.md) — a tensor as text, both ways, and in a file, .npy or .pb.
 - [tf](tf/README.md) — the C API of TensorFlow: its errors, a server.
 - [tfdbg](tfdbg/README.md) — the dumps of Debugger V2 of TensorBoard for
   `empiric node run --debug`: its debug ops, its graphs, the flush of the
