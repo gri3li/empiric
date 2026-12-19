@@ -292,7 +292,8 @@ not give.
   that is no mount is an error: it has no graph. No port: a board is of a
   graph.
 - `empiric board up [--listen <host:port>] [--log-file <file>]
-  [--log-level <level>] <target|source>` starts `tensorboard` of `PATH` in the
+  [--log-level <level>] [-s plugin=n]... [--purge <bool>] [-r seconds]
+  [-t title] <target|source>` starts `tensorboard` of `PATH` in the
   background, in a session of its own, with its output appended to
   `<graph>.logs/tensorboard.log`, next to that of empiricd, by default.
   `--log-level` is as that of `mount up`: `--verbosity` of TensorBoard
@@ -305,9 +306,19 @@ not give.
   again: it is printed, and a note on stderr. It listens at
   `127.0.0.1:6006` unless `--listen`, as that of `mount up`:
   `--listen 0.0.0.0` from out of a container. If TensorBoard exits first, it
-  prints what TensorBoard wrote and exits 1. The title of its page,
-  `--window_title` of TensorBoard, is the file of the graph, `graph.pbtxt`:
-  with boards of several graphs open, a tab tells which is which.
+  prints what TensorBoard wrote and exits 1.
+- The options of TensorBoard that `board up` passes, each with the default of
+  TensorBoard, but the title:
+
+  | Option | Of TensorBoard | Default |
+  |---|---|---|
+  | `-s, --samples <plugin=n>`, a,b as a and b | `--samples_per_plugin` | none: 1000 points a tag of scalars; `scalars=0` keeps all |
+  | `--purge <bool>` | `--purge_orphaned_data` | `true`: a writer that starts again from an earlier step drops the points after it |
+  | `-r, --reload <seconds>` | `--reload_interval` | `5` |
+  | `-t, --title <text>` | `--window_title` | the file of the graph, `graph.pbtxt`: with boards of several graphs open, a tab tells which is which |
+
+  The others of TensorBoard are not passed: a board of empiric is one
+  logdir, that of its graph, on one address.
 - `empiric board status [-o <field>] <target|source>` prints the board on
   the logdir of a graph as a status above: `listen` is where it listens, as
   told, `http://127.0.0.1:6006`; `graph` is the graph of its logdir, and

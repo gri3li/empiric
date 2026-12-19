@@ -1,4 +1,5 @@
-// empiric board up [--listen <host:port>] target|source: starts
+// empiric board up [--listen <host:port>] [-s plugin=n]... [--purge <bool>]
+// [-r seconds] [-t title] target|source: starts
 // TensorBoard in the background on a logdir, in a session of its own, with its
 // output in a log, and returns once it answers. It prints the board as
 // empiric board status does, -o too (status.h); its address alone,
@@ -7,8 +8,10 @@
 // The board shows the logdir of the graph, <graph>.events next to it: a
 // mount names it by its target or its source, and a graph file, mounted or
 // not, by itself. A board on that logdir already is not started again: it
-// is printed, and a note on stderr. The title of its page is the file of
-// the graph, graph.pbtxt, so a tab tells which graph it shows.
+// is printed, and a note on stderr. --samples, --purge, --reload and --title
+// go to TensorBoard as samples_per_plugin, purge_orphaned_data,
+// reload_interval and window_title, with its defaults, but the title: the
+// file of the graph, graph.pbtxt, so a tab tells which graph it shows.
 // --listen is as that of empiric mount up (src/lib/endpoint), at
 // 127.0.0.1:6006 by default; a port in use is an error with a free one in its
 // hint. If TensorBoard exits first, it prints what TensorBoard wrote and exits
@@ -60,6 +63,22 @@ inline std::string MinLogLevel(const std::string& level) {
     return level == "error" ? "2" : level == "warning" ? "1" : "0";
 }
 
+// --samples_per_plugin of TensorBoard from the values of --samples, each
+// plugin=n with n of 0 or more, 0 for all: "scalars=0,images=5". Throws
+// CLI::ValidationError.
+inline std::string Samples(const std::vector<std::string>& samples) {
+    std::string text;
+    for (const std::string& sample : samples) {
+        const size_t eq = sample.find('=');
+        const std::string n = eq == std::string::npos ? "" : sample.substr(eq + 1);
+        if (eq == 0 || n.empty() || n.find_first_not_of("0123456789") != std::string::npos) {
+            throw CLI::ValidationError("--samples", sample + ": not plugin=n, such as scalars=0");
+        }
+        text += (text.empty() ? "" : ",") + sample;
+    }
+    return text;
+}
+
 // How long TensorBoard has to answer: it loads TensorFlow first.
 constexpr std::chrono::seconds kWait{120};
 
@@ -89,6 +108,10 @@ inline CLI::App* EmpiricBoardUp(CLI::App& board) {
     auto listen = std::make_shared<std::string>("127.0.0.1:6006");
     auto log = std::make_shared<std::string>();
     auto level = std::make_shared<std::string>(spawn::kLevel);
+    auto samples = std::make_shared<std::vector<std::string>>();
+    auto purge = std::make_shared<bool>(true);
+    auto reload = std::make_shared<double>(5);
+    auto title = std::make_shared<std::string>();
     command
         ->add_option(
             "graph",
@@ -119,9 +142,43 @@ inline CLI::App* EmpiricBoardUp(CLI::App& board) {
         ->type_name("<level>")
         ->check(CLI::IsMember(spawn::kLevels).description(""))
         ->capture_default_str();
+    // The options of TensorBoard, with its defaults but the title.
+    command
+        ->add_option(
+            "-s,--samples",
+            *samples,
+            "How many points a tag keeps, of a plugin: scalars=0 keeps all; TensorBoard has 1000 "
+            "for scalars"
+        )
+        ->type_name("<plugin=n>")
+        // One value an -s, so that the next argument is not one; a,b as a
+        // and b.
+        ->allow_extra_args(false)
+        ->delimiter(',');
+    command
+        ->add_option(
+            "--purge",
+            *purge,
+            "Drop the points of a writer that starts again from an earlier step: true or false"
+        )
+        ->type_name("<bool>")
+        ->default_str("true");
+    command
+        ->add_option(
+            "-r,--reload",
+            *reload,
+            "How often TensorBoard reads the logdir again, in seconds"
+        )
+        ->type_name("<seconds>")
+        ->check(CLI::NonNegativeNumber.description(""))
+        ->capture_default_str();
+    command->add_option("-t,--title", *title, "The title of the page of TensorBoard")
+        ->type_name("<text>")
+        ->default_str("the file of the graph");
     const status::Selection fields = status::AddField(command);
-    command->callback([dir, listen, log, level, fields] {
+    command->callback([dir, listen, log, level, samples, purge, reload, title, fields] {
         namespace fs = std::filesystem;
+        const std::string samples_per_plugin = board_up::Samples(*samples);
         endpoint::Endpoint at;
         try {
             at = endpoint::Parse(*listen, {.host = "127.0.0.1", .port = boards::kPort});
@@ -160,7 +217,7 @@ inline CLI::App* EmpiricBoardUp(CLI::App& board) {
             throw std::runtime_error(file.string() + ": " + std::strerror(errno));
         }
         const off_t offset = lseek(fd, 0, SEEK_END);
-        const std::vector<std::string> argv = {
+        std::vector<std::string> argv = {
             program.string(),
             "--logdir",
             logdir,
@@ -170,10 +227,17 @@ inline CLI::App* EmpiricBoardUp(CLI::App& board) {
             std::to_string(at.port),
             "--verbosity",
             board_up::Verbosity(*level),
+            "--purge_orphaned_data",
+            *purge ? "true" : "false",
+            "--reload_interval",
+            std::to_string(*reload),
             // The tab of each board says which graph it shows.
             "--window_title",
-            fs::path(graph).filename().string(),
+            title->empty() ? fs::path(graph).filename().string() : *title,
         };
+        if (!samples_per_plugin.empty()) {
+            argv.insert(argv.end(), {"--samples_per_plugin", samples_per_plugin});
+        }
         // To TensorBoard, through the environment it inherits.
         setenv("TF_CPP_MIN_LOG_LEVEL", board_up::MinLogLevel(*level).c_str(), 1);
         pid_t pid = 0;
