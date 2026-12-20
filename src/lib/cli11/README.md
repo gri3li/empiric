@@ -37,7 +37,7 @@ layout shared by empiric and empiricd (`formatter.h`).
   in docker: capitalized, on one line, with no final period, such as
   `Print the files it would remove, remove nothing`. A command description
   says what it does: `Start empiricd …`, `List the mounts …`. Anything longer
-  goes in the command's `README.md`. `test/cli-help-descriptions.test.sh`
+  goes in the command's `README.md`. `tests/cli-help-descriptions.test.sh`
   checks every command, found through the root's help.
 - Commands are listed in one block per group: `kCommon` (`Common Commands:`)
   first, then the others in the order of their first command, such as

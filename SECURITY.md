@@ -30,7 +30,7 @@ practice, access to the port is equivalent to running code as that user.
   reach the server from the host through a published port bound to
   `127.0.0.1`.
 - TensorFlow itself always binds all interfaces; empiricd replaces its
-  `bind()` to enforce `--listen`. The `test/listen-*.test.sh` tests check this,
+  `bind()` to enforce `--listen`. The `tests/listen-*.test.sh` tests check this,
   so a TensorFlow upgrade that binds differently makes the tests fail instead
   of silently opening the server.
 

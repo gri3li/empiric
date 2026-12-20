@@ -8,7 +8,7 @@
 // note on stderr.
 //
 // The options of empiricd are declared here again, not shared: one line each.
-// test/cli-mount-up-options.test.sh checks that every option of empiricd
+// tests/cli-mount-up-options.test.sh checks that every option of empiricd
 // is here, with its default. --verbose of empiricd is --log-level here, by
 // name, as --verbose here is of empiric itself.
 //

@@ -10,10 +10,10 @@ Tasks other than the build. Each script can be run from any directory.
 | `stop.sh [dir]` | the container or Linux | runs `empiric mount down`: stops `empiricd` and waits for it to exit |
 | `dump.sh [dir]` | the container or Linux | prints a mounted tree as text, for `diff`; `/tmp/vfs` by default |
 | `compare.sh [ref [graph...]]` | the container or Linux | compares the trees that the working copy and `ref` (default `HEAD`) mount from the graphs (default `data/*`) |
-| `test.sh [test...]` | the container or Linux | builds and runs the tests in [test/](../test/README.md), or only the named ones, and prints the output of each failed test |
+| `test.sh [test...]` | the container or Linux | builds and runs the tests in [tests/](../tests/README.md), or only the named ones, and prints the output of each failed test |
 | `format.sh [--check]` | the container | formats `src/` with `clang-format` and `.clang-format`; `--check` only reports |
 | `lint.sh [--fix] [file.cc...]` | the container | checks `src/` with `clang-tidy` and `.clang-tidy`, reporting each warning once; `--fix` applies the fixes and formats the code |
-| `check.sh` | the container | pre-commit checks: no compiler warnings, no `clangd` errors in the changed files (if `clangd` is installed), formatted code, no `clang-tidy` warnings, and passing tests in [test/](../test/README.md) |
+| `check.sh` | the container | pre-commit checks: no compiler warnings, no `clangd` errors in the changed files (if `clangd` is installed), formatted code, no `clang-tidy` warnings, and passing tests in [tests/](../tests/README.md) |
 
 ## Rules
 
@@ -30,4 +30,4 @@ Tasks other than the build. Each script can be run from any directory.
 - `data/` has the graphs the scripts mount by default: `mul.pbtxt`
   (`y = x * w`), the graph of `start.sh` and of the docs, and `square.pbtxt`
   (a function), which `compare.sh` covers too. They are stubs of the scripts
-  only: the tests keep their own copies in [test/data/](../test/README.md).
+  only: the tests keep their own copies in [tests/data/](../tests/README.md).

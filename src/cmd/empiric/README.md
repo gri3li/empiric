@@ -8,7 +8,7 @@ not provide.
 What each command does, its options and output, is documented for users in
 [docs/commands/](../../../docs/commands/README.md). This file holds the rules
 for developing the commands. A change of behavior updates the reference in
-the same commit; `test/docs-commands.test.sh` checks that every command is
+the same commit; `tests/docs-commands.test.sh` checks that every command is
 there.
 
 ## Subfolders
@@ -91,7 +91,7 @@ there.
 - `mount up` mirrors the arguments and options of empiricd, declared again in
   `empiric_mount_up.h` rather than shared: `source target`, and `--listen`
   with the same default, which empiricd checks too.
-  `test/cli-mount-up-options.test.sh` checks that every empiricd option is
+  `tests/cli-mount-up-options.test.sh` checks that every empiricd option is
   present, with the same `--help` line.
 - `--log-level` maps to empiricd's verbosity by name: `error`, `warning`,
   `info`, `debug` are no flag, `-v`, `-vv`, `-vvv`. Its default is `warning`
@@ -119,8 +119,8 @@ there.
   SIGINT, SIGTERM or SIGHUP the run closes its session, then dies of the
   signal; a second signal ends it at once. One thread waits for these signals,
   and all other threads, TensorFlow's included, keep them blocked
-  (`test/run-signal-closes.test.sh`). `kill` cancels the step on the server
-  through the gRPC connection (`test/run-kill.test.sh`).
+  (`tests/run-signal-closes.test.sh`). `kill` cancels the step on the server
+  through the gRPC connection (`tests/run-kill.test.sh`).
 - `--debug` and `--stat` add their ops to the run's own copy of the graph,
   through [src/lib/tfdbg/](../../lib/tfdbg/README.md) and
   [src/lib/probe/](../../lib/probe/README.md); `graph.pbtxt` never changes.

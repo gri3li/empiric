@@ -72,7 +72,7 @@ runs a TensorFlow server for it, in the foreground.
   the server's port it replaces the all-interfaces address with the host from
   `--listen`, then calls libc's `bind()`. gRPC binds a single IPv6 socket for
   both families, `[::]:<port>`, so an IPv4 address is used in its mapped form,
-  `::ffff:127.0.0.1`. `test/listen-*.test.sh` check where it actually listens:
+  `::ffff:127.0.0.1`. `tests/listen-*.test.sh` check where it actually listens:
   if a new TensorFlow version binds differently, these tests fail instead of
   the server silently opening up.
 - The `ServerDef` names the task by the same address, `127.0.0.1:<port>`: the

@@ -9,7 +9,7 @@
 // it to [::]:<port>. An address of IPv4 goes there mapped, ::ffff:127.0.0.1,
 // which takes IPv4 to that address only. Without IPv6, gRPC binds a socket of
 // IPv4 to 0.0.0.0:<port>: it gets the address of IPv4, and an address of IPv6
-// fails with EADDRNOTAVAIL. test/listen-*.test.sh check where it listens.
+// fails with EADDRNOTAVAIL. tests/listen-*.test.sh check where it listens.
 
 #pragma once
 

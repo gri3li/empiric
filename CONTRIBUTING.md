@@ -12,7 +12,7 @@ own rules in its `README.md`.
 | [src/cmd/](src/cmd/README.md) | the commands, one directory per command |
 | [src/lib/](src/lib/README.md) | the modules shared by the commands |
 | [tool/](tool/README.md) | scripts: dependencies, mounting, a shell |
-| [test/](test/README.md) | the tests, one file per behavior |
+| [tests/](tests/README.md) | the tests, one file per behavior |
 | `Makefile` | the build |
 | `compile_flags.txt` | the compiler flags, for `make` and `clangd` |
 | `Dockerfile` | the image; its `dev` stage, `empiric-base`, is the one `tool/shell.sh` runs |
@@ -82,7 +82,7 @@ Run the tests in the container:
 tool/test.sh
 ```
 
-Every change in behavior comes with a test for it: see [test/](test/README.md).
+Every change in behavior comes with a test for it: see [tests/](tests/README.md).
 Before committing, run this in a container whose image has `clangd`:
 
 ```bash
