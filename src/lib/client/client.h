@@ -24,7 +24,7 @@ struct NodeFile {
 NodeFile Locate(const std::filesystem::path& file);
 
 // As Locate, for a node file or a directory of nodes: nodes/ or a scope in it
-// or in functions/<f>/, a location of kind kScope.
+// or in library/<f>/nodes/, a location of kind kScope.
 NodeFile LocateNodes(const std::filesystem::path& path);
 
 // The text of the file `name` in the directory `root`, such as graph.pbtxt.

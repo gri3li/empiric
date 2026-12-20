@@ -34,8 +34,9 @@ nodes/y.pbtxt        name: "y"  op: "Mul"  input: "x"  input: "w" ...
 ```
 
 The node `layer/mul` is `nodes/layer/mul.pbtxt`. The functions of the graph
-are in `functions/`: `functions/f.pbtxt` without its body, and the nodes of the
-body in `functions/f/`.
+are in `library/`, each a directory as the graph itself:
+`library/f/function.pbtxt` without its body, and the nodes of the body in
+`library/f/nodes/`.
 
 The values are apart from the graph, on the server of TensorFlow of the mount:
 `resources/` has a file for each variable, table and iterator the graph

@@ -92,25 +92,38 @@ std::optional<Location> Parse(const std::string& path) {
     if (parts[0] == "resources") {
         return Location{.kind = Kind::kResources, .name = Join(parts, 1)};
     }
-    if (parts[0] != "functions") {
+    if (parts[0] != "library") {
         return std::nullopt;
     }
     if (parts.size() == 1) {
-        return Location{.kind = Kind::kFunctions};
+        return Location{.kind = Kind::kLibrary};
     }
+    // A function is a directory, as the graph: its file and its nodes. A
+    // hidden name is not one: it is left for what the library has besides.
     const std::string& function = parts[1];
-    if (parts.size() == 2 && IsNodeFile(function)) {
-        return Location{.kind = Kind::kFunction, .function = WithoutExtension(function)};
-    }
-    // The directory of a body is named as its function, never as a file.
-    if (function.starts_with('.') || EndsWithExtension(function)) {
+    if (function.starts_with('.')) {
         return std::nullopt;
     }
-    return InArea(function, parts, 2);
+    if (parts.size() == 2) {
+        return Location{.kind = Kind::kFunctionDir, .function = function};
+    }
+    if (parts[2] == kFunctionFile && parts.size() == 3) {
+        return Location{.kind = Kind::kFunction, .function = function};
+    }
+    if (parts[2] == "nodes") {
+        return InArea(function, parts, 3);
+    }
+    return std::nullopt;
+}
+
+const char kFunctionFile[] = "function.pbtxt";
+
+std::string AreaPath(const std::string& function) {
+    return function.empty() ? "nodes" : "library/" + function + "/nodes";
 }
 
 std::string NodePath(const std::string& function, const std::string& name) {
-    return (function.empty() ? "nodes/" : "functions/" + function + "/") + NodeFile(name);
+    return AreaPath(function) + "/" + NodeFile(name);
 }
 
 std::string NodeFile(const std::string& last) {

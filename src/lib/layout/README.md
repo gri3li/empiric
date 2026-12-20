@@ -15,8 +15,8 @@ For the daemon and the client alike.
   .empiric/logdir              the directory of the events of TensorBoard
   nodes/<scope>/<name>.pbtxt   the node <scope>/<name>
   nodes/<scope>/.keep.pbtxt    the NoOp that mkdir makes, so the scope exists
-  functions/<f>.pbtxt          the function f, without its body
-  functions/<f>/...            the nodes of its body, as in nodes/
+  library/<f>/function.pbtxt   the function f, without its body
+  library/<f>/nodes/...        the nodes of its body, as in nodes/
   resources/<scope>/<name>     the value of the resource <scope>/<name>
   ```
 
@@ -24,7 +24,15 @@ For the daemon and the client alike.
   file, so that a client reads it with `cat`. It is hidden, as `.git/`: what
   people look at is the graph.
 
-- A directory is a scope, as TensorBoard groups nodes, and nothing else. A
+- The two areas mirror the fields of a `GraphDef`, `node` and `library`, as
+  the names of what they hold: `nodes/` the nodes, `library/` the functions.
+  A function is a directory as the graph is the root: its file,
+  `function.pbtxt` (`kFunctionFile`), and `nodes/`, its body. So `nodes/`
+  means one thing wherever it is (`AreaPath()`). The gradients and the
+  `versions` of the graph are in `graph.pbtxt` only; a hidden name in
+  `library/` is left for what the library has besides its functions.
+- In `nodes/`, a directory is a scope, as TensorBoard groups nodes, and
+  nothing else. A
   node and a scope may have one name: `dense.pbtxt` and `dense/`.
 - A node is a file that ends in `.pbtxt` (`IsNodeFile()`), a hidden one too.
   A directory is a scope as long as some node is in it: an empty one is kept

@@ -10,7 +10,7 @@ file and the names in a directory.
 - The layout is of [layout/](../layout/README.md); this module gives what is
   there: a node is its `NodeDef` in the text format of protobuf, as a block
   `node { ... }` of `graph.pbtxt`; `graph.pbtxt` the whole `GraphDef`;
-  `functions/<f>.pbtxt` the `FunctionDef` without `node_def`. All of it is of
+  `library/<f>/function.pbtxt` the `FunctionDef` without `node_def`. All of it is of
   `definition/text.h`.
 - `nodes/tmp/`, the scope of the temporary nodes, is always there, with no node
   of the graph to keep it, so that the tree itself tells they can be; `nodes/`
@@ -26,17 +26,17 @@ file and the names in a directory.
   of a node is the lines of `#` above it.
 - An entry has an mtime and a ctime: a node its own, of
   [definition/times.h](../definition/README.md); `graph.pbtxt`, the root,
-  `nodes/`, its scopes and `functions/` the last change of the graph
+  `nodes/`, its scopes and `library/` the last change of the graph
   (`Graph::changed`), as a removal changes them too; `.empiric/`, `resources/`
   and a function the time of the file of the graph at load
   (`Graph::loaded`).
 - The files of `.empiric/` are the texts that the command gives
   (`Resolve(graph, info, ...)`, `tree::Info`).
 - What can be changed is writable: the nodes of the graph, its scopes
-  (`0755`) and `graph.pbtxt`. The root and `functions/` are not (`0444`,
+  (`0755`) and `graph.pbtxt`. The root and `library/` are not (`0444`,
   `0555`).
-- `functions/` has a directory and a file for each function, even with an
-  empty body.
+- `library/` has a directory for each function, with `function.pbtxt` and
+  `nodes/`, even with an empty body.
 - `resources/` has a file for each resource that the graph declares
   (`Graph::declarations`), in directories by scope. The file is empty here: its
   value is of the resources, which the command reads at open. A scope wins over a

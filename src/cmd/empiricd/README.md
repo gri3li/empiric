@@ -150,7 +150,7 @@ graph, and runs a server of TensorFlow for it, in the foreground.
   | `rmdir` | `RemoveScope()`: its `.keep` | `ENOTEMPTY`: other nodes; `EBUSY`: `nodes/tmp` |
   | `mv` of a directory | `RenameScope()`; the `.keep` of the scopes above it goes | `EEXIST`; `EBUSY`: `nodes/tmp`, or into `tmp/` while a node out of it takes one moved |
   | any other file, a directory named `*.pbtxt` | — | `EPERM` |
-  | anything in `functions/` | — | `EROFS` |
+  | anything in `library/` | — | `EROFS` |
   | `rm` of a resource | none: `resources::Destroy()` of it; the file stays while declared | `EPERM`: a `VariableV2` |
   | `cat` of a resource | none: `resources::Read()` at open | `ENODATA`: no value; `EPERM`: an iterator |
   | anything else in `resources/` | — | `EPERM`, `EROFS` |

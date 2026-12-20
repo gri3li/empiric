@@ -3,7 +3,7 @@
 . "$(dirname "$0")/lib.sh"
 start example/square.pbtxt
 cd "$VFS"
-expect "$("$EMPIRIC" node show -o name,op,file functions/SquareOf/mul.pbtxt)" \
-    "$(printf 'mul\tMul\tfunctions/SquareOf/mul.pbtxt')" "the node mul of SquareOf"
-expect "$("$EMPIRIC" node show --inputs functions/SquareOf/mul.pbtxt)" "inputs
+expect "$("$EMPIRIC" node show -o name,op,file library/SquareOf/nodes/mul.pbtxt)" \
+    "$(printf 'mul\tMul\tlibrary/SquareOf/nodes/mul.pbtxt')" "the node mul of SquareOf"
+expect "$("$EMPIRIC" node show --inputs library/SquareOf/nodes/mul.pbtxt)" "inputs
 -" "the inputs of mul, arguments only"

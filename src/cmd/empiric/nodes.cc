@@ -53,7 +53,7 @@ std::string Area::File(const std::string& name) const {
 }
 
 std::string Area::Directory(const std::string& scope) const {
-    std::filesystem::path path = root_ / (function_.empty() ? "nodes" : "functions/" + function_);
+    std::filesystem::path path = root_ / layout::AreaPath(function_);
     if (!scope.empty()) {
         path /= scope;
     }

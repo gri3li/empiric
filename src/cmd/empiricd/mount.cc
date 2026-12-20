@@ -64,8 +64,8 @@ bool IsWritable(const layout::Location& location) {
 }
 
 bool InFunctions(const layout::Location& location) {
-    return location.kind == layout::Kind::kFunctions || location.kind == layout::Kind::kFunction ||
-        !location.function.empty();
+    return location.kind == layout::Kind::kLibrary || location.kind == layout::Kind::kFunctionDir ||
+        location.kind == layout::Kind::kFunction || !location.function.empty();
 }
 
 int Change(const std::string& what, const std::string& path, const std::function<void()>& change) {

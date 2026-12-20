@@ -74,7 +74,7 @@ Handle* GetHandle(const fuse_file_info* info);
 // function, or graph.pbtxt.
 bool IsWritable(const layout::Location& location);
 
-// Whether a path is in functions/, which is read-only.
+// Whether a path is in library/, which is read-only.
 bool InFunctions(const layout::Location& location);
 
 // The resource `name` of resources/ and the node that declares it; none if

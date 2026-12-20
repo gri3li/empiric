@@ -82,7 +82,7 @@ std::optional<Entry>
 Untimed(const Graph& graph, const Info& info, const layout::Location* location, bool list) {
     switch (location->kind) {
         case Kind::kRoot:
-            return Dir(false, {layout::kInfo, "functions", "graph.pbtxt", "nodes", "resources"});
+            return Dir(false, {layout::kInfo, "graph.pbtxt", "library", "nodes", "resources"});
         case Kind::kGraph:
             return File(true, definition::GraphText(graph.def));
         case Kind::kInfo:
@@ -91,11 +91,10 @@ Untimed(const Graph& graph, const Info& info, const layout::Location* location, 
             return File(false, info.server + "\n");
         case Kind::kLogdir:
             return File(false, info.logdir + "\n");
-        case Kind::kFunctions: {
+        case Kind::kLibrary: {
             std::set<std::string> names;
             for (const auto& [name, function] : graph.functions) {
                 names.insert(name);
-                names.insert(layout::NodeFile(name));
             }
             return Dir(
                 false,
@@ -103,12 +102,17 @@ Untimed(const Graph& graph, const Info& info, const layout::Location* location, 
                      : std::vector<std::string>{}
             );
         }
+        case Kind::kFunctionDir:
+            if (!graph.functions.contains(location->function)) {
+                return std::nullopt;
+            }
+            return Dir(false, {layout::kFunctionFile, "nodes"});
         case Kind::kFunction: {
             const auto it = graph.functions.find(location->function);
             if (it == graph.functions.end()) {
                 return std::nullopt;
             }
-            // Without its body, which is in functions/<f>/.
+            // Without its body, which is in library/<f>/nodes/.
             tensorflow::FunctionDef def = *it->second.def;
             def.clear_node_def();
             return File(false, definition::MessageText(def));
@@ -174,7 +178,7 @@ Resolve(const Graph& graph, const Info& info, const std::string& path, bool list
         return entry;
     }
     const bool of_graph = location->kind == Kind::kRoot || location->kind == Kind::kGraph ||
-        location->kind == Kind::kScope || location->kind == Kind::kFunctions;
+        location->kind == Kind::kScope || location->kind == Kind::kLibrary;
     entry->mtime = of_graph ? graph.changed : graph.loaded;
     entry->ctime = entry->mtime;
     return entry;

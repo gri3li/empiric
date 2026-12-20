@@ -6,8 +6,8 @@
 //   nodes/<scope>/<name>.pbtxt   the node <scope>/<name>; a directory is a scope
 //   nodes/<scope>/.keep.pbtxt    the NoOp that mkdir makes, so the scope exists
 //   nodes/tmp/<name>.pbtxt       a temporary node tmp/<name>: never saved
-//   functions/<f>.pbtxt          the function f, without its body
-//   functions/<f>/...            the nodes of its body, as in nodes/
+//   library/<f>/function.pbtxt   the function f, without its body
+//   library/<f>/nodes/...        the nodes of its body, as in nodes/
 //   resources/<scope>/<name>     the value of the resource <scope>/<name>
 
 #pragma once
@@ -23,9 +23,10 @@ enum class Kind {
     kInfo, // .empiric/: what the mount is, one value per file
     kServer, // .empiric/server
     kLogdir, // .empiric/logdir
-    kFunctions, // functions/
-    kFunction, // functions/<f>.pbtxt
-    kScope, // a directory in nodes/ or in functions/<f>/, or these two
+    kLibrary, // library/
+    kFunctionDir, // library/<f>/
+    kFunction, // library/<f>/function.pbtxt
+    kScope, // a directory in nodes/ or in library/<f>/nodes/, or these two
     kNode, // a .pbtxt in them
     kResources, // resources/ or a path in it: a resource or a scope of them
 };
@@ -40,12 +41,19 @@ struct Location {
 
 // The meaning of `path`, relative to the root, with or without a leading "/":
 // "nodes/layer/mul.pbtxt" is the node "layer/mul". None for a path outside the
-// layout, such as "nope" or "functions/f.txt".
+// layout, such as "nope" or "library/f/f.txt".
 std::optional<Location> Parse(const std::string& path);
 
 // The path of a node relative to the root: "nodes/layer/mul.pbtxt", or
-// "functions/f/mul.pbtxt" in the body of the function f.
+// "library/f/nodes/mul.pbtxt" in the body of the function f.
 std::string NodePath(const std::string& function, const std::string& name);
+
+// The directory of the nodes of an area relative to the root: "nodes", or
+// "library/f/nodes" for the body of the function f.
+std::string AreaPath(const std::string& function);
+
+// The file of a function in its directory, without its body.
+extern const char kFunctionFile[];
 
 // The first line of a node file of nodes/: a comment of the text format, and
 // for the kernel the interpreter of the file, so that ./y.pbtxt runs the node.
