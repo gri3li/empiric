@@ -13,7 +13,7 @@
 
 namespace empiric {
 
-// Sets the _mtime of a node of nodes/ (definition/times.h): UTIME_NOW is now,
+// Sets the _mtime of a node, of nodes/ or of a body (definition/times.h): UTIME_NOW is now,
 // UTIME_OMIT leaves it. The access time is not kept. The rest has the times
 // of the graph and says yes, so that touch and cp -p work on what exists.
 inline int UTimeNs(const char* path, const timespec times[2], fuse_file_info*) {
@@ -22,7 +22,7 @@ inline int UTimeNs(const char* path, const timespec times[2], fuse_file_info*) {
         return mount.CreatingSize(path) ? 0 : -ENOENT;
     }
     const std::optional<layout::Location> location = layout::Parse(path);
-    if (!location || location->kind != layout::Kind::kNode || !location->function.empty()) {
+    if (!location || location->kind != layout::Kind::kNode) {
         return 0;
     }
     // No times is now, as for touch.
@@ -33,7 +33,9 @@ inline int UTimeNs(const char* path, const timespec times[2], fuse_file_info*) {
     const int64_t time = modify.tv_nsec == UTIME_NOW
         ? definition::Now()
         : static_cast<int64_t>(modify.tv_sec) * 1'000'000'000 + modify.tv_nsec;
-    return Change("touch", path, [&] { mount.definition.Touch(location->name, time); });
+    return Change("touch", path, [&] {
+        mount.definition.Touch(location->name, time, location->function);
+    });
 }
 
 } // namespace empiric

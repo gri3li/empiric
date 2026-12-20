@@ -73,12 +73,16 @@ int64_t Now() {
         .count();
 }
 
-void Stamp(tensorflow::GraphDef& next, const tensorflow::GraphDef& before, int64_t now) {
+namespace {
+
+// Stamps `nodes`, of an area after a change, by `before`, of that area before.
+template <class Next, class Before>
+void StampArea(Next& nodes, const Before& before, int64_t now) {
     std::map<std::string, const NodeDef*> old;
-    for (const NodeDef& node : before.node()) {
+    for (const NodeDef& node : before) {
         old[node.name()] = &node;
     }
-    for (NodeDef& node : *next.mutable_node()) {
+    for (NodeDef& node : nodes) {
         const auto it = old.find(node.name());
         if (it == old.end()) {
             if (!Find(node, kModifyTime)) {
@@ -105,6 +109,29 @@ void Stamp(tensorflow::GraphDef& next, const tensorflow::GraphDef& before, int64
             continue;
         }
         Set(node, kChangeTime, now);
+    }
+}
+
+} // namespace
+
+void Stamp(tensorflow::GraphDef& next, const tensorflow::GraphDef& before, int64_t now) {
+    StampArea(*next.mutable_node(), before.node(), now);
+    // Not mutable_library() of a graph with none: it would make one.
+    if (!next.has_library()) {
+        return;
+    }
+    std::map<std::string, const tensorflow::FunctionDef*> old;
+    for (const tensorflow::FunctionDef& function : before.library().function()) {
+        old[function.signature().name()] = &function;
+    }
+    const google::protobuf::RepeatedPtrField<NodeDef> none;
+    for (tensorflow::FunctionDef& function : *next.mutable_library()->mutable_function()) {
+        const auto it = old.find(function.signature().name());
+        StampArea(
+            *function.mutable_node_def(),
+            it == old.end() ? none : it->second->node_def(),
+            now
+        );
     }
 }
 

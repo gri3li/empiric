@@ -78,7 +78,10 @@ the check of TensorFlow (`check.h`). Nothing here runs a graph: no session.
   and `_ctime` of now; a new one all three; one with an `_mtime` but not in
   `before`, renamed, only `_ctime`. A node with an `_mtime` of its own, as
   utimens sets, keeps it. So a text written again changes no time, and
-  writing the times by hand sets them.
+  writing the times by hand sets them. The nodes of the body of a function
+  have them alike, by the name of the function and of the node: a function
+  renamed is new, so its nodes, which have an `_mtime`, keep their times.
+  `GraphText()` without times leaves out those of the bodies too.
 - A node without times, as in a graph made elsewhere, has the time of the
   file of the graph at `Load()` (`Graph::loaded`), not 1970; nothing is added
   until it changes, so a graph not changed is not written.

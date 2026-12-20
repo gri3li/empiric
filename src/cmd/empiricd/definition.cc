@@ -293,11 +293,23 @@ void Definition::PutGraph(const tensorflow::GraphDef& def) {
     });
 }
 
-void Definition::Touch(const std::string& name, int64_t modify) {
+void Definition::Touch(const std::string& name, int64_t modify, const std::string& function) {
     const std::lock_guard writer(writer_);
     RequireChecked();
     tensorflow::GraphDef def = graph_.def;
-    for (tensorflow::NodeDef& node : *def.mutable_node()) {
+    auto* nodes = def.mutable_node();
+    if (!function.empty()) {
+        nodes = nullptr;
+        for (tensorflow::FunctionDef& f : *def.mutable_library()->mutable_function()) {
+            if (f.signature().name() == function) {
+                nodes = f.mutable_node_def();
+            }
+        }
+        if (!nodes) {
+            throw ChangeError(ENOENT, "no function " + function);
+        }
+    }
+    for (tensorflow::NodeDef& node : *nodes) {
         if (node.name() == name) {
             (*node.mutable_attr())[definition::kModifyTime].set_i(modify);
             // The checked graph needs no change: the times are not of TensorFlow.

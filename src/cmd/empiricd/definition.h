@@ -90,7 +90,7 @@ public:
     // Sets the _mtime of a node, as utimens does, in nanoseconds since the
     // epoch; its _ctime becomes now. Nothing else of the node changes, so
     // TensorFlow does not check it again.
-    void Touch(const std::string& name, int64_t modify);
+    void Touch(const std::string& name, int64_t modify, const std::string& function = "");
 
 private:
     using Edit = std::function<void(tensorflow::GraphDef&)>;

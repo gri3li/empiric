@@ -178,7 +178,8 @@ Resolve(const Graph& graph, const Info& info, const std::string& path, bool list
         return entry;
     }
     const bool of_graph = location->kind == Kind::kRoot || location->kind == Kind::kGraph ||
-        location->kind == Kind::kScope || location->kind == Kind::kLibrary;
+        location->kind == Kind::kScope || location->kind == Kind::kLibrary ||
+        location->kind == Kind::kFunctionDir || location->kind == Kind::kFunction;
     entry->mtime = of_graph ? graph.changed : graph.loaded;
     entry->ctime = entry->mtime;
     return entry;

@@ -301,6 +301,15 @@ std::string GraphText(const GraphDef& def, bool times) {
     }
     GraphDef rest = def;
     rest.clear_node();
+    if (!times && rest.has_library()) {
+        // The nodes of the bodies have them too; not mutable_library() of a
+        // graph with none, which would make one.
+        for (tensorflow::FunctionDef& function : *rest.mutable_library()->mutable_function()) {
+            for (NodeDef& node : *function.mutable_node_def()) {
+                node = Shown(node, false);
+            }
+        }
+    }
     std::string tail;
     AppendFields(rest, 0, tail);
     if (!text.empty() && !tail.empty()) {

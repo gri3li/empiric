@@ -177,7 +177,8 @@ graph, and runs a server of TensorFlow for it, in the foreground.
   `definition::Stamp()` in `Definition::Finish()`, so `ls -lt`, `find
   -newer` and `make` see what changed; a node written with the same text keeps
   them. The access time is the mtime: none is kept.
-- `utimens` (`touch`, `cp -p`) sets the `_mtime` of a node of `nodes/`, and
+- `utimens` (`touch`, `cp -p`) sets the `_mtime` of a node, of `nodes/` or
+  of a body, and
   its `_ctime` to now, by `Definition::Touch()`, which TensorFlow does not
   check again; elsewhere it says yes and changes nothing. A birth time is
   kept, but `stat` of FUSE has no place for it.

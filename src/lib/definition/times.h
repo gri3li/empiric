@@ -44,7 +44,9 @@ int64_t Now();
 //   - not in `before`, with an _mtime: renamed, it keeps its times, and its
 //     _ctime is `now`;
 //   - not in `before`, without: new, all three are `now`.
-// The bodies of functions have none.
+// So for the nodes of the body of each function, by the name of the function
+// and of the node: a function renamed is new, and its nodes, which have an
+// _mtime, keep their times.
 void Stamp(tensorflow::GraphDef& next, const tensorflow::GraphDef& before, int64_t now);
 
 } // namespace empiric::definition

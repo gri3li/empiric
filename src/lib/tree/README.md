@@ -26,10 +26,11 @@ file and the names in a directory.
   of a node is the lines of `#` above it.
 - An entry has an mtime and a ctime: a node its own, of
   [definition/times.h](../definition/README.md); `graph.pbtxt`, the root,
-  `nodes/`, its scopes and `library/` the last change of the graph
+  `nodes/`, `library/`, a function, its file and the scopes the last change
+  of the graph
   (`Graph::changed`), as a removal changes them too; `.empiric/`, `resources/`
-  and a function the time of the file of the graph at load
-  (`Graph::loaded`).
+  the time of the file of the graph at load (`Graph::loaded`). A node of a
+  body has its own, as a node of the graph.
 - The files of `.empiric/` are the texts that the command gives
   (`Resolve(graph, info, ...)`, `tree::Info`).
 - What can be changed is writable: the nodes of the graph and of the bodies,
