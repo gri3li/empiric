@@ -35,6 +35,7 @@
 #include "definition/definition.h"
 #include "layout/layout.h"
 #include "log/log.h"
+#include "probe/probe.h"
 #include "tensor/file.h"
 #include "tensor/tensor.h"
 #include "tensorflow/c/c_api.h"
@@ -409,7 +410,7 @@ inline CLI::App* EmpiricNodeRun(CLI::App& node) {
         )
         ->type_name("<name>");
     std::string modes;
-    for (const tfdbg::Mode& each : tfdbg::kModes) {
+    for (const probe::Mode& each : probe::kModes) {
         modes += std::string(modes.empty() ? "" : ", ") + each.name;
     }
     command
@@ -423,7 +424,7 @@ inline CLI::App* EmpiricNodeRun(CLI::App& node) {
         ->type_name("<mode>")
         ->check([](const std::string& value) {
             try {
-                tfdbg::ModeOf(value);
+                probe::ModeOf(value);
                 return std::string();
             } catch (const std::invalid_argument& error) {
                 return std::string(error.what());
@@ -534,7 +535,7 @@ inline CLI::App* EmpiricNodeRun(CLI::App& node) {
             const tfdbg::Instrumented added = tfdbg::Instrument(
                 run.graph(),
                 tfdbg::Needed(def, starts, given),
-                tfdbg::ModeOf(*mode),
+                probe::ModeOf(*mode),
                 logdir,
                 id,
                 context

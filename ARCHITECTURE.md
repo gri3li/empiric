@@ -198,7 +198,7 @@ node that sets a variable with no value yet.
 
 **A run with --debug.** For Debugger V2 of TensorBoard. The client adds
 debug ops to its own graph of the run, after the import: a summary of each
-output of the nodes it runs, then an op that writes it, named
+output of the nodes it runs (`lib/probe`), then an op that writes it, named
 `empiric_debug/...`, as targets of the run (`lib/tfdbg`). They run on the
 server and write to the root of the logdir, the one place the plugin reads.
 The graph of the run is the client's, so it writes it there too, in a file
@@ -231,6 +231,7 @@ flowchart TB
         tensor["tensor<br/>tensor ↔ text, .npy, .pb"]
         attr["attr<br/>attributes from text,<br/>the registry of ops"]
         events["events<br/>the graph for TensorBoard"]
+        probe["probe<br/>a sum of a tensor<br/>on the server"]
         tfdbg["tfdbg<br/>Debugger V2: debug ops,<br/>graphs, flush"]
         definition["definition<br/>GraphDef, edits, load, save,<br/>check, times, declared resources"]
         resources["resources<br/>read, destroy a resource"]
@@ -264,6 +265,8 @@ flowchart TB
     events --> definition
     events --> tensorflow
     tfdbg --> tf
+    tfdbg --> probe
+    probe --> tf
     tfdbg --> definition
     resources --> tf
     resources --> tensor
@@ -298,6 +301,7 @@ flowchart TB
     empiric --> spawn
     empiric --> tensor
     empiric --> tfdbg
+    empiric --> probe
     empiric --> walk
     empiric --> events
     empiric --> log & style & version & cli11

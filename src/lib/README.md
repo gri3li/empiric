@@ -27,6 +27,8 @@ The modules the commands share, a directory per module.
   `/proc`: their graph, directory and process.
 - [resources](resources/README.md) — the resources of the server, read and
   destroyed there.
+- [probe](probe/README.md) — ops after an output of a run that sum its
+  tensor up on the server: DebugNumericSummaryV2, by its modes.
 - [spawn](spawn/README.md) — a program in the background, in a session of
   its own, with its log: empiricd and TensorBoard.
 - [style](style/README.md) — the colors of what a command prints, by role,

@@ -17,21 +17,10 @@
 
 namespace empiric::tfdbg {
 
-// A mode of --debug and its TensorDebugMode of TensorFlow.
-struct Mode {
-    const char* name;
-    int value;
-};
-
-// The modes of --debug. FULL_TENSOR is left out: the plugin of TensorBoard
-// deadlocks on its traces. FULL_NUMERICS too: the plugin does not show it.
-extern const std::vector<Mode> kModes;
-
-// The mode of --debug when it has no value.
+// The mode of --debug when it has no value, of probe::kModes. Those are the
+// modes of --debug: FULL_TENSOR is not one, and the plugin of TensorBoard
+// would deadlock on its traces.
 extern const char kDefault[];
-
-// The TensorDebugMode of the mode `name`. Throws std::invalid_argument.
-int ModeOf(const std::string& name);
 
 // The id of the run of Debugger V2 of a logdir: the same for each run and
 // each empiricd of the graph, so that the plugin reads their files as one run.
@@ -56,11 +45,10 @@ struct Instrumented {
     int tensors = 0;
 };
 
-// Adds to `graph` a debug op for each output of the nodes of `names` that
-// `mode` takes, named empiric_debug/<node>/<n>/..., which writes to
-// `logdir` of the server. An output of a type the mode does not take, of a
-// reference, a resource or a variant is left out; so are the nodes of
-// control flow, such as Switch and Enter. Throws tf::Error.
+// Adds to `graph` a probe (probe.h) for each output of the nodes of `names`
+// that `mode` takes, and a DebugIdentityV2 after it, which writes the sum to
+// `logdir` of the server: empiric_debug/<node>/<n>/summary and .../identity.
+// What probe::Takes() refuses is left out. Throws tf::Error.
 Instrumented Instrument(
     TF_Graph* graph,
     const std::set<std::string>& names,

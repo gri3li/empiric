@@ -18,6 +18,7 @@
 #include <utility>
 
 #include "definition/definition.h"
+#include "probe/probe.h"
 #include "tensorflow/core/lib/io/record_writer.h"
 #include "tensorflow/core/platform/env.h"
 #include "tensorflow/core/protobuf/debug_event.pb.h"
@@ -27,10 +28,6 @@
 namespace empiric::tfdbg {
 
 namespace {
-
-// TensorDebugMode of tensorflow/core/protobuf/debug_event.proto.
-constexpr int kNoTensor = 1;
-constexpr int kShape = 5;
 
 // FNV-1a: the same in each build, as std::hash is not.
 std::string Hash(const std::string& text) {
@@ -42,60 +39,6 @@ std::string Hash(const std::string& text) {
     char hex[17];
     std::snprintf(hex, sizeof hex, "%016llx", static_cast<unsigned long long>(hash));
     return hex;
-}
-
-bool Floating(TF_DataType type) {
-    return type == TF_HALF || type == TF_BFLOAT16 || type == TF_FLOAT || type == TF_DOUBLE;
-}
-
-bool Numeric(TF_DataType type) {
-    switch (type) {
-        case TF_INT8:
-        case TF_INT16:
-        case TF_INT32:
-        case TF_INT64:
-        case TF_UINT8:
-        case TF_UINT16:
-        case TF_UINT32:
-        case TF_UINT64:
-        case TF_BOOL:
-            return true;
-        default:
-            return Floating(type);
-    }
-}
-
-// Whether `mode` takes an output of `type`, as tfdbg of Python does.
-bool Takes(int mode, TF_DataType type) {
-    if (type >= 100 || type == TF_RESOURCE || type == TF_VARIANT) {
-        return false; // a reference, or no tensor of values
-    }
-    if (mode == kNoTensor) {
-        return true;
-    }
-    if (mode == kShape) {
-        return Numeric(type);
-    }
-    return Floating(type);
-}
-
-// The ops of control flow: a debug op after one could be in a frame of a
-// loop, which a target of a run cannot be.
-bool ControlFlow(const std::string& op) {
-    static const std::set<std::string> ops = {
-        "Switch",
-        "RefSwitch",
-        "Merge",
-        "RefMerge",
-        "Enter",
-        "RefEnter",
-        "Exit",
-        "RefExit",
-        "NextIteration",
-        "RefNextIteration",
-        "LoopCond",
-    };
-    return ops.contains(op);
 }
 
 TF_Operation* Finish(TF_OperationDescription* description, const std::string& name) {
@@ -165,26 +108,7 @@ void Append(
 
 } // namespace
 
-const std::vector<Mode> kModes = {
-    {"no-tensor", 1},
-    {"curt-health", 2},
-    {"concise-health", 3},
-    {"full-health", 4},
-    {"shape", 5},
-};
-
 const char kDefault[] = "full-health";
-
-int ModeOf(const std::string& name) {
-    std::string names;
-    for (const Mode& mode : kModes) {
-        if (name == mode.name) {
-            return mode.value;
-        }
-        names += std::string(names.empty() ? "" : ", ") + mode.name;
-    }
-    throw std::invalid_argument(name + ": not a mode, such as " + names);
-}
 
 std::string RunId(const std::string& logdir) {
     return "empiric-" + Hash(logdir);
@@ -238,27 +162,19 @@ Instrumented Instrument(
     const size_t lengths[] = {url.size()};
     for (const std::string& name : names) {
         TF_Operation* op = TF_GraphOperationByName(graph, name.c_str());
-        if (!op || ControlFlow(TF_OperationOpType(op))) {
+        if (!op) {
             continue;
         }
         bool any = false;
         for (int slot = 0; slot < TF_OperationNumOutputs(op); ++slot) {
             const TF_Output output = {op, slot};
-            if (!Takes(mode, TF_OperationOutputType(output))) {
+            if (!probe::Takes(mode, output)) {
                 continue;
             }
             const std::string prefix = "empiric_debug/" + name + "/" + std::to_string(slot);
-            TF_Output tensor = output;
-            if (mode != kNoTensor) {
-                const std::string summary = prefix + "/summary";
-                TF_OperationDescription* d =
-                    TF_NewOperation(graph, "DebugNumericSummaryV2", summary.c_str());
-                TF_AddInput(d, output);
-                TF_SetAttrType(d, "output_dtype", TF_DOUBLE);
-                TF_SetAttrInt(d, "tensor_debug_mode", mode);
-                TF_SetAttrInt(d, "tensor_id", result.tensors);
-                tensor = {Finish(d, summary), 0};
-            }
+            // The probe sums the tensor up; the identity writes the sum.
+            const TF_Output tensor =
+                probe::Add(graph, output, mode, result.tensors, prefix + "/summary");
             const std::string identity = prefix + "/identity";
             TF_OperationDescription* d =
                 TF_NewOperation(graph, "DebugIdentityV2", identity.c_str());
