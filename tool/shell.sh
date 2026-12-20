@@ -16,15 +16,16 @@ cd "$(dirname "$0")/.."
 
 image=${EMPIRIC_IMAGE:-empiric-base}
 
-# build <image> <dir> [flag...]: with the progress the first time, quietly
-# after.
+# build <tag> <dir> [flag...]: with the progress the first time, quietly
+# after. Its variables are of the whole script, as sh has no local ones: they
+# must not be `image`, the one to run.
 build() {
-    image=$1 dir=$2
+    tag=$1 context=$2
     shift 2
-    if docker image inspect "$image" >/dev/null 2>&1; then
-        docker build -q -t "$image" "$@" "$dir" >/dev/null
+    if docker image inspect "$tag" >/dev/null 2>&1; then
+        docker build -q -t "$tag" "$@" "$context" >/dev/null
     else
-        docker build -t "$image" "$@" "$dir"
+        docker build -t "$tag" "$@" "$context"
     fi
 }
 
