@@ -14,6 +14,8 @@ commands of [empiric](../../cmd/empiric/README.md).
   mount has, where `graph.pbtxt` and `nodes/` may be of a copy or of a
   project of its own; what a path means there is of
   [layout/](../layout/README.md).
+- `LocateFunction()` takes a function by its path, `library/f`, or by its
+  name in the mount of the current directory, the nearest root above it.
 - `LocateNodes()` takes a directory of nodes too, `nodes/` or a scope, for a
   command that works on all the nodes in it.
 - The address of the server is the text of the file `.empiric/server` of

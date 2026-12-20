@@ -53,6 +53,32 @@ std::optional<NodeFile> Find(const fs::path& path, std::initializer_list<layout:
 
 } // namespace
 
+NodeFile LocateFunction(const std::string& function) {
+    if (function.find('/') != std::string::npos) {
+        if (const std::optional<NodeFile> found =
+                Find(function, {layout::Kind::kFunctionDir, layout::Kind::kFunction})) {
+            return {
+                found->root,
+                {.kind = layout::Kind::kFunctionDir, .function = found->location.function}
+            };
+        }
+        throw std::runtime_error(function + ": not a function of library/ of a mount of empiricd");
+    }
+    const fs::path here = fs::current_path();
+    for (fs::path dir = here;; dir = dir.parent_path()) {
+        if (IsRoot(dir)) {
+            return {dir, {.kind = layout::Kind::kFunctionDir, .function = function}};
+        }
+        if (dir == dir.parent_path()) {
+            break;
+        }
+    }
+    throw std::runtime_error(
+        here.string() + ": not in a mount of empiricd; name the function by its path, library/" +
+        function
+    );
+}
+
 NodeFile Locate(const fs::path& file) {
     if (const std::optional<NodeFile> node = Find(file, {layout::Kind::kNode})) {
         return *node;

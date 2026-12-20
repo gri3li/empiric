@@ -28,7 +28,8 @@ For the daemon and the client alike.
   the names of what they hold: `nodes/` the nodes, `library/` the functions.
   A function is a directory as the graph is the root: its file,
   `function.pbtxt` (`kFunctionFile`), and `nodes/`, its body. So `nodes/`
-  means one thing wherever it is (`AreaPath()`). The gradients and the
+  means one thing wherever it is (`AreaPath()`); a function is at
+  `FunctionPath()`. The gradients and the
   `versions` of the graph are in `graph.pbtxt` only; a hidden name in
   `library/` is left for what the library has besides its functions.
 - In `nodes/`, a directory is a scope, as TensorBoard groups nodes, and

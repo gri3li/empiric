@@ -118,8 +118,12 @@ std::optional<Location> Parse(const std::string& path) {
 
 const char kFunctionFile[] = "function.pbtxt";
 
+std::string FunctionPath(const std::string& function) {
+    return "library/" + function;
+}
+
 std::string AreaPath(const std::string& function) {
-    return function.empty() ? "nodes" : "library/" + function + "/nodes";
+    return function.empty() ? "nodes" : FunctionPath(function) + "/nodes";
 }
 
 std::string NodePath(const std::string& function, const std::string& name) {

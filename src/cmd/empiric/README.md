@@ -209,6 +209,37 @@ not give.
 - The commands read the files of the mount only: no connection to empiricd.
   The root of the mount, the graph and the address of its server are of
   [src/lib/client/](../../lib/client/README.md).
+- `empiric fn` has the functions of the library as wholes; the nodes of a
+  body are of `empiric node`, by their files. A function is named by its
+  name, in the mount of the current directory, or by its path, `library/f`
+  (`client::LocateFunction()`). Each change is checked as empiricd checks
+  it, the function by a call of its own too, before a file is written;
+  `--dry-run` prints the file instead.
+- `empiric fn ls` prints the functions, one per line, by name, as
+  `name<TAB>signature<TAB>calls`: `SquareOf	(x: float) -> y: float	1`, the
+  count of what calls it.
+- `empiric fn show <function>` prints its signature, the file of it, then
+  its parts as `op show` does: `ret`, `calls`, the files of what calls it,
+  and `body`, the files of its nodes with their ops.
+- `empiric fn mk <function> [-i x:type]... [-o y:type]... [--ret y=x]...`
+  makes one: `mkdir library/<f>`, then its file. Its body is empty, so an
+  output returns an argument; one that returns nothing is an error before
+  TensorFlow's `Return y missing`. A name of a function or of an op of
+  TensorFlow is taken.
+- `empiric fn ch <function> [-i x:type]... [--rm-input x]... [-o
+  y:type]... [--rm-output y]... [--ret y=input]...` changes its signature
+  and ret and keeps the rest: removed first, then added at the end; an
+  output removed takes its ret. An input of `--ret` is written as `node mk`
+  reads one in a body: `--ret y=mul` is `mul:z:0`.
+- `empiric fn mv <function> <name>` is `mv` of its directory, checked first:
+  what calls it follows.
+- `empiric fn rm [-r] [--dry-run] <function>...` removes a function with its
+  body, which `rm -r` cannot: the files of a body would go in no order, and
+  a node in the `ret` is held by it. It drops the outputs, then removes the
+  body leaves first, then `rmdir`. A function that a node calls stays, and
+  the error names their files with `hint: -r removes them too`; `-r` removes
+  them as `node rm -r`. A gradient of the library is changed in
+  `graph.pbtxt` only.
 - `empiric op` is the reference of TensorFlow as
   empiric builds it in; it needs no mount. Its output is for pipes, so its
   commands have no filter of their own: `empiric op ls | grep -i matmul`.

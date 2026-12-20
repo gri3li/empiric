@@ -23,6 +23,13 @@ struct NodeFile {
 // `file` is not a node file of a mount.
 NodeFile Locate(const std::filesystem::path& file);
 
+// A function of a mount, as a command names it: by a path of library/, such
+// as library/f or library/f/function.pbtxt, or by its name alone, f, in the
+// mount of the current directory. A location of kind kFunctionDir, whether
+// the function exists or not: that is for the graph to tell. Throws
+// std::runtime_error out of a mount.
+NodeFile LocateFunction(const std::string& function);
+
 // As Locate, for a node file or a directory of nodes: nodes/ or a scope in it
 // or in library/<f>/nodes/, a location of kind kScope.
 NodeFile LocateNodes(const std::filesystem::path& path);

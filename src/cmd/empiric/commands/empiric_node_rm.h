@@ -139,6 +139,90 @@ inline std::vector<std::string> Order(
     return order;
 }
 
+// Removes the nodes `names` of the area of `function`, "" for nodes/, of the
+// mount at `root`, as empiric node rm does: checked first against one version
+// of graph.pbtxt, then one unlink each, in Order(). `files` are the files as
+// the user named them, for the errors; `relative` prints paths relative to
+// the current directory. With `dry_run`, prints the files instead.
+inline void Remove(
+    const std::filesystem::path& root,
+    const std::string& function,
+    const std::vector<std::string>& names,
+    const std::vector<std::string>& files,
+    bool recursive,
+    bool dry_run,
+    bool relative
+) {
+    namespace fs = std::filesystem;
+    const tensorflow::GraphDef def = client::ReadGraph(root);
+    const Nodes* nodes = &def.node();
+    const tensorflow::FunctionDef* body = nullptr;
+    std::set<std::string> arguments;
+    if (!function.empty()) {
+        for (const tensorflow::FunctionDef& f : def.library().function()) {
+            if (f.signature().name() == function) {
+                body = &f;
+            }
+        }
+        if (!body) {
+            throw std::runtime_error(files.front() + ": no function " + function);
+        }
+        nodes = &body->node_def();
+        for (const auto& arg : body->signature().input_arg()) {
+            arguments.insert(arg.name());
+        }
+    }
+    std::set<std::string> known;
+    for (const tensorflow::NodeDef& node : *nodes) {
+        known.insert(node.name());
+    }
+    for (size_t i = 0; i < names.size(); ++i) {
+        if (!known.contains(names[i])) {
+            throw std::runtime_error(files[i] + ": no such node in the graph");
+        }
+    }
+    const auto display = [&](const std::string& name) {
+        return client::Display(root / layout::NodePath(function, name), relative);
+    };
+    const std::vector<std::string> order = Order(*nodes, arguments, names, recursive, display);
+    if (body) {
+        // The ret is no node: -r cannot remove what takes them there.
+        std::set<std::string> returned;
+        for (const auto& [key, value] : body->ret()) {
+            if (!arguments.contains(value)) {
+                returned.insert(definition::InputNode(value));
+            }
+        }
+        for (const auto& [key, value] : body->control_ret()) {
+            returned.insert(value);
+        }
+        for (const std::string& name : order) {
+            if (returned.contains(name)) {
+                throw std::runtime_error(
+                    display(name) + ": in the ret of the function " + function +
+                    ", which stays\nhint: the ret is in " +
+                    client::Display(root / "library" / function / layout::kFunctionFile, relative)
+                );
+            }
+        }
+    }
+    for (const std::string& name : order) {
+        const fs::path path = root / layout::NodePath(function, name);
+        if (dry_run) {
+            std::printf("%s\n", client::Display(path, relative).c_str());
+            continue;
+        }
+        if (::unlink(path.c_str()) != 0) {
+            // Checked, yet refused: the graph changed in between.
+            throw std::runtime_error(
+                client::Display(path, relative) + ": " + std::strerror(errno) +
+                "; the graph changed after the check, see the log of empiricd " +
+                "(empiric mount show)"
+            );
+        }
+    }
+}
+
 } // namespace rm
 
 inline CLI::App* EmpiricNodeRm(CLI::App& node) {
@@ -181,77 +265,7 @@ inline CLI::App* EmpiricNodeRm(CLI::App& node) {
             relative = relative && fs::path(file).is_relative();
             names.push_back(node.location.name);
         }
-        const tensorflow::GraphDef def = client::ReadGraph(root);
-        const rm::Nodes* nodes = &def.node();
-        const tensorflow::FunctionDef* body = nullptr;
-        std::set<std::string> arguments;
-        if (!function.empty()) {
-            for (const tensorflow::FunctionDef& f : def.library().function()) {
-                if (f.signature().name() == function) {
-                    body = &f;
-                }
-            }
-            if (!body) {
-                throw std::runtime_error(files->front() + ": no function " + function);
-            }
-            nodes = &body->node_def();
-            for (const auto& arg : body->signature().input_arg()) {
-                arguments.insert(arg.name());
-            }
-        }
-        std::set<std::string> known;
-        for (const tensorflow::NodeDef& node : *nodes) {
-            known.insert(node.name());
-        }
-        for (size_t i = 0; i < names.size(); ++i) {
-            if (!known.contains(names[i])) {
-                throw std::runtime_error((*files)[i] + ": no such node in the graph");
-            }
-        }
-        const auto display = [&](const std::string& name) {
-            return client::Display(root / layout::NodePath(function, name), relative);
-        };
-        const std::vector<std::string> order =
-            rm::Order(*nodes, arguments, names, *recursive, display);
-        if (body) {
-            // The ret is no node: -r cannot remove what takes them there.
-            std::set<std::string> returned;
-            for (const auto& [key, value] : body->ret()) {
-                if (!arguments.contains(value)) {
-                    returned.insert(definition::InputNode(value));
-                }
-            }
-            for (const auto& [key, value] : body->control_ret()) {
-                returned.insert(value);
-            }
-            for (const std::string& name : order) {
-                if (returned.contains(name)) {
-                    throw std::runtime_error(
-                        display(name) + ": in the ret of the function " + function +
-                        ", which stays\nhint: the ret is in " +
-                        client::Display(
-                            root / "library" / function / layout::kFunctionFile,
-                            relative
-                        )
-                    );
-                }
-            }
-        }
-        for (const std::string& name : order) {
-            const fs::path path = root / layout::NodePath(function, name);
-            if (*dry_run) {
-                std::printf("%s\n", client::Display(path, relative).c_str());
-                continue;
-            }
-            if (::unlink(path.c_str()) != 0) {
-                // Checked, yet refused: the graph changed in between.
-                throw std::runtime_error(
-                    client::Display(path, relative) + ": " + std::strerror(errno) +
-                    "; the graph changed after the check, see the log of empiricd " +
-                    "(empiric mount show)"
-                );
-            }
-        }
+        rm::Remove(root, function, names, *files, *recursive, *dry_run, relative);
     });
     return command;
 }

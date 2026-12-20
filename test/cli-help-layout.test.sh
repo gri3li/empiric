@@ -30,6 +30,7 @@ expect "$(printf '%s\n' "$out" | head -n 1)" "Usage: empiric [OPTIONS] [COMMAND]
 expect "$(printf '%s\n' "$out" | grep 'Commands:$')" "Common Commands:
 Management Commands:" "the groups of commands of the root, in order"
 expect "$(printf '%s\n' "$out" | sed -n '/^Management Commands:$/,$p' | awk 'NR > 1 { print $1 }')" "node
+fn
 mount
 board
 op" "the groups, op last"

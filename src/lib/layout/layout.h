@@ -48,6 +48,9 @@ std::optional<Location> Parse(const std::string& path);
 // "library/f/nodes/mul.pbtxt" in the body of the function f.
 std::string NodePath(const std::string& function, const std::string& name);
 
+// The directory of a function relative to the root: "library/f".
+std::string FunctionPath(const std::string& function);
+
 // The directory of the nodes of an area relative to the root: "nodes", or
 // "library/f/nodes" for the body of the function f.
 std::string AreaPath(const std::string& function);

@@ -15,6 +15,13 @@
 #include "commands/empiric_board_ls.h"
 #include "commands/empiric_board_show.h"
 #include "commands/empiric_board_up.h"
+#include "commands/empiric_fn.h"
+#include "commands/empiric_fn_ch.h"
+#include "commands/empiric_fn_ls.h"
+#include "commands/empiric_fn_mk.h"
+#include "commands/empiric_fn_mv.h"
+#include "commands/empiric_fn_rm.h"
+#include "commands/empiric_fn_show.h"
 #include "commands/empiric_mount.h"
 #include "commands/empiric_mount_down.h"
 #include "commands/empiric_mount_ls.h"
@@ -54,6 +61,14 @@ int main(int argc, char* argv[]) {
         add(node);
         add(app)->group(empiric::cli11::kCommon);
     }
+    // The functions, after the nodes: a body is of nodes too.
+    CLI::App& fn = empiric::EmpiricFn(app);
+    empiric::EmpiricFnLs(fn);
+    empiric::EmpiricFnShow(fn);
+    empiric::EmpiricFnMk(fn);
+    empiric::EmpiricFnCh(fn);
+    empiric::EmpiricFnMv(fn);
+    empiric::EmpiricFnRm(fn);
     CLI::App& mount = empiric::EmpiricMount(app);
     empiric::EmpiricMountUp(mount);
     empiric::EmpiricMountDown(mount);
@@ -71,7 +86,7 @@ int main(int argc, char* argv[]) {
     empiric::EmpiricOpShow(op);
     // After their commands: CLI11 gives a new command the group of its
     // parent, and the commands of a group are under "Commands:".
-    for (CLI::App* group : {&node, &mount, &board, &op}) {
+    for (CLI::App* group : {&node, &fn, &mount, &board, &op}) {
         group->group(empiric::cli11::kManagement);
     }
 
