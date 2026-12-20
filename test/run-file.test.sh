@@ -47,3 +47,6 @@ m.npy float32 (2, 2) [[2.0, 4.0], [6.0, 8.0]]
 y.pb float32 [2.0, 4.0, 6.0]
 w.pb 2.0
 s.pb [b'a', b'bc']" "what NumPy and TensorFlow read"
+# One output to two files: both are written.
+expect_ok "$EMPIRIC" node run nodes/y.pbtxt -i x=2 -o "y=@$WORK/two.npy" -o "y:0=@$WORK/two.pb"
+[ -s "$WORK/two.npy" ] && [ -s "$WORK/two.pb" ] || fail "one output to two files: $(ls "$WORK")"

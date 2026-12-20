@@ -418,12 +418,18 @@ not give.
   format of NumPy, `np.load("x.npy")`; `.pb`, a `TensorProto` as
   `SerializeTensor` writes it, `tf.io.parse_tensor`, which keeps any type, a
   string too. An output of the node itself to a file is not printed either:
-  one value, one place; what is left is printed as without the files. A file
-  takes one output: `x` of more is an error that names `x:0`. A string has no
+  one value, one place; what is left is printed as without the files. An
+  output may go to several files. A file takes one output: `x` of more is an error that names `x:0`. A string has no
   `.npy`, its elements no one size.
 - A value of `--input` is text of [src/lib/tensor/](../../lib/tensor/README.md),
   of the type of the output it feeds: `x=3`, `x=1,2,3`, `x='[[1 2] [3 4]]'`,
-  `x=@file`, `x=@-` for stdin. In zsh, brackets need quotes.
+  `x=@file`, `x=@-` for stdin. In zsh, brackets need quotes. A file of `.npy`
+  or `.pb` is not text: its tensor is read as it is, as `--output x=@file`
+  writes it, and as `np.save`, `tf.io.serialize_tensor` and
+  `tf.make_tensor_proto` write it. It must be of the type of the output fed,
+  as a run does not convert it: `x takes float` names it. So a value saved
+  once, as a batch of an iterator, is fed again and again, and the iterator
+  does not move.
 - An error of TensorFlow is its message alone, cleaned by `tf::Clean()`,
   then a line `hint:` for the errors met first: for a placeholder with no
   value, an `--input` of each placeholder the run needs and `--input` does

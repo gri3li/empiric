@@ -1,5 +1,5 @@
-// A tensor in a file, as empiric node run -o x=@file writes it, by the
-// extension of the file:
+// A tensor in a file, as empiric node run -o x=@file writes it and
+// -i x=@file reads it, by the extension of the file:
 //
 //   .npy   the format of NumPy: np.load("x.npy")
 //   .pb    a TensorProto in the binary format of protobuf, as SerializeTensor
@@ -9,6 +9,7 @@
 
 #include <string>
 
+#include "tensor/tensor.h"
 #include "tensorflow/c/c_api.h"
 
 namespace empiric::tensor {
@@ -30,5 +31,21 @@ std::string Proto(const TF_Tensor* tensor);
 // std::invalid_argument for another extension, or as Npy(), and
 // std::runtime_error when the file cannot be written.
 void Save(const TF_Tensor* tensor, const std::string& path);
+
+// The tensor in `bytes` of NumPy, versions 1 to 3, as Npy() writes it and
+// np.save: little-endian or of one byte, in the order of C. Throws
+// std::invalid_argument for another, with why.
+Tensor FromNpy(const std::string& bytes);
+
+// The tensor in `bytes` of a TensorProto: its elements in tensor_content, in
+// string_val, or in float_val, double_val, int_val, int64_val or bool_val,
+// one for all of them too, as Python makes a small one. Throws
+// std::invalid_argument for another.
+Tensor FromProto(const std::string& bytes);
+
+// Reads the tensor in `path`, as FromNpy() or FromProto() by the extension.
+// Throws std::invalid_argument for another extension or a bad file, and
+// std::runtime_error when the file cannot be read.
+Tensor Load(const std::string& path);
 
 } // namespace empiric::tensor

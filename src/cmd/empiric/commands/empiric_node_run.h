@@ -1,7 +1,8 @@
 // empiric node run <node> [--input name=value]... [--output name[=@file]]...
 // [--debug[=<mode>]]: runs a node of a mount on its server and prints its
 // outputs, or writes one to a file, .npy or .pb (tensor/file.h), for
-// --output x:1=@x.npy: then it is not printed. A node file starts
+// --output x:1=@x.npy: then it is not printed. --input x=@x.npy reads one
+// back, of the type x takes. A node file starts
 // with the shebang `#!/usr/bin/env -S empiric node run`, so
 // `./y.pbtxt --input x=3` is the same.
 //
@@ -38,6 +39,7 @@
 #include "tensor/tensor.h"
 #include "tensorflow/c/c_api.h"
 #include "tensorflow/core/framework/graph.pb.h"
+#include "tensorflow/core/framework/types.h"
 #include "tf/status.h"
 #include "tfdbg/tfdbg.h"
 #include "walk/walk.h"
@@ -358,6 +360,11 @@ inline std::string Hint(
     return "hint: " + variable + " has no value yet: run a node that sets it, such as an Assign";
 }
 
+// The name of a type, as TensorFlow tells it: float, double.
+inline std::string TypeName(TF_DataType type) {
+    return tensorflow::DataTypeString(static_cast<tensorflow::DataType>(type));
+}
+
 // An -o split at its =@: "x:1=@x.npy" gives "x:1" and "x.npy"; "x" gives
 // "x" and "", printed.
 inline std::pair<std::string, std::string> OutputFile(const std::string& output) {
@@ -390,7 +397,7 @@ inline CLI::App* EmpiricNodeRun(CLI::App& node) {
             "-i,--input",
             *inputs,
             "A value for an output, such as a placeholder: x=3, x=1,2,3, x='[[1 2] [3 4]]', "
-            "x=@file, x=@- for stdin"
+            "x=@file of text, .npy or .pb, x=@- for stdin"
         )
         ->type_name("<name>=<value>");
     command
@@ -438,9 +445,9 @@ inline CLI::App* EmpiricNodeRun(CLI::App& node) {
         std::vector<TF_Output> fetches;
         std::vector<TF_Operation*> targets;
         run.Name(node.location.name, fetches, targets);
-        // The file of each fetch, "" for one printed. An output to a file is
-        // not printed, the node's own too: one value, one place.
-        std::vector<std::string> files(fetches.size());
+        // The files of each fetch, none for one printed. An output to a file
+        // is not printed, the node's own too; one may go to several files.
+        std::vector<std::vector<std::string>> files(fetches.size());
         for (const std::string& output : *outputs) {
             const auto [name, path] = run::OutputFile(output);
             if (path.empty()) {
@@ -467,10 +474,9 @@ inline CLI::App* EmpiricNodeRun(CLI::App& node) {
             }
             if (at == fetches.size()) {
                 fetches.push_back(one[0]);
-                files.push_back(path);
-            } else {
-                files[at] = path;
+                files.emplace_back();
             }
+            files[at].push_back(path);
         }
 
         std::vector<TF_Output> fed;
@@ -487,10 +493,24 @@ inline CLI::App* EmpiricNodeRun(CLI::App& node) {
             if (named.size() != 1) {
                 throw CLI::ValidationError("--input " + name + ": not an output");
             }
+            const std::string value = input.substr(equal + 1);
+            const TF_DataType type = run::Run::Type(named[0]);
             try {
-                values.push_back(
-                    tensor::Parse(run::ValueText(input.substr(equal + 1)), run::Run::Type(named[0]))
-                );
+                if (value.starts_with('@') && tensor::IsFile(value.substr(1))) {
+                    // A tensor of a file has its own type: it must be the one
+                    // fed, as a run does not convert it.
+                    tensor::Tensor loaded = tensor::Load(value.substr(1));
+                    if (TF_TensorType(loaded.get()) != type) {
+                        throw std::invalid_argument(
+                            "the file has a tensor of " +
+                            run::TypeName(TF_TensorType(loaded.get())) + ", " + name + " takes " +
+                            run::TypeName(type)
+                        );
+                    }
+                    values.push_back(std::move(loaded));
+                } else {
+                    values.push_back(tensor::Parse(run::ValueText(value), type));
+                }
             } catch (const std::invalid_argument& error) {
                 throw CLI::ValidationError("--input " + name + ": " + error.what());
             }
@@ -553,13 +573,17 @@ inline CLI::App* EmpiricNodeRun(CLI::App& node) {
             }
             throw tf::Error(std::string(error.what()) + "\n" + hint);
         }
-        const auto printed = static_cast<size_t>(std::count(files.begin(), files.end(), ""));
+        const auto printed = static_cast<size_t>(
+            std::count_if(files.begin(), files.end(), [](const auto& each) { return each.empty(); })
+        );
         for (size_t i = 0; i < results.size(); ++i) {
             if (!files[i].empty()) {
-                try {
-                    tensor::Save(results[i].get(), files[i]);
-                } catch (const std::exception& error) {
-                    throw std::runtime_error(run::OutputName(fetches[i]) + ": " + error.what());
+                for (const std::string& path : files[i]) {
+                    try {
+                        tensor::Save(results[i].get(), path);
+                    } catch (const std::exception& error) {
+                        throw std::runtime_error(run::OutputName(fetches[i]) + ": " + error.what());
+                    }
                 }
                 continue;
             }

@@ -104,11 +104,12 @@ empiric node run nodes/y.pbtxt --input x=3 --debug=shape
 ```
 
 `--output x=@file` writes an output to a file instead of printing it:
-`.npy` for NumPy, `.pb` for TensorFlow.
+`.npy` for NumPy, `.pb` for TensorFlow; `--input x=@file` reads one back.
 
 ```bash
 empiric node run nodes/y.pbtxt --input 'x=[1 2 3]' --output y=@y.npy    # np.load("y.npy")
 empiric node run nodes/y.pbtxt --input 'x=[1 2 3]' --output y:0=@y.pb   # tf.io.parse_tensor
+empiric node run nodes/y.pbtxt --input x=@y.npy                          # [4 8 12]
 ```
 
 `empiric op` is the reference of the ops of TensorFlow, for `node mk`:

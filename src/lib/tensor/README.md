@@ -40,5 +40,12 @@ a file, `.npy` or `.pb`, for `node run -o x=@file`.
   either; `.npy` of a string, or of a type NumPy has not, as `bfloat16`,
   throws `std::invalid_argument` that names `.pb`. Neither needs more than
   the C API and the protos of TensorFlow.
+- `Load()` reads them back, as `FromNpy()` or `FromProto()`: a `.npy` of
+  versions 1 to 3, little-endian or of one byte, in the order of C, as
+  `np.save` writes it; a `TensorProto` with its elements in `tensor_content`,
+  in `string_val`, or in `float_val`, `double_val`, `int_val`, `int64_val` or
+  `bool_val`, one for all too, as `tf.make_tensor_proto` writes a small one.
+  Another, or a size that is not of its shape, throws `std::invalid_argument`
+  with why: the order of Fortran names `np.ascontiguousarray`.
 - A command with this module links `libtensorflow_cc` and
   `libtensorflow_framework`.
