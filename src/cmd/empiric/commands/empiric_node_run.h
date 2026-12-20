@@ -424,7 +424,7 @@ inline CLI::App* EmpiricNodeRun(CLI::App& node) {
         ->type_name("<mode>")
         ->check([](const std::string& value) {
             try {
-                probe::ModeOf(value);
+                probe::ModeOf(value, probe::kModes);
                 return std::string();
             } catch (const std::invalid_argument& error) {
                 return std::string(error.what());
@@ -535,7 +535,7 @@ inline CLI::App* EmpiricNodeRun(CLI::App& node) {
             const tfdbg::Instrumented added = tfdbg::Instrument(
                 run.graph(),
                 tfdbg::Needed(def, starts, given),
-                probe::ModeOf(*mode),
+                probe::ModeOf(*mode, probe::kModes),
                 logdir,
                 id,
                 context
