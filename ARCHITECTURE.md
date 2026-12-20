@@ -239,7 +239,7 @@ a tensor is of `tensor/`, the same as `empiric node run` prints.
 ```mermaid
 flowchart TB
     subgraph external["external"]
-        tensorflow["TensorFlow<br/>C API, protobuf, absl"]
+        tensorflow["TensorFlow<br/>C API, C++ of tf2xla,<br/>protobuf, absl"]
         fuse["libfuse3"]
         cli["CLI11"]
     end
@@ -275,6 +275,7 @@ flowchart TB
     tf --> tensorflow
     tensor --> tf
     definition --> tf
+    definition --> tensorflow
     definition --> layout
     attr --> tf
     attr --> tensorflow
@@ -329,7 +330,9 @@ flowchart TB
 An arrow is "uses". The scopes are the folders: `cmd` is `src/cmd/`, the
 programs; `lib` is `src/lib/`, the modules; `external` is what is not ours.
 A module that calls the C API through `tf` has no arrow of its own to
-TensorFlow; `log` uses absl, not the C API. The dashed arrow is a debt:
+TensorFlow; `log` uses absl, not the C API, and `definition` the C++ of
+TensorFlow for one thing the C API has not: the pass of tf2xla that makes a
+loop of control flow v1 a `While` (`definition::Functionalize`). The dashed arrow is a debt:
 `empiric node run` opens its session with the C API itself, which belongs in
 `lib`.
 
