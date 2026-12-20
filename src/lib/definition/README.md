@@ -107,6 +107,13 @@ the check of TensorFlow (`check.h`). Nothing here runs a graph: no session.
   library, a placeholder per argument; one whose arguments take their types
   from attributes, or are resources or variants, is checked by its calls
   only. `IsOp()` tells a name of the registry, which no function takes.
+- `Functionalize(def, scope)` (`loop.h`) makes the loops of control flow v1 of
+  a scope, the frames of `Enter`, `Merge`, `Switch`, `NextIteration` and
+  `Exit` of `tf.while_loop`, into `While` nodes with a function for the
+  condition and one for the body, and a `tf.cond` in them into an `If`: the
+  pass of TensorFlow for XLA, `FunctionalizeControlFlow`, on a C++ `Graph`.
+  The names are TensorFlow's, `_functionalize_body_0`; the client renames
+  them (`empiric fn mk --from-loop`).
 - A node out of `tmp/`, the scope of the temporary nodes
   ([layout/](../layout/README.md)), never takes a temporary one: it would name
   no node once the graph is saved without them. `Put()` and `Check()` refuse

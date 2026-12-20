@@ -155,7 +155,9 @@ signature, its `nodes/` its body; `rmdir` removes one that no node calls.
 `empiric fn` does the same as commands that tell why first: `fn ls`, `fn
 show`, `fn mk Twice -i x:float -o y:float --ret y=x`, `fn ch`, `fn mv`,
 `fn rm -r`; `fn mk Dense --from nodes/dense` makes a function of a scope, with
-a node that calls it in its place. `nodes/tmp/` is for a try: its nodes run as any, live as long as
+a node that calls it in its place, and `fn mk Loop --from-loop nodes/while`
+makes a `While` of a loop of `tf.while_loop`, with `Loop` its body and
+`Loop_cond` its condition. `nodes/tmp/` is for a try: its nodes run as any, live as long as
 the mount and are never saved; `mv` out of it keeps a node. `empiric node run`, or a node file itself, runs a node on the server.
 The commands `show`, `mk`, `ch` and `rm` of `empiric node` are at
 the root too, as `docker run` is `docker container run`:

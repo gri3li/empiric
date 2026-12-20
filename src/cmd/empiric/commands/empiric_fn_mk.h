@@ -11,6 +11,12 @@
 // their place (empiric_fn_from.h): the new graph is checked whole, then
 // written at once, as graph.pbtxt; --dry-run prints the files it makes,
 // changes and removes.
+//
+// empiric fn mk <function> --from-loop <scope> [--cond name] [--call name]
+// [--dry-run] makes it of the body of a loop of control flow v1 in a scope,
+// as tf.while_loop makes it, with its condition as the function of --cond,
+// <function>_cond by default, and a While in its place (empiric_fn_loop.h);
+// written as with --from.
 
 #pragma once
 
@@ -30,6 +36,7 @@
 #include "definition/edit.h"
 #include "empiric_fn.h"
 #include "empiric_fn_from.h"
+#include "empiric_fn_loop.h"
 #include "layout/layout.h"
 
 namespace empiric {
@@ -76,6 +83,8 @@ inline CLI::App* EmpiricFnMk(CLI::App& group) {
     auto dry_run = std::make_shared<bool>(false);
     auto from = std::make_shared<std::string>();
     auto call = std::make_shared<std::string>();
+    auto from_loop = std::make_shared<std::string>();
+    auto cond = std::make_shared<std::string>();
     command->add_option("function", *name, "The function to make, such as Twice or library/Twice")
         ->type_name("<function>")
         ->required();
@@ -92,7 +101,27 @@ inline CLI::App* EmpiricFnMk(CLI::App& group) {
             "Make it of the nodes of a scope, such as nodes/dense, with a call in their place"
         )
         ->type_name("<scope>");
-    command->add_option("--call", *call, "The name of the call with --from; the scope by default")
+    command
+        ->add_option(
+            "--from-loop",
+            *from_loop,
+            "Make it of the body of a loop of tf.while_loop in a scope, such as nodes/while, with "
+            "a While in its place"
+        )
+        ->type_name("<scope>");
+    command
+        ->add_option(
+            "--cond",
+            *cond,
+            "The function of the condition with --from-loop; <function>_cond by default"
+        )
+        ->type_name("<function>");
+    command
+        ->add_option(
+            "--call",
+            *call,
+            "The name of the call with --from or --from-loop; the scope by default"
+        )
         ->type_name("<name>");
     command
         ->add_flag("-n,--dry-run", *dry_run, "Check the function and print its file, make nothing");
@@ -107,23 +136,43 @@ inline CLI::App* EmpiricFnMk(CLI::App& group) {
         if (definition::IsOp(function)) {
             throw std::runtime_error(*name + ": " + function + " is an op of TensorFlow");
         }
-        if (!from->empty()) {
+        if (!from->empty() && !from_loop->empty()) {
+            throw CLI::ValidationError("--from-loop", "--from or --from-loop, not both");
+        }
+        if (!cond->empty() && from_loop->empty()) {
+            throw CLI::ValidationError("--cond", "only with --from-loop");
+        }
+        if (!call->empty() && from->empty() && from_loop->empty()) {
+            throw CLI::ValidationError("--call", "only with --from or --from-loop");
+        }
+        if (!from->empty() || !from_loop->empty()) {
+            const std::string option = from->empty() ? "--from-loop" : "--from";
+            const std::string& given = from->empty() ? *from_loop : *from;
             if (!inputs->empty() || !outputs->empty() || !ret->empty()) {
                 throw CLI::ValidationError(
-                    "--from",
+                    option,
                     "the arguments, outputs and ret come of the scope: no -i, -o or --ret"
                 );
             }
-            const client::NodeFile scope = client::LocateNodes(*from);
+            const client::NodeFile scope = client::LocateNodes(given);
             if (scope.location.kind != layout::Kind::kScope || scope.location.name.empty() ||
                 !scope.location.function.empty() || scope.root != located.root) {
-                throw std::runtime_error(*from + ": not a scope of nodes/ of this mount");
+                throw std::runtime_error(given + ": not a scope of nodes/ of this mount");
             }
             const std::string caller = call->empty() ? scope.location.name : *call;
-            const fn_from::Extracted extracted =
-                fn_from::Extract(def, scope.location.name, function, caller);
+            const std::string condition = cond->empty() ? function + "_cond" : *cond;
+            if (!from_loop->empty() && condition == function) {
+                throw CLI::ValidationError("--cond", "the condition and the body are one function");
+            }
+            const fn_from::Extracted extracted = from->empty()
+                ? fn_loop::Extract(def, scope.location.name, function, condition, caller)
+                : fn_from::Extract(def, scope.location.name, function, caller);
             const definition::Checked checked(extracted.def);
-            definition::CheckFunction(extracted.def, function);
+            for (const tensorflow::FunctionDef& made : extracted.def.library().function()) {
+                if (!fn::Find(def, made.signature().name())) {
+                    definition::CheckFunction(extracted.def, made.signature().name());
+                }
+            }
             if (*dry_run) {
                 for (const std::string& change : extracted.changes) {
                     std::printf("%s\n", change.c_str());

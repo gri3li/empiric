@@ -141,6 +141,10 @@ checks the function by a call of its own, on placeholders
 (`definition::CheckFunction`); the attributes TensorFlow infers in a graph,
 such as `T`, `attr` sets in a body. `empiric fn mk --from` makes a function
 of a scope and puts a call in its place, in one write of `graph.pbtxt`.
+`empiric fn mk --from-loop` makes a loop of control flow v1, as
+`tf.while_loop` makes it, into a `While` with a function for its body and one
+for its condition, by the pass of TensorFlow for XLA
+(`definition::Functionalize`), the names made ours by the client.
 
 **The times of a node.** A node keeps its times as attributes, `_btime`,
 `_mtime` and `_ctime`: they are definition, saved in the graph file, so they
@@ -247,7 +251,7 @@ flowchart TB
         events["events<br/>the graph for TensorBoard"]
         probe["probe<br/>a sum of a tensor<br/>on the server"]
         tfdbg["tfdbg<br/>Debugger V2: debug ops,<br/>graphs, flush"]
-        definition["definition<br/>GraphDef, edits, functions,<br/>load, save, check, times,<br/>declared resources"]
+        definition["definition<br/>GraphDef, edits, functions, loops,<br/>load, save, check, times,<br/>declared resources"]
         resources["resources<br/>read, destroy a resource"]
         layout["layout<br/>path ↔ name"]
         tree["tree<br/>the tree of a mount"]
@@ -350,7 +354,7 @@ by the names the definition declares.
 | edits by commands | done: `empiric node mk`, `ch`, `rm`, checked on a snapshot by `definition::CheckPut` before the write | |
 | temporary nodes | done: `nodes/tmp/`, always there (`tree`); its nodes live as long as the mount, never saved nor written for TensorBoard (`definition::Persistent`); no node out of it takes one (`edit.h`) | temporary functions |
 | functions | done: `library/<f>/function.pbtxt` and `nodes/`, written as `nodes/` of the graph, and `mkdir`, `rmdir`, `mv` of a function; each change checks the function by a call of its own (`definition::CheckFunction`) | gradients |
-| commands of functions | done: `empiric fn ls`, `show`, `mk`, `ch`, `mv`, `rm`, checked by `definition::CheckFunction` before a file is written; `fn mk --from` makes one of a scope, with a call in its place; `empiric node mk`, `ch`, `rm` of a body, with the attributes TensorFlow infers set by `attr` | |
+| commands of functions | done: `empiric fn ls`, `show`, `mk`, `ch`, `mv`, `rm`, checked by `definition::CheckFunction` before a file is written; `fn mk --from` makes one of a scope, with a call in its place; `fn mk --from-loop` a `While` of a loop of control flow v1; `empiric node mk`, `ch`, `rm` of a body, with the attributes TensorFlow infers set by `attr` | |
 | times of nodes | done: `_btime`, `_mtime`, `_ctime` in `definition/times`, of the graph and of each body, shown by `getattr`, set by `utimens` | |
 | reference | done: `empiric op ls`, `show`, from the registry through `lib/attr` | descriptions of ops: the package of TensorFlow has few |
 | run | done: `empiric node run`, the shebang in node files, the file `.empiric/server` at the root; a killed run stops its step on the server, and closes its session unless killed with `SIGKILL`; an error is cleaned and gets a `hint:` | |

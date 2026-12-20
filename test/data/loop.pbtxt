@@ -1,0 +1,560 @@
+# A loop of control flow v1, as tf.while_loop of TensorFlow 2 makes it with
+# control flow v2 off, with a tf.cond in its body:
+#   a = 1; for i in 0..n-1: a = a * x if i < 1 else a + x;  y = Identity(a)
+# so y = 6 for x = 2, n = 3.
+node {
+  name: "x"
+  op: "Placeholder"
+  attr {
+    key: "shape"
+    value {
+      shape {
+      }
+    }
+  }
+  attr {
+    key: "dtype"
+    value {
+      type: DT_FLOAT
+    }
+  }
+}
+node {
+  name: "n"
+  op: "Const"
+  attr {
+    key: "value"
+    value {
+      tensor {
+        dtype: DT_INT32
+        tensor_shape {
+        }
+        int_val: 3
+      }
+    }
+  }
+  attr {
+    key: "dtype"
+    value {
+      type: DT_INT32
+    }
+  }
+}
+node {
+  name: "i0"
+  op: "Const"
+  attr {
+    key: "value"
+    value {
+      tensor {
+        dtype: DT_INT32
+        tensor_shape {
+        }
+        int_val: 0
+      }
+    }
+  }
+  attr {
+    key: "dtype"
+    value {
+      type: DT_INT32
+    }
+  }
+}
+node {
+  name: "one"
+  op: "Const"
+  attr {
+    key: "value"
+    value {
+      tensor {
+        dtype: DT_FLOAT
+        tensor_shape {
+        }
+        float_val: 1
+      }
+    }
+  }
+  attr {
+    key: "dtype"
+    value {
+      type: DT_FLOAT
+    }
+  }
+}
+node {
+  name: "loop/Enter"
+  op: "Enter"
+  input: "i0"
+  attr {
+    key: "parallel_iterations"
+    value {
+      i: 10
+    }
+  }
+  attr {
+    key: "is_constant"
+    value {
+      b: false
+    }
+  }
+  attr {
+    key: "frame_name"
+    value {
+      s: "loop/while_context"
+    }
+  }
+  attr {
+    key: "T"
+    value {
+      type: DT_INT32
+    }
+  }
+}
+node {
+  name: "loop/Enter_1"
+  op: "Enter"
+  input: "one"
+  attr {
+    key: "parallel_iterations"
+    value {
+      i: 10
+    }
+  }
+  attr {
+    key: "is_constant"
+    value {
+      b: false
+    }
+  }
+  attr {
+    key: "frame_name"
+    value {
+      s: "loop/while_context"
+    }
+  }
+  attr {
+    key: "T"
+    value {
+      type: DT_FLOAT
+    }
+  }
+}
+node {
+  name: "loop/Merge"
+  op: "Merge"
+  input: "loop/Enter"
+  input: "loop/NextIteration"
+  attr {
+    key: "T"
+    value {
+      type: DT_INT32
+    }
+  }
+  attr {
+    key: "N"
+    value {
+      i: 2
+    }
+  }
+}
+node {
+  name: "loop/Merge_1"
+  op: "Merge"
+  input: "loop/Enter_1"
+  input: "loop/NextIteration_1"
+  attr {
+    key: "T"
+    value {
+      type: DT_FLOAT
+    }
+  }
+  attr {
+    key: "N"
+    value {
+      i: 2
+    }
+  }
+}
+node {
+  name: "loop/Less"
+  op: "Less"
+  input: "loop/Merge"
+  input: "loop/Less/Enter"
+  attr {
+    key: "T"
+    value {
+      type: DT_INT32
+    }
+  }
+}
+node {
+  name: "loop/Less/Enter"
+  op: "Enter"
+  input: "n"
+  attr {
+    key: "parallel_iterations"
+    value {
+      i: 10
+    }
+  }
+  attr {
+    key: "is_constant"
+    value {
+      b: true
+    }
+  }
+  attr {
+    key: "frame_name"
+    value {
+      s: "loop/while_context"
+    }
+  }
+  attr {
+    key: "T"
+    value {
+      type: DT_INT32
+    }
+  }
+}
+node {
+  name: "loop/LoopCond"
+  op: "LoopCond"
+  input: "loop/Less"
+}
+node {
+  name: "loop/Switch"
+  op: "Switch"
+  input: "loop/Merge"
+  input: "loop/LoopCond"
+  attr {
+    key: "T"
+    value {
+      type: DT_INT32
+    }
+  }
+}
+node {
+  name: "loop/Switch_1"
+  op: "Switch"
+  input: "loop/Merge_1"
+  input: "loop/LoopCond"
+  attr {
+    key: "T"
+    value {
+      type: DT_FLOAT
+    }
+  }
+}
+node {
+  name: "loop/Identity"
+  op: "Identity"
+  input: "loop/Switch:1"
+  attr {
+    key: "T"
+    value {
+      type: DT_INT32
+    }
+  }
+}
+node {
+  name: "loop/Identity_1"
+  op: "Identity"
+  input: "loop/Switch_1:1"
+  attr {
+    key: "T"
+    value {
+      type: DT_FLOAT
+    }
+  }
+}
+node {
+  name: "loop/Less_1/y"
+  op: "Const"
+  input: "^loop/Identity"
+  attr {
+    key: "value"
+    value {
+      tensor {
+        dtype: DT_INT32
+        tensor_shape {
+        }
+        int_val: 1
+      }
+    }
+  }
+  attr {
+    key: "dtype"
+    value {
+      type: DT_INT32
+    }
+  }
+}
+node {
+  name: "loop/Less_1"
+  op: "Less"
+  input: "loop/Identity"
+  input: "loop/Less_1/y"
+  attr {
+    key: "T"
+    value {
+      type: DT_INT32
+    }
+  }
+}
+node {
+  name: "loop/step/Switch"
+  op: "Switch"
+  input: "loop/Less_1"
+  input: "loop/Less_1"
+  attr {
+    key: "T"
+    value {
+      type: DT_BOOL
+    }
+  }
+}
+node {
+  name: "loop/step/switch_t"
+  op: "Identity"
+  input: "loop/step/Switch:1"
+  attr {
+    key: "T"
+    value {
+      type: DT_BOOL
+    }
+  }
+}
+node {
+  name: "loop/step/switch_f"
+  op: "Identity"
+  input: "loop/step/Switch"
+  attr {
+    key: "T"
+    value {
+      type: DT_BOOL
+    }
+  }
+}
+node {
+  name: "loop/step/pred_id"
+  op: "Identity"
+  input: "loop/Less_1"
+  attr {
+    key: "T"
+    value {
+      type: DT_BOOL
+    }
+  }
+}
+node {
+  name: "loop/step/mul"
+  op: "Mul"
+  input: "loop/step/mul/Switch:1"
+  input: "loop/step/mul/Switch_1:1"
+  attr {
+    key: "T"
+    value {
+      type: DT_FLOAT
+    }
+  }
+}
+node {
+  name: "loop/step/mul/Switch"
+  op: "Switch"
+  input: "loop/Identity_1"
+  input: "loop/step/pred_id"
+  attr {
+    key: "T"
+    value {
+      type: DT_FLOAT
+    }
+  }
+}
+node {
+  name: "loop/step/mul/Enter"
+  op: "Enter"
+  input: "x"
+  attr {
+    key: "parallel_iterations"
+    value {
+      i: 10
+    }
+  }
+  attr {
+    key: "is_constant"
+    value {
+      b: true
+    }
+  }
+  attr {
+    key: "frame_name"
+    value {
+      s: "loop/while_context"
+    }
+  }
+  attr {
+    key: "T"
+    value {
+      type: DT_FLOAT
+    }
+  }
+}
+node {
+  name: "loop/step/mul/Switch_1"
+  op: "Switch"
+  input: "loop/step/mul/Enter"
+  input: "loop/step/pred_id"
+  attr {
+    key: "T"
+    value {
+      type: DT_FLOAT
+    }
+  }
+}
+node {
+  name: "loop/step/add"
+  op: "AddV2"
+  input: "loop/step/add/Switch"
+  input: "loop/step/add/Switch_1"
+  attr {
+    key: "T"
+    value {
+      type: DT_FLOAT
+    }
+  }
+}
+node {
+  name: "loop/step/add/Switch"
+  op: "Switch"
+  input: "loop/Identity_1"
+  input: "loop/step/pred_id"
+  attr {
+    key: "T"
+    value {
+      type: DT_FLOAT
+    }
+  }
+}
+node {
+  name: "loop/step/add/Switch_1"
+  op: "Switch"
+  input: "loop/step/mul/Enter"
+  input: "loop/step/pred_id"
+  attr {
+    key: "T"
+    value {
+      type: DT_FLOAT
+    }
+  }
+}
+node {
+  name: "loop/step/Merge"
+  op: "Merge"
+  input: "loop/step/add"
+  input: "loop/step/mul"
+  attr {
+    key: "T"
+    value {
+      type: DT_FLOAT
+    }
+  }
+  attr {
+    key: "N"
+    value {
+      i: 2
+    }
+  }
+}
+node {
+  name: "loop/add/y"
+  op: "Const"
+  input: "^loop/Identity"
+  attr {
+    key: "value"
+    value {
+      tensor {
+        dtype: DT_INT32
+        tensor_shape {
+        }
+        int_val: 1
+      }
+    }
+  }
+  attr {
+    key: "dtype"
+    value {
+      type: DT_INT32
+    }
+  }
+}
+node {
+  name: "loop/add"
+  op: "AddV2"
+  input: "loop/Identity"
+  input: "loop/add/y"
+  attr {
+    key: "T"
+    value {
+      type: DT_INT32
+    }
+  }
+}
+node {
+  name: "loop/NextIteration"
+  op: "NextIteration"
+  input: "loop/add"
+  attr {
+    key: "T"
+    value {
+      type: DT_INT32
+    }
+  }
+}
+node {
+  name: "loop/NextIteration_1"
+  op: "NextIteration"
+  input: "loop/step/Merge"
+  attr {
+    key: "T"
+    value {
+      type: DT_FLOAT
+    }
+  }
+}
+node {
+  name: "loop/Exit"
+  op: "Exit"
+  input: "loop/Switch"
+  attr {
+    key: "T"
+    value {
+      type: DT_INT32
+    }
+  }
+}
+node {
+  name: "loop/Exit_1"
+  op: "Exit"
+  input: "loop/Switch_1"
+  attr {
+    key: "T"
+    value {
+      type: DT_FLOAT
+    }
+  }
+}
+node {
+  name: "y"
+  op: "Identity"
+  input: "loop/Exit_1"
+  attr {
+    key: "T"
+    value {
+      type: DT_FLOAT
+    }
+  }
+}
+versions {
+  producer: 2474
+}
