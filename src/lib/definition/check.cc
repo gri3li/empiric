@@ -355,6 +355,26 @@ tensorflow::NodeDef Checked::Canonical(const std::string& name) const {
     return CanonicalOf(graph_, name);
 }
 
+std::vector<tensorflow::DataType> Checked::InputTypes(const std::string& name) const {
+    std::vector<tensorflow::DataType> types;
+    if (TF_Operation* op = TF_GraphOperationByName(graph_, name.c_str())) {
+        for (int i = 0; i < TF_OperationNumInputs(op); ++i) {
+            types.push_back(static_cast<tensorflow::DataType>(TF_OperationInputType({op, i})));
+        }
+    }
+    return types;
+}
+
+std::vector<tensorflow::DataType> Checked::OutputTypes(const std::string& name) const {
+    std::vector<tensorflow::DataType> types;
+    if (TF_Operation* op = TF_GraphOperationByName(graph_, name.c_str())) {
+        for (int i = 0; i < TF_OperationNumOutputs(op); ++i) {
+            types.push_back(static_cast<tensorflow::DataType>(TF_OperationOutputType({op, i})));
+        }
+    }
+    return types;
+}
+
 bool IsOp(const std::string& name) {
     TF_Graph* graph = TF_NewGraph();
     tf::Status status;

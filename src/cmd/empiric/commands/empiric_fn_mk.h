@@ -5,6 +5,12 @@
 // returned from an argument here, --ret y=x, or added later by empiric fn ch.
 // It is checked as empiricd checks it before anything is made; --dry-run
 // prints the file instead.
+//
+// empiric fn mk <function> --from <scope> [--call name] [--dry-run] makes it
+// of the nodes of a scope of nodes/ instead, with a node that calls it in
+// their place (empiric_fn_from.h): the new graph is checked whole, then
+// written at once, as graph.pbtxt; --dry-run prints the files it makes,
+// changes and removes.
 
 #pragma once
 
@@ -23,6 +29,7 @@
 #include "definition/check.h"
 #include "definition/edit.h"
 #include "empiric_fn.h"
+#include "empiric_fn_from.h"
 #include "layout/layout.h"
 
 namespace empiric {
@@ -67,6 +74,8 @@ inline CLI::App* EmpiricFnMk(CLI::App& group) {
     auto outputs = std::make_shared<std::vector<std::string>>();
     auto ret = std::make_shared<std::vector<std::string>>();
     auto dry_run = std::make_shared<bool>(false);
+    auto from = std::make_shared<std::string>();
+    auto call = std::make_shared<std::string>();
     command->add_option("function", *name, "The function to make, such as Twice or library/Twice")
         ->type_name("<function>")
         ->required();
@@ -76,6 +85,15 @@ inline CLI::App* EmpiricFnMk(CLI::App& group) {
         ->type_name("<name:type>");
     command->add_option("--ret", *ret, "What an output returns: y=x, an argument here")
         ->type_name("<output=input>");
+    command
+        ->add_option(
+            "--from",
+            *from,
+            "Make it of the nodes of a scope, such as nodes/dense, with a call in their place"
+        )
+        ->type_name("<scope>");
+    command->add_option("--call", *call, "The name of the call with --from; the scope by default")
+        ->type_name("<name>");
     command
         ->add_flag("-n,--dry-run", *dry_run, "Check the function and print its file, make nothing");
     command->callback([=] {
@@ -88,6 +106,44 @@ inline CLI::App* EmpiricFnMk(CLI::App& group) {
         }
         if (definition::IsOp(function)) {
             throw std::runtime_error(*name + ": " + function + " is an op of TensorFlow");
+        }
+        if (!from->empty()) {
+            if (!inputs->empty() || !outputs->empty() || !ret->empty()) {
+                throw CLI::ValidationError(
+                    "--from",
+                    "the arguments, outputs and ret come of the scope: no -i, -o or --ret"
+                );
+            }
+            const client::NodeFile scope = client::LocateNodes(*from);
+            if (scope.location.kind != layout::Kind::kScope || scope.location.name.empty() ||
+                !scope.location.function.empty() || scope.root != located.root) {
+                throw std::runtime_error(*from + ": not a scope of nodes/ of this mount");
+            }
+            const std::string caller = call->empty() ? scope.location.name : *call;
+            const fn_from::Extracted extracted =
+                fn_from::Extract(def, scope.location.name, function, caller);
+            const definition::Checked checked(extracted.def);
+            definition::CheckFunction(extracted.def, function);
+            if (*dry_run) {
+                for (const std::string& change : extracted.changes) {
+                    std::printf("%s\n", change.c_str());
+                }
+                return;
+            }
+            try {
+                client::WriteNode(
+                    located.root / "graph.pbtxt",
+                    definition::GraphText(extracted.def),
+                    false
+                );
+            } catch (const std::runtime_error& error) {
+                throw std::runtime_error(
+                    std::string(error.what()) +
+                    "; the graph changed after the check, see the log of empiricd (empiric mount "
+                    "show)"
+                );
+            }
+            return;
         }
         tensorflow::FunctionDef made;
         made.mutable_signature()->set_name(function);

@@ -6,6 +6,7 @@
 #pragma once
 
 #include <string>
+#include <vector>
 
 #include "tensorflow/c/c_api.h"
 #include "tensorflow/core/framework/graph.pb.h"
@@ -39,6 +40,12 @@ public:
 
     // The node `name` as TensorFlow keeps it. Throws tf::Error.
     tensorflow::NodeDef Canonical(const std::string& name) const;
+
+    // The types of the inputs and of the outputs of the node `name`, as
+    // TensorFlow infers them: a reference is a type over 100, float_ref is
+    // DT_FLOAT_REF. None for a node it has not.
+    std::vector<tensorflow::DataType> InputTypes(const std::string& name) const;
+    std::vector<tensorflow::DataType> OutputTypes(const std::string& name) const;
 
 private:
     TF_Graph* graph_;

@@ -226,6 +226,19 @@ not give.
   output returns an argument; one that returns nothing is an error before
   TensorFlow's `Return y missing`. A name of a function or of an op of
   TensorFlow is taken.
+- `empiric fn mk <function> --from <scope> [--call <name>]` makes it of the
+  nodes of a scope of `nodes/`, as "extract function" of a program: the
+  inputs from out of the scope are its arguments, the outputs taken out of
+  it its outputs, with the types TensorFlow infers, named by their nodes;
+  a node `<scope>`, or `--call`, calls it in their place, and the nodes out
+  of the scope take the call: `layer/n` is `layer`, `layer/n:1` `layer:1`,
+  `^layer/m` `^layer`. A control input from out of the scope goes to the
+  call. What a function cannot hold stays in the scope: a placeholder, a
+  node that declares a resource, as a variable, and a node of a reference,
+  as `Assign`; its output comes in as an argument. A node out of the scope
+  between two of it is an error, as the call would take its own output.
+  The new graph is checked whole and written at once, as `graph.pbtxt`;
+  `--dry-run` prints the files, `mk`, `ch` and `rm` a line each.
 - `empiric fn ch <function> [-i x:type]... [--rm-input x]... [-o
   y:type]... [--rm-output y]... [--ret y=input]...` changes its signature
   and ret and keeps the rest: removed first, then added at the end; an

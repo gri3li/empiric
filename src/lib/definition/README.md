@@ -126,7 +126,9 @@ the check of TensorFlow (`check.h`). Nothing here runs a graph: no session.
     a scratch graph whose inputs are placeholders of the types and shapes
     here;
   - `Canonical(name)` gives a node as TensorFlow keeps it, with all its
-    attributes.
+    attributes;
+  - `InputTypes(name)` and `OutputTypes(name)` the types TensorFlow infers,
+    a reference over 100.
 - `CheckPut(def, node)` checks a node put into a graph as empiricd puts a
   written one, structure first, and returns it completed: for a client, such
   as `empiric node mk` and `ch`, to tell why before it writes. empiricd keeps

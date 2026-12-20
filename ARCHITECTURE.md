@@ -335,8 +335,8 @@ by the names the definition declares.
 | tensor as text | done, both ways: `lib/tensor` | |
 | edits by commands | done: `empiric node mk`, `ch`, `rm`, checked on a snapshot by `definition::CheckPut` before the write | |
 | temporary nodes | done: `nodes/tmp/`, always there (`tree`); its nodes live as long as the mount, never saved nor written for TensorBoard (`definition::Persistent`); no node out of it takes one (`edit.h`) | temporary functions |
-| functions | done: `library/<f>/` written as `nodes/`, and `mkdir`, `rmdir`, `mv` of a function; each change checks the function by a call of its own (`definition::CheckFunction`) | times of the nodes of a body; a function from a scope, `fn mk --from` |
-| commands of functions | done: `empiric fn ls`, `show`, `mk`, `ch`, `mv`, `rm`, each checked by `definition::CheckFunction` before a file is written | |
+| functions | done: `library/<f>/` written as `nodes/`, and `mkdir`, `rmdir`, `mv` of a function; each change checks the function by a call of its own (`definition::CheckFunction`) | times of the nodes of a body |
+| commands of functions | done: `empiric fn ls`, `show`, `mk`, `ch`, `mv`, `rm`, each checked by `definition::CheckFunction` before a file is written; `fn mk --from` makes one of a scope, with a call in its place, written at once as `graph.pbtxt` | |
 | edits of a body by commands | done: `empiric node mk`, `ch`, `rm` of `library/<f>/nodes/`, inputs in the short forms of the graph and the attributes TensorFlow infers in a graph set by `attr` | |
 | times of nodes | done: `_btime`, `_mtime`, `_ctime` in `definition/times`, shown by `getattr`, set by `utimens` | |
 | reference | done: `empiric op ls`, `show`, from the registry through `lib/attr` | descriptions of ops: the package of TensorFlow has few |
