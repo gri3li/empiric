@@ -2,209 +2,221 @@
 
 ## Purpose
 
-Mounts a graph as a file system, where a change of a file is a change of the
-graph, and runs a server of TensorFlow for it, in the foreground.
+Mounts a graph as a file system, where changing a file changes the graph, and
+runs a TensorFlow server for it, in the foreground.
 
 ## Subfolders
 
-- `operations/` — the operations of FUSE, a header per operation.
+- `operations/` — the FUSE operations, one header per operation.
 
 ## Rules
 
-- The files: `main.cc` reads the command line and starts the server and
-  FUSE, `definition.cc` holds the definition and changes it, `mount.cc` holds the
-  files open for writing, `operations/` has an operation of FUSE per header,
-  named as the field of `fuse_operations` (`flush.h` has `fsync` too,
+- The files: `main.cc` parses the command line and starts the server and FUSE,
+  `definition.cc` holds the definition and changes it, `mount.cc` holds the
+  files open for writing, and `operations/` has one FUSE operation per header,
+  named after its field in `fuse_operations` (`flush.h` also has `fsync`, and
   `mkdir.h` has `rmdir`).
-- The definition is of [src/lib/definition/](../../lib/definition/README.md), the server of
-  [src/lib/tf/](../../lib/tf/README.md); this command puts them together with
-  FUSE.
-- `FUSE_USE_VERSION` is set in `fuse_api.h` only; other files include
-  it instead of `fuse.h`.
-- The arguments and options are in `main()`, as [src/cmd/](../README.md)
-  says: `empiricd [--listen <host:port>] [-v...] source target`, with no variables of
-  the environment, and `empiricd --help` is made from them. Their values are
-  plain variables of `main()`, which passes them on: `Serve()` knows nothing
-  of CLI11.
-- FUSE gets no arguments of the user: `Serve()` makes them from the options,
-  such as `-d` for `-vvv`. A new option of FUSE is a new option in `main()`.
-- The source of the mount is the graph file, its absolute path, and its type
+- The definition comes from
+  [src/lib/definition/](../../lib/definition/README.md) and the server from
+  [src/lib/tf/](../../lib/tf/README.md); this command connects them to FUSE.
+- `FUSE_USE_VERSION` is defined only in `fuse_api.h`; other files include it
+  instead of `fuse.h`.
+- The arguments and options are declared in `main()`, as
+  [src/cmd/](../README.md) says: `empiricd [--listen <host:port>] [-v...]
+  source target`, with no environment variables, and `empiricd --help` is
+  generated from them. Their values are plain variables in `main()`, which
+  passes them on: `Serve()` knows nothing about CLI11.
+- FUSE gets no arguments from the user: `Serve()` builds them from the
+  options, such as `-d` for `-vvv`. A new FUSE option means a new option in
+  `main()`.
+- The mount's source is the graph file, by absolute path, and its type is
   `fuse.empiricd` (`-o fsname=<graph>,subtype=empiricd`): `mount` and `df`
   show `/tmp/vfs.pbtxt on /tmp/vfs type fuse.empiricd`, and
-  [src/lib/mounts/](../../lib/mounts/README.md) finds the mounts of empiricd
-  by it, for `empiric mount`.
-- What FUSE says comes to `LogOfFuse()` (`fuse_set_log_func`), as the scope
-  `FUSE` of the log, by the levels of `-v`: DEBUG, the requests of `-d`,
-  with `-vvv`. Set before `fuse_new()`.
-- With `-vv` it says what it does, as INFO, a line each: `loaded <graph>`, `mounted at
-  <dir>, server grpc://127.0.0.1:<port>, logdir <dir>`, and each change, as `write
-  /nodes/z.pbtxt` or `rm /resources/w`.
-- A graph is a `GraphDef` of TensorFlow: text if its name ends in `.pbtxt`,
-  binary otherwise. `definition::Load()` reads it and makes the indexes; an error is
-  the message of TensorFlow, which names the file.
+  [src/lib/mounts/](../../lib/mounts/README.md) uses this to find empiricd
+  mounts for `empiric mount`.
+- FUSE's own messages go to `LogOfFuse()` (`fuse_set_log_func`), under the
+  `FUSE` log scope, following the `-v` levels: DEBUG, the requests that `-d`
+  prints, appear with `-vvv`. It is set before `fuse_new()`.
+- With `-vv` it reports what it does, as INFO, one line each: `loaded <graph>`,
+  `mounted at <dir>, server grpc://127.0.0.1:<port>, logdir <dir>`, and every
+  change, such as `write /nodes/z.pbtxt` or `rm /resources/w`.
+- A graph is a TensorFlow `GraphDef`: text if its name ends in `.pbtxt`,
+  binary otherwise. `definition::Load()` reads it and builds the indexes; an
+  error is TensorFlow's message, which names the file.
 - empiricd runs in the foreground, as a service in a container does, and never
-  forks. `main()` goes straight through: command line, graph, server, mount, the
-  loop of FUSE, unmount. A graph that cannot be read, a taken port or a bad
-  mount point exits 1 before anything is mounted.
+  forks. `main()` runs straight through: command line, graph, server, mount,
+  the FUSE loop, unmount. An unreadable graph, a port in use or a bad mount
+  point exits with 1 before anything is mounted.
 - SIGINT, SIGTERM, SIGHUP or `fusermount3 -u` end the loop; empiricd unmounts
-  and exits 0. A signal that the parent ignores, such as SIGINT of `cmd &` in
+  and exits with 0. A signal the parent ignores, such as SIGINT for `cmd &` in
   a shell without job control, stays ignored.
-- `main()` blocks these signals first, so every thread it starts, those of
-  the server among them, keeps them blocked; they come to the main thread
-  once the handlers of FUSE are set, where the loop waits. One that comes
-  while empiricd starts, as `empiric mount down` right after `up`, waits for
-  them: empiricd mounts, unmounts at once and exits 0, and never dies with a
-  mount left behind.
-- A mount runs a server of TensorFlow (`tf::StartServer()`). Clients reach it
-  at the address in the file `.empiric/server`, `grpc://127.0.0.1:<port>` by default. A
-  client can run any operation, reading and writing files included, so the
-  server listens at the loopback only, unless `--listen` says otherwise
-  (`0.0.0.0` for all the interfaces; `[::1]:1561` for IPv6; `:1562` for
-  another port; [src/lib/endpoint/](../../lib/endpoint/README.md)). A port
-  in use exits 1 before the server starts, with the process that holds it
-  and a free port in a `hint:`. Nothing stops it: it ends with the
+- `main()` blocks these signals first, so every thread it starts, including
+  the server's threads, keeps them blocked; they are delivered to the main
+  thread, where the loop waits, once the FUSE handlers are set. A signal that
+  arrives while empiricd is starting, such as `empiric mount down` right after
+  `up`, waits until then: empiricd mounts, unmounts at once and exits with 0,
+  and never dies leaving a mount behind.
+- A mount runs a TensorFlow server (`tf::StartServer()`). Clients reach it at
+  the address in `.empiric/server`, `grpc://127.0.0.1:<port>` by default. A
+  client can run any op, including reading and writing files, so the server
+  listens on loopback only, unless `--listen` says otherwise (`0.0.0.0` for
+  all interfaces; `[::1]:1561` for IPv6; `:1562` for another port; see
+  [src/lib/endpoint/](../../lib/endpoint/README.md)). A port in use makes it
+  exit with 1 before the server starts, reporting the process holding the port
+  and a free port in a `hint:`. Nothing stops the server: it ends with the
   process.
-- TensorFlow itself listens at all the interfaces, whatever its `ServerDef`
-  says: `GrpcServer::Init()` binds `0.0.0.0:<port>`. So empiricd defines
-  `bind()` (`listen.cc`), which the dynamic linker gives libtensorflow before
-  the one of libc (`-Wl,--export-dynamic-symbol=bind` in the `Makefile`): for
-  the port of the server it puts the host of `--listen` in place of all the
-  interfaces, then calls the `bind()` of libc. gRPC binds one socket of IPv6
-  for both families, `[::]:<port>`; an address of IPv4 goes there mapped,
-  `::ffff:127.0.0.1`. `test/listen-*.test.sh` check where it listens: if a new
-  TensorFlow binds another way, they fail rather than the server open up.
+- TensorFlow itself listens on all interfaces, whatever its `ServerDef` says:
+  `GrpcServer::Init()` binds `0.0.0.0:<port>`. So empiricd defines its own
+  `bind()` (`listen.cc`), which the dynamic linker resolves for libtensorflow
+  before libc's (`-Wl,--export-dynamic-symbol=bind` in the `Makefile`). For
+  the server's port it replaces the all-interfaces address with the host from
+  `--listen`, then calls libc's `bind()`. gRPC binds a single IPv6 socket for
+  both families, `[::]:<port>`, so an IPv4 address is used in its mapped form,
+  `::ffff:127.0.0.1`. `test/listen-*.test.sh` check where it actually listens:
+  if a new TensorFlow version binds differently, these tests fail instead of
+  the server silently opening up.
 - The `ServerDef` names the task by the same address, `127.0.0.1:<port>`: the
-  server reaches itself by it, and an address it does not listen at would
-  fail every run.
-- The `GraphDef` is the truth of the definition, one of the two sources of truth
-  of [ARCHITECTURE.md](../../../ARCHITECTURE.md). It is in the `Definition` with
-  indexes of names and a copy of it that TensorFlow checked (a
-  `definition::Checked`, a `TF_Graph` with no session: empiricd runs no graph);
-  `fuse_new()` passes the definition to the operations as `private_data`.
-- A graph that TensorFlow does not accept, such as with an operation it does
-  not know, is shown read-only: empiricd says why at the start, and a change
-  gives `EROFS`.
-- Every change goes through one `Commit()`: the structural change of a copy of
-  the `GraphDef` ([definition/edit.h](../../lib/definition/edit.h)), the check of
-  TensorFlow in a checked graph, the save to the graph file, `source`, and then,
-  under the lock, the new graph in place, and the checked graph after it. A refusal at any of them
-  changes nothing: `ChangeError` with `ENOENT`, `EEXIST`, `EBUSY`, `EINVAL`
-  (TensorFlow refused) or `EIO` (no save).
-- A new node goes into the checked graph (`Extend()`): no new one is made. A
-  change of a node, a removal or a renaming makes a new checked graph, since
-  a `TF_Graph` only grows.
-- The saved file is the `GraphDef` as empiricd keeps it: the comments of a
-  `.pbtxt` go, and a changed node has all its attributes.
-- `nodes/tmp/` holds the temporary nodes, for a try: they run as any, live as
-  long as the mount, and are never saved, nor written for TensorBoard
-  (`definition::Persistent()`); a change of them alone writes no file, so
-  the graph in git stays as it is. `graph.pbtxt` of the mount has them, as
-  a client reads the graph there to run one. The scope is always there: it
-  cannot be made (`EEXIST`), removed or moved (`EBUSY`). A temporary node
-  takes any node, and no node out of `tmp/` takes one: `mv` out of `tmp/`
-  makes a node persistent, and `mv` into it is `EBUSY` while a node out of
-  it takes the node. A graph file with a node of `tmp/` is not mounted: its
-  nodes would be dropped at the next save.
-- Changes come one by one, under `Definition::writer_`; readers do not wait for the
-  check of TensorFlow, only for the moment the change is put in place.
-- The tree is of [src/lib/tree/](../../lib/tree/README.md), and what a path
-  means of [src/lib/layout/](../../lib/layout/README.md). It is not kept:
-  `tree::Resolve()` makes the entry of a path from the graph at each request.
-- An operation reads the graph through `Definition::Read()`, under a shared lock.
-- `.empiric/` at the root has what the mount is, one value per file, for
-  the clients of the mount: `server` has `grpc://<host>:<port>`, for
-  `empiric node run`; `logdir` has the directory of the events of
-  TensorBoard, absolute: `<graph>.events/` next to the graph, its name with
-  `.events` for the extension, always, with no option: a graph has one
-  logdir, which a copy of it does not share. On another disk, it is a
-  symbolic link. empiricd creates it.
-- A graph is served by one empiricd: a second would save its own copy over
-  the edits of the first. empiricd takes `flock` on its logdir at the start,
-  held to the end; on the logdir, as a save replaces the graph file. Held by
-  another, it is an error that names the mount. A logdir that cannot be
-  made, in a directory only for reading, is a warning: such a graph is not
-  saved either.
-- empiricd writes the graph there for TensorBoard, to the run `graph`
-  (`<logdir>/graph/`, [src/lib/events/](../../lib/events/README.md)): at the
-  load and after each save, by `Definition::Saved`, in the order of the
-  saves. It is not the truth, the graph file is: an error of it is a
-  warning in the log, and the change stays made.
-- The runs of `empiric node run --debug` write the dumps of Debugger V2 to
-  the root of the logdir, by debug ops on this server. TensorFlow keeps them
-  in a buffer, so empiricd writes them to the disk each second and at its
-  end (`tfdbg::Flusher`, [src/lib/tfdbg/](../../lib/tfdbg/README.md)).
-- The resources are of [src/lib/resources/](../../lib/resources/README.md): `resources/` has
-  the resources that the definition declares, and empiricd keeps none of their
-  values. `open` of a resource reads its value from the server into the
-  handle, once; the file has the size 0, as in `/proc`, and is read with
+  server reaches itself through it, and an address it does not listen on
+  would make every run fail.
+- The `GraphDef` is the truth of the definition, one of the two sources of
+  truth in [ARCHITECTURE.md](../../../ARCHITECTURE.md). It lives in the
+  `Definition`, with name indexes and a copy checked by TensorFlow (a
+  `definition::Checked`, a `TF_Graph` without a session: empiricd runs no
+  graphs); `fuse_new()` passes the definition to the operations as
+  `private_data`.
+- A graph TensorFlow does not accept, for example one with an unknown op, is
+  served read-only: empiricd says why at startup, and any change fails with
+  `EROFS`.
+- Every change goes through a single `Commit()`: a structural edit of a copy of
+  the `GraphDef` ([definition/edit.h](../../lib/definition/edit.h)), the
+  TensorFlow check in a checked graph, saving to the graph file (`source`),
+  and then, under the lock, swapping in the new graph and then the new checked
+  graph. A failure at any step changes nothing: a `ChangeError` with `ENOENT`,
+  `EEXIST`, `EBUSY`, `EINVAL` (TensorFlow refused) or `EIO` (save failed).
+- A new node is added to the existing checked graph (`Extend()`) without
+  building a new one. Changing, removing or renaming a node builds a new
+  checked graph, since a `TF_Graph` can only grow.
+- The saved file is the `GraphDef` as empiricd keeps it: comments in a
+  `.pbtxt` that are not node comments are lost, and a changed node has all its
+  attributes.
+- `nodes/tmp/` holds temporary nodes, for experiments: they run like any
+  other node, live as long as the mount, and are never saved or written for
+  TensorBoard (`definition::Persistent()`); a change to them alone writes no
+  file, so the graph in git stays as it is. The mount's `graph.pbtxt` includes
+  them, since a client reads the graph from there to run one. The scope always
+  exists: it cannot be created (`EEXIST`), removed or moved (`EBUSY`). A
+  temporary node may take any node as input, and no node outside `tmp/` may
+  take a temporary one: `mv` out of `tmp/` makes a node persistent, and `mv`
+  into it fails with `EBUSY` while a node outside uses the moved node. A graph
+  file that contains a node in `tmp/` is not mounted: its nodes would be
+  dropped at the next save.
+- Changes are applied one at a time, under `Definition::writer_`; readers do
+  not wait for the TensorFlow check, only for the moment the change is swapped
+  in.
+- The tree comes from [src/lib/tree/](../../lib/tree/README.md), and the
+  meaning of paths from [src/lib/layout/](../../lib/layout/README.md). It is
+  not cached: `tree::Resolve()` builds the entry for a path from the graph on
+  every request.
+- An operation reads the graph through `Definition::Read()`, under a shared
+  lock.
+- `.empiric/` at the root describes the mount, one value per file, for the
+  mount's clients: `server` holds `grpc://<host>:<port>`, for
+  `empiric node run`; `logdir` holds the absolute path of the TensorBoard
+  events directory. It is always `<graph>.events/` next to the graph (the
+  graph's name with `.events` as the extension), with no option to change it:
+  a graph has one logdir, which a copy of the graph does not share. To put it
+  on another disk, make it a symbolic link. empiricd creates it.
+- A graph is served by one empiricd only: a second one would save its own copy
+  over the first one's edits. empiricd takes a `flock` on the logdir at
+  startup and holds it until exit; the lock is on the logdir because a save
+  replaces the graph file. If another process holds it, the error names that
+  mount. A logdir that cannot be created, for example in a read-only
+  directory, is only a warning: such a graph cannot be saved either.
+- empiricd writes the graph there for TensorBoard, to the `graph` run
+  (`<logdir>/graph/`, [src/lib/events/](../../lib/events/README.md)): on load
+  and after each save, through `Definition::Saved`, in save order. It is not
+  the source of truth, the graph file is: an error writing it is a warning in
+  the log, and the change stays in place.
+- Runs of `empiric node run --debug` write Debugger V2 dumps to the root of the
+  logdir, through debug ops on this server. TensorFlow buffers them, so
+  empiricd flushes them to disk every second and on exit (`tfdbg::Flusher`,
+  [src/lib/tfdbg/](../../lib/tfdbg/README.md)).
+- Resources come from [src/lib/resources/](../../lib/resources/README.md):
+  `resources/` lists the resources the definition declares, and empiricd keeps
+  none of their values. Opening a resource reads its value from the server
+  into the handle, once; the file has size 0, as in `/proc`, and is read with
   `direct_io`. A resource with no value on the server gives `ENODATA`.
-- Only the graph is kept. What the file system can change:
+- Only the graph is stored. What the file system can change:
 
-  | Operation | Change of the graph | Refused with |
+  | Operation | Change to the graph | Refused with |
   |---|---|---|
-  | write a `.pbtxt` in `nodes/`, new or not | `Put()` of the node at its close; the `.keep` of the scopes above it goes | `EINVAL`: not a `NodeDef`, TensorFlow refused it, or a node out of `tmp/` takes a temporary one |
-  | write `graph.pbtxt` | `PutGraph()` at its close | `EINVAL` |
-  | `rm` of a node | `Remove()` | `EBUSY`: an input of another node |
-  | `mv` of a node | `Rename()`, and the inputs follow; the `.keep` of the scopes above it goes | `EEXIST`: the name is taken; `EBUSY`: into `tmp/`, a node out of it takes it |
-  | `mkdir` | `MakeScope()`: a `NoOp` `<scope>/.keep` | `EEXIST`, `nodes/tmp` too |
-  | `rmdir` | `RemoveScope()`: its `.keep` | `ENOTEMPTY`: other nodes; `EBUSY`: `nodes/tmp` |
-  | `mv` of a directory | `RenameScope()`; the `.keep` of the scopes above it goes | `EEXIST`; `EBUSY`: `nodes/tmp`, or into `tmp/` while a node out of it takes one moved |
-  | any other file, a directory named `*.pbtxt` | — | `EPERM` |
-  | write, `rm`, `mv` of a node, `mkdir`, `rmdir`, `mv` of a scope in `library/<f>/nodes/` | as in `nodes/`, in the body of `f`; the `ret` of `f` follows a move | as in `nodes/`; `EBUSY`: in the `ret`; `EPERM`: a move out of the body; `EINVAL`: `f` with it refused by its own call (`CheckFunction()`) |
-  | `mkdir library/<f>` | `MakeFunction()`: no arguments, outputs or body | `EEXIST`: a function or an op of TensorFlow of that name |
-  | write `library/<f>/function.pbtxt` | `PutFunction()`: all of it but the body, the name of the path | `EINVAL`: a `node_def`, a `ret` of no node, TensorFlow refused it |
-  | `rmdir library/<f>` | `RemoveFunction()` | `EBUSY`: a node or a gradient calls it; `ENOTEMPTY`: its body has nodes |
-  | `mv library/<f> library/<g>` | `RenameFunction()`: the calls follow, the `op` of a node and a function in an attribute | `EEXIST`, as `mkdir` |
-  | `rm library/<f>/function.pbtxt`, `rmdir library/<f>/nodes` | — | `EPERM`: they go with the function, by `rmdir library/<f>` |
-  | `rm` of a resource | none: `resources::Destroy()` of it; the file stays while declared | `EPERM`: a `VariableV2` |
-  | `cat` of a resource | none: `resources::Read()` at open | `ENODATA`: no value; `EPERM`: an iterator |
+  | write a `.pbtxt` in `nodes/`, new or existing | `Put()` of the node on close; the `.keep` of the scopes above it is removed | `EINVAL`: not a `NodeDef`, refused by TensorFlow, or a node outside `tmp/` takes a temporary one as input |
+  | write `graph.pbtxt` | `PutGraph()` on close | `EINVAL` |
+  | `rm` a node | `Remove()` | `EBUSY`: it is an input of another node |
+  | `mv` a node | `Rename()`, and inputs follow; the `.keep` of the scopes above it is removed | `EEXIST`: the name is taken; `EBUSY`: moving into `tmp/` a node used by a node outside it |
+  | `mkdir` | `MakeScope()`: a `NoOp` `<scope>/.keep` | `EEXIST`, also for `nodes/tmp` |
+  | `rmdir` | `RemoveScope()`: removes its `.keep` | `ENOTEMPTY`: other nodes; `EBUSY`: `nodes/tmp` |
+  | `mv` a directory | `RenameScope()`; the `.keep` of the scopes above it is removed | `EEXIST`; `EBUSY`: `nodes/tmp`, or moving into `tmp/` while a node outside uses one of the moved nodes |
+  | any other file, or a directory named `*.pbtxt` | — | `EPERM` |
+  | write, `rm`, `mv` a node, `mkdir`, `rmdir`, `mv` a scope in `library/<f>/nodes/` | as in `nodes/`, in the body of `f`; the `ret` of `f` follows a move | as in `nodes/`; `EBUSY`: used in `ret`; `EPERM`: a move out of the body; `EINVAL`: the change makes `f` fail its own check call (`CheckFunction()`) |
+  | `mkdir library/<f>` | `MakeFunction()`: no arguments, outputs or body | `EEXIST`: a function or a TensorFlow op with that name exists |
+  | write `library/<f>/function.pbtxt` | `PutFunction()`: everything except the body; the name comes from the path | `EINVAL`: has a `node_def`, a `ret` naming no node, or refused by TensorFlow |
+  | `rmdir library/<f>` | `RemoveFunction()` | `EBUSY`: called by a node or a gradient; `ENOTEMPTY`: its body has nodes |
+  | `mv library/<f> library/<g>` | `RenameFunction()`: the calls follow, both a node's `op` and a function in an attribute | `EEXIST`, as for `mkdir` |
+  | `rm library/<f>/function.pbtxt`, `rmdir library/<f>/nodes` | — | `EPERM`: they are removed with the function, by `rmdir library/<f>` |
+  | `rm` a resource | none: `resources::Destroy()`; the file stays while the resource is declared | `EPERM`: a `VariableV2` |
+  | `cat` a resource | none: `resources::Read()` on open | `ENODATA`: no value; `EPERM`: an iterator |
   | anything else in `resources/` | — | `EPERM`, `EROFS` |
 
-- A node reads as a block of `graph.pbtxt`, `node { ... }`, and is written as
-  that or as the fields of a `NodeDef` alone (`printf 'op: "NoOp"' > z.pbtxt`).
-  A text with more than one node is refused with `EINVAL`.
-- The path is the name of a node: `name:` in a written text is not read, so
-  `cp x.pbtxt y.pbtxt` makes the node `y`.
-- The lines of `#` at the top of a node, and right above `node {` in
-  `graph.pbtxt`, are the comment of the node: its attribute `_comment`, of
-  [src/lib/definition/](../../lib/definition/README.md). A text with none drops it.
-  The graph file, if `.pbtxt`, is read and saved as `graph.pbtxt`; a `.pb`
-  keeps the comment as the attribute.
-- The times of `stat` are those of the tree, of
-  [src/lib/tree/](../../lib/tree/README.md): a node has its own, kept in the
-  file of the graph as its attributes `_btime`, `_mtime`, `_ctime`, which
-  no file of the mount shows. Each change sets them, by
-  `definition::Stamp()` in `Definition::Finish()`, so `ls -lt`, `find
-  -newer` and `make` see what changed; a node written with the same text keeps
-  them. The access time is the mtime: none is kept.
-- `utimens` (`touch`, `cp -p`) sets the `_mtime` of a node, of `nodes/` or
-  of a body, and
-  its `_ctime` to now, by `Definition::Touch()`, which TensorFlow does not
-  check again; elsewhere it says yes and changes nothing. A birth time is
-  kept, but `stat` of FUSE has no place for it.
-- A refused text is logged with its first error, as
+- A node reads as a block of `graph.pbtxt`, `node { ... }`, and can be written
+  either that way or as the bare fields of a `NodeDef`
+  (`printf 'op: "NoOp"' > z.pbtxt`). Text with more than one node is refused
+  with `EINVAL`.
+- The path is the node's name: `name:` in the written text is ignored, so
+  `cp x.pbtxt y.pbtxt` creates the node `y`.
+- The `#` lines at the top of a node file, and right above `node {` in
+  `graph.pbtxt`, are the node's comment: its `_comment` attribute, see
+  [src/lib/definition/](../../lib/definition/README.md). Text without them
+  drops the comment. A `.pbtxt` graph file is read and saved like
+  `graph.pbtxt`; a `.pb` keeps the comment as the attribute.
+- `stat` times come from the tree, see
+  [src/lib/tree/](../../lib/tree/README.md): each node has its own, stored in
+  the graph file as its `_btime`, `_mtime` and `_ctime` attributes, which no
+  file in the mount shows. Every change sets them, through
+  `definition::Stamp()` in `Definition::Finish()`, so `ls -lt`, `find -newer`
+  and `make` see what changed; a node rewritten with the same text keeps them.
+  The access time equals the mtime: no access time is kept.
+- `utimens` (`touch`, `cp -p`) sets the `_mtime` of a node, of `nodes/` or of
+  a body, and sets its `_ctime` to now, through `Definition::Touch()`, which
+  TensorFlow does not re-check; elsewhere it succeeds and changes nothing. A
+  birth time is kept, but FUSE's `stat` has no field for it.
+- Refused text is logged with its first error, such as
   `write /nodes/e.pbtxt: 1:5: Message type "tensorflow.NodeDef" has no field
   named "not".`
 - A written node gets the attributes TensorFlow infers (`T`, `N`) and the
-  defaults; it reads back with them. `graph.pbtxt` is a whole `GraphDef` and
-  is imported as it is: its nodes need all their attributes.
-- A file open for writing keeps its text in its handle until close(): the
-  error of a refused change is the one close() gives, and the log of empiricd
-  has the message of TensorFlow. A shell does not tell of an error of close(),
-  so `printf ... > y.pbtxt` says nothing when refused; `cp` and editors do.
-- `flush` commits only a file written to: a shell opens `> file` and closes a
-  copy of the descriptor before it writes. A file only emptied by `O_TRUNC` is
-  committed at its last close (`release`).
-- A file being made by `create` is there for its opener until it is closed;
-  if the node is refused, it is gone.
-- A file open for reading keeps the text it had at open(), in its handle: a
-  change of the graph while it is read is not in it, as a file replaced by
-  `rename()` keeps its text for those who opened it. The next open has the
-  change. The file is read with `direct_io`, to the end of that text and not
-  to the size of `getattr`, which is of the graph as it is now.
-- The kernel caches no data, attributes or names (`init.h`): a node reads back
-  other than written, and the graph changes under the files.
-- Tools that write a temporary file and rename it over the file (`sed -i`, the
-  safe write of JetBrains) do not work: the temporary file is refused. Neovim
-  works with its defaults; Vim needs `set backupcopy=yes noswapfile`.
-- The gradients of the `library` are not read.
+  defaults, and reads back with them. `graph.pbtxt` is a whole `GraphDef` and
+  is imported as is: its nodes need all their attributes.
+- A file open for writing keeps its text in its handle until `close()`: a
+  refused change is reported as the error from `close()`, and the empiricd log
+  has TensorFlow's message. A shell does not report errors from `close()`, so
+  `printf ... > y.pbtxt` says nothing when the change is refused; `cp` and
+  editors do report them.
+- `flush` commits only a file that was written to: a shell opens `> file` and
+  closes a copy of the descriptor before writing. A file only truncated with
+  `O_TRUNC` is committed on its last close (`release`).
+- A file being created by `create` exists for the process that opened it until
+  it is closed; if the node is refused, the file disappears.
+- A file open for reading keeps the text it had at `open()` in its handle: a
+  change to the graph while it is being read does not show up in it, just as a
+  file replaced by `rename()` keeps its old text for those who opened it. The
+  next open sees the change. The file is read with `direct_io`, up to the end
+  of that text rather than up to the size from `getattr`, which reflects the
+  graph as it is now.
+- The kernel caches no data, attributes or names (`init.h`): a node may read
+  back differently from how it was written, and the graph changes under the
+  files.
+- Tools that write a temporary file and rename it over the original
+  (`sed -i`, JetBrains "safe write") do not work: the temporary file is
+  refused. Neovim works with its defaults; Vim needs
+  `set backupcopy=yes noswapfile`.
+- Gradients in the `library` are not read.

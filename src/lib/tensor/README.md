@@ -2,50 +2,51 @@
 
 ## Purpose
 
-A tensor as text, in one format for all that empiric shows and reads: a value
-in `resources/`, the inputs and outputs of `empiric node run`; and a tensor in
-a file, `.npy` or `.pb`, for `node run -o x=@file`.
+A tensor as text, in one format for everything empiric shows and reads: a
+value in `resources/`, the inputs and outputs of `empiric node run`. Also a
+tensor in a `.npy` or `.pb` file, for `node run -o x=@file`.
 
 ## Rules
 
-- `Text(tensor)` gives a scalar as `6`, a vector as `[1 2 3]`, and more
-  dimensions as nested brackets, a line of a matrix under the one above it,
-  as NumPy prints:
+- `Text(tensor)` prints a scalar as `6`, a vector as `[1 2 3]`, and higher
+  dimensions as nested brackets, with each row of a matrix under the one
+  above, as NumPy prints them:
 
   ```
   [[1 2]
    [3 4]]
   ```
 
-- A number is the shortest text that reads back as the same number
+- A number is printed as the shortest text that parses back to the same number
   (`std::to_chars`): `1` for `1.0`, `0.1` for `0.1f`. A bool is `true` or
-  `false`. A string is in double quotes, with `\"`, `\\`, `\n`, `\t` and
-  `\xNN` for a byte that is not printable.
-- The text ends with a line feed, as a file of text does.
-- `Rows(tensor)` gives each slice along the first dimension on one line,
-  without a line feed: `[1 2]` and `[3 4]` for a matrix, the elements for a
-  vector. For the lines of a table, a key and its value.
-- A type it cannot show, such as `DT_HALF` or `DT_RESOURCE`, throws
-  `tf::Error` that names the type.
-- `Parse(text, type)` reads what `Text()` writes, and commas too: `3`,
-  `1,2,3`, `[1 2 3]`, `[[1,2],[3,4]]`. The brackets give the shape; commas
-  without brackets give a vector. A string is in double quotes, or alone
-  and not in brackets the text as it is. A bool is `true`, `false`, `1` or
-  `0`. A bad text throws `std::invalid_argument`, with where it is.
-- A tensor in a file (`file.h`), by the extension: `Npy()`, the format of
-  NumPy 1.0, a header of 64 bytes or more with its type, little-endian, and
-  shape, in the order of C, then the elements as they are; `Proto()`, a
-  `TensorProto` in the binary format, the elements in `tensor_content`, or in
+  `false`. A string is in double quotes, with `\"`, `\\`, `\n`, `\t`, and
+  `\xNN` for a non-printable byte.
+- The text ends with a newline, like a text file.
+- `Rows(tensor)` prints each slice along the first dimension on its own line,
+  without a trailing newline: `[1 2]` and `[3 4]` for a matrix, the elements
+  for a vector. It is used for table rows, a key and its value.
+- A type it cannot print, such as `DT_HALF` or `DT_RESOURCE`, throws a
+  `tf::Error` naming the type.
+- `Parse(text, type)` reads what `Text()` writes, and accepts commas too: `3`,
+  `1,2,3`, `[1 2 3]`, `[[1,2],[3,4]]`. Brackets define the shape; commas without
+  brackets make a vector. A string is in double quotes, or, when it stands
+  alone outside brackets, taken as is. A bool is `true`, `false`, `1` or `0`.
+  Invalid text throws `std::invalid_argument` saying where the error is.
+- A tensor in a file (`file.h`), chosen by extension: `Npy()` writes the NumPy
+  1.0 format, a header of 64 bytes or more with the type (little-endian) and
+  the shape, in C order, followed by the raw elements; `Proto()` writes a
+  `TensorProto` in binary format, with the elements in `tensor_content`, or in
   `string_val` for strings, as `SerializeTensor` writes it. `Save()` writes
-  either; `.npy` of a string, or of a type NumPy has not, as `bfloat16`,
-  throws `std::invalid_argument` that names `.pb`. Neither needs more than
-  the C API and the protos of TensorFlow.
-- `Load()` reads them back, as `FromNpy()` or `FromProto()`: a `.npy` of
-  versions 1 to 3, little-endian or of one byte, in the order of C, as
-  `np.save` writes it; a `TensorProto` with its elements in `tensor_content`,
-  in `string_val`, or in `float_val`, `double_val`, `int_val`, `int64_val` or
-  `bool_val`, one for all too, as `tf.make_tensor_proto` writes a small one.
-  Another, or a size that is not of its shape, throws `std::invalid_argument`
-  with why: the order of Fortran names `np.ascontiguousarray`.
-- A command with this module links `libtensorflow_cc` and
+  either; `.npy` for strings, or for a type NumPy lacks such as `bfloat16`,
+  throws `std::invalid_argument` suggesting `.pb`. Neither needs more than
+  TensorFlow's C API and protos.
+- `Load()` reads them back, through `FromNpy()` or `FromProto()`: a `.npy` of
+  versions 1 to 3, little-endian or single-byte, in C order, as `np.save`
+  writes it; a `TensorProto` with its elements in `tensor_content`,
+  `string_val`, or in `float_val`, `double_val`, `int_val`, `int64_val` or
+  `bool_val`, including a single value for all elements, as
+  `tf.make_tensor_proto` writes a small tensor. Anything else, or a size that
+  does not match the shape, throws `std::invalid_argument` with the reason;
+  for Fortran order the message suggests `np.ascontiguousarray`.
+- A command that uses this module links `libtensorflow_cc` and
   `libtensorflow_framework`.

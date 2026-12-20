@@ -2,32 +2,32 @@
 
 ## Purpose
 
-The boards of this machine, the processes of TensorBoard, as `/proc` shows
-them: the logdir each shows, where it listens, and the graph of that logdir.
-For `empiric board`, as [mounts](../mounts/README.md) is for the mounts of
-empiricd.
+The boards on this machine, that is, TensorBoard processes, as seen in
+`/proc`: the logdir each one shows, where it listens, and the graph that owns
+that logdir. It serves `empiric board` the way [mounts](../mounts/README.md)
+serves empiricd mounts.
 
 ## Rules
 
-- A board is a process of its own, apart from the mounts: it outlives a
-  mount, and one may show many logdirs. What a board is comes from `/proc`,
-  as what a mount is: the processes whose program, or first argument after
-  python, is `tensorboard`, by their `--logdir`, `--port`, `--host` and
-  `--bind_all`, and the options that `empiric board up` passes:
+- A board is a separate process, independent of mounts: it outlives a mount,
+  and one board may show many logdirs. Boards are found in `/proc`, as mounts
+  are: processes whose program, or first argument after python, is
+  `tensorboard`. They are described by their `--logdir`, `--port`, `--host`
+  and `--bind_all`, and by the options that `empiric board up` passes:
   `--samples_per_plugin`, `--purge_orphaned_data`, `--reload_interval` and
-  `--window_title`, each as given, or the default of TensorBoard. No pid
-  file, nothing of its own; so a TensorBoard started by hand is one too. A
-  zombie is not one.
-- A board is named as a mount is, by its target or its source, and shows the
-  logdir of the graph, `<graph>.events/` next to it (`mounts::Logdir()`):
-  `GraphOf()`, `LogdirOf()`. So a graph names its board when it is not
-  mounted too, and when it is gone. A directory that is no mount is an
-  error: it has no graph. `NoBoard()` is the error of a graph with no board,
-  as the user named it.
-- The way back, `GraphOfLogdir()`: the graph of a mount whose logdir it is,
-  else a file next to the logdir with that logdir; none for a logdir of no
-  graph.
+  `--window_title`, each as given or with TensorBoard's default. There is no
+  pid file or other state of its own, so a TensorBoard started by hand counts
+  as a board too. A zombie process does not.
+- A board is identified like a mount, by its target or its source, and shows
+  the graph's logdir, `<graph>.events/` next to the graph
+  (`mounts::Logdir()`): `GraphOf()`, `LogdirOf()`. So a graph identifies its
+  board even when it is not mounted, or no longer exists. A directory that is
+  not a mount is an error: it has no graph. `NoBoard()` is the error for a
+  graph without a board, worded with the name the user gave.
+- The reverse lookup, `GraphOfLogdir()`: the graph of the mount that uses this
+  logdir, or else a file next to the logdir that matches it; nothing for a
+  logdir that belongs to no graph.
 - `Listen()` is where a board listens, as it was told:
-  `http://127.0.0.1:6006`, `localhost` when no host was.
-- Only the processes of this user, and of the namespace of this process, are
-  seen: a container sees its own. Linux only.
+  `http://127.0.0.1:6006`, or `localhost` when no host was given.
+- Only processes of the current user, in the current process's namespace, are
+  visible: a container sees its own. Linux only.

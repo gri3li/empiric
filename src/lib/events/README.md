@@ -2,45 +2,47 @@
 
 ## Purpose
 
-The events of TensorBoard that empiric writes, the graph of a mount, for the
-tab Graphs, for [empiricd](../../cmd/empiricd/README.md); and reads, the tags
-of a logdir, for `empiric board inspect`
+TensorBoard events. empiric writes one kind, the graph of a mount for the
+Graphs tab, for [empiricd](../../cmd/empiricd/README.md), and reads another,
+the tags in a logdir, for `empiric board inspect`
 ([empiric](../../cmd/empiric/README.md)).
 
 ## Rules
 
-- The events are files of TensorBoard, `events.out.tfevents.*`, written by
-  `tensorflow::EventsWriter` of TensorFlow, as a summary writer writes them.
-- empiric writes only the graph: it is definition, and empiricd owns it. The
-  scalars, histograms and the rest are of the runs: the summary ops of the
-  graph write them, on the server, to where the graph tells.
-- The graph goes to the run `graph`, `<logdir>/graph/` (`kGraphRun`), apart
-  from the runs of the summaries, so that TensorBoard shows it as a run of
-  its own.
-- `GraphWriter` keeps one file for its whole life and writes each graph at the
-  next step: TensorBoard shows the last. A new process starts a new file,
-  named by its time, host and pid, so that one started again in the same
-  second does not write over the last; its steps go on after those of the
-  files there (`Tags()`), as TensorBoard drops the points after a step that
-  goes back. It reads them all, and the last graph is still the one it
-  shows.
-- A graph the same as the last one but for the times of its nodes
-  (`_btime`, `_mtime`, `_ctime`) is not written again: a touch does not grow
-  the file. The times are left out of the event too.
-- The directory and the file are made at the first write.
-- An error throws `std::runtime_error` that names the directory.
-- `Tags()` (`read.h`) reads every file of events in a logdir and below, a
-  run a directory, `.` for the logdir itself, by
-  `tensorflow::io::SequentialRecordReader`: all the points, not a sample as
-  TensorBoard keeps. The files of a run go in the order of their names,
-  which start with their time. A record cut short at the end of a file, one
-  being written, ends that file; any other error throws.
-- A tag is of its run and its name, the graph of no name. Its kind is the
-  plugin of its metadata, told in its first point and kept, else what its
-  value is: `scalars` of a `simple_value`, `histograms`, `images`,
-  `audio`, `tensors`; `graph` of a `graph_def`. A scalar is a
-  `simple_value`, or a tensor of one number of a tag of `scalars`: it has
-  the last value, and the least and the greatest, NaN left out.
-- `steps` are the steps apart, as TensorBoard keeps a point a step;
-  `disorder` the points whose step is below that of the point before, as
-  written: a writer that starts again, which TensorBoard purges.
+- Events are TensorBoard files, `events.out.tfevents.*`, written by
+  TensorFlow's `tensorflow::EventsWriter`, the same way a summary writer
+  writes them.
+- empiric writes only the graph: it is part of the definition, which empiricd
+  owns. Scalars, histograms and the rest come from runs: the graph's summary
+  ops write them on the server, wherever the graph tells them to.
+- The graph goes to the `graph` run, `<logdir>/graph/` (`kGraphRun`), separate
+  from the summary runs, so that TensorBoard shows it as a run of its own.
+- `GraphWriter` keeps one file for its whole lifetime and writes each graph at
+  the next step; TensorBoard shows the latest one. A new process starts a new
+  file, named by its time, host and pid, so that a process restarted within
+  the same second does not overwrite the previous file. Its steps continue
+  after those already in the directory (read with `Tags()`), because
+  TensorBoard drops points after a step that goes backwards. TensorBoard
+  reads all the files and still shows the latest graph.
+- A graph identical to the previous one except for node times (`_btime`,
+  `_mtime`, `_ctime`) is not written again, so a `touch` does not grow the
+  file. The times are also left out of the event.
+- The directory and the file are created on the first write.
+- Errors throw `std::runtime_error` naming the directory.
+- `Tags()` (`read.h`) reads every event file in a logdir and its
+  subdirectories, one run per directory (`.` for the logdir itself), with
+  `tensorflow::io::SequentialRecordReader`: it reads all the points, not a
+  sample like TensorBoard keeps. A run's files are read in name order, and
+  names start with the creation time. A truncated record at the end of a file
+  (a file still being written) ends that file; any other error throws.
+- A tag is identified by its run and its name; the graph has no name. Its kind
+  is the plugin named in its metadata, given in its first point and kept;
+  otherwise the kind comes from the value: `scalars` for a `simple_value`,
+  `histograms`, `images`, `audio`, `tensors`; `graph` for a `graph_def`. A
+  scalar is a `simple_value`, or a single-number tensor in a `scalars` tag;
+  for it, `Tags()` keeps the last value and the minimum and maximum, ignoring
+  NaN.
+- `steps` is the number of distinct steps, since TensorBoard keeps one point
+  per step. `disorder` is the number of points, in write order, whose step is
+  lower than that of the previous point: this happens when a writer restarts,
+  and TensorBoard purges such points.

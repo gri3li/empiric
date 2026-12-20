@@ -2,8 +2,8 @@
 
 ## Purpose
 
-The layout of the tree of a mount: what a path means, and the path of a node.
-For the daemon and the client alike.
+The layout of a mount's tree: what a path means, and what the path of a node
+is. Shared by the daemon and the client.
 
 ## Rules
 
@@ -11,47 +11,48 @@ For the daemon and the client alike.
 
   ```
   graph.pbtxt                  the whole GraphDef
-  .empiric/server              the address of the server: grpc://localhost:<port>
-  .empiric/logdir              the directory of the events of TensorBoard
+  .empiric/server              the server address: grpc://localhost:<port>
+  .empiric/logdir              the TensorBoard events directory
   nodes/<scope>/<name>.pbtxt   the node <scope>/<name>
-  nodes/<scope>/.keep.pbtxt    the NoOp that mkdir makes, so the scope exists
+  nodes/<scope>/.keep.pbtxt    the NoOp that mkdir creates, so the scope exists
   library/<f>/function.pbtxt   the function f, without its body
   library/<f>/nodes/...        the nodes of its body, as in nodes/
   resources/<scope>/<name>     the value of the resource <scope>/<name>
   ```
 
-- `.empiric/` (`kInfo`) is what the mount is, beside its graph: one value per
-  file, so that a client reads it with `cat`. It is hidden, as `.git/`: what
-  people look at is the graph.
+- `.empiric/` (`kInfo`) describes the mount itself, apart from its graph: one
+  value per file, so a client reads it with `cat`. It is hidden, like `.git/`,
+  because what people look at is the graph.
 
-- The two areas mirror the fields of a `GraphDef`, `node` and `library`, as
-  the names of what they hold: `nodes/` the nodes, `library/` the functions.
-  A function is a directory as the graph is the root: its file,
+- The two areas mirror the `node` and `library` fields of a `GraphDef`, named
+  after what they hold: `nodes/` the nodes, `library/` the functions. A
+  function is a directory, just as the graph is the root: it has its file,
   `function.pbtxt` (`kFunctionFile`), and `nodes/`, its body. So `nodes/`
-  means one thing wherever it is (`AreaPath()`); a function is at
-  `FunctionPath()`. The gradients and the
-  `versions` of the graph are in `graph.pbtxt` only; a hidden name in
-  `library/` is left for what the library has besides its functions.
-- In `nodes/`, a directory is a scope, as TensorBoard groups nodes, and
-  nothing else. A
-  node and a scope may have one name: `dense.pbtxt` and `dense/`.
-- A node is a file that ends in `.pbtxt` (`IsNodeFile()`), a hidden one too.
-  A directory is a scope as long as some node is in it: an empty one is kept
-  by the `NoOp` `<scope>/.keep` (`kKeep`).
-- `nodes/tmp/` is the scope of the temporary nodes (`kTemporary`,
+  means the same thing wherever it appears (`AreaPath()`); a function lives
+  at `FunctionPath()`. The gradients and the graph's `versions` exist only in
+  `graph.pbtxt`; hidden names in `library/` are reserved for library contents
+  other than functions.
+- In `nodes/`, a directory is a scope, the way TensorBoard groups nodes, and
+  nothing else. A node and a scope may share a name: `dense.pbtxt` and
+  `dense/`.
+- A node is a file whose name ends in `.pbtxt` (`IsNodeFile()`), hidden files
+  included. A directory is a scope as long as it contains some node: an empty
+  one is kept alive by the `NoOp` `<scope>/.keep` (`kKeep`).
+- `nodes/tmp/` is the scope for temporary nodes (`kTemporary`,
   `IsTemporary()`): a node `tmp/x` lives as long as the mount and is never
-  saved. The layout names it only: what that means is of empiricd and of
+  saved. The layout only names it; what that means is up to empiricd and
   [definition/](../definition/README.md).
-- Only the text of paths: whether a node, a scope or a function exists is for
-  the code that has the graph. `Parse()` gives none only for a path outside
-  the layout.
+- This module works on path text only: whether a node, a scope or a function
+  exists is decided by the code that has the graph. `Parse()` returns nothing
+  only for a path outside the layout.
 - A scope named `<something>.pbtxt` cannot be shown: its directory would look
   like a node.
-- A node file of `nodes/` starts with `kShebang`,
-  `#!/usr/bin/env -S empiric node run`: a comment of the text format, and for
-  the kernel what runs the file. A first line of `#!` is never the comment of
-  a node, so a file with another shebang reads too.
-- A resource has no extension, as a file of `/proc`: `cat resources/w`. So
-  the text of its path does not tell it from a scope: `Parse()` gives
+- A node file in `nodes/` starts with `kShebang`,
+  `#!/usr/bin/env -S empiric node run`: a comment for the text format, and the
+  program that runs the file for the kernel. A first line starting with `#!`
+  is never treated as the node's comment, so a file with a different shebang
+  is read too.
+- A resource has no extension, like a file in `/proc`: `cat resources/w`. So
+  its path text does not distinguish it from a scope: `Parse()` returns
   `kResources` with the rest of the path, and the code that has the graph
-  tells which it is.
+  decides which it is.

@@ -1,21 +1,22 @@
 # Architecture
 
-How empiric is built, and why. This is the target the code moves to: the table
-[Now and target](#now-and-target) says what is done.
+How empiric is built, and why. This document describes the target design the
+code is moving toward; the table [Now and target](#now-and-target) shows what
+is already done.
 
 ## Two sources of truth
 
-empiric keeps two kinds of facts, and each kind has one owner.
+empiric keeps two kinds of facts, and each kind has exactly one owner.
 
-- **Definition**: what to compute, as it is written. The nodes, their inputs
-  and attributes, the values of constants. The owner is the `GraphDef`, the
-  graph definition of TensorFlow, in the graph file, `source` of empiricd.
-- **Resources**: what a run has made, and holds now. Variables, lookup
-  tables, iterators, queues. The owner is the resource manager of the
-  TensorFlow server of the mount.
+- **Definition**: what to compute, as written. The nodes, their inputs and
+  attributes, the values of constants. It is owned by the `GraphDef`
+  (TensorFlow's graph definition) in the graph file, the `source` of empiricd.
+- **Resources**: what runs have created and currently hold. Variables, lookup
+  tables, iterators, queues. They are owned by the resource manager of the
+  mount's TensorFlow server.
 
-Unlike the schema of a database, the definition does not own the resources:
-an edit of the definition never migrates or deletes a resource. See
+Unlike a database schema, the definition does not own the resources: editing
+the definition never migrates or deletes a resource. See
 [the rules](#the-rules).
 
 ```mermaid
@@ -35,7 +36,7 @@ flowchart TB
     end
 
     file[("graph file, source of empiricd")]
-    logdir[("graph.events/ next to it:<br/>the logdir, events of TensorBoard,<br/>dumps of Debugger V2")]
+    logdir[("graph.events/ next to it:<br/>the logdir, TensorBoard events,<br/>Debugger V2 dumps")]
 
     person -->|files| fs
     edits -->|"check on a snapshot,<br/>then files"| fs
@@ -46,200 +47,214 @@ flowchart TB
     resources -->|small graph per action| rm
     runs -->|"own session,<br/>snapshot of graph.pbtxt"| rm
     runs -->|"read graph.pbtxt,<br/>.empiric/server"| fs
-    definition -->|"the graph, at load and save;<br/>flock: one empiricd per graph"| logdir
-    rm -->|"summary ops of a run;<br/>debug ops of --debug, flushed each second"| logdir
+    definition -->|"the graph, on load and save;<br/>flock: one empiricd per graph"| logdir
+    rm -->|"summary ops of a run;<br/>debug ops of --debug, flushed every second"| logdir
     runs -->|"--debug: the graph of the run,<br/>tfdbg_events.*.empiric"| logdir
     board -->|"graph.pbtxt → graph.events/"| logdir
 ```
 
-The two halves differ in everything, so they are apart in the code too:
+The two halves differ in every respect, so they are kept apart in the code
+too:
 
 | | definition | resources |
 |---|---|---|
-| owner | `GraphDef`, the graph file | resource manager of the server |
+| owner | `GraphDef`, the graph file | the server's resource manager |
 | who writes | a person, through files | runs, step by step |
-| how often | seldom | all the time |
+| how often | rarely | all the time |
 | after a restart | kept | lost |
 | a change | one `Commit()` | a step of a run; `rm resources/x` |
 
-The events of TensorBoard in the logdir are neither: they are a view, written
-by the two and owned by neither. empiricd writes the graph there, as it writes
+The TensorBoard events in the logdir are neither: they are a view, written by
+both and owned by neither. empiricd writes the graph there, just as it writes
 `graph.pbtxt`; the summary ops of a run write the rest on the server. The
-dumps of Debugger V2 of a run with `--debug` are such a view too: the client
-writes the graph of its run, its debug ops on the server write the tensors,
-all in the root of the logdir, where the plugin reads them. The
-logdir is a directory on disk, not in the mount, so the events outlive it.
-It belongs to the graph, not to the mount: `<graph>.events/` next to the
-graph file, always, with no option, so a graph names it, mounted or not; the
-mount tells it in `.empiric/logdir` for the clients. The logs of empiricd
-and of TensorBoard are of the graph too, `<graph>.logs/`, by default:
-`--log-file` puts them elsewhere, as a log names nothing.
+Debugger V2 dumps of a run with `--debug` are a view too: the client writes
+the graph of its run, and its debug ops on the server write the tensors, all
+in the root of the logdir, where the plugin reads them. The logdir is a
+directory on disk, not in the mount, so the events outlive the mount.
+
+The logdir belongs to the graph, not to the mount. It is always
+`<graph>.events/` next to the graph file, with no option to change it, so the
+graph alone identifies it, mounted or not. The mount exposes it in
+`.empiric/logdir` for clients. The logs of empiricd and TensorBoard also
+belong to the graph and go to `<graph>.logs/` by default; `--log-file` puts
+them elsewhere, since nothing else depends on where a log is.
 
 ## The rules
 
-1. **Definition.** Only `Commit()` changes the `GraphDef`: a structural edit of a
-   copy, the check of TensorFlow, the times of the nodes, the save, then the
-   swap under the lock. A refusal changes nothing. A client may check an edit
-   first, on its own snapshot, to tell why; the check of `Commit()` is still
-   the one that counts.
+1. **Definition.** Only `Commit()` changes the `GraphDef`: a structural edit of
+   a copy, the TensorFlow check, setting the node times, saving, and then
+   swapping in the copy under the lock. A refused edit changes nothing. A
+   client may check an edit first, on its own snapshot, to explain a refusal;
+   the check in `Commit()` is still the one that counts.
 2. **Resources.** empiricd keeps no copy of a resource: every read goes to the
-   server. Runs change the resources; empiricd only reads them and, when asked,
+   server. Runs change resources; empiricd only reads them and, on request,
    destroys one.
-3. **They do not touch each other.** An edit of the definition never changes a
-   resource. `rm nodes/w.pbtxt` removes the node, the value of `w` stays.
-   `rm resources/w` removes the value, the node stays.
-4. **One link, one way.** The definition *declares* resources: a node with the
-   attribute `shared_name` names one, with its type and shape. This is one
-   function of the definition. The resources know nothing of the definition.
+3. **They do not touch each other.** Editing the definition never changes a
+   resource. `rm nodes/w.pbtxt` removes the node, but the value of `w` stays.
+   `rm resources/w` removes the value, but the node stays.
+4. **One link, in one direction.** The definition *declares* resources: a node
+   with the `shared_name` attribute names one, along with its type and shape.
+   This is a function of the definition. Resources know nothing about the
+   definition.
 5. **A run is a process.** `empiric node run` reads `graph.pbtxt` once, opens
-   its own session on the server and runs there. `ps` shows it, `kill` stops it.
-   empiricd does not run graphs and does not see runs.
+   its own session on the server and runs there. `ps` shows it and `kill`
+   stops it. empiricd does not run graphs and does not see runs.
 
-When the two disagree, such as a variable whose shape in the definition is not the
-shape of its value, TensorFlow reports it at the run. To start the value anew:
-`rm resources/w`, then run the initializer.
+When the two disagree, for example when a variable's shape in the definition
+differs from the shape of its value, TensorFlow reports it during the run. To
+reset the value: `rm resources/w`, then run the initializer.
 
-## Lifetimes of resources
+## Resource lifetimes
 
-| Lifetime | Where it lives | It ends | Examples | In `resources/` |
+| Lifetime | Where it lives | When it ends | Examples | In `resources/` |
 |---|---|---|---|---|
-| step | the container of a step | at the end of a step | `TensorArray`, `Stack` | no |
-| session | the kernel of an operation | when the run ends | a resource without `shared_name`, an anonymous iterator, the generator of `RandomUniform` | no |
-| server | the resource manager | at `rm` or a restart | variables, tables and iterators with `shared_name`; queues | yes; queues not yet |
+| step | the step container | at the end of the step | `TensorArray`, `Stack` | no |
+| session | the op kernel | when the run ends | a resource without `shared_name`, an anonymous iterator, the generator of `RandomUniform` | no |
+| server | the resource manager | on `rm` or a restart | variables, tables and iterators with `shared_name`; queues | yes; queues not yet |
 
-A run is a new session, so a resource of the session starts anew at each run: a
-seeded `RandomUniform` gives the same numbers every time.
+Each run is a new session, so session resources start fresh on every run: a
+seeded `RandomUniform` returns the same numbers every time.
 
-A dataset is definition, not a resource: its nodes are values made at each
-step. Its iterator is a resource, and it keeps the pipeline it was made with: an edit of the
-dataset reaches it only at the next `MakeIterator`, as a running process keeps
-its old binary.
+A dataset is part of the definition, not a resource: its nodes are values
+produced at each step. Its iterator is a resource, and it keeps the pipeline
+it was created with: an edit of the dataset reaches the iterator only at the
+next `MakeIterator`, just as a running process keeps its old binary.
 
 ## The flows
 
-**An edit.** `echo ... > nodes/z.pbtxt`: the write is kept in the handle of
-the file; at close, `Commit()` puts the node into a copy of the `GraphDef`,
-TensorFlow checks it, the graph file is saved, and the new graph takes
-the place of the old one.
+**An edit.** `echo ... > nodes/z.pbtxt`: the written data is kept in the file
+handle. On close, `Commit()` puts the node into a copy of the `GraphDef`,
+TensorFlow checks it, the graph file is saved, and the new graph replaces the
+old one.
 
-**An edit by a command.** A write can tell only an errno, such as `Invalid
-argument`; empiricd logs why. So `empiric node mk`, `ch`, `rm` and
-`empiric fn mk`, `ch`, `mv`, `rm` read `graph.pbtxt` once, make the edit on
+**An edit by a command.** A write can only return an errno, such as `Invalid
+argument`; empiricd logs the reason. So `empiric node mk`, `ch`, `rm` and
+`empiric fn mk`, `ch`, `mv`, `rm` read `graph.pbtxt` once, apply the edit to
 that snapshot with the same check as `Commit()` (`definition::CheckPut`,
-`definition::CheckFunction`), and tell why TensorFlow refuses it, with a
-`hint:`. Only an edit that passes is written, as a file, and goes through
-`Commit()` as any other. If the graph changed in between, `Commit()` may still
-refuse it; the command then points to the log.
+`definition::CheckFunction`), and explain why TensorFlow refuses it, with a
+`hint:`. Only an edit that passes is written, as a file, and it goes through
+`Commit()` like any other. If the graph changes in the meantime, `Commit()`
+may still refuse it; the command then points to the log.
 
-**A function.** `library/<f>/` is a function of the library of the graph:
-`function.pbtxt`, its `FunctionDef` without the body, and `nodes/`, the body,
-one file per node as in `nodes/` of the graph. A body is written as the
-graph is: by files, `mkdir`, `rmdir` and `mv`, or by the commands. In a body
-an input is `x` for an argument, `mul:z:0` for an output, `^mul` for a
-control input. TensorFlow checks a body only at a call, so each change
-checks the function by a call of its own, on placeholders
-(`definition::CheckFunction`); the attributes TensorFlow infers in a graph,
-such as `T`, `attr` sets in a body. `empiric fn mk --from` makes a function
-of a scope and puts a call in its place, in one write of `graph.pbtxt`.
-`empiric fn mk --from-loop` makes a loop of control flow v1, as
-`tf.while_loop` makes it, into a `While` with a function for its body and one
-for its condition, by the pass of TensorFlow for XLA
-(`definition::Functionalize`), the names made ours by the client.
+**A function.** `library/<f>/` is a function in the graph's library:
+`function.pbtxt` holds its `FunctionDef` without the body, and `nodes/` holds
+the body, one file per node, as in the graph's `nodes/`. A body is written the
+same way as the graph: with files, `mkdir`, `rmdir` and `mv`, or with the
+commands. In a body, an input is `x` for an argument, `mul:z:0` for an output,
+and `^mul` for a control input. TensorFlow checks a body only when it is
+called, so every change checks the function with a call of its own, on
+placeholders (`definition::CheckFunction`). Attributes that TensorFlow infers
+in a graph, such as `T`, are set in a body by `attr`. `empiric fn mk --from`
+turns a scope into a function and puts a call in its place, in a single write
+of `graph.pbtxt`. `empiric fn mk --from-loop` turns a control flow v1 loop, as
+built by `tf.while_loop`, into a `While` with one function for the body and
+one for the condition. It uses TensorFlow's XLA pass for this
+(`definition::Functionalize`), and the client then renames the result to our
+names.
 
-**The times of a node.** A node keeps its times as attributes, `_btime`,
-`_mtime` and `_ctime`: they are definition, saved in the graph file, so they
-outlive a restart. `Commit()` sets them by comparing each node with the one
-before, without its times; the nodes of a body by the name of the function
-and of the node. `touch` sets `_mtime`. The files of the mount show
-them as `stat` does; the text of a node and `graph.pbtxt` leave them out.
-A function and its files have the time of the last change of the graph.
+**Node times.** A node keeps its times as the attributes `_btime`, `_mtime`
+and `_ctime`. They are part of the definition and saved in the graph file, so
+they survive a restart. `Commit()` sets them by comparing each node, without
+its times, to its previous version; nodes of a body are matched by function
+name and node name. `touch` sets `_mtime`. The files in the mount report these
+times through `stat`; the text of a node and `graph.pbtxt` leave them out. A
+function and its files have the time of the last change to the graph.
 
-**The graph for TensorBoard.** At the load and after each save, empiricd
-writes the graph as an event to `<logdir>/graph/`, the run `graph` of
-TensorBoard (`lib/events`). It is a view of the definition, as `graph.pbtxt`
-is: the graph file stays the truth, and an error of the event is only a
-warning. The rest of the events, scalars and histograms, are of the runs:
-the summary ops of the graph write them on the server.
+**The graph for TensorBoard.** On load and after each save, empiricd writes
+the graph as an event to `<logdir>/graph/`, the `graph` run in TensorBoard
+(`lib/events`). Like `graph.pbtxt`, it is a view of the definition: the graph
+file remains the truth, and a failure to write the event is only a warning.
+The other events, scalars and histograms, come from runs: the graph's summary
+ops write them on the server.
 
-**One graph, one mount.** Each mount is an empiricd with its own copy of the
-graph, so two mounts of one graph would each save their copy and lose the
-edits of the other. Unlike a disk mounted twice, which the kernel serves by
-one superblock. So a graph is mounted once: `mount up` refuses a second,
-and empiricd holds `flock` on the logdir of the graph to its end. A copy of
-the graph is a graph of its own, with its own logdir.
+**One graph, one mount.** Each mount is an empiricd process with its own copy
+of the graph, so two mounts of the same graph would each save their own copy
+and lose each other's edits. This differs from a disk mounted twice, which the
+kernel serves with a single superblock. So a graph can be mounted only once:
+`mount up` refuses a second mount, and empiricd holds a `flock` on the graph's
+logdir until it exits. A copy of the graph is a separate graph, with its own
+logdir.
 
-**Names.** A mount is named by its target or its source, as in umount(8):
-one graph is one mount, so the source is unambiguous. A board is named the
-same, and shows the logdir of the graph. No command looks at the current
-directory, as the commands of the system do not.
+**Names.** A mount is identified by its target or its source, as in
+umount(8): one graph has at most one mount, so the source is unambiguous. A
+board is identified the same way and shows the graph's logdir. No command
+looks at the current directory, just as the system commands do not.
 
-**Up and down.** `up` brings a mount or a board to a state, as
-`docker compose up`, so it is up once: the same graph at the same target, or
-a board on the same logdir, is left as it is, and printed as by a start,
-exit code 0. A script runs it again safely. `down` of what is not up is an
-error, as of umount(8): a typo is not silent.
+**Up and down.** `up` brings a mount or a board to a desired state, like
+`docker compose up`, so it is idempotent: the same graph at the same target,
+or a board on the same logdir, is left as it is and reported as if just
+started, with exit code 0. A script can safely run it again. `down` on
+something that is not up is an error, as in umount(8), so a typo does not
+pass silently.
 
-**A mount down.** As umount(8): a busy mount, a process with its current
-directory or a file in it, is not stopped; the error lists the processes.
-`--lazy` stops it all the same: the mount leaves the tree, those processes
-keep a directory of no mount.
+**Unmounting.** As with umount(8), a busy mount (a process has its current
+directory or an open file in it) is not stopped, and the error lists the
+processes. `--lazy` stops it anyway: the mount leaves the tree, and those
+processes are left with a directory that belongs to no mount.
 
-**A board.** `empiric board up /mnt/g` starts `tensorboard` on the logdir
-of its graph, a process of its own: it outlives the mount, and empiricd
-knows nothing of it. The link is one way, graph → board, by the path. What a
-board is comes from `/proc`, as what a mount is: no pid file to go stale.
+**A board.** `empiric board up /mnt/g` starts `tensorboard` on the logdir of
+the mounted graph as a separate process: it outlives the mount, and empiricd
+knows nothing about it. The link goes one way, graph → board, by path. Which
+boards exist is read from `/proc`, as for mounts: there is no pid file to go
+stale.
 
-**The files of a mount.** What the mount is, beside its graph, is in the hidden
-`.empiric/`, one value per file, read with `cat`: `server`, the address of
-its server, and `logdir`. A client finds the root of a mount as git finds
-`.git/`: the nearest directory above with `.empiric/`. A copy of
-`graph.pbtxt` and `nodes/` is not a mount.
+**The files of a mount.** Information about the mount itself, apart from its
+graph, is in the hidden `.empiric/` directory, one value per file, readable
+with `cat`: `server`, the address of its server, and `logdir`. A client finds
+the root of a mount the way git finds `.git/`: the nearest parent directory
+that contains `.empiric/`. A copy of `graph.pbtxt` and `nodes/` is not a
+mount.
 
-**The addresses.** A mount and a board each listen at one address, given by
+**Addresses.** A mount and a board each listen on one address, set with
 `--listen` in one syntax (`lib/endpoint`): `<host>:<port>`, `<host>` or
-`:<port>`, the rest by default, `127.0.0.1:1561` for the server of a mount
-and `127.0.0.1:6006` for a board. The loopback by default: a client of the
-server can run any op, files included, so all the interfaces
-(`--listen 0.0.0.0`) are only when asked, as from out of a container. A port
-in use is an error before anything starts, with the process that holds it
-and a free port in its `hint:`; the address is never changed in silence, so a
-restart gets the same. A client does not keep the address: it reads it in
+`:<port>`, with the missing part taken from the default: `127.0.0.1:1561` for
+a mount's server and `127.0.0.1:6006` for a board. The default is loopback
+because a client of the server can run any op, file operations included;
+listening on all interfaces (`--listen 0.0.0.0`) happens only on request, for
+example to reach it from outside a container. A port in use is an error
+before anything starts, reporting the process that holds it and suggesting a
+free port in its `hint:`. The address is never changed silently, so a restart
+gets the same one. A client does not remember the address: it reads it from
 `.empiric/server`.
 
 **A run.** `./y.pbtxt --input x=3`: the kernel starts
-`empiric node run ./y.pbtxt --input x=3` by the shebang. The client finds the root of the mount, reads `graph.pbtxt`
-once and the address in the file `.empiric/server`, and runs `y` on the server. A change of the graph meanwhile does not
-reach it: it has its own copy. An error of TensorFlow is cleaned to its
-message (`tf::Clean`) and followed by a `hint:` from the snapshot: the
-`--input` of each placeholder the run needs, with its type and shape, or the
-node that sets a variable with no value yet.
+`empiric node run ./y.pbtxt --input x=3` through the shebang. The client finds
+the root of the mount, reads `graph.pbtxt` once and the address from
+`.empiric/server`, and runs `y` on the server. Changes to the graph made in the
+meantime do not affect it: it has its own copy. A TensorFlow error is reduced
+to its message (`tf::Clean`) and followed by a `hint:` derived from the
+snapshot: the `--input` for each placeholder the run needs, with its type and
+shape, or the node that initializes a variable that has no value yet.
 
-**A run with --debug.** For Debugger V2 of TensorBoard. The client adds
-debug ops to its own graph of the run, after the import: a summary of each
-output of the nodes it runs (`lib/probe`), then an op that writes it, named
-`empiric_debug/...`, as targets of the run (`lib/tfdbg`). They run on the
-server and write to the root of the logdir, the one place the plugin reads.
-The graph of the run is the client's, so it writes it there too, in a file
-set of its own, the main one: the reader takes graphs only from the first
-set. One id of run per logdir joins the sets of all the clients and servers
-of the graph. The writer of TensorFlow keeps the traces in a buffer, so
-empiricd flushes it each second. `graph.pbtxt` does not change.
+**A run with --debug.** This is for TensorBoard's Debugger V2. After the
+import, the client adds debug ops to its own copy of the graph: a summary of
+each output of the nodes it runs (`lib/probe`), then an op that writes it,
+named `empiric_debug/...`, as targets of the run (`lib/tfdbg`). They run on
+the server and write to the root of the logdir, the only place the plugin
+reads. The graph of the run belongs to the client, so the client writes it
+there too, in a file set of its own, which is the main one, because the reader
+takes graphs only from the first file set. A single run ID per logdir ties
+together the file sets of all clients and servers of the graph. TensorFlow's
+writer buffers the traces, so empiricd flushes it every second.
+`graph.pbtxt` does not change.
 
-**The reference.** `empiric op` reads the registry of ops of the
-TensorFlow that empiric links: no mount, no server. It is the same registry
-that checks the definition, so what it tells is what `Commit()` accepts.
+**The reference.** `empiric op` reads the op registry of the TensorFlow build
+that empiric links against: no mount and no server needed. It is the same
+registry that checks the definition, so what it reports is exactly what
+`Commit()` accepts.
 
-**A resource.** `cat resources/w`: empiricd finds `w` among the resources the definition
-declares, builds a small graph for it (`VarHandleOp` → `ReadVariableOp`) and
-runs it on the server. `rm resources/w` runs `DestroyResourceOp`. The text of
-a tensor is of `tensor/`, the same as `empiric node run` prints.
+**A resource.** `cat resources/w`: empiricd finds `w` among the resources
+declared by the definition, builds a small graph for it (`VarHandleOp` →
+`ReadVariableOp`) and runs it on the server. `rm resources/w` runs
+`DestroyResourceOp`. The text form of a tensor comes from `tensor/`, the same
+one `empiric node run` prints.
 
 ## Modules
 
 ```mermaid
 flowchart TB
     subgraph external["external"]
-        tensorflow["TensorFlow<br/>C API, C++ of tf2xla,<br/>protobuf, absl"]
+        tensorflow["TensorFlow<br/>C API, tf2xla C++,<br/>protobuf, absl"]
         fuse["libfuse3"]
         cli["CLI11"]
     end
@@ -247,9 +262,9 @@ flowchart TB
     subgraph lib["lib"]
         tf["tf<br/>status, server"]
         tensor["tensor<br/>tensor ↔ text, .npy, .pb"]
-        attr["attr<br/>attributes from text,<br/>the registry of ops,<br/>inference in bodies"]
+        attr["attr<br/>attributes from text,<br/>the op registry,<br/>inference in bodies"]
         events["events<br/>the graph for TensorBoard"]
-        probe["probe<br/>a sum of a tensor<br/>on the server"]
+        probe["probe<br/>a summary of a tensor<br/>on the server"]
         tfdbg["tfdbg<br/>Debugger V2: debug ops,<br/>graphs, flush"]
         definition["definition<br/>GraphDef, edits, functions, loops,<br/>load, save, check, times,<br/>declared resources"]
         resources["resources<br/>read, destroy a resource"]
@@ -257,8 +272,8 @@ flowchart TB
         tree["tree<br/>the tree of a mount"]
         walk["walk<br/>inputs, consumers, feeds<br/>of a node"]
         client["client<br/>the root of a mount,<br/>.empiric/ server, logdir"]
-        mounts["mounts<br/>the mounts of empiricd:<br/>by target or source, logdir, busy"]
-        boards["boards<br/>the boards of TensorBoard:<br/>by target or source, listen"]
+        mounts["mounts<br/>empiricd mounts:<br/>by target or source, logdir, busy"]
+        boards["boards<br/>TensorBoard boards:<br/>by target or source, listen"]
         endpoint["endpoint<br/>--listen, a port in use,<br/>a server that answers"]
         spawn["spawn<br/>a program in the background,<br/>its log"]
         log["log<br/>messages, -v"]
@@ -327,24 +342,24 @@ flowchart TB
     empiric -.->|"session: to move to lib"| tensorflow
 ```
 
-An arrow is "uses". The scopes are the folders: `cmd` is `src/cmd/`, the
-programs; `lib` is `src/lib/`, the modules; `external` is what is not ours.
-A module that calls the C API through `tf` has no arrow of its own to
-TensorFlow; `log` uses absl, not the C API, and `definition` the C++ of
-TensorFlow for one thing the C API has not: the pass of tf2xla that makes a
-loop of control flow v1 a `While` (`definition::Functionalize`). The dashed arrow is a debt:
-`empiric node run` opens its session with the C API itself, which belongs in
-`lib`.
+An arrow means "uses". The groups are the directories: `cmd` is `src/cmd/`,
+the programs; `lib` is `src/lib/`, the modules; `external` is third-party
+code. A module that calls the C API through `tf` has no arrow of its own to
+TensorFlow. `log` uses absl, not the C API, and `definition` uses TensorFlow's
+C++ API for the one thing the C API lacks: the tf2xla pass that turns a
+control flow v1 loop into a `While` (`definition::Functionalize`). The dashed
+arrow is technical debt: `empiric node run` opens its session with the C API
+directly, and that code belongs in `lib`.
 
-There is no arrow between `definition` and `resources`: the daemon joins them,
-by the names the definition declares.
+There is no arrow between `definition` and `resources`: the daemon connects
+them, through the names the definition declares.
 
 - `definition` checks a graph with a `TF_Graph` only: no session.
 - `resources` builds a small graph per action and runs it in a session on the
-  server; it does not need the graph of the definition.
-- If TensorFlow refuses the definition, it is read-only, and `resources/` works
-  all the same.
-- FUSE is of empiricd only: the modules know nothing of it.
+  server; it does not need the definition's graph.
+- If TensorFlow rejects the definition, the definition becomes read-only, and
+  `resources/` still works.
+- Only empiricd knows about FUSE: the modules know nothing about it.
 
 ## Now and target
 
@@ -352,20 +367,20 @@ by the names the definition declares.
 |---|---|---|
 | definition | done: `lib/definition`, `cmd/empiricd/definition.cc` | |
 | check | done: `definition::Checked`, a `TF_Graph`, no session | |
-| resources | done: variables, tables and iterators in `lib/resources` and `resources/`; no `resources.cc` in empiricd, which keeps only the address of the server | queues, if needed |
-| tensor as text | done, both ways: `lib/tensor` | |
-| edits by commands | done: `empiric node mk`, `ch`, `rm`, checked on a snapshot by `definition::CheckPut` before the write | |
-| temporary nodes | done: `nodes/tmp/`, always there (`tree`); its nodes live as long as the mount, never saved nor written for TensorBoard (`definition::Persistent`); no node out of it takes one (`edit.h`) | temporary functions |
-| functions | done: `library/<f>/function.pbtxt` and `nodes/`, written as `nodes/` of the graph, and `mkdir`, `rmdir`, `mv` of a function; each change checks the function by a call of its own (`definition::CheckFunction`) | gradients |
-| commands of functions | done: `empiric fn ls`, `show`, `mk`, `ch`, `mv`, `rm`, checked by `definition::CheckFunction` before a file is written; `fn mk --from` makes one of a scope, with a call in its place; `fn mk --from-loop` a `While` of a loop of control flow v1; `empiric node mk`, `ch`, `rm` of a body, with the attributes TensorFlow infers set by `attr` | |
-| times of nodes | done: `_btime`, `_mtime`, `_ctime` in `definition/times`, of the graph and of each body, shown by `getattr`, set by `utimens` | |
-| reference | done: `empiric op ls`, `show`, from the registry through `lib/attr` | descriptions of ops: the package of TensorFlow has few |
-| run | done: `empiric node run`, the shebang in node files, the file `.empiric/server` at the root; a killed run stops its step on the server, and closes its session unless killed with `SIGKILL`; an error is cleaned and gets a `hint:` | |
-| Debugger V2 | done: `node run --debug[=<mode>]`, debug ops in the graph of the run only, the main file set of the client, one run id per logdir, the flush of empiricd each second | `full-tensor`, once TensorBoard does not deadlock on it; loops of control flow |
-| TensorBoard | done: `<graph>.events/` next to the graph, told in `.empiric/logdir`; the graph in `<logdir>/graph/` at the load and each save; `empiric board up`, `down`, `show` by target or source, `ls`; logs in `<graph>.logs/`, at `warning` by default, a process of its own, found in `/proc` | |
-| mounts | done: one per graph, by a check of `mount up` and `flock` of empiricd; named by target or source; `mount up` is up once; `mount down` refuses a busy mount with its processes, `--lazy` stops it | |
-| addresses | done: `--listen` of `lib/endpoint` for empiricd, `mount up`, `board up`; a port in use is an error with a free one in its `hint:` | |
-| read of a file | done: one text per open, a snapshot in the handle; a resource gives one value per open | |
+| resources | done: variables, tables and iterators in `lib/resources` and `resources/`; no `resources.cc` in empiricd, which keeps only the server address | queues, if needed |
+| tensor as text | done, in both directions: `lib/tensor` | |
+| edits by commands | done: `empiric node mk`, `ch`, `rm`, checked on a snapshot by `definition::CheckPut` before writing | |
+| temporary nodes | done: `nodes/tmp/`, always present (`tree`); its nodes live as long as the mount and are never saved or written for TensorBoard (`definition::Persistent`); no node outside it may use one as input (`edit.h`) | temporary functions |
+| functions | done: `library/<f>/function.pbtxt` and `nodes/`, written like the graph's `nodes/`, plus `mkdir`, `rmdir` and `mv` of a function; each change checks the function with a call of its own (`definition::CheckFunction`) | gradients |
+| function commands | done: `empiric fn ls`, `show`, `mk`, `ch`, `mv`, `rm`, checked by `definition::CheckFunction` before a file is written; `fn mk --from` turns a scope into a function, with a call in its place; `fn mk --from-loop` turns a control flow v1 loop into a `While`; `empiric node mk`, `ch`, `rm` inside a body, with the attributes TensorFlow infers set by `attr` | |
+| node times | done: `_btime`, `_mtime`, `_ctime` in `definition/times`, for the graph and each body, reported by `getattr`, set by `utimens` | |
+| reference | done: `empiric op ls`, `show`, from the registry through `lib/attr` | op descriptions: the TensorFlow package includes few |
+| run | done: `empiric node run`, the shebang in node files, the `.empiric/server` file at the root; a killed run stops its step on the server and closes its session, unless killed with `SIGKILL`; errors are cleaned up and get a `hint:` | |
+| Debugger V2 | done: `node run --debug[=<mode>]`, debug ops only in the run's own graph, the client's main file set, one run ID per logdir, empiricd flushing every second | `full-tensor`, once TensorBoard no longer deadlocks on it; control flow loops |
+| TensorBoard | done: `<graph>.events/` next to the graph, exposed in `.empiric/logdir`; the graph in `<logdir>/graph/` on load and on each save; `empiric board up`, `down`, `show` by target or source, `ls`; logs in `<graph>.logs/`, at `warning` level by default; a separate process, found through `/proc` | |
+| mounts | done: one per graph, enforced by a check in `mount up` and a `flock` held by empiricd; identified by target or source; `mount up` is idempotent; `mount down` refuses a busy mount and lists its processes, `--lazy` stops it anyway | |
+| addresses | done: `--listen` from `lib/endpoint` for empiricd, `mount up`, `board up`; a port in use is an error that suggests a free port in its `hint:` | |
+| file reads | done: one text per open, a snapshot kept in the handle; a resource gives one value per open | |
 
 The steps, each checked with `tool/compare.sh`:
 
@@ -378,36 +393,40 @@ The steps, each checked with `tool/compare.sh`:
 
 ## Not done on purpose
 
-- **A file system of its own for `resources/`.** One mount serves both: one
+- **A separate file system for `resources/`.** One mount serves both: one
   daemon, one address.
 - **One interface for both sources.** They share a name, not a behavior: one
-  has `Commit()` and a file, the other neither.
-- **A cache of the resources.** It would be a second owner.
-- **Runs in empiricd.** The daemon is the mechanism; how to run and what to
-  print is the client's.
-- **TensorBoard in empiricd.** A board is a process of its own: it outlives
-  a mount, shows many logdirs, and fails apart. empiricd only tells the
-  logdir; the address of a board is of `empiric board show`, not of the
-  mount.
-- **`full-tensor` of `--debug`.** The plugin of TensorBoard deadlocks on
-  its traces: its monitor of NaN reads the file of traces under a lock that
-  its reader holds already. The values are what `node run` prints.
-- **The debug ops in the definition.** They are of one run, as its feeds:
-  the client adds them to its own copy of the graph.
-- **Records of boards or mounts.** What runs comes from `/proc`: a pid file
-  goes stale when a process dies.
-- **A port picked in place of one in use.** `--listen` of a mount and of a
-  board is one syntax, and a port in use is an error with a free one in its
-  `hint:`: the address stays the one asked, and a restart gets the same.
-- **A logdir by an option.** It is `<graph>.events/`: one place a graph
-  names it by, after the unmount too; another disk is a symbolic link.
-- **Two mounts of one graph.** Each empiricd saves its own copy: a copy of
-  the graph is the way.
-- **A mount or a board found from the current directory.** A command acts on
-  the target or source it is told, as umount(8).
-- **`start` and `stop`.** `up` and `down`, as `docker compose`: `up` brings
-  to a state, and is up once; what is up already is left as it is. `down`
-  of what is not up is an error, as of umount(8): a typo is not silent.
-- **A board by its port.** A board is of a graph, and the graph names it.
-- **A file of many values in `.empiric/`.** One value per file, so that a
-  value is `cat`, not a format to parse.
+  has `Commit()` and a file, the other has neither.
+- **A resource cache.** It would be a second owner.
+- **Runs inside empiricd.** The daemon is the mechanism; how to run and what
+  to print is up to the client.
+- **TensorBoard inside empiricd.** A board is a separate process: it outlives
+  a mount, can show many logdirs, and fails independently. empiricd only
+  reports the logdir; a board's address comes from `empiric board show`, not
+  from the mount.
+- **`full-tensor` mode for `--debug`.** The TensorBoard plugin deadlocks on
+  its traces: its NaN monitor reads the trace file under a lock its reader
+  already holds. To see values, use what `node run` prints.
+- **Debug ops in the definition.** They belong to a single run, like its
+  feeds: the client adds them to its own copy of the graph.
+- **Records of boards or mounts.** What is running is read from `/proc`: a pid
+  file goes stale when a process dies.
+- **Picking another port when one is in use.** `--listen` for a mount and for
+  a board share one syntax, and a port in use is an error that suggests a free
+  port in its `hint:`: the address stays the one requested, and a restart gets
+  the same one.
+- **A logdir set by an option.** It is always `<graph>.events/`: the graph
+  identifies it, even after unmounting. To use another disk, make it a
+  symbolic link.
+- **Two mounts of one graph.** Each empiricd saves its own copy; make a copy
+  of the graph instead.
+- **Finding a mount or a board from the current directory.** A command acts on
+  the target or source it is given, as umount(8) does.
+- **`start` and `stop`.** It is `up` and `down`, as in `docker compose`: `up`
+  brings things to a state and is idempotent, so what is already up is left as
+  it is. `down` on something that is not up is an error, as in umount(8), so a
+  typo does not pass silently.
+- **Identifying a board by its port.** A board belongs to a graph, and the
+  graph identifies it.
+- **A file with many values in `.empiric/`.** One value per file, so reading a
+  value is just `cat`, with no format to parse.

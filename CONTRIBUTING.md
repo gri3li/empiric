@@ -1,54 +1,55 @@
 # Contributing
 
-The entry point to the development of the project. The rules of a directory are
-in its `README.md`.
+This is the starting point for working on the project. Each directory has its
+own rules in its `README.md`.
 
 ## Where things are
 
 | Path | What is there |
 |---|---|
 | [ARCHITECTURE.md](ARCHITECTURE.md) | the two sources of truth, the modules, the plan |
-| [src/cmd/](src/cmd/README.md) | the commands, a directory per command |
-| [src/lib/](src/lib/README.md) | the modules the commands share |
+| [src/cmd/](src/cmd/README.md) | the commands, one directory per command |
+| [src/lib/](src/lib/README.md) | the modules shared by the commands |
 | [tool/](tool/README.md) | scripts: dependencies, mounting, a shell |
-| [test/](test/README.md) | the tests, a file per behavior |
+| [test/](test/README.md) | the tests, one file per behavior |
 | `example/` | graphs to try |
 | `Makefile` | the build |
 | `compile_flags.txt` | the compiler flags, for `make` and `clangd` |
-| `Dockerfile` | the image; its stage `dev`, `empiric-base`, is the one `tool/shell.sh` runs |
+| `Dockerfile` | the image; its `dev` stage, `empiric-base`, is the one `tool/shell.sh` runs |
 | [local/](local/README.md) | personal files, not in git |
-| `build/` | what was built, not in git |
+| `build/` | build output, not in git |
 
 ## Environment
 
-FUSE exists on Linux only, so the code is built and run in a container:
+FUSE is available on Linux only, so the code is built and run in a container:
 
 ```bash
 tool/shell.sh
 ```
 
-A second `tool/shell.sh` opens one more shell in the same container, which
-sees its mounts. With a command it runs the command there and exits:
+Running `tool/shell.sh` again opens another shell in the same container, which
+sees the same mounts. Given a command, it runs the command there and exits:
 `tool/shell.sh make build`.
 
-An environment of your own, such as an editor with your settings, is a
-wrapper of `tool/shell.sh` in [local/](local/README.md).
+For a custom environment, such as an editor with your own settings, write a
+wrapper around `tool/shell.sh` in [local/](local/README.md).
 
-TensorBoard, at http://localhost:6006 on the host:
+To run TensorBoard at http://localhost:6006 on the host:
 
 ```bash
 EMPIRIC_RUN_ARGS="-p 127.0.0.1:6006:6006" tool/shell.sh tensorboard --logdir runs --host 0.0.0.0
 ```
 
-Without Docker, on Debian 13 or a system close to it, install `make` first,
-then the dependencies:
+Without Docker, on Debian 13 or a similar system, install `make` first, then
+the dependencies:
 
 ```bash
 tool/deps.sh
 ```
 
-`requirements.system` has the system packages, one per line, without comments;
-`requirements.txt` has the Python ones, which go into `.venv/`.
+`requirements.system` lists the system packages, one per line, with no
+comments; `requirements.txt` lists the Python packages, which are installed
+into `.venv/`.
 
 ## Build
 
@@ -58,16 +59,16 @@ tool/deps.sh
 make build
 ```
 
-The commands appear in `build/bin/`. In the container it is in `PATH`, by the
-stage `dev` of the `Dockerfile`, so `empiric` and the shebang of a node file run
-what was built last. Without Docker, run them by their path, or install them:
-see [Install](README.md#install). Tests and `tool/` run `build/bin/` by its
-path, never what is in `PATH`. `compile_flags.txt` takes one flag per line,
-without comments.
+The commands are built into `build/bin/`. In the container this directory is
+in `PATH` (set by the `dev` stage of the `Dockerfile`), so `empiric` and the
+shebang of a node file run the latest build. Without Docker, run them by their
+path or install them: see [Install](README.md#install). Tests and `tool/`
+always run `build/bin/` by its path, never whatever is in `PATH`.
+`compile_flags.txt` takes one flag per line, with no comments.
 
-TensorFlow comes from its Python package: `make` links `build/tensorflow` to
-it. `clangd` finds the headers of TensorFlow after the first `make build`.
-Without Docker, name the Python of the package:
+TensorFlow comes from its Python package: `make` symlinks `build/tensorflow`
+to it. `clangd` finds the TensorFlow headers after the first `make build`.
+Without Docker, pass the Python interpreter that has the package:
 
 ```bash
 make build PYTHON=.venv/bin/python3
@@ -75,21 +76,22 @@ make build PYTHON=.venv/bin/python3
 
 ## Checks
 
-The tests, in the container:
+Run the tests in the container:
 
 ```bash
 tool/test.sh
 ```
 
-A change of behavior comes with a test of it: see [test/](test/README.md).
-Before a commit, in the container of an image with `clangd`:
+Every change in behavior comes with a test for it: see [test/](test/README.md).
+Before committing, run this in a container whose image has `clangd`:
 
 ```bash
 tool/check.sh
 ```
 
-It builds without warnings, runs `clangd` on the changed files and the tests.
-Whether the tree changed against a commit, `HEAD` by default:
+It checks that the build has no warnings, runs `clangd` on the changed files,
+and runs the tests. To check whether the working copy mounts the example graphs
+as the same trees as a commit does (`HEAD` by default):
 
 ```bash
 tool/compare.sh
@@ -97,26 +99,28 @@ tool/compare.sh
 
 ## Code
 
-Follow the existing code: C++20 without its modules, 4 spaces, `PascalCase`
-functions and types, `kName` constants, `g_name` globals. Modules are in
-`namespace empiric`, the private code of a file in an unnamed namespace. A header
-starts with `#pragma once` after its comment, with no include guard. A build
-must give no warnings.
+Follow the existing code: C++20 without modules, 4-space indentation,
+`PascalCase` for functions and types, `kName` for constants, `g_name` for
+globals. Modules live in `namespace empiric`; code private to a file goes in
+an unnamed namespace. A header starts with `#pragma once` right after its
+leading comment, with no include guard. The build must produce no warnings.
 
-An option of our commands is named by its long name everywhere but in its
-declaration and `--help`: `--mkdir`, not `-m`; see [src/cmd/](src/cmd/README.md).
+Refer to an option of our commands by its long name everywhere except in its
+declaration and in `--help`: `--mkdir`, not `-m`. See
+[src/cmd/](src/cmd/README.md).
 
-The layout of the code is `.clang-format`'s: `tool/format.sh` applies it, so
-there is no other style to keep by hand. `.clang-tidy` lists the checks of
-`tool/lint.sh`, each off one with its reason; a warning that is right in its
-place is silenced on its line with `// NOLINTNEXTLINE(<check>)` and why. Both
-are of version 21, from `requirements.txt`: an editor with another version may
-format otherwise. `tool/check.sh` runs both before the tests.
+Code layout is defined by `.clang-format`, and `tool/format.sh` applies it, so
+there is no other style to maintain by hand. `.clang-tidy` lists the checks run
+by `tool/lint.sh`, and each disabled check comes with its reason. A warning
+that is wrong in a specific place is silenced on that line with
+`// NOLINTNEXTLINE(<check>)` and an explanation. Both tools are version 21,
+pinned in `requirements.txt`; an editor with another version may format
+differently. `tool/check.sh` runs both before the tests.
 
 ## Notes
 
 - `tool/shell.sh` gives the container `/dev/fuse` and `SYS_ADMIN`, which weakens
-  its isolation: run only your own code in it.
-- A mount is seen inside its container only.
-- Editors, IDEs and scripts of your own go in [local/](local/README.md), which
-  git ignores but for its README.
+  its isolation: run only code you trust in it. See [SECURITY.md](SECURITY.md).
+- A mount is visible only inside its own container.
+- Your own editors, IDEs and scripts go in [local/](local/README.md), which git
+  ignores except for its README.
