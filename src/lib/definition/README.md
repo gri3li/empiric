@@ -82,13 +82,28 @@ the check of TensorFlow (`check.h`). Nothing here runs a graph: no session.
 - A node without times, as in a graph made elsewhere, has the time of the
   file of the graph at `Load()` (`Graph::loaded`), not 1970; nothing is added
   until it changes, so a graph not changed is not written.
-- The changes (`edit.h`) are of the nodes of the graph, not of the bodies of
-  functions. Each changes a `GraphDef` or throws `EditError` with a `Fault` and
-  leaves it as it was:
+- The changes (`edit.h`) each change a `GraphDef` or throw `EditError` with
+  a `Fault` and leave it as it was. A change of nodes is in an area, as in
+  [layout/](../layout/README.md): the graph, or the body of a function,
+  whose inputs are `x` for an argument and `mul:z:0` for a node, and whose
+  `ret` and `control_ret` name its nodes as inputs do:
   - `Put()` adds or replaces a node whose inputs are of nodes that exist;
-  - `Remove()` refuses a node that is an input of another (`kInUse`);
-  - `Rename()` and `RenameScope()` rewrite the inputs (`x`, `x:1`, `^x`) and
-    the colocations (`_class: "loc:@x"`) that name the nodes.
+  - `Remove()` refuses a node that is an input of another, or in the `ret`
+    (`kInUse`);
+  - `Rename()` and `RenameScope()` rewrite the inputs (`x`, `x:1`, `^x`,
+    `mul:z:0`), the colocations (`_class: "loc:@x"`) and the `ret` that name
+    the nodes.
+- A function as a whole: `MakeFunction()` an empty one, `PutFunction()` all
+  of it but its body, `RemoveFunction()` one nothing calls (`kInUse`) with no
+  body (`kNotEmpty`), `RenameFunction()` with its calls. A function is called
+  by a node whose `op` is its name, by a function in an attribute (`body` of
+  `While`), and by a gradient. Its name has no `/` and no `.` first
+  (`IsValidFunctionName()`): it is one directory of `library/`.
+- TensorFlow checks the body of a function only where a node calls it.
+  `CheckFunction()` checks one by a call of its own in a scratch graph of the
+  library, a placeholder per argument; one whose arguments take their types
+  from attributes, or are resources or variants, is checked by its calls
+  only. `IsOp()` tells a name of the registry, which no function takes.
 - A node out of `tmp/`, the scope of the temporary nodes
   ([layout/](../layout/README.md)), never takes a temporary one: it would name
   no node once the graph is saved without them. `Put()` and `Check()` refuse

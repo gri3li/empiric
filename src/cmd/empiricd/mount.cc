@@ -59,13 +59,8 @@ Handle* GetHandle(const fuse_file_info* info) {
 }
 
 bool IsWritable(const layout::Location& location) {
-    return location.kind == layout::Kind::kGraph ||
-        (location.kind == layout::Kind::kNode && location.function.empty());
-}
-
-bool InFunctions(const layout::Location& location) {
-    return location.kind == layout::Kind::kLibrary || location.kind == layout::Kind::kFunctionDir ||
-        location.kind == layout::Kind::kFunction || !location.function.empty();
+    return location.kind == layout::Kind::kGraph || location.kind == layout::Kind::kNode ||
+        location.kind == layout::Kind::kFunction;
 }
 
 int Change(const std::string& what, const std::string& path, const std::function<void()>& change) {
@@ -113,10 +108,17 @@ int Commit(Mount& mount, Handle& handle, bool written_only) {
             mount.definition.PutGraph(Parsed([&] { return definition::ParseGraph(handle.text); }));
             return;
         }
+        // The path is the name: a name in the text, if any, is not.
+        if (handle.location.kind == layout::Kind::kFunction) {
+            tensorflow::FunctionDef function =
+                Parsed([&] { return definition::ParseFunction(handle.text); });
+            function.mutable_signature()->set_name(handle.location.function);
+            mount.definition.PutFunction(function);
+            return;
+        }
         tensorflow::NodeDef node = Parsed([&] { return definition::ParseNode(handle.text); });
-        // The path is the name: `name:` in the text, if any, is not.
         node.set_name(handle.location.name);
-        mount.definition.Put(node);
+        mount.definition.Put(node, handle.location.function);
     });
 }
 

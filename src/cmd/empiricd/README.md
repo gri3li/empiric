@@ -150,7 +150,12 @@ graph, and runs a server of TensorFlow for it, in the foreground.
   | `rmdir` | `RemoveScope()`: its `.keep` | `ENOTEMPTY`: other nodes; `EBUSY`: `nodes/tmp` |
   | `mv` of a directory | `RenameScope()`; the `.keep` of the scopes above it goes | `EEXIST`; `EBUSY`: `nodes/tmp`, or into `tmp/` while a node out of it takes one moved |
   | any other file, a directory named `*.pbtxt` | — | `EPERM` |
-  | anything in `library/` | — | `EROFS` |
+  | write, `rm`, `mv` of a node, `mkdir`, `rmdir`, `mv` of a scope in `library/<f>/nodes/` | as in `nodes/`, in the body of `f`; the `ret` of `f` follows a move | as in `nodes/`; `EBUSY`: in the `ret`; `EPERM`: a move out of the body; `EINVAL`: `f` with it refused by its own call (`CheckFunction()`) |
+  | `mkdir library/<f>` | `MakeFunction()`: no arguments, outputs or body | `EEXIST`: a function or an op of TensorFlow of that name |
+  | write `library/<f>/function.pbtxt` | `PutFunction()`: all of it but the body, the name of the path | `EINVAL`: a `node_def`, a `ret` of no node, TensorFlow refused it |
+  | `rmdir library/<f>` | `RemoveFunction()` | `EBUSY`: a node or a gradient calls it; `ENOTEMPTY`: its body has nodes |
+  | `mv library/<f> library/<g>` | `RenameFunction()`: the calls follow, the `op` of a node and a function in an attribute | `EEXIST`, as `mkdir` |
+  | `rm library/<f>/function.pbtxt`, `rmdir library/<f>/nodes` | — | `EPERM`: they go with the function, by `rmdir library/<f>` |
   | `rm` of a resource | none: `resources::Destroy()` of it; the file stays while declared | `EPERM`: a `VariableV2` |
   | `cat` of a resource | none: `resources::Read()` at open | `ENODATA`: no value; `EPERM`: an iterator |
   | anything else in `resources/` | — | `EPERM`, `EROFS` |

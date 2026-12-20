@@ -44,6 +44,19 @@ private:
     TF_Graph* graph_;
 };
 
+// Whether `name` is an op of the registry of TensorFlow, which a function
+// cannot be named as.
+bool IsOp(const std::string& name);
+
+// Checks the function `name` of the library of `def` by a call of it in a
+// scratch graph, with a placeholder for each argument: TensorFlow checks the
+// body of a function only where a node calls it, so a function no node calls
+// would pass Checked(def) whatever its body. A function whose arguments take
+// their types from its attributes, or are resources or variants, is checked
+// by its calls only: a placeholder of the right type cannot be made for it.
+// Throws tf::Error.
+void CheckFunction(const tensorflow::GraphDef& def, const std::string& name);
+
 // `node` put into `def`, as empiricd puts a written node: the structure of
 // the graph (edit.h, Put()), then TensorFlow, which checks a new node alone and
 // a node in place of another with the whole graph. Returns the node as

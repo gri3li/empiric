@@ -14,8 +14,8 @@ using definition::Graph;
 using definition::NodeIndex;
 using layout::Kind;
 
-// What can be changed is writable: the nodes of the graph, its scopes, and
-// graph.pbtxt. The root and the functions are not.
+// What can be changed is writable: the nodes, of the graph and of the bodies,
+// their scopes, library/ and its functions, and graph.pbtxt. The root is not.
 Entry Dir(bool writable, std::vector<std::string> names = {}) {
     return {static_cast<mode_t>(S_IFDIR | (writable ? 0755 : 0555)), "", std::move(names)};
 }
@@ -97,7 +97,7 @@ Untimed(const Graph& graph, const Info& info, const layout::Location* location, 
                 names.insert(name);
             }
             return Dir(
-                false,
+                true,
                 list ? std::vector<std::string>(names.begin(), names.end())
                      : std::vector<std::string>{}
             );
@@ -106,7 +106,7 @@ Untimed(const Graph& graph, const Info& info, const layout::Location* location, 
             if (!graph.functions.contains(location->function)) {
                 return std::nullopt;
             }
-            return Dir(false, {layout::kFunctionFile, "nodes"});
+            return Dir(true, {layout::kFunctionFile, "nodes"});
         case Kind::kFunction: {
             const auto it = graph.functions.find(location->function);
             if (it == graph.functions.end()) {
@@ -115,7 +115,7 @@ Untimed(const Graph& graph, const Info& info, const layout::Location* location, 
             // Without its body, which is in library/<f>/nodes/.
             tensorflow::FunctionDef def = *it->second.def;
             def.clear_node_def();
-            return File(false, definition::MessageText(def));
+            return File(true, definition::MessageText(def));
         }
         case Kind::kResources:
             return Resource(graph, location->name, list);
@@ -139,7 +139,7 @@ Untimed(const Graph& graph, const Info& info, const layout::Location* location, 
         }
         // A node of a function is not run alone.
         Entry entry = location->function.empty() ? Runnable(*it->second)
-                                                 : File(false, definition::NodeText(*it->second));
+                                                 : File(true, definition::NodeText(*it->second));
         const definition::Times times = definition::TimesOf(*it->second, graph.loaded);
         entry.mtime = times.modify;
         entry.ctime = times.change;
@@ -162,7 +162,7 @@ Untimed(const Graph& graph, const Info& info, const layout::Location* location, 
             }
         }
     }
-    return Dir(graph_area, names);
+    return Dir(true, names);
 }
 
 } // namespace

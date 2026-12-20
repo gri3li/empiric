@@ -7,6 +7,7 @@
 #include <string>
 
 #include "google/protobuf/message.h"
+#include "tensorflow/core/framework/function.pb.h"
 #include "tensorflow/core/framework/graph.pb.h"
 #include "tensorflow/core/framework/node_def.pb.h"
 
@@ -34,6 +35,10 @@ std::string NodeText(const tensorflow::NodeDef& node);
 // std::invalid_argument, "line:column: message", if the text is neither, or
 // has more than one node.
 tensorflow::NodeDef ParseNode(const std::string& text);
+
+// A FunctionDef from its text, as MessageText() gives it, for the file of a
+// function. Throws std::invalid_argument, as ParseNode().
+tensorflow::FunctionDef ParseFunction(const std::string& text);
 
 // A graph in that format, the comment of each node right above it. The
 // times of the nodes (times.h) are left out, as in NodeText(), unless `times`:

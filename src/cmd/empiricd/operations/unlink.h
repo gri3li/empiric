@@ -17,8 +17,13 @@ namespace empiric {
 // gives ENODATA.
 inline int Unlink(const char* path) {
     const std::optional<layout::Location> location = layout::Parse(path);
-    if (location && InFunctions(*location)) {
-        return -EROFS;
+    if (location && location->kind == layout::Kind::kFunction) {
+        return Change("rm", path, [&] {
+            throw ChangeError(
+                EPERM,
+                "the file of a function goes with it: rmdir library/" + location->function
+            );
+        });
     }
     if (location && location->kind == layout::Kind::kResources) {
         Mount& mount = GetMount();
@@ -37,7 +42,9 @@ inline int Unlink(const char* path) {
     if (!location || location->kind != layout::Kind::kNode) {
         return -EPERM;
     }
-    return Change("rm", path, [&] { GetMount().definition.Remove(location->name); });
+    return Change("rm", path, [&] {
+        GetMount().definition.Remove(location->name, location->function);
+    });
 }
 
 } // namespace empiric

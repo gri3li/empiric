@@ -255,6 +255,12 @@ std::string NodeText(const NodeDef& node) {
     return CommentLines(node) + NodeBlock(node);
 }
 
+tensorflow::FunctionDef ParseFunction(const std::string& text) {
+    tensorflow::FunctionDef function;
+    Parse(text, function);
+    return function;
+}
+
 NodeDef ParseNode(const std::string& text) {
     NodeDef node;
     // NodeDef has no field `node`: a text that starts with it is a GraphDef.

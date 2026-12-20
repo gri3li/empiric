@@ -70,12 +70,9 @@ std::optional<tree::Entry> Find(const Mount& mount, const char* path, bool list 
 // The handle of an open file; none for a directory.
 Handle* GetHandle(const fuse_file_info* info);
 
-// Whether a file of the tree may be written: a node of the graph, not of a
-// function, or graph.pbtxt.
+// Whether a file of the tree may be written: a node, of the graph or of a
+// body, the file of a function, or graph.pbtxt.
 bool IsWritable(const layout::Location& location);
-
-// Whether a path is in library/, which is read-only.
-bool InFunctions(const layout::Location& location);
 
 // The resource `name` of resources/ and the node that declares it; none if
 // the definition declares no such resource.
@@ -85,7 +82,8 @@ std::optional<tensorflow::NodeDef> Declaration(const Mount& mount, const std::st
 int Change(const std::string& what, const std::string& path, const std::function<void()>& change);
 
 // Commits the text of `handle` if it changed: Put() of the node named by the
-// path, or PutGraph() for graph.pbtxt. With `written_only`, only if it was
+// path, PutFunction() for the file of a function, or PutGraph() for
+// graph.pbtxt. With `written_only`, only if it was
 // written to. Returns 0 or -errno.
 int Commit(Mount& mount, Handle& handle, bool written_only = false);
 

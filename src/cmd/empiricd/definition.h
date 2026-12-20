@@ -56,21 +56,35 @@ public:
     }
 
     // The changes, each one Commit(); they throw ChangeError.
+    //
+    // A change of nodes is in an area: the graph, or with `function` the body
+    // of that function, as in definition/edit.h. TensorFlow checks a body only
+    // where a node calls it, so a change of a body, or of a function, has
+    // the function checked by a call of its own too (CheckFunction()).
 
     // Adds a node, or replaces the node of its name. It removes the NoOps
     // .keep of the scopes above it, unless it is a .keep: it keeps them.
-    void Put(const tensorflow::NodeDef& node);
-    void Remove(const std::string& name);
+    void Put(const tensorflow::NodeDef& node, const std::string& function = "");
+    void Remove(const std::string& name, const std::string& function = "");
     // A rename removes the NoOps .keep of the scopes above `to`: the node or
     // the scope moved there keeps them.
-    void Rename(const std::string& from, const std::string& to);
-    void RenameScope(const std::string& from, const std::string& to);
+    void Rename(const std::string& from, const std::string& to, const std::string& function = "");
+    void
+    RenameScope(const std::string& from, const std::string& to, const std::string& function = "");
     // Makes a scope with a NoOp "<scope>/.keep", as mkdir does. EEXIST when
     // the scope has nodes.
-    void MakeScope(const std::string& scope);
+    void MakeScope(const std::string& scope, const std::string& function = "");
     // Removes a scope whose only node is its "<scope>/.keep", as rmdir does.
     // ENOTEMPTY when it has other nodes.
-    void RemoveScope(const std::string& scope);
+    void RemoveScope(const std::string& scope, const std::string& function = "");
+
+    // A function of the library, as mkdir, the write of its file, rmdir and
+    // mv of its directory do. ENOTEMPTY for the removal of a function with a
+    // body, EBUSY of one that is called.
+    void MakeFunction(const std::string& name);
+    void PutFunction(const tensorflow::FunctionDef& function);
+    void RemoveFunction(const std::string& name);
+    void RenameFunction(const std::string& from, const std::string& to);
     // Replaces the whole graph, functions included.
     void PutGraph(const tensorflow::GraphDef& def);
     // Sets the _mtime of a node, as utimens does, in nanoseconds since the
@@ -82,8 +96,9 @@ private:
     using Edit = std::function<void(tensorflow::GraphDef&)>;
 
     // Applies `edit` to a copy of the GraphDef, has TensorFlow check the result
-    // in a new checked graph, saves it, then puts both in place.
-    void Commit(const Edit& edit);
+    // in a new checked graph, and the function `function` if any by a call of
+    // its own, saves it, then puts both in place.
+    void Commit(const Edit& edit, const std::string& function = "");
     // Sets the times of the nodes of `def` (definition/times.h), saves it,
     // then puts it and `next` in place. No `next`: checked_ took
     // the change itself, by Extend().

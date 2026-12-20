@@ -21,7 +21,7 @@ file and the names in a directory.
   turns it into what it serves.
 - A node of the graph starts with the shebang of layout and a blank line,
   and is executable (`0755`), so `./y.pbtxt` runs it; a node of a function is
-  not (`0444`) and has no shebang.
+  not (`0644`) and has no shebang.
 - The text of a node and of `graph.pbtxt` is of `definition/text.h`: the comment
   of a node is the lines of `#` above it.
 - An entry has an mtime and a ctime: a node its own, of
@@ -32,9 +32,9 @@ file and the names in a directory.
   (`Graph::loaded`).
 - The files of `.empiric/` are the texts that the command gives
   (`Resolve(graph, info, ...)`, `tree::Info`).
-- What can be changed is writable: the nodes of the graph, its scopes
-  (`0755`) and `graph.pbtxt`. The root and `library/` are not (`0444`,
-  `0555`).
+- What can be changed is writable: the nodes of the graph and of the bodies,
+  their scopes (`0755`), `library/`, a function and its `function.pbtxt`,
+  and `graph.pbtxt`. The root is not (`0555`).
 - `library/` has a directory for each function, with `function.pbtxt` and
   `nodes/`, even with an empty body.
 - `resources/` has a file for each resource that the graph declares
