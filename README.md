@@ -112,6 +112,14 @@ empiric node run nodes/y.pbtxt --input 'x=[1 2 3]' --output y:0=@y.pb   # tf.io.
 empiric node run nodes/y.pbtxt --input x=@y.npy                          # [4 8 12]
 ```
 
+`--stat` prints a sum of each output in place of its value, made on the
+server, so a big tensor comes as a few numbers:
+
+```bash
+empiric node run nodes/y.pbtxt --input 'x=[1 2 nan]' --stat
+# y:0  type float  shape [3]  size 3  min 2  max 4  mean 3  nan 1  inf 0
+```
+
 `empiric op` is the reference of the ops of TensorFlow, for `node mk`:
 
 ```bash

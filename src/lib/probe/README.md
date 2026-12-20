@@ -5,7 +5,8 @@
 Probes: ops added to the graph of a run, after an output, that sum a tensor
 up on the server, so that a client gets a few numbers instead of the tensor.
 For [tfdbg/](../tfdbg/README.md), which writes them for Debugger V2 of
-TensorBoard (`empiric node run --debug`).
+TensorBoard (`empiric node run --debug`), and for `empiric node run --stat`,
+which fetches them.
 
 ## Rules
 
@@ -28,7 +29,7 @@ TensorBoard (`empiric node run --debug`).
   of `--debug` are `kModes`.
 - `Decode()` gives the fields of a sum, named, in the order the mode lays them
   out: `full-health` type, rank, size, `-inf`, `+inf`, nan, negative, zero,
-  positive; `shape` type, shape, size; `numerics` type, shape, size, min,
+  positive, these three of the finite values; `shape` type, shape, size; `numerics` type, shape, size, min,
   max, mean, nan, inf. A shape is as a tensor is shown, `[2 3]`, `[]` for a
   scalar; the sum of `shape` keeps the last six dimensions, shown after `…`
   for more. min, max and mean are `-` when there is no value but NaN, as of

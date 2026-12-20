@@ -73,7 +73,8 @@ struct Field {
 //   shape            type, shape, size
 //   numerics         type, shape, size, min, max, mean, nan, inf
 //
-// A shape is as a tensor is shown, [2 3], [] for a scalar, its last six
+// negative, zero and positive count the finite values: an Inf is in -inf or
+// +inf. A shape is as a tensor is shown, [2 3], [] for a scalar, its last six
 // dimensions after "…" for more. min, max and mean are "-" when there is no
 // value but NaN. Throws std::invalid_argument for no-tensor, another mode, or
 // a sum of another size.

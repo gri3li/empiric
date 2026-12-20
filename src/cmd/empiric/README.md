@@ -464,6 +464,23 @@ not give.
   to the graph of this run only, for the outputs of the nodes it runs;
   `graph.pbtxt` does not change. How, and why there is no `full-tensor`, is
   in [src/lib/tfdbg/](../../lib/tfdbg/README.md).
+- `--stat[=<mode>]` prints a sum of each output in place of its value, a line
+  an output, by the same probes as `--debug`
+  ([src/lib/probe/](../../lib/probe/README.md)): the probe goes after the
+  output in the graph of the run, and the run fetches its sum, so a tensor of
+  a million values comes as a few numbers. The modes are those of `--debug`
+  but `no-tensor`, which sums nothing up, and `numerics`, the default, ours:
+  `type`, `shape`, `size`, then `min`, `max` and `mean` of the values but NaN,
+  and the counts `nan` and `inf`:
+
+  ```
+  market/sigma:0  type double  shape [9900]  size 9900  min 0.0014  max 0.96  mean 0.17  nan 0  inf 0
+  ```
+
+  An output to a file, `-o x=@file`, is written whole, not summed. An output
+  the mode does not take, a string for `numerics`, says so, `type string  no
+  sum of numerics`, and its node runs all the same, as a target: an iterator
+  moves as without `--stat`. The line is of `stat.h`.
 - An input `x`, `x:1` or `^x` is the node `x`. In the body of a function,
   `mul:z:0` is the node `mul`, and an argument has no file: it is left out.
 - The names and paths are of [src/lib/layout/](../../lib/layout/README.md) and
@@ -489,7 +506,8 @@ not give.
     `lib/boards` and `lib/spawn`;
   - next to `main.cc`, in `src/cmd/empiric/`, when it is of the interface of
     `empiric` only, such as `status.h`, the format of a status and its `-o`,
-    and `nodes.h`, the fields of a node and their `-o`.
+    `nodes.h`, the fields of a node and their `-o`, and `stat.h`, the line of
+    `node run --stat`.
     `make` builds its `.cc` into `empiric`; a command includes it as
     `"../status.h"`.
 - The values of the options of a command live in `std::shared_ptr`s that its

@@ -21,6 +21,7 @@
 #include <filesystem>
 #include <iostream>
 #include <iterator>
+#include <map>
 #include <memory>
 #include <mutex>
 #include <pthread.h>
@@ -31,6 +32,7 @@
 #include <utility>
 #include <vector>
 
+#include "../stat.h"
 #include "client/client.h"
 #include "definition/definition.h"
 #include "layout/layout.h"
@@ -430,7 +432,28 @@ inline CLI::App* EmpiricNodeRun(CLI::App& node) {
                 return std::string(error.what());
             }
         });
-    command->callback([file, inputs, outputs, mode] {
+    std::string stats;
+    for (const probe::Mode& each : stat::Modes()) {
+        stats += std::string(stats.empty() ? "" : ", ") + each.name;
+    }
+    auto summed = std::make_shared<std::string>();
+    command
+        ->add_flag(
+            std::string("--stat{") + stat::kDefault + "}",
+            *summed,
+            "Print a sum of each output in place of its value, made on the server: " + stats +
+                "; " + stat::kDefault + " when no mode is given"
+        )
+        ->type_name("<mode>")
+        ->check([](const std::string& value) {
+            try {
+                probe::ModeOf(value, stat::Modes());
+                return std::string();
+            } catch (const std::invalid_argument& error) {
+                return std::string(error.what());
+            }
+        });
+    command->callback([file, inputs, outputs, mode, summed] {
         const client::NodeFile node = client::Locate(*file);
         if (!node.location.function.empty()) {
             throw std::runtime_error(*file + ": a node of a function is not run alone");
@@ -547,6 +570,44 @@ inline CLI::App* EmpiricNodeRun(CLI::App& node) {
                 std::to_string(added.ops.size()) + " nodes to " + logdir
             );
         }
+        // What the run fetches: an output printed with --stat is its sum,
+        // so only the sum comes; one the mode does not take runs as a target,
+        // as without --stat, and is not fetched. `fetches` stays, for the
+        // names, --debug and the hints.
+        std::vector<TF_Output> fetched = fetches;
+        std::vector<bool> untaken(fetches.size(), false);
+        const int summing = summed->empty() ? 0 : probe::ModeOf(*summed, stat::Modes());
+        if (summing != 0) {
+            std::map<std::string, TF_Output> sums;
+            for (size_t i = 0; i < fetches.size(); ++i) {
+                if (!files[i].empty()) {
+                    continue;
+                }
+                if (!probe::Takes(summing, fetches[i])) {
+                    untaken[i] = true;
+                    targets.push_back(fetches[i].oper);
+                    fetched[i] = {nullptr, 0}; // not fetched
+                    continue;
+                }
+                const std::string name = "empiric_stat/" +
+                    std::string(TF_OperationName(fetches[i].oper)) + "/" +
+                    std::to_string(fetches[i].index);
+                if (!sums.contains(name)) {
+                    sums[name] =
+                        probe::Add(run.graph(), fetches[i], summing, static_cast<int>(i), name);
+                }
+                fetched[i] = sums[name];
+            }
+        }
+        // What is fetched, and where each output's tensor is in the results.
+        std::vector<TF_Output> asked;
+        std::vector<size_t> at(fetches.size(), 0);
+        for (size_t i = 0; i < fetched.size(); ++i) {
+            if (fetched[i].oper != nullptr) {
+                at[i] = asked.size();
+                asked.push_back(fetched[i]);
+            }
+        }
         std::vector<TF_Tensor*> raw;
         raw.reserve(values.size());
         for (const tensor::Tensor& value : values) {
@@ -555,7 +616,7 @@ inline CLI::App* EmpiricNodeRun(CLI::App& node) {
 
         std::vector<tensor::Tensor> results;
         try {
-            results = run.Go(fed, raw, fetches, targets);
+            results = run.Go(fed, raw, asked, targets);
         } catch (const tf::Error& error) {
             std::vector<std::string> starts = {node.location.name};
             for (const std::string& output : *outputs) {
@@ -577,18 +638,34 @@ inline CLI::App* EmpiricNodeRun(CLI::App& node) {
         const auto printed = static_cast<size_t>(
             std::count_if(files.begin(), files.end(), [](const auto& each) { return each.empty(); })
         );
-        for (size_t i = 0; i < results.size(); ++i) {
+        for (size_t i = 0; i < fetches.size(); ++i) {
+            if (untaken[i]) {
+                std::printf(
+                    "%s\n",
+                    stat::Untaken(run::OutputName(fetches[i]), run::Run::Type(fetches[i]), *summed)
+                        .c_str()
+                );
+                continue;
+            }
+            TF_Tensor* result = results[at[i]].get();
+            if (summing != 0 && files[i].empty()) {
+                std::printf(
+                    "%s\n",
+                    stat::Line(run::OutputName(fetches[i]), probe::Decode(summing, result)).c_str()
+                );
+                continue;
+            }
             if (!files[i].empty()) {
                 for (const std::string& path : files[i]) {
                     try {
-                        tensor::Save(results[i].get(), path);
+                        tensor::Save(result, path);
                     } catch (const std::exception& error) {
                         throw std::runtime_error(run::OutputName(fetches[i]) + ": " + error.what());
                     }
                 }
                 continue;
             }
-            const std::string text = tensor::Text(results[i].get());
+            const std::string text = tensor::Text(result);
             if (printed == 1) {
                 std::fputs(text.c_str(), stdout);
             } else {
