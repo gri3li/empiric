@@ -81,13 +81,14 @@ if it moves.
 
 ```bash
 empiric --version
-empiric mount up --mkdir example/mul.pbtxt /tmp/graph
+cp tool/data/mul.pbtxt /tmp/graph.pbtxt
+empiric mount up --mkdir /tmp/graph.pbtxt /tmp/graph
 ls /tmp/graph/nodes
 empiric mount down /tmp/graph
 ```
 
-Note that this edits `example/mul.pbtxt` in place if you change the graph:
-mount a copy to experiment.
+A mount edits its graph file in place and creates `<graph>.events/` and
+`<graph>.logs/` next to it, so mount a copy rather than the example itself.
 
 ## Uninstall
 

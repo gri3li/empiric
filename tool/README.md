@@ -6,10 +6,10 @@ Tasks other than the build. Each script can be run from any directory.
 |---|---|---|
 | `deps.sh [system\|python]` | Debian or Ubuntu, without Docker | installs the dependencies; CLI11 must be 2.5 or newer, which Debian trixie has only in forky (see `Dockerfile`) |
 | `shell.sh [command...]` | the host | builds the `empiric-base` image (the `dev` stage of `Dockerfile`) and opens a shell in its container, or runs a command there. A second call enters the running container and sees its mounts |
-| `start.sh [graph [dir [option...]]]` | the container or Linux | builds the commands and starts `empiricd` with `empiric mount up --mkdir`, which creates `dir`, mounting `graph` at `dir` with the given `mount up` options, such as `--listen 127.0.0.1:2300 --log-level debug`. By default `graph` is a fresh copy of `example/mul.pbtxt` at `<dir>.pbtxt`, and `dir` is `/tmp/vfs`. Changes are saved to `graph`. The log is `<dir>.log` |
+| `start.sh [graph [dir [option...]]]` | the container or Linux | builds the commands and starts `empiricd` with `empiric mount up --mkdir`, which creates `dir`, mounting `graph` at `dir` with the given `mount up` options, such as `--listen 127.0.0.1:2300 --log-level debug`. By default `graph` is a fresh copy of `data/mul.pbtxt` at `<dir>.pbtxt`, and `dir` is `/tmp/vfs`. Changes are saved to `graph`. The log is `<dir>.log` |
 | `stop.sh [dir]` | the container or Linux | runs `empiric mount down`: stops `empiricd` and waits for it to exit |
 | `dump.sh [dir]` | the container or Linux | prints a mounted tree as text, for `diff`; `/tmp/vfs` by default |
-| `compare.sh [ref [graph...]]` | the container or Linux | compares the trees that the working copy and `ref` (default `HEAD`) mount from the graphs (default `example/*`) |
+| `compare.sh [ref [graph...]]` | the container or Linux | compares the trees that the working copy and `ref` (default `HEAD`) mount from the graphs (default `data/*`) |
 | `test.sh [test...]` | the container or Linux | builds and runs the tests in [test/](../test/README.md), or only the named ones, and prints the output of each failed test |
 | `format.sh [--check]` | the container | formats `src/` with `clang-format` and `.clang-format`; `--check` only reports |
 | `lint.sh [--fix] [file.cc...]` | the container | checks `src/` with `clang-tidy` and `.clang-tidy`, reporting each warning once; `--fix` applies the fixes and formats the code |
@@ -27,3 +27,7 @@ Tasks other than the build. Each script can be run from any directory.
 - `shell.sh` takes `EMPIRIC_BUILD`, `EMPIRIC_IMAGE` and `EMPIRIC_RUN_ARGS` from
   a personal wrapper: see [local/](../local/README.md).
 - Personal scripts go in [local/tool/](../local/README.md), which git ignores.
+- `data/` has the graphs the scripts mount by default: `mul.pbtxt`
+  (`y = x * w`), the graph of `start.sh` and of the docs, and `square.pbtxt`
+  (a function), which `compare.sh` covers too. They are stubs of the scripts
+  only: the tests keep their own copies in [test/data/](../test/README.md).

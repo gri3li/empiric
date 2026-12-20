@@ -1,7 +1,7 @@
 # A function is made by mkdir, set by its file, renamed with its calls and
 # removed by rmdir; a function that no node calls is checked all the same.
 . "$(dirname "$0")/lib.sh"
-start example/square.pbtxt
+start test/data/square.pbtxt
 lib=$VFS/library
 expect_ok mkdir "$lib/Twice"
 expect "$(names "$lib")" "SquareOf Twice" "library/ with Twice"

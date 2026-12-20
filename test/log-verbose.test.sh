@@ -11,18 +11,18 @@ grep -q "^[0-9]\\{4\\}-[0-9]\\{2\\}-[0-9]\\{2\\} [0-9]\\{2\\}:[0-9]\\{2\\}:[0-9]
     || fail "no time before the message: $(cat "$LOG")"
 grep -q ' \(WARNING\|INFO\|DEBUG\) ' "$LOG" && fail "more than errors without -v: $(cat "$LOG")"
 stop || true
-start example/mul.pbtxt -v
+start test/data/mul.pbtxt -v
 expect_ok put "$VFS/nodes/z.pbtxt" 'op: "Identity" input: "y"'
 grep -q ' \(INFO\|DEBUG\) ' "$LOG" && fail "INFO with -v: $(cat "$LOG")"
 stop || true
-start example/mul.pbtxt -vv
+start test/data/mul.pbtxt -vv
 expect_ok put "$VFS/nodes/z.pbtxt" 'op: "Identity" input: "y"'
 expect_log "INFO    EMPIRICD   mounted at $VFS, server grpc://127.0.0.1:$PORT"
 expect_log "INFO    EMPIRICD   write /nodes/z.pbtxt"
 expect_log "INFO    TENSORFLOW Started server"
 grep -q ' DEBUG ' "$LOG" && fail "DEBUG with -vv: $(cat "$LOG")"
 stop || true
-start example/mul.pbtxt -vvv
+start test/data/mul.pbtxt -vvv
 cat "$VFS/nodes/y.pbtxt" >/dev/null
 expect_log "DEBUG   FUSE       unique: " # a request of FUSE
 grep -q 'All log messages before absl' "$LOG" && fail "absl writes to stderr itself: $(cat "$LOG")"

@@ -66,7 +66,7 @@ empiric runs on Linux (FUSE); on macOS and Windows, use Docker:
 git clone https://github.com/<owner>/empiric.git
 cd empiric
 tool/shell.sh                 # a shell in the development container
-tool/start.sh                 # mount example/mul.pbtxt at /tmp/vfs
+tool/start.sh                 # mount an example graph at /tmp/vfs
 cd /tmp/vfs && ls nodes/
 ```
 

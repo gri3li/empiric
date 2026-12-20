@@ -19,7 +19,7 @@ minutes. You get a shell in the container, in the project directory.
 
 ## 2. Mount the example graph
 
-`example/mul.pbtxt` is the graph `y = x * w`, where `x` is a placeholder and
+`tool/data/mul.pbtxt` is the graph `y = x * w`, where `x` is a placeholder and
 `w` is the constant 2. `tool/start.sh` builds empiric, copies the example to
 `/tmp/vfs.pbtxt` and mounts it at `/tmp/vfs`:
 

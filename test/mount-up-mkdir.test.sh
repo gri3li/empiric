@@ -2,7 +2,7 @@
 # and says that --mkdir creates it; with --mkdir it creates the target, its
 # parents too. A target that is a file is refused, --mkdir or not.
 . "$(dirname "$0")/lib.sh"
-cp example/mul.pbtxt "$WORK/graph.pbtxt"
+cp test/data/mul.pbtxt "$WORK/graph.pbtxt"
 expect_error "$WORK/new: no such directory; --mkdir creates it" \
     "$EMPIRIC" mount up --log-file "$WORK/log" --listen "127.0.0.1:$PORT" "$WORK/graph.pbtxt" "$WORK/new"
 [ -e "$WORK/new" ] && fail "the target was made without --mkdir"

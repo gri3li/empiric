@@ -13,7 +13,6 @@ own rules in its `README.md`.
 | [src/lib/](src/lib/README.md) | the modules shared by the commands |
 | [tool/](tool/README.md) | scripts: dependencies, mounting, a shell |
 | [test/](test/README.md) | the tests, one file per behavior |
-| `example/` | graphs to try |
 | `Makefile` | the build |
 | `compile_flags.txt` | the compiler flags, for `make` and `clangd` |
 | `Dockerfile` | the image; its `dev` stage, `empiric-base`, is the one `tool/shell.sh` runs |
@@ -91,8 +90,8 @@ tool/check.sh
 ```
 
 It checks that the build has no warnings, runs `clangd` on the changed files,
-and runs the tests. To check whether the working copy mounts the example graphs
-as the same trees as a commit does (`HEAD` by default):
+and runs the tests. To check whether the working copy mounts the graphs of
+`tool/data/` as the same trees as a commit does (`HEAD` by default):
 
 ```bash
 tool/compare.sh

@@ -4,7 +4,7 @@
 . "$(dirname "$0")/lib.sh"
 start
 mkdir -p "$WORK/two"
-cp example/square.pbtxt "$WORK/two.pbtxt"
+cp test/data/square.pbtxt "$WORK/two.pbtxt"
 expect_ok "$EMPIRIC" mount up --log-file "$WORK/two.log" "$WORK/two.pbtxt" "$WORK/two" \
     --listen "127.0.0.1:$((PORT + 1000))"
 two=$(pgrep -f "empiricd $WORK/two.pbtxt")

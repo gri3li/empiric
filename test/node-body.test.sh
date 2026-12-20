@@ -2,7 +2,7 @@
 # those of nodes/: checked first, with inputs in the short forms of the graph,
 # and the ret of the function stays. A function of the graph is an op too.
 . "$(dirname "$0")/lib.sh"
-start example/square.pbtxt
+start test/data/square.pbtxt
 cd "$VFS"
 body=library/SquareOf/nodes
 expect "$("$EMPIRIC" node mk -n $body/n.pbtxt Neg -i mul | head -n 1)" "node {" \

@@ -1,7 +1,7 @@
 # The log of empiric mount up has what goes wrong, at --log-level warning by
 # default; --log-level info has what empiricd does too.
 . "$(dirname "$0")/lib.sh"
-cp example/mul.pbtxt "$WORK/graph.pbtxt"
+cp test/data/mul.pbtxt "$WORK/graph.pbtxt"
 mkdir -p "$VFS"
 expect_ok "$EMPIRIC" mount up --log-file "$WORK/warning.log" --listen "127.0.0.1:$PORT" "$WORK/graph.pbtxt" "$VFS"
 grep -q "mounted at" "$WORK/warning.log" && fail "the log at warning: $(cat "$WORK/warning.log")"

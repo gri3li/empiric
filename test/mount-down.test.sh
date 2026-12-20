@@ -1,7 +1,7 @@
 # empiric mount down ends empiricd and returns after its end: the mount is
 # gone, and the port free for the next start.
 . "$(dirname "$0")/lib.sh"
-cp example/mul.pbtxt "$WORK/graph.pbtxt"
+cp test/data/mul.pbtxt "$WORK/graph.pbtxt"
 mkdir -p "$VFS"
 expect_ok "$EMPIRIC" mount up --log-file "$WORK/log" "$WORK/graph.pbtxt" "$VFS" --listen "127.0.0.1:$PORT"
 pid=$(pgrep -f "empiricd $WORK/graph.pbtxt")

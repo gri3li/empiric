@@ -5,7 +5,7 @@ python3 - "$WORK/mul.pb" >"$WORK/convert.log" 2>&1 <<'PY' || fail "the conversio
 import sys
 from google.protobuf import text_format
 from tensorflow.core.framework import graph_pb2
-graph = text_format.Parse(open("example/mul.pbtxt").read(), graph_pb2.GraphDef())
+graph = text_format.Parse(open("test/data/mul.pbtxt").read(), graph_pb2.GraphDef())
 open(sys.argv[1], "wb").write(graph.SerializeToString())
 PY
 start "$WORK/mul.pb"

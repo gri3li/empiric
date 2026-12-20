@@ -37,7 +37,7 @@ tr '\0' ' ' <"/proc/$pid/cmdline" | grep -q -- "--verbosity -1" || fail "not at 
 expect_error "log-level" "$EMPIRIC" board up --log-level loud "$GRAPH"
 expect "$("$EMPIRIC" board up "$GRAPH" 2>/dev/null)" "$up" "a second start"
 expect "$("$EMPIRIC" board up -o pid "$GRAPH" 2>/dev/null)" "$pid" "a second start with -o"
-cp example/mul.pbtxt "$WORK/other.pbtxt"
+cp test/data/mul.pbtxt "$WORK/other.pbtxt"
 expect_error "127.0.0.1:$board is in use by tensorboard" "$EMPIRIC" board up --listen ":$board" "$WORK/other.pbtxt"
 expect_error "hint: --listen 127.0.0.1:$((board + 1)) is free" "$EMPIRIC" board up --listen ":$board" "$WORK/other.pbtxt"
 expect_error "$WORK/nothing.pbtxt: no such graph" "$EMPIRIC" board up "$WORK/nothing.pbtxt"

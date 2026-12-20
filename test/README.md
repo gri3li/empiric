@@ -15,7 +15,7 @@ codes.
 - Each test is atomic: one file, one behavior, named `<area>-<what>.test.sh`,
   such as `rm-busy.test.sh`. The comment at its top says what it checks.
 - A test sources `lib.sh` and works in its own `$WORK` directory: `start
-  [graph]` mounts a copy of a graph (`example/mul.pbtxt` by default) on its own
+  [graph]` mounts a copy of a graph (`test/data/mul.pbtxt` by default) on its own
   port, and everything, including the mount, is cleaned up at the end.
 - A test checks results with the helpers from `lib.sh`: `expect`, `expect_ok`,
   `expect_error <text>` (such as `Device or resource busy`) and `expect_log`.
@@ -26,7 +26,9 @@ codes.
   error from `close()`, which is where a refused change shows up.
 - A test for a fix must fail without the fix: verify this once by reverting
   the fix.
-- Test graphs are in `data/`, each with a comment saying what it contains; the
-  graphs in `example/` can be used too. A test never changes them: it works on
-  a copy.
+- Test graphs are in `data/`, each with a comment saying what it contains:
+  `mul.pbtxt` (`y = x * w`, the default) and `square.pbtxt` (a function) are
+  the basic ones, the others each cover one feature. A test never changes
+  them: it works on a copy. They belong to the tests only: `tool/data/` keeps
+  its own copies, so a change here never changes what the scripts mount.
 - POSIX `sh` with `set -eu`, like the scripts in `tool/`.

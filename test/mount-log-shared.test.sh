@@ -3,7 +3,7 @@
 # and the log.
 . "$(dirname "$0")/lib.sh"
 log=$WORK/graph.logs/empiricd.log
-cp example/mul.pbtxt "$WORK/graph.pbtxt"
+cp test/data/mul.pbtxt "$WORK/graph.pbtxt"
 mkdir -p "$VFS"
 for time in one two; do
     expect_ok "$EMPIRIC" mount up --log-level info --listen "127.0.0.1:$PORT" "$WORK/graph.pbtxt" "$VFS"

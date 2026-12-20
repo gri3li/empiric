@@ -4,7 +4,7 @@
 # /proc, bit 15), or once it is mounted.
 . "$(dirname "$0")/lib.sh"
 mkdir -p "$VFS"
-cp example/mul.pbtxt "$WORK/graph.pbtxt"
+cp test/data/mul.pbtxt "$WORK/graph.pbtxt"
 "$EMPIRICD" "$WORK/graph.pbtxt" "$VFS" --listen "127.0.0.1:$PORT" >"$LOG" 2>&1 &
 PID=$!
 blocked() {

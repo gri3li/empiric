@@ -1,7 +1,7 @@
 # empiric node show shows a node in the body of a function among the nodes of
 # that body; an argument has no file and is no input.
 . "$(dirname "$0")/lib.sh"
-start example/square.pbtxt
+start test/data/square.pbtxt
 cd "$VFS"
 expect "$("$EMPIRIC" node show -o name,op,file library/SquareOf/nodes/mul.pbtxt)" \
     "$(printf 'mul\tMul\tlibrary/SquareOf/nodes/mul.pbtxt')" "the node mul of SquareOf"

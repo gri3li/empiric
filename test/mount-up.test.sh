@@ -3,7 +3,7 @@
 # fuse.empiricd, and the log is <graph>.logs/empiricd.log next to the graph,
 # its lines with the pid of empiricd. It prints the mount as mount show.
 . "$(dirname "$0")/lib.sh"
-cp example/mul.pbtxt "$WORK/graph.pbtxt"
+cp test/data/mul.pbtxt "$WORK/graph.pbtxt"
 mkdir -p "$VFS"
 out=$("$EMPIRIC" mount up "$WORK/graph.pbtxt" "$VFS" --listen "127.0.0.1:$PORT" --log-level info) ||
     fail "mount up: $out"

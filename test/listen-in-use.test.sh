@@ -4,7 +4,7 @@
 . "$(dirname "$0")/lib.sh"
 start
 mkdir "$WORK/two"
-cp example/mul.pbtxt "$WORK/two.pbtxt"
+cp test/data/mul.pbtxt "$WORK/two.pbtxt"
 expect_error "127.0.0.1:$PORT is in use by empiricd $PID
 hint: --listen 127.0.0.1:$((PORT + 1)) is free" \
     "$EMPIRIC" mount up "$WORK/two.pbtxt" "$WORK/two" --listen ":$PORT"

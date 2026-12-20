@@ -3,7 +3,7 @@
 # a node written is new; graph.pbtxt in the mount shows none, and a run takes
 # the function as it was.
 . "$(dirname "$0")/lib.sh"
-start example/square.pbtxt
+start test/data/square.pbtxt
 cd "$VFS"
 body=library/SquareOf/nodes
 expect_ok touch -d '2020-01-02 03:04:05 UTC' $body/mul.pbtxt

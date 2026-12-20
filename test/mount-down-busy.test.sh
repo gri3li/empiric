@@ -1,7 +1,7 @@
 # empiric mount down, as umount, does not stop a busy mount: it lists the
 # processes in it; --lazy stops it all the same.
 . "$(dirname "$0")/lib.sh"
-cp example/mul.pbtxt "$WORK/graph.pbtxt"
+cp test/data/mul.pbtxt "$WORK/graph.pbtxt"
 mkdir -p "$VFS"
 expect_ok "$EMPIRIC" mount up --log-file "$WORK/log" "$WORK/graph.pbtxt" "$VFS" --listen "127.0.0.1:$PORT"
 (cd "$VFS/nodes" && exec sleep 60) &

@@ -1,7 +1,7 @@
 # empiric fn lists, shows, makes, changes, renames and removes the functions
 # of a graph, each checked as empiricd checks it before a file is written.
 . "$(dirname "$0")/lib.sh"
-start example/square.pbtxt
+start test/data/square.pbtxt
 cd "$VFS"
 expect "$("$EMPIRIC" fn ls)" "$(printf 'SquareOf\t(x: float) -> y: float\t1')" "fn ls"
 out=$("$EMPIRIC" fn show SquareOf)

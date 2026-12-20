@@ -2,7 +2,7 @@
 # Compare the tree of the working copy with the one of a commit: build both,
 # mount each graph with both, diff the dumps. Exits 1 when a tree differs. Run
 # it in the container. The build of a commit stays in build/compare/.
-# usage: tool/compare.sh [ref [graph...]]    HEAD and example/* by default
+# usage: tool/compare.sh [ref [graph...]]    HEAD and tool/data/* by default
 set -eu
 
 ref=${1:-HEAD}
@@ -13,7 +13,7 @@ for graph in "$@"; do
     graphs="$graphs $(realpath "$graph")"
 done
 cd "$(dirname "$0")/.."
-[ -n "$graphs" ] || graphs=$(ls example/*.pbtxt example/*.pb 2>/dev/null || true)
+[ -n "$graphs" ] || graphs=$(ls tool/data/*.pbtxt tool/data/*.pb 2>/dev/null || true)
 
 commit=$(git rev-parse --verify "$ref^{commit}")
 old=build/compare/$commit
@@ -64,10 +64,18 @@ start() {
 status=0
 for graph in $graphs; do
     pids=
-    start "$(daemon)" "$graph" "$work/old" 2481
-    start build/bin/empiricd "$graph" "$work/new" 2482
-    tool/dump.sh "$work/old" >"$work/old.txt"
-    tool/dump.sh "$work/new" >"$work/new.txt"
+    # A graph is mounted once, so each build mounts a copy of its own, in a
+    # directory of its own: the trees differ only by it and by the port, which
+    # the dumps leave out. The copies keep the graph itself unchanged.
+    for side in old new; do
+        rm -rf "${work:?}/$side"
+        mkdir -p "$work/$side"
+        cp "$graph" "$work/$side/$(basename "$graph")"
+    done
+    start "$(daemon)" "$work/old/$(basename "$graph")" "$work/old/mnt" 2481
+    start build/bin/empiricd "$work/new/$(basename "$graph")" "$work/new/mnt" 2482
+    tool/dump.sh "$work/old/mnt" | sed -e "s#$work/old/#<work>/#g" -e "s#:2481\$#:<port>#" >"$work/old.txt"
+    tool/dump.sh "$work/new/mnt" | sed -e "s#$work/new/#<work>/#g" -e "s#:2482\$#:<port>#" >"$work/new.txt"
     for pid in $pids; do kill "$pid"; wait "$pid"; done
     pids=
     if diff -u --label "$ref" --label "working copy" "$work/old.txt" "$work/new.txt"; then

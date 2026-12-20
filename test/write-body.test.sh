@@ -1,7 +1,7 @@
 # A node of the body of a function is written, removed and moved as a node of
 # the graph, with inputs as a body has them, and the ret follows a move.
 . "$(dirname "$0")/lib.sh"
-start example/square.pbtxt
+start test/data/square.pbtxt
 body=$VFS/library/SquareOf/nodes
 expect_ok put "$body/n.pbtxt" 'op: "Neg" input: "mul:z:0" attr { key: "T" value { type: DT_FLOAT } }'
 expect "$(names "$body")" "mul.pbtxt n.pbtxt" "the body with n"

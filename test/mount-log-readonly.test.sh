@@ -2,7 +2,7 @@
 # --log-file in its hint; --log-file mounts it.
 . "$(dirname "$0")/lib.sh"
 mkdir -p "$WORK/ro" "$VFS"
-cp example/mul.pbtxt "$WORK/ro/graph.pbtxt"
+cp test/data/mul.pbtxt "$WORK/ro/graph.pbtxt"
 : >"$WORK/ro/graph.logs" # a file: no directory there, for root too
 expect_error "hint: --log-file <file> names another place" \
     "$EMPIRIC" mount up --listen "127.0.0.1:$PORT" "$WORK/ro/graph.pbtxt" "$VFS"

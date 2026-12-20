@@ -5,7 +5,7 @@
 start
 mkdir -p "$WORK/second"
 code=0
-out=$("$EMPIRICD" example/mul.pbtxt "$WORK/second" --listen "192.0.2.1:$PORT" 2>&1) || code=$?
+out=$("$EMPIRICD" test/data/mul.pbtxt "$WORK/second" --listen "192.0.2.1:$PORT" 2>&1) || code=$?
 expect "$code" "1" "the exit code"
 out=$(untimed "$out")
 case $out in

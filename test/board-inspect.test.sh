@@ -38,6 +38,6 @@ case $("$EMPIRIC" board inspect --color -o run,disorder "$VFS") in
 esac
 expect_error "no tag of --run and --tag" "$EMPIRIC" board inspect --tag nope "$VFS"
 expect_error "nope not in" "$EMPIRIC" board inspect -o nope "$VFS"
-cp "$ROOT/example/mul.pbtxt" "$WORK/other.pbtxt"
+cp "$ROOT/test/data/mul.pbtxt" "$WORK/other.pbtxt"
 expect_error "other.events: no events" "$EMPIRIC" board inspect "$WORK/other.pbtxt"
 cd /workspace
