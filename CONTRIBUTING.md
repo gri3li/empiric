@@ -7,6 +7,7 @@ own rules in its `README.md`.
 
 | Path | What is there |
 |---|---|
+| [docs/](docs/commands/README.md) | the user documentation: getting started, install, concepts, the command reference |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | the two sources of truth, the modules, the plan |
 | [src/cmd/](src/cmd/README.md) | the commands, one directory per command |
 | [src/lib/](src/lib/README.md) | the modules shared by the commands |
@@ -62,7 +63,7 @@ make build
 The commands are built into `build/bin/`. In the container this directory is
 in `PATH` (set by the `dev` stage of the `Dockerfile`), so `empiric` and the
 shebang of a node file run the latest build. Without Docker, run them by their
-path or install them: see [Install](README.md#install). Tests and `tool/`
+path or install them: see [Install](docs/install.md). Tests and `tool/`
 always run `build/bin/` by its path, never whatever is in `PATH`.
 `compile_flags.txt` takes one flag per line, with no comments.
 

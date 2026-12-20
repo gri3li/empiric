@@ -1,0 +1,191 @@
+# Getting started
+
+A ten-minute tour: mount a small graph, look into it, run it, change it.
+
+You need Docker. FUSE, which empiric is built on, exists only on Linux, so on
+macOS and Windows empiric runs in a container. On Linux you can also
+[install it natively](install.md).
+
+## 1. Start the container
+
+```bash
+git clone https://github.com/<owner>/empiric.git
+cd empiric
+tool/shell.sh
+```
+
+The first run builds the development image, with TensorFlow, and takes a few
+minutes. You get a shell in the container, in the project directory.
+
+## 2. Mount the example graph
+
+`example/mul.pbtxt` is the graph `y = x * w`, where `x` is a placeholder and
+`w` is the constant 2. `tool/start.sh` builds empiric, copies the example to
+`/tmp/vfs.pbtxt` and mounts it at `/tmp/vfs`:
+
+```bash
+tool/start.sh
+cd /tmp/vfs
+```
+
+## 3. Look around
+
+A graph is a directory tree:
+
+```bash
+ls nodes/
+# tmp  w.pbtxt  x.pbtxt  y.pbtxt
+cat nodes/y.pbtxt
+```
+
+```
+#!/usr/bin/env -S empiric node run
+
+node {
+  name: "y"
+  op: "Mul"
+  input: "x"
+  input: "w"
+  attr { key: "T" value { type: DT_FLOAT } }
+}
+```
+
+`empiric show` adds what the file alone does not tell: the nodes around it,
+with their ops and types, and what a run needs:
+
+```bash
+empiric show nodes/y.pbtxt
+```
+
+```
+name    y
+op      Mul
+type    float
+...
+inputs
+├─ nodes/x.pbtxt  Placeholder float
+└─ nodes/w.pbtxt  Const float
+
+consumers
+-
+
+feeds
+└─ nodes/x.pbtxt  Placeholder float
+```
+
+## 4. Run a node
+
+A node file is executable:
+
+```bash
+./nodes/y.pbtxt --input x=3
+# 6
+./nodes/y.pbtxt --input 'x=[1 2 3]'
+# [2 4 6]
+```
+
+Forget the input, and the error says what is missing:
+
+```bash
+./nodes/y.pbtxt
+# empiric error: run: You must feed a value for placeholder tensor 'x' with dtype float (node x)
+# hint: --input x=<float>
+```
+
+## 5. Change the graph
+
+A new node is a new file. TensorFlow checks it and fills in the attributes it
+can infer:
+
+```bash
+echo 'op: "AddN" input: "y" input: "w"' > nodes/z.pbtxt
+cat nodes/z.pbtxt          # now with N and T
+./nodes/z.pbtxt --input x=3
+# 8
+```
+
+The change is already saved to `/tmp/vfs.pbtxt`. Every other file operation
+works too: `rm`, `mv`, `mkdir` for a scope.
+
+A plain write that TensorFlow refuses fails silently in a shell. `empiric mk`
+checks first and explains:
+
+```bash
+empiric mk nodes/c.pbtxt Const --attr 'value=[1 2]'
+# empiric note: c is int32, guessed from the value
+# hint: --attr dtype=float makes it float
+empiric mk nodes/m.pbtxt Mul -i y -i c
+# empiric error: m: inputs disagree on T: y is float, c is int32
+# hint: empiric node ch nodes/c.pbtxt -a dtype=float
+empiric ch nodes/c.pbtxt -a dtype=float
+empiric mk nodes/m.pbtxt Mul -i y -i c
+./nodes/m.pbtxt --input x=3
+# [6 12]
+```
+
+## 6. Experiment without saving
+
+Nodes in `nodes/tmp/` run like any other but are never saved:
+
+```bash
+echo 'op: "Neg" input: "y"' > nodes/tmp/neg.pbtxt
+./nodes/tmp/neg.pbtxt --input x=3
+# -6
+mv nodes/tmp/neg.pbtxt nodes/neg.pbtxt     # keep it after all
+```
+
+## 7. Stop
+
+```bash
+cd /
+tool/stop.sh
+```
+
+The graph, with all your changes, stays in `/tmp/vfs.pbtxt`.
+
+## Your own graph
+
+Export any graph as a `GraphDef`, for example from a `tf.function`:
+
+```python
+import tensorflow as tf
+
+@tf.function
+def f(x):
+    with tf.name_scope("layer"):
+        return tf.nn.relu(x * 2.0 + 1.0)
+
+graph = f.get_concrete_function(tf.TensorSpec([3], tf.float32)).graph
+tf.io.write_graph(graph.as_graph_def(), ".", "f.pbtxt")
+```
+
+Then mount it. Unlike the example, your own graph is edited in place:
+
+```bash
+tool/start.sh f.pbtxt
+ls /tmp/vfs/nodes/layer
+```
+
+## TensorBoard
+
+To open TensorBoard from the host, start the container with its port
+published, then start a board listening on all interfaces of the container:
+
+```bash
+EMPIRIC_RUN_ARGS="-p 127.0.0.1:6006:6006" tool/shell.sh
+```
+
+```bash
+tool/start.sh
+empiric board up --listen 0.0.0.0 /tmp/vfs
+```
+
+Open http://localhost:6006. The Graphs tab shows the graph, updated after each
+change. `empiric node run --debug` adds a run to the Debugger V2 tab, which
+shows where a NaN or an Inf first appears.
+
+## Next
+
+- [Concepts](concepts.md) — the layout of a mount and what each operation does
+- [Command reference](commands/README.md) — every command and option
+- [Install](install.md) — empiric on your Linux machine, without a container

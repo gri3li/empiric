@@ -1,0 +1,99 @@
+# Install
+
+empiric runs on **Linux only**, since it is built on FUSE. On macOS and
+Windows, use Docker.
+
+- [Docker](#docker) — any system with Docker
+- [From source](#from-source) — Linux, natively
+
+## Docker
+
+A ready-to-use image is not published yet. Until it is, use the development
+container, which builds empiric from source:
+
+```bash
+git clone https://github.com/<owner>/empiric.git
+cd empiric
+tool/shell.sh
+```
+
+Inside the container, `make build` builds the commands, and `build/bin/` is in
+`PATH`, so `empiric` and node files work right away. See
+[Getting started](getting-started.md).
+
+The container gets `/dev/fuse` and the `SYS_ADMIN` capability, which FUSE
+needs. A mount is visible only inside its container.
+
+## From source
+
+### Requirements
+
+- Debian 13 (trixie) or a similar distribution
+- a C++20 compiler and `make`
+- `libfuse3` and its headers (`libfuse3-dev` on Debian, `fuse3-devel` on
+  Fedora)
+- CLI11 2.5 or newer (`libcli11-dev`; Debian trixie has only 2.4.1, so take it
+  from forky, as the `Dockerfile` does)
+- Python 3 with TensorFlow: empiric links against the C++ libraries of the
+  `tensorflow` pip package
+
+The exact package lists are in `requirements.system` (system packages) and
+`requirements.txt` (Python packages).
+
+### Build
+
+Install the dependencies, with TensorFlow in a virtual environment in
+`.venv/`:
+
+```bash
+tool/deps.sh
+```
+
+Build, telling `make` which Python has TensorFlow:
+
+```bash
+make build PYTHON=.venv/bin/python3
+```
+
+The commands appear in `build/bin/`.
+
+### Install
+
+To `/usr/local/bin`:
+
+```bash
+sudo make install
+```
+
+Or, without `sudo`, to `~/.local/bin`, which must be in your `PATH`:
+
+```bash
+make install PREFIX=~/.local
+```
+
+`empiric` must be in `PATH` for node files to run through their shebang.
+
+The commands use the TensorFlow of the Python they were built with, `.venv/`
+here. They stop working if that environment is removed, and must be rebuilt
+if it moves.
+
+### Check
+
+```bash
+empiric --version
+empiric mount up --mkdir example/mul.pbtxt /tmp/graph
+ls /tmp/graph/nodes
+empiric mount down /tmp/graph
+```
+
+Note that this edits `example/mul.pbtxt` in place if you change the graph:
+mount a copy to experiment.
+
+## Uninstall
+
+Remove `empiric` and `empiricd` from the `bin/` directory you installed them
+to:
+
+```bash
+sudo rm /usr/local/bin/empiric /usr/local/bin/empiricd
+```
