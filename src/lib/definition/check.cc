@@ -408,9 +408,18 @@ void CheckFunction(const tensorflow::GraphDef& def, const std::string& name) {
     }
 }
 
-tensorflow::NodeDef CheckPut(const tensorflow::GraphDef& def, const tensorflow::NodeDef& node) {
+tensorflow::NodeDef CheckPut(
+    const tensorflow::GraphDef& def,
+    const tensorflow::NodeDef& node,
+    const std::string& function
+) {
     tensorflow::GraphDef next = def;
-    Put(next, node); // the structure first: names, inputs of nodes that exist
+    Put(next, node, function); // the structure first: names, inputs of nodes that exist
+    if (!function.empty()) {
+        const Checked checked(next);
+        CheckFunction(next, function);
+        return node;
+    }
     Checked checked(def);
     if (!checked.Has(node.name())) {
         return checked.Extend(node);

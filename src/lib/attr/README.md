@@ -16,6 +16,15 @@ The attributes of a node from short text, as a command line gives them:
   line. Its `hint:` names up to 5 ops of `SimilarOps()`, by the edit distance
   of their names in lower case (`matmul` gives `MatMul`), or else those that
   have the name in them; internal ops, `_Send` and the like, are left out.
+- `OpDefOf(op, graph)` is the signature of a function of the graph, which is
+  an `OpDef`, before the registry: a call of a function is made as a node of
+  an op.
+- A node of the body of a function is made as one of the graph:
+  `BodyInput()` turns `mul` and `mul:1` into the form of a body, `mul:z:0`,
+  by the outputs of its op, a list counted by the attributes of the node;
+  `InferInBody()` sets what TensorFlow infers in a graph but not in a body,
+  the types of the inputs and `N`, by the signature for an argument and by
+  the node for an output.
 - `AllOps()` is the registry of TensorFlow, and `Devices()` the devices
   that an op has a kernel for, for `empiric op`.
 - `Set()` returns the type it guessed for a tensor, so a command can note an

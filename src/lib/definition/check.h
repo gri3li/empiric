@@ -63,6 +63,14 @@ void CheckFunction(const tensorflow::GraphDef& def, const std::string& name);
 // TensorFlow completes it, with its default and inferred attributes, so a
 // client tells why a node is refused before it writes the file. Throws
 // EditError or tf::Error; `def` stays as it is.
-tensorflow::NodeDef CheckPut(const tensorflow::GraphDef& def, const tensorflow::NodeDef& node);
+//
+// With `function`, a node of its body, as empiricd puts one: the whole graph
+// checked, and the function by CheckFunction(). Returned as it is: TensorFlow
+// keeps a body as written.
+tensorflow::NodeDef CheckPut(
+    const tensorflow::GraphDef& def,
+    const tensorflow::NodeDef& node,
+    const std::string& function = ""
+);
 
 } // namespace empiric::definition

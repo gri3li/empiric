@@ -2,7 +2,9 @@
 // [--rm-input n]... [--attr name=value]... [--rm-attr name]...
 // [--device device] [-c line... | --rm-comment] [--dry-run]: changes some fields of a node file and
 // leaves the rest, checked as empiric node mk checks a new node: a refused
-// change prints why and writes nothing.
+// change prints why and writes nothing. A node of nodes/ or of the body of a
+// function, library/<f>/nodes/, whose inputs are written as node mk reads
+// them there.
 
 #pragma once
 
@@ -52,13 +54,13 @@ IndexOf(const std::string& option, const std::string& text, const tensorflow::No
 // unless --attr gives them.
 inline void Change(
     tensorflow::NodeDef& node,
+    const tensorflow::OpDef& def,
     const std::vector<std::string>& replaced,
     const std::vector<std::string>& added,
     const std::vector<std::string>& removed,
     const std::vector<std::string>& attrs,
     const std::vector<std::string>& dropped
 ) {
-    const tensorflow::OpDef def = attr::OpDefOf(node.op());
     for (const std::string& pair : replaced) {
         const size_t eq = pair.find('=');
         if (eq == std::string::npos) {
@@ -153,14 +155,20 @@ inline CLI::App* EmpiricNodeCh(CLI::App& node) {
             throw CLI::ValidationError("--comment and --rm-comment: one or the other");
         }
         const fs::path path = fs::absolute(*file).lexically_normal();
-        const client::NodeFile located = mk::NodeOf(*file);
+        const tensorflow::GraphDef graph = client::ReadGraph(client::Locate(*file).root);
+        const client::NodeFile located = mk::NodeOf(*file, graph);
         if (!fs::exists(path)) {
             throw std::runtime_error(*file + ": no node; empiric node mk makes it");
         }
         tensorflow::NodeDef def =
             definition::ParseNode(client::ReadFile(path.parent_path(), path.filename().string()));
         def.set_name(located.location.name); // the path is the name
-        ch::Change(def, *replaced, *added, *removed, *attrs, *dropped);
+        const tensorflow::OpDef op_def = attr::OpDefOf(def.op(), graph);
+        ch::Change(def, op_def, *replaced, *added, *removed, *attrs, *dropped);
+        mk::BodyInputs(def, located, graph);
+        if (!located.location.function.empty()) {
+            attr::InferInBody(def, op_def, graph, located.location.function);
+        }
         if (device_option->count() > 0) {
             def.set_device(*device);
         }
@@ -171,7 +179,7 @@ inline CLI::App* EmpiricNodeCh(CLI::App& node) {
                 throw CLI::ValidationError("--rm-comment", def.name() + " has no comment");
             }
         }
-        mk::Finish(located, path, def, false, *dry_run);
+        mk::Finish(located, graph, path, def, false, *dry_run);
     });
     return command;
 }

@@ -136,6 +136,24 @@ not give.
   written. A checked node is written as TensorFlow completes it, with the
   attributes it infers, such as `T` and `N` of `AddN` from the inputs;
   `--dry-run` prints that text instead.
+- `mk`, `ch` and `rm` take a node of the body of a function too,
+  `library/<f>/nodes/<name>.pbtxt`, checked as empiricd checks a body: the
+  whole graph, and the function by a call of its own. There:
+  - an input is written as in the graph, `-i mul`, `-i mul:1`, and becomes
+    the form of a body, `mul:z:0`, by the outputs of the op of `mul`
+    (`attr::BodyInput()`); an argument, `-i x`, and `mul:z:0` stay;
+  - TensorFlow infers no attribute in a body, so `mk` and `ch` infer them as
+    it does in a graph (`attr::InferInBody()`): a type from the type of an
+    input, of the signature or of the node it is of, and `N` from the count
+    of the inputs;
+  - the text has no shebang, as the file of a body;
+  - `rm` removes nodes of one area at a time, and a node in the `ret` of its
+    function stays, with `-r` too: no node takes the `ret`; the error names
+    the file of the function;
+  - a function the graph has not is an error, `mkdir library/<f> makes it`.
+- The op of a node may be a function of the graph, as `SquareOf` of
+  `example/square.pbtxt`: its signature is its `OpDef`
+  (`attr::OpDefOf(op, graph)`).
 - A value of `--attr` is read by [src/lib/attr/](../../lib/attr/README.md),
   by the type of the attribute in the `OpDef`: `T=float`, `N=2`,
   `shape='[? 3]'`, `value='[1 2]'`, a list as `[a b]`, anything else as an

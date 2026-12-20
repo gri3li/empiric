@@ -6,6 +6,7 @@
 #include <string>
 #include <vector>
 
+#include "tensorflow/core/framework/graph.pb.h"
 #include "tensorflow/core/framework/node_def.pb.h"
 #include "tensorflow/core/framework/op_def.pb.h"
 #include "tensorflow/core/framework/tensor.pb.h"
@@ -18,6 +19,19 @@ namespace empiric::attr {
 // then a line "hint:" with the ops of SimilarOps().
 tensorflow::OpDef OpDefOf(const std::string& op);
 
+// The OpDef of `op` in a graph: the signature of its function of that name,
+// which is an OpDef, or else of the registry, as OpDefOf(op). So a node that
+// calls a function is made and changed as one of an op.
+tensorflow::OpDef OpDefOf(const std::string& op, const tensorflow::GraphDef& graph);
+
+// An input of a node of the body of `function` as TensorFlow has it there,
+// from the short forms of the graph: `mul` is its first output, `mul:1` its
+// second, by the outputs of its op, as `mul:z:0`; `^mul`, an argument such as
+// `x`, and an input in the form of a body are kept. Throws std::runtime_error
+// for an output the node has not.
+std::string
+BodyInput(const tensorflow::GraphDef& graph, const std::string& function, const std::string& input);
+
 // All the ops of the registry of TensorFlow, internal ones too, in the order
 // of the registry.
 tensorflow::OpList AllOps();
@@ -29,6 +43,19 @@ std::vector<std::string> Devices(const std::string& op);
 // The ops of TensorFlow whose names are near `op`, for a typo or a case:
 // matmul gives MatMul. At most 5, the nearest first; none starts with _.
 std::vector<std::string> SimilarOps(const std::string& op);
+
+// Sets in `node`, of the body of `function`, the attributes of Inferred()
+// that it has not, as TensorFlow infers them in a graph and not in a body:
+// a type from the type of an input, N and a list of types from the count of
+// the inputs. The type of an input is of the signature, for an argument, or
+// of the OpDef and the attributes of the node, for an output. What cannot be
+// told is left for the check to refuse.
+void InferInBody(
+    tensorflow::NodeDef& node,
+    const tensorflow::OpDef& def,
+    const tensorflow::GraphDef& graph,
+    const std::string& function
+);
 
 // Sets in `node` each attribute of `pairs`, "name=value", read by the type of
 // the attribute in `def`:

@@ -335,7 +335,8 @@ by the names the definition declares.
 | tensor as text | done, both ways: `lib/tensor` | |
 | edits by commands | done: `empiric node mk`, `ch`, `rm`, checked on a snapshot by `definition::CheckPut` before the write | |
 | temporary nodes | done: `nodes/tmp/`, always there (`tree`); its nodes live as long as the mount, never saved nor written for TensorBoard (`definition::Persistent`); no node out of it takes one (`edit.h`) | temporary functions |
-| functions | done: `library/<f>/` written as `nodes/`, and `mkdir`, `rmdir`, `mv` of a function; each change checks the function by a call of its own (`definition::CheckFunction`) | `empiric fn`; `node mk`, `ch`, `rm` of nodes of a body; times of the nodes of a body |
+| functions | done: `library/<f>/` written as `nodes/`, and `mkdir`, `rmdir`, `mv` of a function; each change checks the function by a call of its own (`definition::CheckFunction`) | `empiric fn`; times of the nodes of a body |
+| edits of a body by commands | done: `empiric node mk`, `ch`, `rm` of `library/<f>/nodes/`, inputs in the short forms of the graph and the attributes TensorFlow infers in a graph set by `attr` | |
 | times of nodes | done: `_btime`, `_mtime`, `_ctime` in `definition/times`, shown by `getattr`, set by `utimens` | |
 | reference | done: `empiric op ls`, `show`, from the registry through `lib/attr` | descriptions of ops: the package of TensorFlow has few |
 | run | done: `empiric node run`, the shebang in node files, the file `.empiric/server` at the root; a killed run stops its step on the server, and closes its session unless killed with `SIGKILL`; an error is cleaned and gets a `hint:` | |

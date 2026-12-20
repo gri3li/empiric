@@ -3,6 +3,8 @@
 // an input, or colocate with (_class: "loc:@x"), stays, and the error names
 // their files. --recursive removes those too, and theirs, each after the
 // nodes that take it. Nothing is removed when one of the nodes cannot go.
+// The nodes are of one area: nodes/, or the body of one function, where a
+// node in the ret of the function stays as well: no node takes the ret.
 
 #pragma once
 
@@ -30,17 +32,23 @@ namespace empiric {
 // What only empiric node rm uses.
 namespace rm {
 
-// The names of the nodes that refer to each node, as empiricd counts them
-// for a removal: an input, a control input, a colocation. In the order of the
-// graph, each once.
-inline std::map<std::string, std::vector<std::string>> Users(const tensorflow::GraphDef& def) {
+using Nodes = google::protobuf::RepeatedPtrField<tensorflow::NodeDef>;
+
+// The names of the nodes that refer to each node of `nodes`, as empiricd
+// counts them for a removal: an input, a control input, a colocation. In the
+// order of the area, each once. An input of `arguments`, in a body, is none.
+inline std::map<std::string, std::vector<std::string>>
+Users(const Nodes& nodes, const std::set<std::string>& arguments = {}) {
     std::map<std::string, std::vector<std::string>> users;
-    for (const tensorflow::NodeDef& node : def.node()) {
+    for (const tensorflow::NodeDef& node : nodes) {
         users[node.name()];
     }
-    for (const tensorflow::NodeDef& node : def.node()) {
+    for (const tensorflow::NodeDef& node : nodes) {
         std::set<std::string> referred;
         for (const std::string& input : node.input()) {
+            if (arguments.contains(input)) {
+                continue;
+            }
             referred.insert(
                 definition::InputNode(input.starts_with('^') ? input.substr(1) : input)
             );
@@ -68,12 +76,13 @@ inline std::map<std::string, std::vector<std::string>> Users(const tensorflow::G
 // std::runtime_error for a node that others refer to, without --recursive,
 // or that is in a cycle; `path` gives the file of a node to name there.
 inline std::vector<std::string> Order(
-    const tensorflow::GraphDef& def,
+    const Nodes& nodes,
+    const std::set<std::string>& arguments,
     const std::vector<std::string>& names,
     bool recursive,
     const std::function<std::string(const std::string&)>& path
 ) {
-    const auto users = Users(def);
+    const auto users = Users(nodes, arguments);
     std::set<std::string> gone(names.begin(), names.end());
     if (recursive) {
         std::vector<std::string> queue(names.begin(), names.end());
@@ -147,31 +156,51 @@ inline CLI::App* EmpiricNodeRm(CLI::App& node) {
         "Remove the nodes that take one as an input too, and theirs"
     );
     command->add_flag("-n,--dry-run", *dry_run, "Print the files it would remove, remove nothing");
-    command->add_option("node", *files, "A node file of nodes/ of a mount")
+    command
+        ->add_option("node", *files, "A node file of nodes/, or of library/<f>/nodes/, of a mount")
         ->type_name("<node>")
         ->required();
     command->callback([files, recursive, dry_run] {
         namespace fs = std::filesystem;
         fs::path root;
+        std::string function;
         bool relative = true;
         std::vector<std::string> names;
         for (const std::string& file : *files) {
             const client::NodeFile node = client::Locate(file);
-            if (!node.location.function.empty()) {
-                throw std::runtime_error(
-                    file + ": a node of a function; only nodes/ is changed here"
-                );
-            }
             if (!root.empty() && node.root != root) {
                 throw std::runtime_error(file + ": of another mount");
             }
+            if (!names.empty() && node.location.function != function) {
+                throw std::runtime_error(
+                    file + ": of another area: the nodes are of nodes/ or of one function"
+                );
+            }
             root = node.root;
+            function = node.location.function;
             relative = relative && fs::path(file).is_relative();
             names.push_back(node.location.name);
         }
         const tensorflow::GraphDef def = client::ReadGraph(root);
+        const rm::Nodes* nodes = &def.node();
+        const tensorflow::FunctionDef* body = nullptr;
+        std::set<std::string> arguments;
+        if (!function.empty()) {
+            for (const tensorflow::FunctionDef& f : def.library().function()) {
+                if (f.signature().name() == function) {
+                    body = &f;
+                }
+            }
+            if (!body) {
+                throw std::runtime_error(files->front() + ": no function " + function);
+            }
+            nodes = &body->node_def();
+            for (const auto& arg : body->signature().input_arg()) {
+                arguments.insert(arg.name());
+            }
+        }
         std::set<std::string> known;
-        for (const tensorflow::NodeDef& node : def.node()) {
+        for (const tensorflow::NodeDef& node : *nodes) {
             known.insert(node.name());
         }
         for (size_t i = 0; i < names.size(); ++i) {
@@ -180,10 +209,36 @@ inline CLI::App* EmpiricNodeRm(CLI::App& node) {
             }
         }
         const auto display = [&](const std::string& name) {
-            return client::Display(root / layout::NodePath("", name), relative);
+            return client::Display(root / layout::NodePath(function, name), relative);
         };
-        for (const std::string& name : rm::Order(def, names, *recursive, display)) {
-            const fs::path path = root / layout::NodePath("", name);
+        const std::vector<std::string> order =
+            rm::Order(*nodes, arguments, names, *recursive, display);
+        if (body) {
+            // The ret is no node: -r cannot remove what takes them there.
+            std::set<std::string> returned;
+            for (const auto& [key, value] : body->ret()) {
+                if (!arguments.contains(value)) {
+                    returned.insert(definition::InputNode(value));
+                }
+            }
+            for (const auto& [key, value] : body->control_ret()) {
+                returned.insert(value);
+            }
+            for (const std::string& name : order) {
+                if (returned.contains(name)) {
+                    throw std::runtime_error(
+                        display(name) + ": in the ret of the function " + function +
+                        ", which stays\nhint: the ret is in " +
+                        client::Display(
+                            root / "library" / function / layout::kFunctionFile,
+                            relative
+                        )
+                    );
+                }
+            }
+        }
+        for (const std::string& name : order) {
+            const fs::path path = root / layout::NodePath(function, name);
             if (*dry_run) {
                 std::printf("%s\n", client::Display(path, relative).c_str());
                 continue;

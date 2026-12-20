@@ -1,6 +1,7 @@
 // empiric node mk <node> <op> [-i input]... [--attr name=value]...
 // [--device device] [-c line]... [--dry-run] [--mkdir]: makes a node file of a
-// mount without writing its text by hand. It builds the NodeDef, checks it as empiricd does, against
+// mount, of nodes/ or of the body of a function, library/<f>/nodes/, without
+// writing its text by hand. The op may be a function of the graph too. It builds the NodeDef, checks it as empiricd does, against
 // one version of graph.pbtxt, and prints why it is refused, before it writes
 // anything. Then it writes the file, as cp would; --dry-run prints the text
 // instead.
@@ -30,22 +31,54 @@ namespace empiric {
 // What empiric node mk and ch share; empiric_node_ch.h includes it.
 namespace mk {
 
-// The node file `file` of nodes/ and its node. Throws std::runtime_error for
-// a file that is not one, such as a node of a function.
-inline client::NodeFile NodeOf(const std::string& file) {
+// The node file `file` and its node, of nodes/ or of the body of a function
+// of `graph`. Throws std::runtime_error for a file that is not one, or of a
+// function the graph has not.
+inline client::NodeFile NodeOf(const std::string& file, const tensorflow::GraphDef& graph) {
     client::NodeFile located = client::Locate(file);
-    if (!located.location.function.empty()) {
-        throw std::runtime_error(file + ": a node of a function; only nodes/ is changed here");
+    const std::string& function = located.location.function;
+    if (!function.empty()) {
+        bool found = false;
+        for (const tensorflow::FunctionDef& f : graph.library().function()) {
+            found = found || f.signature().name() == function;
+        }
+        if (!found) {
+            throw std::runtime_error(
+                file + ": no function " + function + "; mkdir library/" + function + " makes it"
+            );
+        }
     }
     return located;
 }
 
-// The text of `node` checked against one version of graph.pbtxt: as
-// TensorFlow completes it, with the shebang and an empty line, as the file
-// reads after (tree/), so --dry-run prints what cat will.
-inline std::string Checked(const client::NodeFile& located, const tensorflow::NodeDef& node) {
-    const tensorflow::NodeDef checked = definition::CheckPut(client::ReadGraph(located.root), node);
-    return layout::kShebang + std::string("\n") + definition::NodeText(checked);
+// The inputs of a node of a body as TensorFlow has them there: mul and mul:1
+// as mul:z:0 (attr::BodyInput()). Those of the graph stay.
+inline void BodyInputs(
+    tensorflow::NodeDef& node,
+    const client::NodeFile& located,
+    const tensorflow::GraphDef& graph
+) {
+    if (located.location.function.empty()) {
+        return;
+    }
+    for (std::string& input : *node.mutable_input()) {
+        input = attr::BodyInput(graph, located.location.function, input);
+    }
+}
+
+// The text of `node` checked against `graph`, one version of graph.pbtxt: as
+// TensorFlow completes it, as the file reads after (tree/), so --dry-run
+// prints what cat will: with the shebang and an empty line in nodes/, as it
+// is in a body.
+inline std::string Checked(
+    const client::NodeFile& located,
+    const tensorflow::GraphDef& graph,
+    const tensorflow::NodeDef& node
+) {
+    const std::string& function = located.location.function;
+    const tensorflow::NodeDef checked = definition::CheckPut(graph, node, function);
+    const std::string text = definition::NodeText(checked);
+    return function.empty() ? layout::kShebang + std::string("\n") + text : text;
 }
 
 // Adds -c, --comment to `command`, of `what`: "of the node" or such.
@@ -88,12 +121,13 @@ inline void Write(const std::filesystem::path& path, const std::string& text, bo
 // Checks `node`, then writes it to `path`, or prints it for `dry_run`.
 inline void Finish(
     const client::NodeFile& located,
+    const tensorflow::GraphDef& graph,
     const std::filesystem::path& path,
     const tensorflow::NodeDef& node,
     bool create,
     bool dry_run
 ) {
-    const std::string text = Checked(located, node);
+    const std::string text = Checked(located, graph, node);
     if (dry_run) {
         std::fputs(text.c_str(), stdout);
         return;
@@ -102,7 +136,7 @@ inline void Finish(
 }
 
 // The directories above `path` that are not there, the deepest first, up to
-// nodes/.
+// nodes/ of the graph or of a body, which NodeOf() tells is there.
 inline std::vector<std::filesystem::path> Missing(const std::filesystem::path& path) {
     std::vector<std::filesystem::path> missing;
     for (std::filesystem::path dir = path.parent_path(); !std::filesystem::is_directory(dir);
@@ -152,10 +186,15 @@ inline CLI::App* EmpiricNodeMk(CLI::App& node) {
     auto comment = std::make_shared<std::vector<std::string>>();
     auto dry_run = std::make_shared<bool>(false);
     auto mkdir = std::make_shared<bool>(false);
-    command->add_option("node", *file, "The node file to make, such as nodes/z.pbtxt")
+    command
+        ->add_option(
+            "node",
+            *file,
+            "The node file to make, such as nodes/z.pbtxt or library/f/nodes/z.pbtxt"
+        )
         ->type_name("<node>")
         ->required();
-    command->add_option("op", *op, "The op of the node, such as AddN")
+    command->add_option("op", *op, "The op of the node, such as AddN, or a function of the graph")
         ->type_name("<op>")
         ->required();
     command
@@ -180,7 +219,8 @@ inline CLI::App* EmpiricNodeMk(CLI::App& node) {
     command->callback([file, op, inputs, attrs, device, comment, dry_run, mkdir] {
         namespace fs = std::filesystem;
         const fs::path path = fs::absolute(*file).lexically_normal();
-        const client::NodeFile located = mk::NodeOf(*file);
+        const tensorflow::GraphDef graph = client::ReadGraph(client::Locate(*file).root);
+        const client::NodeFile located = mk::NodeOf(*file, graph);
         if (fs::exists(path)) {
             throw std::runtime_error(*file + ": the node exists; empiric node ch changes it");
         }
@@ -201,16 +241,20 @@ inline CLI::App* EmpiricNodeMk(CLI::App& node) {
         if (!comment->empty()) {
             mk::SetComment(def, *comment);
         }
+        mk::BodyInputs(def, located, graph);
         // An op TensorFlow does not know is refused as a node is, not as
         // a command line.
-        const tensorflow::OpDef op_def = attr::OpDefOf(*op);
+        const tensorflow::OpDef op_def = attr::OpDefOf(*op, graph);
         tensorflow::DataType guessed = tensorflow::DT_INVALID;
         try {
             guessed = attr::Set(def, op_def, *attrs);
         } catch (const std::invalid_argument& error) {
             throw CLI::ValidationError("--attr", error.what());
         }
-        const std::string text = mk::Checked(located, def);
+        if (!located.location.function.empty()) {
+            attr::InferInBody(def, op_def, graph, located.location.function);
+        }
+        const std::string text = mk::Checked(located, graph, def);
         if (*dry_run) {
             std::fputs(text.c_str(), stdout);
         } else {
