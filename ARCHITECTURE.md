@@ -22,7 +22,7 @@ an edit of the definition never migrates or deletes a resource. See
 flowchart TB
     person([a person: ls, cat, echo, rm, mv])
     runs([runs: empiric node run, ./node.pbtxt, other clients])
-    edits([edits: empiric node mk, ch, rm])
+    edits([edits: empiric node mk, ch, rm;<br/>empiric fn mk, ch, mv, rm])
     board([board: TensorBoard, http://127.0.0.1:6006])
 
     subgraph empiricd["empiricd: one process"]
@@ -123,18 +123,32 @@ TensorFlow checks it, the graph file is saved, and the new graph takes
 the place of the old one.
 
 **An edit by a command.** A write can tell only an errno, such as `Invalid
-argument`; empiricd logs why. So `empiric node mk`, `ch` and `rm` read
-`graph.pbtxt` once, make the edit on that snapshot with the same check as
-`Commit()` (`definition::CheckPut`), and tell why TensorFlow refuses it, with a
+argument`; empiricd logs why. So `empiric node mk`, `ch`, `rm` and
+`empiric fn mk`, `ch`, `mv`, `rm` read `graph.pbtxt` once, make the edit on
+that snapshot with the same check as `Commit()` (`definition::CheckPut`,
+`definition::CheckFunction`), and tell why TensorFlow refuses it, with a
 `hint:`. Only an edit that passes is written, as a file, and goes through
 `Commit()` as any other. If the graph changed in between, `Commit()` may still
 refuse it; the command then points to the log.
 
+**A function.** `library/<f>/` is a function of the library of the graph:
+`function.pbtxt`, its `FunctionDef` without the body, and `nodes/`, the body,
+one file per node as in `nodes/` of the graph. A body is written as the
+graph is: by files, `mkdir`, `rmdir` and `mv`, or by the commands. In a body
+an input is `x` for an argument, `mul:z:0` for an output, `^mul` for a
+control input. TensorFlow checks a body only at a call, so each change
+checks the function by a call of its own, on placeholders
+(`definition::CheckFunction`); the attributes TensorFlow infers in a graph,
+such as `T`, `attr` sets in a body. `empiric fn mk --from` makes a function
+of a scope and puts a call in its place, in one write of `graph.pbtxt`.
+
 **The times of a node.** A node keeps its times as attributes, `_btime`,
 `_mtime` and `_ctime`: they are definition, saved in the graph file, so they
 outlive a restart. `Commit()` sets them by comparing each node with the one
-before, without its times; `touch` sets `_mtime`. The files of the mount show
+before, without its times; the nodes of a body by the name of the function
+and of the node. `touch` sets `_mtime`. The files of the mount show
 them as `stat` does; the text of a node and `graph.pbtxt` leave them out.
+A function and its files have the time of the last change of the graph.
 
 **The graph for TensorBoard.** At the load and after each save, empiricd
 writes the graph as an event to `<logdir>/graph/`, the run `graph` of
@@ -229,11 +243,11 @@ flowchart TB
     subgraph lib["lib"]
         tf["tf<br/>status, server"]
         tensor["tensor<br/>tensor ↔ text, .npy, .pb"]
-        attr["attr<br/>attributes from text,<br/>the registry of ops"]
+        attr["attr<br/>attributes from text,<br/>the registry of ops,<br/>inference in bodies"]
         events["events<br/>the graph for TensorBoard"]
         probe["probe<br/>a sum of a tensor<br/>on the server"]
         tfdbg["tfdbg<br/>Debugger V2: debug ops,<br/>graphs, flush"]
-        definition["definition<br/>GraphDef, edits, load, save,<br/>check, times, declared resources"]
+        definition["definition<br/>GraphDef, edits, functions,<br/>load, save, check, times,<br/>declared resources"]
         resources["resources<br/>read, destroy a resource"]
         layout["layout<br/>path ↔ name"]
         tree["tree<br/>the tree of a mount"]
@@ -251,7 +265,7 @@ flowchart TB
 
     subgraph cmd["cmd"]
         empiricd["empiricd<br/>FUSE, definition store,<br/>resource access"]
-        empiric["empiric<br/>common: show, mk, ch, rm<br/>node: run, show, mk, ch, rm<br/>mount: up, down, show, ls<br/>board: up, down, show, ls, inspect<br/>op: ls, show"]
+        empiric["empiric<br/>common: show, mk, ch, rm<br/>node: run, show, mk, ch, rm<br/>fn: ls, show, mk, ch, mv, rm<br/>mount: up, down, show, ls<br/>board: up, down, show, ls, inspect<br/>op: ls, show"]
     end
 
     tf --> tensorflow
@@ -335,11 +349,9 @@ by the names the definition declares.
 | tensor as text | done, both ways: `lib/tensor` | |
 | edits by commands | done: `empiric node mk`, `ch`, `rm`, checked on a snapshot by `definition::CheckPut` before the write | |
 | temporary nodes | done: `nodes/tmp/`, always there (`tree`); its nodes live as long as the mount, never saved nor written for TensorBoard (`definition::Persistent`); no node out of it takes one (`edit.h`) | temporary functions |
-| functions | done: `library/<f>/` written as `nodes/`, and `mkdir`, `rmdir`, `mv` of a function; each change checks the function by a call of its own (`definition::CheckFunction`) | |
-| times of the nodes of a body | done: as those of the graph, by `definition::Stamp` per function, `touch` by `utimens` | |
-| commands of functions | done: `empiric fn ls`, `show`, `mk`, `ch`, `mv`, `rm`, each checked by `definition::CheckFunction` before a file is written; `fn mk --from` makes one of a scope, with a call in its place, written at once as `graph.pbtxt` | |
-| edits of a body by commands | done: `empiric node mk`, `ch`, `rm` of `library/<f>/nodes/`, inputs in the short forms of the graph and the attributes TensorFlow infers in a graph set by `attr` | |
-| times of nodes | done: `_btime`, `_mtime`, `_ctime` in `definition/times`, shown by `getattr`, set by `utimens` | |
+| functions | done: `library/<f>/function.pbtxt` and `nodes/`, written as `nodes/` of the graph, and `mkdir`, `rmdir`, `mv` of a function; each change checks the function by a call of its own (`definition::CheckFunction`) | gradients |
+| commands of functions | done: `empiric fn ls`, `show`, `mk`, `ch`, `mv`, `rm`, checked by `definition::CheckFunction` before a file is written; `fn mk --from` makes one of a scope, with a call in its place; `empiric node mk`, `ch`, `rm` of a body, with the attributes TensorFlow infers set by `attr` | |
+| times of nodes | done: `_btime`, `_mtime`, `_ctime` in `definition/times`, of the graph and of each body, shown by `getattr`, set by `utimens` | |
 | reference | done: `empiric op ls`, `show`, from the registry through `lib/attr` | descriptions of ops: the package of TensorFlow has few |
 | run | done: `empiric node run`, the shebang in node files, the file `.empiric/server` at the root; a killed run stops its step on the server, and closes its session unless killed with `SIGKILL`; an error is cleaned and gets a `hint:` | |
 | Debugger V2 | done: `node run --debug[=<mode>]`, debug ops in the graph of the run only, the main file set of the client, one run id per logdir, the flush of empiricd each second | `full-tensor`, once TensorBoard does not deadlock on it; loops of control flow |
