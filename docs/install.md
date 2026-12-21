@@ -22,7 +22,8 @@ Inside the container, `make build` builds the commands, and `build/bin/` is in
 [Getting started](getting-started.md).
 
 The container gets `/dev/fuse` and the `SYS_ADMIN` capability, which FUSE
-needs. A mount is visible only inside its container.
+needs, so it is not a sandbox: see [Security](../SECURITY.md). A mount is
+visible only inside its container.
 
 ## From source
 
@@ -56,6 +57,11 @@ make build PYTHON=.venv/bin/python3
 ```
 
 The commands appear in `build/bin/`.
+
+The build is defined by the `Makefile`; `make` alone lists its targets. The
+compiler flags are in `compile_flags.txt`, one per line with no comments, and
+`clangd` reads the same file. Everything the build makes goes to `build/`,
+which git ignores: `make clean` removes it.
 
 ### Install
 

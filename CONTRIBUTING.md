@@ -3,25 +3,26 @@
 This is the starting point for working on the project. Each directory has its
 own rules in its `README.md`.
 
-## Where things are
+## Contents
 
-| Path | What is there |
-|---|---|
-| [docs/](docs/commands/README.md) | the user documentation: getting started, install, concepts, the command reference |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | the two sources of truth, the modules, the plan |
-| [src/cmd/](src/cmd/README.md) | the commands, one directory per command |
-| [src/lib/](src/lib/README.md) | the modules shared by the commands |
-| [tools/](tools/README.md) | scripts: dependencies, mounting, a shell |
-| [tests/](tests/README.md) | the tests, one file per behavior |
-| `Makefile` | the build |
-| `compile_flags.txt` | the compiler flags, for `make` and `clangd` |
-| `Dockerfile` | the image; its `dev` stage, `empiric-base`, is the one `tools/shell.sh` runs |
-| [local/](local/README.md) | personal files, not in git |
-| `build/` | build output, not in git |
+- [Documentation](README.md#documentation): getting started, install, concepts,
+  the command reference
+- [Architecture](ARCHITECTURE.md): the two sources of truth, the modules, the
+  plan
+- [Security](SECURITY.md): the threat model and how to report a vulnerability
+- [Commands](src/cmd/README.md): one directory per command
+- [Modules](src/lib/README.md): the code shared by the commands
+- [Tests](tests/README.md): one file per behavior
+- [Scripts](tools/README.md): dependencies, mounting, a shell
+- [Personal files](local/README.md): your own editors and scripts, not in git
+
+The build, its files and its output are described in
+[Install](docs/install.md#from-source).
 
 ## Environment
 
-FUSE is available on Linux only, so the code is built and run in a container:
+FUSE is available on Linux only, so the code is built and run in a container,
+the `dev` stage of the `Dockerfile`, tagged `empiric-base`:
 
 ```bash
 tools/shell.sh
@@ -64,7 +65,6 @@ in `PATH` (set by the `dev` stage of the `Dockerfile`), so `empiric` and the
 shebang of a node file run the latest build. Without Docker, run them by their
 path or install them: see [Install](docs/install.md). Tests and `tools/`
 always run `build/bin/` by its path, never whatever is in `PATH`.
-`compile_flags.txt` takes one flag per line, with no comments.
 
 TensorFlow comes from its Python package: `make` symlinks `build/tensorflow`
 to it. `clangd` finds the TensorFlow headers after the first `make build`.
