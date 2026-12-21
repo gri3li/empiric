@@ -80,6 +80,18 @@ clean: ## Remove what was built
 
 ##@ Checks
 
+.PHONY: test
+test: build ## Run the tests on a new build
+	scripts/test.sh
+
+.PHONY: format
+format: ## Format the code of src/
+	scripts/format.sh
+
+.PHONY: lint
+lint: $(TF) ## Check the code of src/ with clang-tidy
+	scripts/lint.sh
+
 .PHONY: check
 check: ## Check before a commit: a build without warnings, format, lint, tests
 	$(MAKE) build WERROR=1

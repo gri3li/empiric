@@ -8,9 +8,13 @@ The scripts that support working on empiric itself.
 
 | Script | Needs | What it does |
 |---|---|---|
-| `test.sh` | Linux with FUSE, the build dependencies | runs the [tests](../tests/README.md) |
+| `test.sh` | Linux with FUSE, the commands in `build/bin/` | runs the [tests](../tests/README.md) |
 | `format.sh` | `clang-format` 21 | formats `src/` |
-| `lint.sh` | `clang-tidy` 21 | checks `src/` with `clang-tidy` |
+| `lint.sh` | `clang-tidy` 21, `build/tensorflow` | checks `src/` with `clang-tidy` |
+
+The `Makefile` runs them after what they need: `make test`, `make format`,
+`make lint`, and all of them in `make check`. A script is for a call with
+options, such as `scripts/test.sh --jobs 1 fn`.
 
 ## Rules
 

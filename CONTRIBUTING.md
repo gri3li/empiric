@@ -97,14 +97,15 @@ to it, from the Python of `.venv/` if there is one, `python3` otherwise.
 
 ## Checks
 
-Run the tests:
+Build and run the tests:
 
 ```bash
-scripts/test.sh
+make test
 ```
 
-They run in parallel, one per CPU; `scripts/test.sh --jobs 1` runs them one
-by one, and `scripts/test.sh mount-down fn` runs only the named ones.
+They run in parallel, one per CPU. `scripts/test.sh` runs them on the build
+as it is, with options: `scripts/test.sh --jobs 1` runs them one by one, and
+`scripts/test.sh mount-down fn` runs only the named ones.
 
 Every change in behavior comes with a test for it: see [tests/](tests/README.md).
 Before committing, run:
@@ -130,9 +131,11 @@ the declaration of an option and `--help`, a counted flag such as `-v`, and
 the standard Unix tools, such as `cp`, `grep` or `mkdir`, whose long names
 exist only in GNU. See [src/cmd/](src/cmd/README.md).
 
-Code layout is defined by `.clang-format`, and `scripts/format.sh` applies it,
-so there is no other style to maintain by hand. `.clang-tidy` lists the checks
-run by `scripts/lint.sh`, and each disabled check comes with its reason. A
+Code layout is defined by `.clang-format`, and `make format` applies it, so
+there is no other style to maintain by hand. `.clang-tidy` lists the checks
+run by `make lint`, and each disabled check comes with its reason;
+`scripts/lint.sh --fix` applies the fixes it can, and `scripts/lint.sh <file>`
+checks one file. A
 warning that is wrong in a specific place is silenced on that line with
 `// NOLINTNEXTLINE(<check>)` and an explanation. Both tools are version 21,
 pinned in `requirements.txt`; an editor with another version may format

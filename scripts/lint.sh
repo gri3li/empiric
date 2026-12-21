@@ -10,7 +10,8 @@
 #
 # clang-tidy reads the flags of compile_flags.txt, as clangd does. A warning in
 # a header shows once, not once per file that includes it. Needs clang-tidy 21,
-# of requirements.txt, in PATH.
+# of requirements.txt, in PATH, and the headers of TensorFlow at
+# build/tensorflow, as make build or make lint links them.
 set -eu
 case "${1:-}" in -h | --help) awk 'NR > 1 { if (!/^#/) exit; sub(/^# ?/, ""); print }' "$0"; exit 0 ;; esac
 cd "$(dirname "$0")/.."
@@ -27,7 +28,7 @@ command -v clang-tidy >/dev/null || { echo "$0: no clang-tidy: pip install --req
 [ $# -gt 0 ] || set -- $(find src -name '*.cc' | sort)
 
 # The headers of TensorFlow: build/tensorflow, which compile_flags.txt names.
-make build/tensorflow >/dev/null
+[ -e build/tensorflow ] || { echo "$0: no build/tensorflow: run make build first" >&2; exit 2; }
 
 out=$(mktemp -d)
 trap 'rm -rf "$out"' EXIT

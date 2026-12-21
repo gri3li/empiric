@@ -7,10 +7,12 @@ codes.
 
 ## Rules
 
-- [scripts/test.sh](../scripts/README.md) `[test...]` builds the commands and
-  runs every `tests/*.test.sh`, or only the named ones, such as `rm-busy`,
-  several at once: one per CPU by default, `--jobs <n>` to choose. It needs
-  Linux with FUSE, natively or in the container; `make check` runs it too.
+- [scripts/test.sh](../scripts/README.md) `[test...]` runs every
+  `tests/*.test.sh` on the commands of `build/bin/`, or only the named ones,
+  such as `rm-busy`, several at once: one per CPU by default, `--jobs <n>` to
+  choose. It does not build: `make test` builds, then runs it, and
+  `make check` runs it too. It needs Linux with FUSE, natively or in the
+  container.
 - Every `.sh` file at the top of this directory is a test, and nothing else
   is there:
 

@@ -1,9 +1,10 @@
 #!/bin/sh
 # usage: scripts/test.sh [--jobs <n>] [test...]
 #
-# Build the commands and run the tests of tests/, each in a shell of its own,
-# several at once. Prints a line per test as it ends, then the output of each
-# test that failed, and exits 1 if one did.
+# Run the tests of tests/ on the commands of build/bin/, each in a shell of
+# its own, several at once; make test builds them first. Prints a line per
+# test as it ends, then the output of each test that failed, and exits 1 if
+# one did.
 #
 #   -j, --jobs <n>   how many at once: one per CPU by default; --jobs 1 runs
 #                    them one by one, in order
@@ -13,7 +14,7 @@
 #
 # Each test owns a block of ten ports, from 2700: its own TEST_PORT and the nine
 # after it, so tests that run at once never take each other's ports. Needs
-# Linux with FUSE and what the build needs: see docs/install.md.
+# Linux with FUSE, and TensorBoard for the tests of boards.
 set -eu
 case "${1:-}" in -h | --help) awk 'NR > 1 { if (!/^#/) exit; sub(/^# ?/, ""); print }' "$0"; exit 0 ;; esac
 cd "$(dirname "$0")/.."
@@ -32,7 +33,9 @@ case "${1:-}" in
 esac
 case $jobs in '' | *[!0-9]* | 0) echo "$0: --jobs $jobs: not a number of jobs" >&2; exit 2 ;; esac
 
-make build >/dev/null
+for command in empiric empiricd; do
+    [ -x "build/bin/$command" ] || { echo "$0: no build/bin/$command: run make build first" >&2; exit 2; }
+done
 [ $# -gt 0 ] || set -- tests/*.test.sh
 
 out=$(mktemp -d)
