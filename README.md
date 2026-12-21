@@ -1,38 +1,9 @@
 # empiric
 
-**A TensorFlow graph as a file system: look into it, run it and change it by
-hand.**
-
-empiric mounts a TensorFlow `GraphDef` as a directory tree, where every node
-is a text file. You explore a graph with `ls`, `cat` and `grep`, edit it by
-writing files, and run any node like a script. TensorFlow checks every change,
-and the graph file is saved at once.
-
-The name comes from the empirical way to work with a model: by looking and
-trying, not only by reading the code that built it.
-
-```bash
-$ ls nodes/
-tmp  w.pbtxt  x.pbtxt  y.pbtxt
-
-$ cat nodes/y.pbtxt
-#!/usr/bin/env -S empiric node run
-
-node {
-  name: "y"
-  op: "Mul"
-  input: "x"
-  input: "w"
-  attr { key: "T" value { type: DT_FLOAT } }
-}
-
-$ ./nodes/y.pbtxt --input x=3
-6
-
-$ echo 'op: "AddN" input: "y" input: "w"' > nodes/z.pbtxt
-$ ./nodes/z.pbtxt --input x=3
-8
-```
+**empiric turns a TensorFlow graph into a file system** that you look into,
+run and change by hand. Every node is a text file: explore the graph with
+`ls`, `cat` and `grep`, edit it by writing files, and run any node like a
+script. TensorFlow checks every change, and the graph file is saved at once.
 
 ## Contents
 
