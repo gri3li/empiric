@@ -382,15 +382,6 @@ them, through the names the definition declares.
 | addresses | done: `--listen` from `lib/endpoint` for empiricd, `mount up`, `board up`; a port in use is an error that suggests a free port in its `hint:` | |
 | file reads | done: one text per open, a snapshot kept in the handle; a resource gives one value per open | |
 
-The steps, each checked with `scripts/compare-trees.sh`:
-
-1. Rename: `graph/` → `schema/`, `model.cc` → `schema.cc`.
-2. `runtime/` → the check in `schema/`, with no session.
-3. `tensor/`, `data/` for variables, `resources/` in `layout` and `tree`.
-4. Tables and iterators in `data/`.
-5. `empiric node run`.
-6. Rename: `schema` → `definition`, `data` → `resources`.
-
 ## Not done on purpose
 
 - **A separate file system for `resources/`.** One mount serves both: one

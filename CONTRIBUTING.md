@@ -41,16 +41,10 @@ To run TensorBoard at http://localhost:6006 on the host:
 EMPIRIC_RUN_ARGS="-p 127.0.0.1:6006:6006" scripts/container.sh tensorboard --logdir runs --host 0.0.0.0
 ```
 
-Without Docker, on Debian 13 or a similar system, install `make` first, then
-the dependencies:
-
-```bash
-scripts/install-deps.sh
-```
-
-`requirements.system` lists the system packages, one per line, with no
-comments; `requirements.txt` lists the Python packages, which are installed
-into `.venv/`.
+Without Docker, install the dependencies as
+[Install](docs/install.md#from-source) describes. `requirements.system` lists
+the system packages, one per line, with no comments; `requirements.txt` lists
+the Python packages, which are installed into `.venv/`.
 
 ## Build
 
@@ -93,13 +87,7 @@ make check
 ```
 
 It builds with warnings as errors (`WERROR=1`), then runs
-`scripts/format.sh --check`, `scripts/lint.sh` and the tests. To check whether
-the working copy mounts the graphs of `scripts/data/` as the same trees as a
-commit does (`HEAD` by default):
-
-```bash
-scripts/compare-trees.sh
-```
+`scripts/format.sh --check`, `scripts/lint.sh` and the tests.
 
 ## Code
 

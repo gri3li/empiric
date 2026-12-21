@@ -43,11 +43,23 @@ The exact package lists are in `requirements.system` (system packages) and
 
 ### Build
 
-Install the dependencies, with TensorFlow in a virtual environment in
-`.venv/`:
+Install the system packages; on Debian:
 
 ```bash
-scripts/install-deps.sh
+sudo apt-get update
+xargs -a requirements.system sudo apt-get install --no-install-recommends python3-venv
+```
+
+On Debian trixie, this installs CLI11 2.4.1, which is too old: take
+`libcli11-dev` from forky, as the `Dockerfile` does. On another distribution,
+install the same packages under their own names.
+
+Then install TensorFlow and the other Python packages in a virtual
+environment in `.venv/`:
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
 ```
 
 Build, telling `make` which Python has TensorFlow:
