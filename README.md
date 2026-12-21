@@ -34,6 +34,20 @@ $ ./nodes/z.pbtxt --input x=3
 8
 ```
 
+## Contents
+
+- [Getting started](docs/getting-started.md): a ten-minute tour that mounts a
+  graph, looks into it, runs it and changes it
+- [Install](docs/install.md): Docker, or a native build on Linux
+- [Concepts](docs/concepts.md): the layout of a mount and what each file
+  operation does
+- [Command reference](docs/commands/README.md): every command and option of
+  `empiric` and `empiricd`
+- [Security](docs/security.md): the threat model and how to report a
+  vulnerability
+
+Want to change empiric itself? Start with [Contributing](CONTRIBUTING.md).
+
 ## Features
 
 - **Nodes are files.** One protobuf text file per node, scopes as
@@ -76,18 +90,6 @@ ls /tmp/graph/nodes/
 ```
 
 Continue with [Getting started](docs/getting-started.md).
-
-## Documentation
-
-| | |
-|---|---|
-| [Getting started](docs/getting-started.md) | A ten-minute tour: mount, look, run, change. |
-| [Install](docs/install.md) | Docker, or a native build on Linux. |
-| [Concepts](docs/concepts.md) | The layout of a mount and what each file operation does. |
-| [Command reference](docs/commands/README.md) | Every command and option of `empiric` and `empiricd`. |
-| [Architecture](docs/architecture.md) | How empiric works inside, and why. |
-| [Contributing](CONTRIBUTING.md) | Building, testing and code style. |
-| [Security](docs/security.md) | The threat model, and how to report a vulnerability. |
 
 ## Status
 

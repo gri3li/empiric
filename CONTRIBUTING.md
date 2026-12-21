@@ -1,12 +1,10 @@
 # Contributing
 
-This is the starting point for working on the project. Each directory has its
-own rules in its `README.md`.
+This is the starting point for working on empiric itself; for using it, see
+the [README](README.md). Each directory has its own rules in its `README.md`.
 
 ## Contents
 
-- [Documentation](README.md#documentation): getting started, install, concepts,
-  the command reference
 - [Architecture](docs/architecture.md): the two sources of truth, the modules,
   the plan
 - [Security](docs/security.md): the threat model and how to report a
@@ -167,8 +165,3 @@ checks one file. A warning that is wrong in a specific place is silenced on
 that line with `// NOLINTNEXTLINE(<check>)` and an explanation. Both tools are
 version 21, pinned in `requirements-dev.txt`; an editor with another version
 may format differently. `make check` runs both before the tests.
-
-## Notes
-
-- Your own editors, IDEs and scripts go in [local/](local/README.md), which git
-  ignores except for its README.
