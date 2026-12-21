@@ -154,4 +154,4 @@ hint: --listen 127.0.0.1:1562 is free
 **Security.** The TensorFlow server has no authentication, and anyone who can
 reach it can run any op, including reading and writing files. Keep the
 default loopback address unless you run inside an isolated container. See
-[SECURITY.md](../../SECURITY.md).
+[Security](../security.md).

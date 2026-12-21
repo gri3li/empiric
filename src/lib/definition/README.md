@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The definition from [ARCHITECTURE.md](../../../ARCHITECTURE.md), that is, what
+The definition from [Architecture](../../../docs/architecture.md), that is, what
 to compute: a TensorFlow graph as its `GraphDef`, with name indexes, loading
 and saving, the input syntax, the edits that keep its structure valid, and the
 TensorFlow check (`check.h`). Nothing here runs a graph: there is no session.
@@ -17,7 +17,7 @@ TensorFlow check (`check.h`). Nothing here runs a graph: there is no session.
   `dense`) are next to each other. A function is indexed by its signature
   name, together with the nodes of its body.
 - `Graph::declarations` indexes the resources the graph declares (see
-  ARCHITECTURE.md), by `ResourceName()`. This is the only link from the
+  docs/architecture.md), by `ResourceName()`. This is the only link from the
   definition to the resources. Only resources that live on the server until
   destroyed are declared, not session resources:
 

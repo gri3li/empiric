@@ -7,9 +7,10 @@ own rules in its `README.md`.
 
 - [Documentation](README.md#documentation): getting started, install, concepts,
   the command reference
-- [Architecture](ARCHITECTURE.md): the two sources of truth, the modules, the
-  plan
-- [Security](SECURITY.md): the threat model and how to report a vulnerability
+- [Architecture](docs/architecture.md): the two sources of truth, the modules,
+  the plan
+- [Security](docs/security.md): the threat model and how to report a
+  vulnerability
 - [Commands](src/cmd/README.md): one directory per command
 - [Modules](src/lib/README.md): the code shared by the commands
 - [Tests](tests/README.md): one file per behavior
@@ -56,7 +57,7 @@ docker run --rm --interactive --tty --init --name empiric-dev \
 
 - `--device /dev/fuse` and `--cap-add SYS_ADMIN` give FUSE its device and the
   right to mount. They weaken the isolation of the container: run only code
-  you trust in it. See [SECURITY.md](SECURITY.md).
+  you trust in it. See [Security](docs/security.md).
 - `--init` reaps empiricd and TensorBoard when they end. They run in the
   background, so their parent exits first and they pass to PID 1; a shell as
   PID 1 would leave them as zombies for a while.

@@ -6,11 +6,11 @@
 // loop of FUSE → unmount. empiricd runs no graph: clients run on its server.
 // SIGINT, SIGTERM, SIGHUP or fusermount3 -u <dir> end the loop.
 //
-// The GraphDef is the truth of the definition (ARCHITECTURE.md): it is in the
-// Definition (definition.h), which the operations of FUSE, in operations/, get in the
-// mount (mount.h) as private_data; they make the tree from it on demand. Every
-// change goes through the Definition, which has TensorFlow check it and saves the
-// graph to its file.
+// The GraphDef is the truth of the definition (docs/architecture.md): it is in
+// the Definition (definition.h), which the operations of FUSE, in operations/,
+// get in the mount (mount.h) as private_data; they make the tree from it on
+// demand. Every change goes through the Definition, which has TensorFlow check
+// it and saves the graph to its file.
 
 #include <CLI/CLI.hpp>
 #include <cerrno>

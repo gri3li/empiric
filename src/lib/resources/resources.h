@@ -1,4 +1,4 @@
-// The resources, one of the two sources of truth (ARCHITECTURE.md): what a
+// The resources, one of the two sources of truth (docs/architecture.md): what a
 // server of TensorFlow holds, such as the values of variables. Nothing is kept
 // here: each call makes a small graph for its action and runs it in a session
 // of its own on the server.

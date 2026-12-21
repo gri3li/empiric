@@ -1,7 +1,7 @@
 # Concepts
 
 How a TensorFlow graph looks as a file system, and what file operations do
-to it. For the design behind it, see [ARCHITECTURE.md](../ARCHITECTURE.md).
+to it. For the design behind it, see [Architecture](architecture.md).
 
 ## Two kinds of data
 
@@ -179,7 +179,7 @@ there in the next, and an iterator continues where it stopped.
 
 The server has no authentication: anyone who can reach it can run any op,
 including file operations. It listens on loopback only by default; see
-[SECURITY.md](../SECURITY.md).
+[Security](security.md).
 
 ## Logdir
 

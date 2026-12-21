@@ -85,9 +85,9 @@ Continue with [Getting started](docs/getting-started.md).
 | [Install](docs/install.md) | Docker, or a native build on Linux. |
 | [Concepts](docs/concepts.md) | The layout of a mount and what each file operation does. |
 | [Command reference](docs/commands/README.md) | Every command and option of `empiric` and `empiricd`. |
-| [Architecture](ARCHITECTURE.md) | How empiric works inside, and why. |
+| [Architecture](docs/architecture.md) | How empiric works inside, and why. |
 | [Contributing](CONTRIBUTING.md) | Building, testing and code style. |
-| [Security](SECURITY.md) | The threat model, and how to report a vulnerability. |
+| [Security](docs/security.md) | The threat model, and how to report a vulnerability. |
 
 ## Status
 
@@ -95,7 +95,7 @@ An early prototype, version 0.1. It works with TensorFlow 2.22 and is tested on
 Debian 13. Commands, options and output may still change.
 
 The TensorFlow server of a mount has no authentication and listens on
-loopback only by default: read [SECURITY.md](SECURITY.md) before changing
+loopback only by default: read [Security](docs/security.md) before changing
 that.
 
 ## License

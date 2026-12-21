@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The resources of [ARCHITECTURE.md](../../../ARCHITECTURE.md), that is, what
+The resources of [Architecture](../../../docs/architecture.md), that is, what
 runs have created and the TensorFlow server currently holds (variables,
 tables, iterators): read and destroyed on the server.
 

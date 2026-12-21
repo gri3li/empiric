@@ -44,5 +44,5 @@ not know, is mounted read-only: empiricd logs why, and every change fails with
 
 For what each file operation does to the graph, see
 [Concepts](../concepts.md). For how empiricd works inside, see
-[ARCHITECTURE.md](../../ARCHITECTURE.md) and
+[Architecture](../architecture.md) and
 [src/cmd/empiricd/](../../src/cmd/empiricd/README.md).

@@ -114,7 +114,7 @@ there.
 ## Runs
 
 - `node run` opens its own session with the C API, which belongs in `lib`
-  (the debt in [ARCHITECTURE.md](../../../ARCHITECTURE.md#modules)).
+  (the debt in [Architecture](../../../docs/architecture.md#modules)).
 - A TensorFlow server never collects the sessions of a client that is gone
   (`GrpcServer` creates its master with `session_gc_seconds` 0). So on
   SIGINT, SIGTERM or SIGHUP the run closes its session, then dies of the

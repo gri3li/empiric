@@ -79,7 +79,7 @@ runs a TensorFlow server for it, in the foreground.
   server reaches itself through it, and an address it does not listen on
   would make every run fail.
 - The `GraphDef` is the truth of the definition, one of the two sources of
-  truth in [ARCHITECTURE.md](../../../ARCHITECTURE.md). It lives in the
+  truth in [Architecture](../../../docs/architecture.md). It lives in the
   `Definition`, with name indexes and a copy checked by TensorFlow (a
   `definition::Checked`, a `TF_Graph` without a session: empiricd runs no
   graphs); `fuse_new()` passes the definition to the operations as

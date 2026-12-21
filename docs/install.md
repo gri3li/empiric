@@ -26,7 +26,7 @@ Inside the container, `make build` builds the commands, and `build/bin/` is in
 [Getting started](getting-started.md).
 
 - `--device /dev/fuse` and `--cap-add SYS_ADMIN` are what FUSE needs. They
-  make the container no sandbox: see [Security](../SECURITY.md).
+  make the container no sandbox: see [Security](security.md).
 - `--init` reaps empiricd and TensorBoard, which run in the background, when
   they end.
 - `--volume "$PWD:/workspace"` puts the project in the container, so the build
