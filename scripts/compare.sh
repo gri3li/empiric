@@ -1,12 +1,12 @@
 #!/bin/sh
-# usage: tools/compare.sh [ref [graph...]]
+# usage: scripts/compare.sh [ref [graph...]]
 #
 # Compare the trees that the working copy and a commit mount from the same
 # graphs: build both, mount each graph with both, diff the dumps of
-# tools/dump.sh. Exits 1 when a tree differs.
+# scripts/dump.sh. Exits 1 when a tree differs.
 #
 #   ref     the commit: HEAD by default
-#   graph   the graphs to mount: tools/data/* by default
+#   graph   the graphs to mount: scripts/data/* by default
 #
 # Each build mounts its own copy of a graph, on ports 2481 and 2482. The build
 # of a commit stays in build/compare/. Run it in the container or on Linux.
@@ -21,7 +21,7 @@ for graph in "$@"; do
     graphs="$graphs $(realpath "$graph")"
 done
 cd "$(dirname "$0")/.."
-[ -n "$graphs" ] || graphs=$(ls tools/data/*.pbtxt tools/data/*.pb 2>/dev/null || true)
+[ -n "$graphs" ] || graphs=$(ls scripts/data/*.pbtxt scripts/data/*.pb 2>/dev/null || true)
 
 commit=$(git rev-parse --verify "$ref^{commit}")
 old=build/compare/$commit
@@ -82,8 +82,8 @@ for graph in $graphs; do
     done
     start "$(daemon)" "$work/old/$(basename "$graph")" "$work/old/mnt" 2481
     start build/bin/empiricd "$work/new/$(basename "$graph")" "$work/new/mnt" 2482
-    tools/dump.sh "$work/old/mnt" | sed -e "s#$work/old/#<work>/#g" -e "s#:2481\$#:<port>#" >"$work/old.txt"
-    tools/dump.sh "$work/new/mnt" | sed -e "s#$work/new/#<work>/#g" -e "s#:2482\$#:<port>#" >"$work/new.txt"
+    scripts/dump.sh "$work/old/mnt" | sed -e "s#$work/old/#<work>/#g" -e "s#:2481\$#:<port>#" >"$work/old.txt"
+    scripts/dump.sh "$work/new/mnt" | sed -e "s#$work/new/#<work>/#g" -e "s#:2482\$#:<port>#" >"$work/new.txt"
     for pid in $pids; do kill "$pid"; wait "$pid"; done
     pids=
     if diff -u --label "$ref" --label "working copy" "$work/old.txt" "$work/new.txt"; then

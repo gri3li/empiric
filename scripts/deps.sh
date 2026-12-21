@@ -1,5 +1,5 @@
 #!/bin/sh
-# usage: tools/deps.sh [system|python]
+# usage: scripts/deps.sh [system|python]
 #
 # Install the dependencies, without Docker, on Debian or Ubuntu.
 #

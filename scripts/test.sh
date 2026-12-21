@@ -1,5 +1,5 @@
 #!/bin/sh
-# usage: tools/test.sh [-j jobs] [test...]
+# usage: scripts/test.sh [-j jobs] [test...]
 #
 # Build the commands and run the tests of tests/, each in a shell of its own,
 # several at once. Prints a line per test as it ends, then the output of each

@@ -1,5 +1,5 @@
 #!/bin/sh
-# usage: tools/format.sh [--check]
+# usage: scripts/format.sh [--check]
 #
 # Format the C++ sources of src/ with clang-format and .clang-format.
 #
@@ -13,7 +13,7 @@ cd "$(dirname "$0")/.."
 case "${1:-}" in
 "") mode=-i ;;
 --check) mode="--dry-run --Werror" ;;
-*) echo "usage: tools/format.sh [--check]" >&2; exit 2 ;;
+*) echo "usage: scripts/format.sh [--check]" >&2; exit 2 ;;
 esac
 command -v clang-format >/dev/null || { echo "$0: no clang-format: pip install -r requirements.txt" >&2; exit 1; }
 

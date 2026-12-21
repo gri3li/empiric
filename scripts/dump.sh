@@ -1,5 +1,5 @@
 #!/bin/sh
-# usage: tools/dump.sh [dir]
+# usage: scripts/dump.sh [dir]
 #
 # Print a mounted tree as text, to compare with diff: a directory as `path/`, a
 # link as `path -> target`, a file as `== path` and its text (or the error of

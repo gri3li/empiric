@@ -7,10 +7,10 @@ codes.
 
 ## Rules
 
-- [tools/test.sh](../tools/README.md) `[test...]` builds the commands and runs
+- [scripts/test.sh](../scripts/README.md) `[test...]` builds the commands and runs
   every `tests/*.test.sh`, or only the named ones, such as `rm-busy`, several
   at once: one per CPU by default, `-j <n>` to choose. Run it in the container
-  or on Linux; `tools/check.sh` runs it too.
+  or on Linux; `scripts/check.sh` runs it too.
 - Every `.sh` file at the top of this directory is a test, and nothing else
   is there:
 
@@ -34,7 +34,7 @@ codes.
   a TensorFlow client would, for example to set a variable.
 - Tests run at the same time, so a test touches only what is its own: its
   `$WORK`, and the ports `$PORT` to `$((PORT + 9))`, a block of ten that
-  `tools/test.sh` gives each test. What the whole machine shows, such as
+  `scripts/test.sh` gives each test. What the whole machine shows, such as
   `mount ls`, `board ls` or `/proc`, may have other tests in it: a test looks
   for its own lines, never compares the whole.
 - A process that has ended may be a zombie for a moment, and `kill -0` still
@@ -46,7 +46,7 @@ codes.
 - Test graphs are in `data/`, each with a comment saying what it contains:
   `mul.pbtxt` (`y = x * w`, the default) and `square.pbtxt` (a function) are
   the basic ones, the others each cover one feature. A test never changes
-  them: it works on a copy. They belong to the tests only: `tools/data/` keeps
+  them: it works on a copy. They belong to the tests only: `scripts/data/` keeps
   its own copies, so a change here never changes what the scripts mount.
 - A helper that more than one test needs goes in `lib/`, never in a test.
-- POSIX `sh` with `set -eu`, like the scripts in `tools/`.
+- POSIX `sh` with `set -eu`, like the scripts in `scripts/`.

@@ -2,7 +2,7 @@
 # container or without Docker. empiricd needs libfuse3 and its headers:
 # libfuse3-dev on Debian, fuse3-devel on Fedora, and TensorFlow. Linux only.
 # The compiler flags are in compile_flags.txt, which clangd reads too.
-# Other tasks are in tools/.
+# Other tasks are in scripts/.
 
 CXXFLAGS ?= -O1 -g
 CXXFLAGS += $(shell cat compile_flags.txt)

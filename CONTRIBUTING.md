@@ -13,7 +13,7 @@ own rules in its `README.md`.
 - [Commands](src/cmd/README.md): one directory per command
 - [Modules](src/lib/README.md): the code shared by the commands
 - [Tests](tests/README.md): one file per behavior
-- [Scripts](tools/README.md): dependencies, mounting, a shell
+- [Scripts](scripts/README.md): dependencies, mounting, a shell
 - [Personal files](local/README.md): your own editors and scripts, not in git
 
 The build, its files and its output are described in
@@ -25,27 +25,27 @@ FUSE is available on Linux only, so the code is built and run in a container,
 the `dev` stage of the `Dockerfile`, tagged `empiric-base`:
 
 ```bash
-tools/shell.sh
+scripts/shell.sh
 ```
 
-Running `tools/shell.sh` again opens another shell in the same container, which
+Running `scripts/shell.sh` again opens another shell in the same container, which
 sees the same mounts. Given a command, it runs the command there and exits:
-`tools/shell.sh make build`.
+`scripts/shell.sh make build`.
 
 For a custom environment, such as an editor with your own settings, write a
-wrapper around `tools/shell.sh` in [local/](local/README.md).
+wrapper around `scripts/shell.sh` in [local/](local/README.md).
 
 To run TensorBoard at http://localhost:6006 on the host:
 
 ```bash
-EMPIRIC_RUN_ARGS="-p 127.0.0.1:6006:6006" tools/shell.sh tensorboard --logdir runs --host 0.0.0.0
+EMPIRIC_RUN_ARGS="-p 127.0.0.1:6006:6006" scripts/shell.sh tensorboard --logdir runs --host 0.0.0.0
 ```
 
 Without Docker, on Debian 13 or a similar system, install `make` first, then
 the dependencies:
 
 ```bash
-tools/deps.sh
+scripts/deps.sh
 ```
 
 `requirements.system` lists the system packages, one per line, with no
@@ -63,7 +63,7 @@ make build
 The commands are built into `build/bin/`. In the container this directory is
 in `PATH` (set by the `dev` stage of the `Dockerfile`), so `empiric` and the
 shebang of a node file run the latest build. Without Docker, run them by their
-path or install them: see [Install](docs/install.md). Tests and `tools/`
+path or install them: see [Install](docs/install.md). Tests and `scripts/`
 always run `build/bin/` by its path, never whatever is in `PATH`.
 
 TensorFlow comes from its Python package: `make` symlinks `build/tensorflow`
@@ -79,25 +79,25 @@ make build PYTHON=.venv/bin/python3
 Run the tests in the container:
 
 ```bash
-tools/test.sh
+scripts/test.sh
 ```
 
-They run in parallel, one per CPU; `tools/test.sh -j 1` runs them one by one,
-and `tools/test.sh mount-down fn` runs only the named ones.
+They run in parallel, one per CPU; `scripts/test.sh -j 1` runs them one by one,
+and `scripts/test.sh mount-down fn` runs only the named ones.
 
 Every change in behavior comes with a test for it: see [tests/](tests/README.md).
 Before committing, run this in a container whose image has `clangd`:
 
 ```bash
-tools/check.sh
+scripts/check.sh
 ```
 
 It checks that the build has no warnings, runs `clangd` on the changed files,
 and runs the tests. To check whether the working copy mounts the graphs of
-`tools/data/` as the same trees as a commit does (`HEAD` by default):
+`scripts/data/` as the same trees as a commit does (`HEAD` by default):
 
 ```bash
-tools/compare.sh
+scripts/compare.sh
 ```
 
 ## Code
@@ -112,17 +112,17 @@ Refer to an option of our commands by its long name everywhere except in its
 declaration and in `--help`: `--mkdir`, not `-m`. See
 [src/cmd/](src/cmd/README.md).
 
-Code layout is defined by `.clang-format`, and `tools/format.sh` applies it, so
+Code layout is defined by `.clang-format`, and `scripts/format.sh` applies it, so
 there is no other style to maintain by hand. `.clang-tidy` lists the checks run
-by `tools/lint.sh`, and each disabled check comes with its reason. A warning
+by `scripts/lint.sh`, and each disabled check comes with its reason. A warning
 that is wrong in a specific place is silenced on that line with
 `// NOLINTNEXTLINE(<check>)` and an explanation. Both tools are version 21,
 pinned in `requirements.txt`; an editor with another version may format
-differently. `tools/check.sh` runs both before the tests.
+differently. `scripts/check.sh` runs both before the tests.
 
 ## Notes
 
-- `tools/shell.sh` gives the container `/dev/fuse` and `SYS_ADMIN`, which weakens
+- `scripts/shell.sh` gives the container `/dev/fuse` and `SYS_ADMIN`, which weakens
   its isolation: run only code you trust in it. See [SECURITY.md](SECURITY.md).
 - A mount is visible only inside its own container.
 - Your own editors, IDEs and scripts go in [local/](local/README.md), which git

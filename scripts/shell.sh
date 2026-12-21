@@ -1,5 +1,5 @@
 #!/bin/sh
-# usage: tools/shell.sh [command...]
+# usage: scripts/shell.sh [command...]
 #
 # Open a shell in the container of the project, or run a command there. It
 # builds the image first, empiric-base, the dev stage of the Dockerfile, from
@@ -9,7 +9,7 @@
 # --help as the first argument show this; to pass them to a command, name the
 # command first.
 #
-# Run it on the host. A personal wrapper, in local/tools/, sets these:
+# Run it on the host. A personal wrapper, in local/scripts/, sets these:
 #   EMPIRIC_BUILD     a directory with a Dockerfile FROM empiric-base, built as
 #                     EMPIRIC_IMAGE
 #   EMPIRIC_IMAGE     the image to run: empiric-base by default

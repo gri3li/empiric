@@ -382,7 +382,7 @@ them, through the names the definition declares.
 | addresses | done: `--listen` from `lib/endpoint` for empiricd, `mount up`, `board up`; a port in use is an error that suggests a free port in its `hint:` | |
 | file reads | done: one text per open, a snapshot kept in the handle; a resource gives one value per open | |
 
-The steps, each checked with `tools/compare.sh`:
+The steps, each checked with `scripts/compare.sh`:
 
 1. Rename: `graph/` → `schema/`, `model.cc` → `schema.cc`.
 2. `runtime/` → the check in `schema/`, with no session.

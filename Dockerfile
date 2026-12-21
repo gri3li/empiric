@@ -1,5 +1,5 @@
 # The stage dev: the image to build and work in, empiric-base, which
-# tools/shell.sh runs with the project at /workspace. Images of local/ are FROM
+# scripts/shell.sh runs with the project at /workspace. Images of local/ are FROM
 # it. An image to publish will be stages of its own after it, which put the
 # commands into /usr/local/bin with make install; so build this one with
 # --target dev.
@@ -27,6 +27,6 @@ RUN pip install --no-cache-dir --disable-pip-version-check --requirement /tmp/re
 # The project is mounted here, and what make builds runs by its name, as after
 # make install: `empiric`, and the shebang of a node file,
 # `env -S empiric node run`.
-# Tests and tools/ call build/bin/ by its path, so they run this build only.
+# Tests and scripts/ call build/bin/ by its path, so they run this build only.
 WORKDIR /workspace
 ENV PATH=/workspace/build/bin:$PATH

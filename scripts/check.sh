@@ -1,9 +1,9 @@
 #!/bin/sh
-# usage: tools/check.sh
+# usage: scripts/check.sh
 #
 # Check before a commit: the build gives no warnings, clangd finds no errors in
-# the changed files, the code is formatted (tools/format.sh), clang-tidy finds
-# nothing (tools/lint.sh), and the tests of tests/ pass. Exits 1 at the first
+# the changed files, the code is formatted (scripts/format.sh), clang-tidy finds
+# nothing (scripts/lint.sh), and the tests of tests/ pass. Exits 1 at the first
 # check that fails.
 #
 # Run it in the container. Without clangd, which empiric-base has not, that step
@@ -46,10 +46,10 @@ for file in $files; do
 done
 
 echo "== format"
-tools/format.sh --check
+scripts/format.sh --check
 echo "== lint"
-tools/lint.sh
+scripts/lint.sh
 
 echo "== tests"
-tools/test.sh
+scripts/test.sh
 echo "== ok"

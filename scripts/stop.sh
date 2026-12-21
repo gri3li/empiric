@@ -1,7 +1,7 @@
 #!/bin/sh
-# usage: tools/stop.sh [dir]
+# usage: scripts/stop.sh [dir]
 #
-# Stop empiricd started by tools/start.sh, with `empiric mount down`: it
+# Stop empiricd started by scripts/start.sh, with `empiric mount down`: it
 # unmounts and exits, and this returns after its end. A mount left by an
 # empiricd that died is unmounted too.
 #

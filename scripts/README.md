@@ -1,7 +1,10 @@
-# tools/
+# scripts/
 
-Tasks other than the build. Each script can be run from any directory, and
-`--help` tells how to use it.
+## Purpose
+
+The scripts that support working on empiric itself.
+
+## Content
 
 | Script | Where to run | What it does |
 |---|---|---|
@@ -16,22 +19,21 @@ Tasks other than the build. Each script can be run from any directory, and
 | `lint.sh` | the container | checks `src/` with `clang-tidy` |
 | `check.sh` | the container | runs every check before a commit |
 
+`data/` has the graphs the scripts mount by default: `mul.pbtxt`
+(`y = x * w`), the graph of `start.sh` and of the docs, and `square.pbtxt` (a
+function), which `compare.sh` covers too. They are stubs of the scripts only:
+the tests keep their own copies in [tests/data/](../tests/README.md).
+
 ## Rules
 
 - POSIX `sh` with `set -eu`.
-- The comment at the top describes the script: first a `usage:` line, then
-  what it does, its arguments and where to run it. `-h` and `--help` print that
-  comment, so it is the only description: this table only names the scripts.
-  `tests/tools-help.test.sh` checks both.
-- A script that needs project files changes to the project root first:
-  `cd "$(dirname "$0")/.."`.
+- A script is described only in its top comment, which starts with a `usage:`
+  line and is printed by `--help`. `tests/scripts-help.test.sh` checks this.
+- A script runs from any directory: one that needs project files changes to
+  the project root first, `cd "$(dirname "$0")/.."`.
 - A script that mounts a graph for a check uses its own port, so it can run
   alongside the `empiricd` of `start.sh` on 1561: `compare.sh` uses 2481 and
   2482, the tests use 2700 and up, ten ports per test.
 - `shell.sh` takes `EMPIRIC_BUILD`, `EMPIRIC_IMAGE` and `EMPIRIC_RUN_ARGS` from
   a personal wrapper: see [local/](../local/README.md).
-- Personal scripts go in [local/tools/](../local/README.md), which git ignores.
-- `data/` has the graphs the scripts mount by default: `mul.pbtxt`
-  (`y = x * w`), the graph of `start.sh` and of the docs, and `square.pbtxt`
-  (a function), which `compare.sh` covers too. They are stubs of the scripts
-  only: the tests keep their own copies in [tests/data/](../tests/README.md).
+- Personal scripts go in [local/scripts/](../local/README.md), which git ignores.
