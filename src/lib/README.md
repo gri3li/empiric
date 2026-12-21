@@ -46,8 +46,8 @@ The modules shared by the commands, one directory per module.
 
 ## Rules
 
-- `make` puts all the modules into `build/libtf.a`, so a command links only
-  what it uses.
+- `make` puts all the modules into `build/libempiric.a`, so a command links
+  only what it uses.
 - A header is included with the module name:
   `#include "definition/definition.h"`.
 - A module does not depend on [a command](../cmd/README.md). It may use other

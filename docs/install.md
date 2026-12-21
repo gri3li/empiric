@@ -124,9 +124,9 @@ A mount edits its graph file in place and creates `<graph>.events/` and
 
 ## Uninstall
 
-Remove `empiric` and `empiricd` from the `bin/` directory you installed them
-to:
+In the project directory, with the `PREFIX` you installed with:
 
 ```bash
-sudo rm /usr/local/bin/empiric /usr/local/bin/empiricd
+sudo make uninstall
+make uninstall PREFIX=~/.local
 ```

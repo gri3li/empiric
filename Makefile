@@ -1,8 +1,8 @@
-# Building the commands of src/cmd/ with the modules of src/lib/, in C++, in a
-# container or without Docker. empiricd needs libfuse3 and its headers:
-# libfuse3-dev on Debian, fuse3-devel on Fedora, and TensorFlow. Linux only.
-# The compiler flags are in compile_flags.txt, which clangd reads too.
-# Other tasks are in scripts/.
+# Building the commands of src/cmd/ with the modules of src/lib/, in C++, and
+# the tasks around it: install, test, format, lint, check. Linux only: empiricd
+# needs libfuse3 and its headers, and both commands need TensorFlow; see
+# docs/install.md. The compiler flags are in compile_flags.txt, which clangd
+# reads too. make alone lists the targets.
 
 CXXFLAGS ?= -O1 -g
 CXXFLAGS += $(shell cat compile_flags.txt)
@@ -19,9 +19,11 @@ TF := build/tensorflow
 
 # A command per directory of src/cmd/ with a main.cc. The modules go into one
 # static library, so a command gets only what it uses.
+# Only src/cmd/<command>/*.cc and src/lib/<module>/*.cc are built: a .cc file
+# deeper down is not.
 CMDS := $(patsubst src/cmd/%/main.cc,%,$(wildcard src/cmd/*/main.cc))
 BINS := $(CMDS:%=build/bin/%)
-LIB := build/libtf.a
+LIB := build/libempiric.a
 obj = $(patsubst src/%.cc,build/obj/%.o,$(1))
 LIB_OBJ := $(call obj,$(wildcard src/lib/*/*.cc))
 
@@ -32,9 +34,18 @@ LIB_OBJ := $(call obj,$(wildcard src/lib/*/*.cc))
 .PHONY: build
 build: $(BINS) ## Build the commands into build/bin/
 
-build/obj/%.o: src/%.cc compile_flags.txt | $(TF)
+build/obj/%.o: src/%.cc build/cxxflags | $(TF)
 	@mkdir -p $(@D)
 	$(CXX) $(CXXFLAGS) -MMD -MP -c -o $@ $<
+
+# The flags an object was built with: a change, such as WERROR=1 or another
+# CXXFLAGS, rebuilds every object. The file changes only when they do.
+build/cxxflags: FORCE
+	@mkdir -p $(@D)
+	@echo '$(CXXFLAGS)' | cmp -s - $@ || echo '$(CXXFLAGS)' >$@
+
+.PHONY: FORCE
+FORCE:
 
 $(TF):
 	@mkdir -p $(@D)
@@ -60,12 +71,12 @@ build/bin/$(1): $(call obj,$(wildcard src/cmd/$(1)/*.cc)) $(LIB)
 endef
 $(foreach c,$(CMDS),$(eval $(call command,$(c))))
 
-# Libraries of one command only.
-build/bin/empiricd: LDLIBS += $(shell pkg-config --libs fuse3)
+# The libraries of TensorFlow, found at run time where build/tensorflow points.
+TF_LIBS = -L$(TF) -l:libtensorflow_cc.so.2 -l:libtensorflow_framework.so.2 -Wl,-rpath,$$(readlink -f $(TF))
+build/bin/empiric: LDLIBS += $(TF_LIBS)
+build/bin/empiricd: LDLIBS += $(TF_LIBS) $(shell pkg-config --libs fuse3)
 # Its own bind() goes before the one of libc, for libtensorflow too (listen.h).
 build/bin/empiricd: LDLIBS += -ldl -Wl,--export-dynamic-symbol=bind
-build/bin/empiricd: LDLIBS += -L$(TF) -l:libtensorflow_cc.so.2 -l:libtensorflow_framework.so.2 -Wl,-rpath,$$(readlink -f $(TF))
-build/bin/empiric: LDLIBS += -L$(TF) -l:libtensorflow_cc.so.2 -l:libtensorflow_framework.so.2 -Wl,-rpath,$$(readlink -f $(TF))
 
 # Rebuild after a change of a header.
 -include $(wildcard build/obj/*/*/*.d)
@@ -74,9 +85,13 @@ build/bin/empiric: LDLIBS += -L$(TF) -l:libtensorflow_cc.so.2 -l:libtensorflow_f
 install: $(BINS) ## Copy the commands to PREFIX/bin
 	install -D -t $(DESTDIR)$(PREFIX)/bin $^
 
+.PHONY: uninstall
+uninstall: ## Remove the commands from PREFIX/bin
+	rm -f $(CMDS:%=$(DESTDIR)$(PREFIX)/bin/%)
+
 .PHONY: clean
 clean: ## Remove what was built
-	rm -rf build/obj build/bin $(LIB) $(TF)
+	rm -rf build/obj build/bin build/cxxflags $(LIB) $(TF)
 
 ##@ Checks
 
@@ -99,7 +114,7 @@ check: ## Check before a commit: a build without warnings, format, lint, tests
 	scripts/lint.sh
 	scripts/test.sh
 
-##@ Stuff
+##@ Help
 
 .PHONY: help
 help: ## Show this help
