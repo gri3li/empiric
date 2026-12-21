@@ -99,7 +99,7 @@ if it moves.
 
 ```bash
 empiric --version
-cp scripts/data/mul.pbtxt /tmp/graph.pbtxt
+cp docs/examples/mul.pbtxt /tmp/graph.pbtxt
 empiric mount up --mkdir /tmp/graph.pbtxt /tmp/graph
 ls /tmp/graph/nodes
 empiric mount down /tmp/graph

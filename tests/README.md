@@ -46,8 +46,8 @@ codes.
 - Test graphs are in `data/`, each with a comment saying what it contains:
   `mul.pbtxt` (`y = x * w`, the default) and `square.pbtxt` (a function) are
   the basic ones, the others each cover one feature. A test never changes
-  them: it works on a copy. They belong to the tests only: `scripts/data/`
-  keeps its own copy of `mul.pbtxt`, so a change here never changes what the
-  scripts mount.
+  them: it works on a copy. They belong to the tests only: `docs/examples/`
+  keeps its own copy of `mul.pbtxt`, so a change here never changes the
+  example of the docs.
 - A helper that more than one test needs goes in `lib/`, never in a test.
 - POSIX `sh` with `set -eu`, like the scripts in `scripts/`.
