@@ -1,6 +1,6 @@
 # Every script of scripts/ prints its usage with --help and -h, starting with a
-# "usage: scripts/<name>" line, and is named in the table of scripts/README.md;
-# every script of that table exists. --help runs nothing else.
+# "usage: scripts/<name>" line, and a target of the Makefile runs it. --help
+# runs nothing else.
 . "$(dirname "$0")/lib/lib.sh"
 SCRIPTS=$ROOT/scripts
 for script in "$SCRIPTS"/*.sh; do
@@ -12,8 +12,5 @@ for script in "$SCRIPTS"/*.sh; do
         *) fail "$name $flag: no \"usage: scripts/$name\" line first" ;;
         esac
     done
-    grep -qF "| \`$name\` |" "$SCRIPTS/README.md" || fail "$name is not in scripts/README.md"
-done
-for name in $(grep -oE '^\| `[a-z-]+\.sh`' "$SCRIPTS/README.md" | tr -d '|` '); do
-    [ -f "$SCRIPTS/$name" ] || fail "scripts/README.md names $name, which does not exist"
+    grep -qE "^	.*scripts/$name( |\$)" "$ROOT/Makefile" || fail "no target of the Makefile runs $name"
 done
