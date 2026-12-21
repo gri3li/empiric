@@ -6,7 +6,7 @@ start
 mkdir -p "$WORK/two"
 cp tests/data/square.pbtxt "$WORK/two.pbtxt"
 expect_ok "$EMPIRIC" mount up --log-file "$WORK/two.log" "$WORK/two.pbtxt" "$WORK/two" \
-    --listen "127.0.0.1:$((PORT + 1000))"
+    --listen "127.0.0.1:$((PORT + 2))"
 two=$(pgrep -f "empiricd $WORK/two.pbtxt")
 "$EMPIRIC" mount ls >"$WORK/list"
 grep -qx "$GRAPH" "$WORK/list" || fail "no $GRAPH in the list: $(cat "$WORK/list")"

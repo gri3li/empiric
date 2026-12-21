@@ -6,7 +6,7 @@
 # the board; mount show has no such fields.
 . "$(dirname "$0")/lib/lib.sh"
 start
-board=$((PORT + 3100))
+board=$((PORT + 4))
 trap '"$EMPIRIC" board down "$GRAPH" >/dev/null 2>&1 || true; cleanup' EXIT
 flags() {
     curl -s "http://localhost:$board/data/environment" | python3 -c '

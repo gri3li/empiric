@@ -7,11 +7,11 @@ start
 mkdir -p "$WORK/two"
 cp tests/data/square.pbtxt "$WORK/two.pbtxt"
 expect_ok "$EMPIRIC" mount up --log-file "$WORK/two.log" "$WORK/two.pbtxt" "$WORK/two" \
-    --listen "127.0.0.1:$((PORT + 1000))"
+    --listen "127.0.0.1:$((PORT + 2))"
 two=$(pgrep -f "empiricd $WORK/two.pbtxt")
 expect "$("$EMPIRIC" mount show "$WORK/two")" "state   up
 pid     $two
-listen  grpc://127.0.0.1:$((PORT + 1000))
+listen  grpc://127.0.0.1:$((PORT + 2))
 graph   $WORK/two.pbtxt
 mount   $WORK/two
 logdir  $WORK/two.events
@@ -28,7 +28,7 @@ expect "$("$EMPIRIC" mount show "$WORK/two.pbtxt")" "$("$EMPIRIC" mount show "$W
 expect "$("$EMPIRIC" mount show -o pid "$WORK/two")" "$two" "a field"
 expect "$("$EMPIRIC" mount show -o state,pid -o log "$WORK/two")" "up	$two	$WORK/two.log" \
     "fields, a tab apart"
-expect "$("$EMPIRIC" mount show "$WORK/two" -o listen)" "grpc://127.0.0.1:$((PORT + 1000))" \
+expect "$("$EMPIRIC" mount show "$WORK/two" -o listen)" "grpc://127.0.0.1:$((PORT + 2))" \
     "a field after the mount"
 expect_error "--field: nope not in" "$EMPIRIC" mount show -o nope "$WORK/two"
 expect_error "graph is required" "$EMPIRIC" mount show

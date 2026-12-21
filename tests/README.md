@@ -8,8 +8,9 @@ codes.
 ## Rules
 
 - [tool/test.sh](../tool/README.md) `[test...]` builds the commands and runs
-  every `tests/*.test.sh`, or only the named ones, such as `rm-busy`. Run it in
-  the container or on Linux; `tool/check.sh` runs it too.
+  every `tests/*.test.sh`, or only the named ones, such as `rm-busy`, several
+  at once: one per CPU by default, `-j <n>` to choose. Run it in the container
+  or on Linux; `tool/check.sh` runs it too.
 - Every `.sh` file at the top of this directory is a test, and nothing else
   is there:
 
@@ -31,6 +32,13 @@ codes.
   On failure it prints the reason and the empiricd log.
 - `on_server <node...>` runs nodes of the mounted graph on its server, the way
   a TensorFlow client would, for example to set a variable.
+- Tests run at the same time, so a test touches only what is its own: its
+  `$WORK`, and the ports `$PORT` to `$((PORT + 9))`, a block of ten that
+  `tool/test.sh` gives each test. What the whole machine shows, such as
+  `mount ls`, `board ls` or `/proc`, may have other tests in it: a test looks
+  for its own lines, never compares the whole.
+- A process that has ended may be a zombie for a moment, and `kill -0` still
+  finds it: check that one has ended with `alive <pid>`.
 - Write files with `put`, which works like `cp`: the shell does not report an
   error from `close()`, which is where a refused change shows up.
 - A test for a fix must fail without the fix: verify this once by reverting

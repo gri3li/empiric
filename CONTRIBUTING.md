@@ -82,6 +82,9 @@ Run the tests in the container:
 tool/test.sh
 ```
 
+They run in parallel, one per CPU; `tool/test.sh -j 1` runs them one by one,
+and `tool/test.sh mount-down fn` runs only the named ones.
+
 Every change in behavior comes with a test for it: see [tests/](tests/README.md).
 Before committing, run this in a container whose image has `clangd`:
 

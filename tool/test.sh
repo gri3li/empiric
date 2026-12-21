@@ -1,33 +1,60 @@
 #!/bin/sh
 # Builds the commands and runs the tests of tests/, each in a shell of its own,
-# with a port of its own from 2700. Prints the output of a test that fails. Run
-# it in the container or on Linux.
-# usage: tool/test.sh [test...]    every tests/*.test.sh without an argument
+# several at once, one per CPU by default. Each test owns a block of ten ports,
+# from 2700: its own TEST_PORT and the nine after it, so tests that run at once
+# never take each other's ports. Prints a line per test as it ends, then the
+# output of each test that failed. Run it in the container or on Linux.
+# usage: tool/test.sh [-j jobs] [test...]    every tests/*.test.sh without a test
 # A test is named as its file, with or without tests/ and .test.sh: rm-busy.
+# -j 1 runs them one by one, in order.
 set -eu
 cd "$(dirname "$0")/.."
+
+jobs=$(nproc 2>/dev/null || echo 4)
+if [ "${1:-}" = -j ]; then
+    [ $# -ge 2 ] || { echo "$0: -j takes a number" >&2; exit 2; }
+    jobs=$2
+    shift 2
+fi
+case $jobs in '' | *[!0-9]* | 0) echo "$0: -j $jobs: not a number of jobs" >&2; exit 2 ;; esac
 
 make build >/dev/null
 [ $# -gt 0 ] || set -- tests/*.test.sh
 
+out=$(mktemp -d)
+trap 'rm -rf "$out"' EXIT
+
+# A line per test, "<port> <name>", in order; a missing test stops all first.
 port=2700
-passed=0
-failed=0
-out=$(mktemp)
 for arg in "$@"; do
     name=$(basename "$arg" .test.sh)
-    test=tests/$name.test.sh
-    [ -f "$test" ] || { echo "$0: no test $arg" >&2; exit 2; }
-    if TEST_PORT=$port sh "$test" >"$out" 2>&1; then
+    [ -f "tests/$name.test.sh" ] || { echo "$0: no test $arg" >&2; exit 2; }
+    echo "$port $name"
+    port=$((port + 10))
+done >"$out/list"
+
+# Each worker runs one test, keeps its output and prints one line, short
+# enough to be written at once.
+xargs -P "$jobs" -n 2 sh -c '
+    out=$1 port=$2 name=$3
+    if TEST_PORT=$port sh "tests/$name.test.sh" >"$out/$name.log" 2>&1; then
         echo "ok    $name"
-        passed=$((passed + 1))
     else
+        touch "$out/$name.failed"
         echo "FAIL  $name"
-        sed 's/^/      /' "$out"
-        failed=$((failed + 1))
     fi
-    port=$((port + 1))
-done
-rm -f "$out"
+' sh "$out" <"$out/list"
+
+passed=0
+failed=0
+while read -r port name; do
+    if [ -e "$out/$name.failed" ]; then
+        failed=$((failed + 1))
+        echo "-- $name"
+        sed 's/^/      /' "$out/$name.log"
+    else
+        passed=$((passed + 1))
+    fi
+done <"$out/list"
 echo "$passed passed, $failed failed"
 [ "$failed" = 0 ]

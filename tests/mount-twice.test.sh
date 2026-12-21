@@ -5,14 +5,14 @@
 start
 mkdir "$WORK/b"
 expect_error "$GRAPH is mounted at $VFS already: two empiricd would overwrite each other's saves" \
-    "$EMPIRIC" mount up "$GRAPH" "$WORK/b" --listen "127.0.0.1:$((PORT + 1000))"
+    "$EMPIRIC" mount up "$GRAPH" "$WORK/b" --listen "127.0.0.1:$((PORT + 2))"
 expect_error "hint: use $VFS, stop it with empiric mount down $VFS, or mount a copy of the graph" \
-    "$EMPIRIC" mount up "$GRAPH" "$WORK/b" --listen "127.0.0.1:$((PORT + 1000))"
+    "$EMPIRIC" mount up "$GRAPH" "$WORK/b" --listen "127.0.0.1:$((PORT + 2))"
 expect_error "$GRAPH is mounted at $VFS already" \
-    "$EMPIRICD" "$GRAPH" "$WORK/b" --listen "127.0.0.1:$((PORT + 1000))"
+    "$EMPIRICD" "$GRAPH" "$WORK/b" --listen "127.0.0.1:$((PORT + 2))"
 mountpoint -q "$WORK/b" && fail "$WORK/b is mounted"
 cp "$GRAPH" "$WORK/copy.pbtxt"
 expect_ok "$EMPIRIC" mount up --log-file "$WORK/b.log" "$WORK/copy.pbtxt" "$WORK/b" \
-    --listen "127.0.0.1:$((PORT + 1000))"
+    --listen "127.0.0.1:$((PORT + 2))"
 expect "$(cat "$WORK/b/.empiric/logdir")" "$WORK/copy.events" "the logdir of the copy"
 expect_ok "$EMPIRIC" mount down "$WORK/copy.pbtxt"

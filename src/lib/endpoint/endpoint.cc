@@ -70,7 +70,14 @@ std::set<std::string> Listening(const std::string& table, int port) {
 // as tensorboard after python3.
 std::string NameOf(const fs::path& process) {
     std::ifstream in(process / "cmdline", std::ios::binary);
-    const std::string text{std::istreambuf_iterator<char>(in), {}};
+    // A process that ends while it is read fails the read with ESRCH, which
+    // libstdc++ throws from the stream buffer: it has no name, as if gone.
+    std::string text;
+    try {
+        text.assign(std::istreambuf_iterator<char>(in), {});
+    } catch (const std::ios_base::failure&) {
+        text.clear();
+    }
     std::vector<std::string> args;
     for (size_t start = 0; start < text.size();) {
         const size_t end = text.find('\0', start);

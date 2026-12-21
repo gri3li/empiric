@@ -23,7 +23,14 @@ std::optional<std::vector<std::string>> Arguments(pid_t pid) {
     if (!in) {
         return std::nullopt;
     }
-    const std::string text{std::istreambuf_iterator<char>(in), {}};
+    // A process that ends while it is read fails the read with ESRCH, which
+    // libstdc++ throws from the stream buffer: it is gone, as if never seen.
+    std::string text;
+    try {
+        text.assign(std::istreambuf_iterator<char>(in), {});
+    } catch (const std::ios_base::failure&) {
+        return std::nullopt;
+    }
     std::vector<std::string> args;
     size_t start = 0;
     while (start < text.size()) {

@@ -46,8 +46,11 @@ fi
 # FUSE needs the device and the right to mount, which weakens the isolation of
 # the container: run only your own code in it. The project goes to /workspace,
 # the WORKDIR of the image, whose PATH has /workspace/build/bin.
+# --init: empiricd and TensorBoard run in the background, so their parent ends
+# first and PID 1 gets them; an init reaps them as soon as they end, where a
+# shell as PID 1 would leave them zombies for a while.
 # shellcheck disable=SC2086 # EMPIRIC_RUN_ARGS is split on purpose
-exec docker run --rm -i $tty --name "$image" \
+exec docker run --rm -i $tty --init --name "$image" \
     --device /dev/fuse --cap-add SYS_ADMIN \
     -v "$PWD:/workspace" \
     ${EMPIRIC_RUN_ARGS:-} \

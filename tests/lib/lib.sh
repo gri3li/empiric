@@ -3,6 +3,11 @@
 #
 # A test gets a work directory, $WORK, with a copy of its graph ($GRAPH), the
 # mount point ($VFS) and the log of empiricd ($LOG); all of it goes at the end.
+#
+# Tests run at once, so a test uses only its own ports: $PORT, which start
+# listens at, and $((PORT + 1)) to $((PORT + 9)) for more servers. Anything
+# else the machine shows, such as the lines of mount ls, may be of another
+# test: a test looks for its own, never at the whole.
 
 set -eu
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
@@ -29,6 +34,12 @@ cleanup() {
     esac
 }
 trap cleanup EXIT
+
+# alive <pid>: whether the process runs: a zombie, ended but not reaped yet,
+# does not, though kill -0 still finds it.
+alive() {
+    [ -r "/proc/$1/stat" ] && ! awk '{ sub(/^.*\) /, ""); exit $1 != "Z" }' "/proc/$1/stat" 2>/dev/null
+}
 
 fail() {
     echo "FAIL: $*" >&2

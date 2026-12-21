@@ -5,7 +5,7 @@
 # mount, and the title of its page the file of the graph.
 . "$(dirname "$0")/lib/lib.sh"
 start
-board=$((PORT + 3000))
+board=$((PORT + 3))
 trap '"$EMPIRIC" board down "$GRAPH" >/dev/null 2>&1 || true; cleanup' EXIT
 up=$("$EMPIRIC" board up --listen ":$board" "$VFS")
 pid=$("$EMPIRIC" board show -o pid "$GRAPH")

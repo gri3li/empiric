@@ -35,7 +35,10 @@ build/obj/%.o: src/%.cc compile_flags.txt | $(TF)
 
 $(TF):
 	@mkdir -p $(@D)
-	ln -sfn "$$($(PYTHON) -c 'import importlib.util; print(importlib.util.find_spec("tensorflow").submodule_search_locations[0])')" $@
+	@# A Python without the package is an error, not a link to nothing.
+	dir=$$($(PYTHON) -c 'import importlib.util; print(importlib.util.find_spec("tensorflow").submodule_search_locations[0])') \
+		&& [ -d "$$dir" ] || { echo "make: no tensorflow in $(PYTHON): give PYTHON=, such as .venv/bin/python3" >&2; exit 1; }; \
+		ln -sfn "$$dir" $@
 
 # The version of empiric, for -V: in the file VERSION for now, until CI/CD
 # gives it. Only lib/version gets it, so a new one rebuilds only that file.
