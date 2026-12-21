@@ -106,7 +106,7 @@ inline std::vector<std::string> Order(
             if (!kept.empty()) {
                 throw std::runtime_error(
                     path(name) + ": an input of other nodes, which stay:" + kept +
-                    "\nhint: -r removes them too; empiric node ch changes their inputs"
+                    "\nhint: --recursive removes them too; empiric node ch changes their inputs"
                 );
             }
         }
@@ -186,7 +186,7 @@ inline void Remove(
     };
     const std::vector<std::string> order = Order(*nodes, arguments, names, recursive, display);
     if (body) {
-        // The ret is no node: -r cannot remove what takes them there.
+        // The ret is no node: --recursive cannot remove what takes them there.
         std::set<std::string> returned;
         for (const auto& [key, value] : body->ret()) {
             if (!arguments.contains(value)) {

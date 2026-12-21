@@ -17,12 +17,12 @@ there.
 
 ## What belongs in empiric
 
-- A command belongs in `empiric` only if files and the usual tools cannot do
-  the job: it has to understand what a graph means, or run it. So there is no
+- A command belongs in `empiric` only if files and the usual tools cannot do the
+  job: it has to understand what a graph means, or run it. So there is no
   `empiric node cat` (`cat nodes/y.pbtxt` is enough) and no `empiric node ls`
   (`ls`, `find` and `grep -rl 'op: "Placeholder"' nodes/` do it). What files do
-  not tell, such as the type of an output, is a field of `node show -o`, which
-  takes the files `find` returns.
+  not tell, such as the type of an output, is a field of `node show --field`,
+  which takes the files `find` returns.
 - The commands read only the mount's files: there is no connection to
   empiricd. The mount root, the graph and its server address come from
   [src/lib/client/](../../lib/client/README.md).
@@ -67,11 +67,12 @@ there.
   empty one, and a blank line between them. A table, as in `board inspect`,
   has its columns two spaces apart, like `docker ps`.
 - A status is the same for `mount show`, `mount up`, `board show` and
-  `board up` (`status.h`). The fields of a node and their `-o` are in
+  `board up` (`status.h`). The fields of a node and their `--field` are in
   `nodes.h`; the line of `node run --stat` is in `stat.h`.
-- `-o <field>` prints only values, tab-separated, one line per object, for
+- `--field <field>` prints only values, tab-separated, one line per object, for
   scripts: a single command instead of a `cut` of a column. Several fields are
-  `-o a,b` or `-o a -o b`. An unknown field is a command-line error.
+  `--field a,b` or `--field a --field b`. An unknown field is a command-line
+  error.
 - Colors follow roles, from the table in
   [src/lib/style/](../../lib/style/README.md), the same in every command: a
   label stays uncolored, every value is bright blue, `-` is faint, a good
@@ -79,7 +80,7 @@ there.
   The trees of `node show` keep their own colors for now. `node run` colors
   nothing: its names are labels and its values data. With the colors removed,
   the text is identical.
-- Output for scripts (`-o`, `ls`, `op show --raw`, `--dry-run` lists) and
+- Output for scripts (`--field`, `ls`, `op show --raw`, `--dry-run` lists) and
   commands meant to be copied (the example in `op show`) are never colored.
 - A note, such as a mount being up already, goes through `log::Note()`: always
   shown, uncolored, its `hint:` cyan.

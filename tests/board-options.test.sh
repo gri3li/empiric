@@ -16,7 +16,7 @@ print(json.dumps(f["samples_per_plugin"], sort_keys=True), f["purge_orphaned_dat
 }
 expect_ok "$EMPIRIC" board up --listen ":$board" "$VFS"
 expect "$(flags)" '{} True 5.0 graph.pbtxt' "the defaults"
-expect "$("$EMPIRIC" board show -o samples,purge,reload,title "$VFS")" "$(printf -- '-\ttrue\t5\tgraph.pbtxt')" \
+expect "$("$EMPIRIC" board show --field samples,purge,reload,title "$VFS")" "$(printf -- '-\ttrue\t5\tgraph.pbtxt')" \
     "the defaults in board show"
 expect_ok "$EMPIRIC" board down "$VFS"
 expect_ok "$EMPIRIC" board up --listen ":$board" --samples scalars=0 --samples images=5,histograms=7 \
@@ -35,5 +35,5 @@ expect_error "not expected" "$EMPIRIC" board up -s scalars=0 "$VFS"
 "$EMPIRIC" board up --help | awk '/^Options:/ { on = 1 } on && NF { print $1 }' | tr -d , | grep -v '^Options:$' >"$WORK/options"
 expect "$(grep -n -- '--field\|-o' "$WORK/options" | head -1 | cut -d: -f1)" \
     "$(($(grep -n -- '--samples' "$WORK/options" | cut -d: -f1) - 1))" "-o right above --samples"
-expect_error "samples not in" "$EMPIRIC" mount show -o samples "$VFS"
+expect_error "samples not in" "$EMPIRIC" mount show --field samples "$VFS"
 expect "$("$EMPIRIC" mount show "$VFS" | tail -1 | cut -d' ' -f1)" "log" "the last field of a mount"

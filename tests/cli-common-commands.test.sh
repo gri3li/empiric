@@ -30,15 +30,15 @@ show
 mk
 ch
 rm" "the commands of node, in the same order"
-expect "$("$EMPIRIC" show -o op nodes/y.pbtxt)" "Mul" "empiric show is empiric node show"
+expect "$("$EMPIRIC" show --field op nodes/y.pbtxt)" "Mul" "empiric show is empiric node show"
 expect_error "not expected: run" "$EMPIRIC" run nodes/y.pbtxt --input x=3
-expect_ok "$EMPIRIC" mk nodes/k.pbtxt Const -a value=1.5
+expect_ok "$EMPIRIC" mk nodes/k.pbtxt Const --attr value=1.5
 expect "$("$EMPIRIC" node run nodes/k.pbtxt)" "1.5" "a node of empiric mk"
-expect_ok "$EMPIRIC" ch nodes/k.pbtxt -a value=2.5
+expect_ok "$EMPIRIC" ch nodes/k.pbtxt --attr value=2.5
 expect "$("$EMPIRIC" node run nodes/k.pbtxt)" "2.5" "a node of empiric ch"
 expect_ok "$EMPIRIC" rm nodes/k.pbtxt
 [ -e nodes/k.pbtxt ] && fail "empiric rm left nodes/k.pbtxt"
 # ch was set: the name is gone, at the root and in node.
-expect_error "not expected: set" "$EMPIRIC" set nodes/k.pbtxt -a value=3
-expect_error "not expected: set" "$EMPIRIC" node set nodes/k.pbtxt -a value=3
+expect_error "not expected: set" "$EMPIRIC" set nodes/k.pbtxt --attr value=3
+expect_error "not expected: set" "$EMPIRIC" node set nodes/k.pbtxt --attr value=3
 true

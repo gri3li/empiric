@@ -32,7 +32,7 @@ answers, and prints its [status](mount.md#status):
 
 ```bash
 empiric board up /mnt/graph
-empiric board up -o listen /mnt/graph     # http://127.0.0.1:6006
+empiric board up --field listen /mnt/graph     # http://127.0.0.1:6006
 ```
 
 | Option | Meaning |
@@ -87,7 +87,7 @@ empiric board ls [-o <field>]...
 
 Lists all boards on this machine, one per line: the graph of its logdir, or
 `-` for a TensorBoard started by hand on a logdir that belongs to no graph
-(`-o logdir` shows which).
+(`--field logdir` shows which).
 
 ## board inspect
 

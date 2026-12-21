@@ -12,7 +12,7 @@
 //     transpose_a bool = false
 //
 //   example
-//     empiric node mk nodes/matmul.pbtxt MatMul -i a -i b
+//     empiric node mk nodes/matmul.pbtxt MatMul --input a --input b
 //
 // The same form as node show: its fields, a name and a value, then its
 // parts, each a heading on a line of its own.
@@ -80,7 +80,7 @@ inline std::string Args(const google::protobuf::RepeatedPtrField<tensorflow::OpD
     return text;
 }
 
-// A value of an attribute, as -a takes it where it can: float, 2, true,
+// A value of an attribute, as --attr takes it where it can: float, 2, true,
 // "SAME", [1 2], [? 3].
 inline std::string ValueText(const tensorflow::AttrValue& value) {
     switch (value.value_case()) {
@@ -159,8 +159,8 @@ inline std::string AttrText(const tensorflow::OpDef::AttrDef& def) {
     return text;
 }
 
-// A command of `node mk` that makes a node of the op: an -i for each input,
-// an -a for each attribute it needs and TensorFlow does not infer.
+// A command of `node mk` that makes a node of the op: an --input for each
+// input, an --attr for each attribute it needs and TensorFlow does not infer.
 inline std::string Example(const tensorflow::OpDef& def) {
     std::string name = def.name();
     std::transform(name.begin(), name.end(), name.begin(), [](unsigned char c) {
@@ -168,16 +168,16 @@ inline std::string Example(const tensorflow::OpDef& def) {
     });
     std::string text = "empiric node mk nodes/" + name + ".pbtxt " + def.name();
     for (const tensorflow::OpDef::ArgDef& arg : def.input_arg()) {
-        text += " -i " + arg.name();
+        text += " --input " + arg.name();
         if (!arg.number_attr().empty() || !arg.type_list_attr().empty()) {
-            text += " -i ...";
+            text += " --input ...";
         }
     }
     const std::vector<std::string> inferred = attr::Inferred(def);
     for (const tensorflow::OpDef::AttrDef& attr : def.attr()) {
         if (!attr.has_default_value() &&
             std::find(inferred.begin(), inferred.end(), attr.name()) == inferred.end()) {
-            text += " -a " + attr.name() + "=<" + attr.type() + ">";
+            text += " --attr " + attr.name() + "=<" + attr.type() + ">";
         }
     }
     return text;

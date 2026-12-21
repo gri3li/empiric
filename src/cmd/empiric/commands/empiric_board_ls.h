@@ -1,9 +1,9 @@
 // empiric board ls [-o field]: the boards of this machine, a line each:
 // the graph of its logdir, which names it to empiric board show, or the
-// fields of -o of status.h, apart by a tab. A board on a logdir of no graph,
-// of TensorBoard by hand, has "-" for its graph: -o logdir tells it.
+// fields of --field of status.h, apart by a tab. A board on a logdir of no graph,
+// of TensorBoard by hand, has "-" for its graph: --field logdir tells it.
 //
-//   $ empiric board ls -o graph,listen
+//   $ empiric board ls --field graph,listen
 //   /g/graph.pbtxt	http://127.0.0.1:6006
 
 #pragma once

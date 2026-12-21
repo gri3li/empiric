@@ -2,4 +2,4 @@
 . "$(dirname "$0")/lib/lib.sh"
 start
 cd "$VFS"
-expect_error "Mul has no attribute foo; it has T" "$EMPIRIC" node mk nodes/z.pbtxt Mul -i x -i w --attr foo=1
+expect_error "Mul has no attribute foo; it has T" "$EMPIRIC" node mk nodes/z.pbtxt Mul --input x --input w --attr foo=1

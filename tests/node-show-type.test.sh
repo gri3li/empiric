@@ -4,7 +4,7 @@
 . "$(dirname "$0")/lib/lib.sh"
 start
 cd "$VFS"
-expect_ok "$EMPIRIC" node mk nodes/v.pbtxt VarHandleOp -a dtype=float -a 'shape=[]'
-expect_ok "$EMPIRIC" node mk nodes/a.pbtxt AssignVariableOp -i v -i w -a dtype=float
-expect "$("$EMPIRIC" node show -o name,type,shape nodes/v.pbtxt nodes/a.pbtxt nodes/y.pbtxt)" \
+expect_ok "$EMPIRIC" node mk nodes/v.pbtxt VarHandleOp --attr dtype=float --attr 'shape=[]'
+expect_ok "$EMPIRIC" node mk nodes/a.pbtxt AssignVariableOp --input v --input w --attr dtype=float
+expect "$("$EMPIRIC" node show --field name,type,shape nodes/v.pbtxt nodes/a.pbtxt nodes/y.pbtxt)" \
     "$(printf 'v\tresource\t-\na\t-\t-\ny\tfloat\t-')" "v, a and y"

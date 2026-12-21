@@ -40,9 +40,12 @@ The project's commands, one directory per command.
   option is declared and in `--help`, which lists both.
 - A counted flag is the exception: `-v`, `-vv`, `-vvv` express a level by
   their count, which `--verbose --verbose` would not.
-- Options of other programs are used as those programs and POSIX define them:
-  `mkdir -p`, `fusermount3 -u`, `ls -A`. A GNU-only long option would not work
-  with BusyBox.
+- Options of other programs are written by their long names where the program
+  has them everywhere, as `docker run --volume` or `pip install --requirement`.
+  The standard Unix tools are the exception: their options are used as POSIX
+  defines them, `mkdir -p`, `ls -A`, since a GNU-only long option would not
+  work with BusyBox or on macOS. So is a program with short options only, such
+  as `fusermount3 -u`.
 - No environment variables: the command line is the only input, so a variable
   left set never changes what runs. A value is validated by a CLI11 `check()`,
   or after parsing, as `--listen` is.

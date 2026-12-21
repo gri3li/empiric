@@ -4,7 +4,7 @@ start
 cd "$VFS"
 loaded=$(stat -c %Y graph.pbtxt)
 sleep 1.1
-expect_ok "$EMPIRIC" node mk nodes/z.pbtxt Identity -i y
+expect_ok "$EMPIRIC" node mk nodes/z.pbtxt Identity --input y
 [ "$(stat -c %Y nodes/z.pbtxt)" -gt "$loaded" ] || fail "the mtime of z is not now"
 grep -A3 'name: "z"' "$GRAPH" >/dev/null && grep -q '_btime' "$GRAPH" || fail "z has no _btime"
 true

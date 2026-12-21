@@ -9,8 +9,8 @@
 #   file.cc   the files to check: every src/**/*.cc by default
 #
 # clang-tidy reads the flags of compile_flags.txt, as clangd does. A warning in
-# a header shows once, not once per file that includes it. Run it in the
-# container, which has clang-tidy 21 of requirements.txt.
+# a header shows once, not once per file that includes it. Needs clang-tidy 21,
+# of requirements.txt, in PATH.
 set -eu
 case "${1:-}" in -h | --help) awk 'NR > 1 { if (!/^#/) exit; sub(/^# ?/, ""); print }' "$0"; exit 0 ;; esac
 cd "$(dirname "$0")/.."
@@ -23,7 +23,7 @@ fi
 case "${1:-}" in
 -*) echo "usage: scripts/lint.sh [--fix] [file.cc...]" >&2; exit 2 ;;
 esac
-command -v clang-tidy >/dev/null || { echo "$0: no clang-tidy: pip install -r requirements.txt" >&2; exit 1; }
+command -v clang-tidy >/dev/null || { echo "$0: no clang-tidy: pip install --requirement requirements.txt" >&2; exit 1; }
 [ $# -gt 0 ] || set -- $(find src -name '*.cc' | sort)
 
 # The headers of TensorFlow: build/tensorflow, which compile_flags.txt names.

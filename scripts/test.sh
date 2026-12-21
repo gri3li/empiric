@@ -1,29 +1,36 @@
 #!/bin/sh
-# usage: scripts/test.sh [-j jobs] [test...]
+# usage: scripts/test.sh [--jobs <n>] [test...]
 #
 # Build the commands and run the tests of tests/, each in a shell of its own,
 # several at once. Prints a line per test as it ends, then the output of each
 # test that failed, and exits 1 if one did.
 #
-#   -j jobs   how many at once: one per CPU by default; -j 1 runs them one by
-#             one, in order
-#   test      the tests to run, named as their files, with or without tests/
-#             and .test.sh: rm-busy. Every tests/*.test.sh by default
+#   -j, --jobs <n>   how many at once: one per CPU by default; --jobs 1 runs
+#                    them one by one, in order
+#   test             the tests to run, named as their files, with or without
+#                    tests/ and .test.sh: rm-busy. Every tests/*.test.sh by
+#                    default
 #
 # Each test owns a block of ten ports, from 2700: its own TEST_PORT and the nine
-# after it, so tests that run at once never take each other's ports. Run it in
-# the container or on Linux.
+# after it, so tests that run at once never take each other's ports. Needs
+# Linux with FUSE and what the build needs: see docs/install.md.
 set -eu
 case "${1:-}" in -h | --help) awk 'NR > 1 { if (!/^#/) exit; sub(/^# ?/, ""); print }' "$0"; exit 0 ;; esac
 cd "$(dirname "$0")/.."
 
 jobs=$(nproc 2>/dev/null || echo 4)
-if [ "${1:-}" = -j ]; then
-    [ $# -ge 2 ] || { echo "$0: -j takes a number" >&2; exit 2; }
+case "${1:-}" in
+-j | --jobs)
+    [ $# -ge 2 ] || { echo "$0: $1 takes a number" >&2; exit 2; }
     jobs=$2
     shift 2
-fi
-case $jobs in '' | *[!0-9]* | 0) echo "$0: -j $jobs: not a number of jobs" >&2; exit 2 ;; esac
+    ;;
+--jobs=*)
+    jobs=${1#--jobs=}
+    shift
+    ;;
+esac
+case $jobs in '' | *[!0-9]* | 0) echo "$0: --jobs $jobs: not a number of jobs" >&2; exit 2 ;; esac
 
 make build >/dev/null
 [ $# -gt 0 ] || set -- tests/*.test.sh

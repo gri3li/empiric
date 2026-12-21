@@ -11,9 +11,10 @@ CXXFLAGS += $(if $(WERROR),-Werror)
 PREFIX ?= /usr/local
 
 # TensorFlow comes from its Python package: build/tensorflow links to it, for
-# the headers (compile_flags.txt names them) and the libraries. Without Docker,
-# PYTHON is the Python of the package, such as .venv/bin/python3.
-PYTHON ?= python3
+# the headers (compile_flags.txt names them) and the libraries. PYTHON is the
+# Python of the package: the one of .venv/ if there is one, as docs/install.md
+# makes it, python3 otherwise, as in the image of the Dockerfile.
+PYTHON ?= $(if $(wildcard .venv/bin/python3),.venv/bin/python3,python3)
 TF := build/tensorflow
 
 # A command per directory of src/cmd/ with a main.cc. The modules go into one
@@ -39,7 +40,7 @@ $(TF):
 	@mkdir -p $(@D)
 	@# A Python without the package is an error, not a link to nothing.
 	dir=$$($(PYTHON) -c 'import importlib.util; print(importlib.util.find_spec("tensorflow").submodule_search_locations[0])') \
-		&& [ -d "$$dir" ] || { echo "make: no tensorflow in $(PYTHON): give PYTHON=, such as .venv/bin/python3" >&2; exit 1; }; \
+		&& [ -d "$$dir" ] || { echo "make: no tensorflow in $(PYTHON): give PYTHON=, the Python that has it" >&2; exit 1; }; \
 		ln -sfn "$$dir" $@
 
 # The version of empiric, for -V: in the file VERSION for now, until CI/CD

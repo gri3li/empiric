@@ -25,12 +25,12 @@ logdir  $WORK/graph.events
 log     $LOG" "the status of the first"
 expect "$("$EMPIRIC" mount show "$WORK/two.pbtxt")" "$("$EMPIRIC" mount show "$WORK/two")" \
     "the status by the graph"
-expect "$("$EMPIRIC" mount show -o pid "$WORK/two")" "$two" "a field"
-expect "$("$EMPIRIC" mount show -o state,pid -o log "$WORK/two")" "up	$two	$WORK/two.log" \
+expect "$("$EMPIRIC" mount show --field pid "$WORK/two")" "$two" "a field"
+expect "$("$EMPIRIC" mount show --field state,pid --field log "$WORK/two")" "up	$two	$WORK/two.log" \
     "fields, a tab apart"
-expect "$("$EMPIRIC" mount show "$WORK/two" -o listen)" "grpc://127.0.0.1:$((PORT + 2))" \
+expect "$("$EMPIRIC" mount show "$WORK/two" --field listen)" "grpc://127.0.0.1:$((PORT + 2))" \
     "a field after the mount"
-expect_error "--field: nope not in" "$EMPIRIC" mount show -o nope "$WORK/two"
+expect_error "--field: nope not in" "$EMPIRIC" mount show --field nope "$WORK/two"
 expect_error "graph is required" "$EMPIRIC" mount show
 mkdir "$WORK/dir"
 expect_error "$WORK/dir: no mount of empiricd" "$EMPIRIC" mount show "$WORK/dir"

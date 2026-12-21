@@ -8,7 +8,7 @@ events() {
 [ "$(events | wc -l)" = 1 ] || fail "no file of events at the load: $(ls -R "$WORK/graph.events" 2>&1)"
 file=$(events)
 grep -qa Placeholder "$file" || fail "no graph in the events at the load"
-expect_ok "$EMPIRIC" node mk "$VFS/nodes/zebra.pbtxt" Neg -i y
+expect_ok "$EMPIRIC" node mk "$VFS/nodes/zebra.pbtxt" Neg --input y
 grep -qa zebra "$file" || fail "no new node in the events after a save"
 size=$(stat -c %s "$file")
 touch "$VFS/nodes/zebra.pbtxt"

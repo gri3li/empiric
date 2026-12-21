@@ -1,5 +1,5 @@
-# The stage dev: the image to build and work in, empiric-base, which
-# scripts/container.sh runs with the project at /workspace. Images of local/ are
+# The stage dev: the image to build and work in, empiric-dev, which
+# CONTRIBUTING.md runs with the project at /workspace. Images of local/ are
 # FROM it. An image to publish will be stages of its own after it, which put the
 # commands into /usr/local/bin with make install; so build this one with
 # --target dev.

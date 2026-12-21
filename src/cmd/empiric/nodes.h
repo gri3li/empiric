@@ -1,4 +1,4 @@
-// A node of a mount as empiric node show prints it: its fields, and -o,
+// A node of a mount as empiric node show prints it: its fields, and --field,
 // which prints their values for a script.
 //
 //   name    y              the name of the node in its area
@@ -7,9 +7,9 @@
 //   shape   -              of its attribute shape (walk::ShapeOf())
 //   device  -
 //   file    nodes/y.pbtxt  as the path was given: relative or absolute; of
-//                          -o only, not of the block of node show
+//                          --field only, not of the block of node show
 //   comment y is x times w the lines of # at the top of its file, of many
-//           lines; -o gives the first
+//           lines; --field gives the first
 
 #pragma once
 
@@ -27,7 +27,7 @@ namespace empiric::nodes {
 // The fields of a node, in the order of its block.
 extern const std::vector<std::string> kFields;
 
-// The fields of -o, as given: the command checks them.
+// The fields of --field, as given: the command checks them.
 using Selection = std::shared_ptr<std::vector<std::string>>;
 
 // Adds -o, --field to `command`, whose lines are `lines`: "a line per node".
@@ -58,7 +58,7 @@ public:
     // have many lines.
     std::string Value(const std::string& name, const std::string& field) const;
 
-    // The values of `fields` of the node `name`, apart by a tab, as -o prints
+    // The values of `fields` of the node `name`, apart by a tab, as --field prints
     // them: a line, with the first line of a comment.
     std::string Values(const std::string& name, const std::vector<std::string>& fields) const;
 

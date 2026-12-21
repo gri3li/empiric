@@ -14,7 +14,7 @@ $(echo "$out" | grep '^kernels ')
 attrs
 
 example" "the fields, then the parts"
-echo "$out" | grep -qx '  empiric node mk nodes/addn.pbtxt AddN -i inputs -i ...' ||
+echo "$out" | grep -qx '  empiric node mk nodes/addn.pbtxt AddN --input inputs --input ...' ||
     fail "no example: $out"
 "$EMPIRIC" op show Conv2D | grep -qx '  data_format       string, one of "NHWC" "NCHW" = "NHWC"' ||
     fail "no allowed values and default of data_format"

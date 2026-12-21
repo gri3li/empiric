@@ -13,7 +13,7 @@ own rules in its `README.md`.
 - [Commands](src/cmd/README.md): one directory per command
 - [Modules](src/lib/README.md): the code shared by the commands
 - [Tests](tests/README.md): one file per behavior
-- [Scripts](scripts/README.md): dependencies, mounting, a shell
+- [Scripts](scripts/README.md): tests, formatting, lint
 - [Personal files](local/README.md): your own editors and scripts, not in git
 
 The build, its files and its output are described in
@@ -21,30 +21,60 @@ The build, its files and its output are described in
 
 ## Environment
 
-FUSE is available on Linux only, so the code is built and run in a container,
-the `dev` stage of the `Dockerfile`, tagged `empiric-base`:
+empiric needs Linux, for FUSE, and the dependencies listed in
+[Install](docs/install.md#from-source). There are two ways to get them;
+everything after that is the same.
+
+### On Linux
+
+Install the dependencies as [Install](docs/install.md#from-source) describes.
+`requirements.system` lists the system packages, one per line, with no
+comments; `requirements.txt` lists the Python packages, which go into
+`.venv/`. Activate it, so that the scripts find `clang-format` and
+`clang-tidy`:
 
 ```bash
-scripts/container.sh
+. .venv/bin/activate
 ```
 
-Running `scripts/container.sh` again opens another shell in the same container,
-which sees the same mounts. Given a command, it runs the command there and
-exits: `scripts/container.sh make build`.
+### In Docker, on any system
 
-For a custom environment, such as an editor with your own settings, write a
-wrapper around `scripts/container.sh` in [local/](local/README.md).
-
-To run TensorBoard at http://localhost:6006 on the host:
+The `dev` stage of the `Dockerfile` is an image with every dependency. Build
+it, then start a container with the project in it:
 
 ```bash
-EMPIRIC_RUN_ARGS="-p 127.0.0.1:6006:6006" scripts/container.sh tensorboard --logdir runs --host 0.0.0.0
+docker build --tag empiric-dev --target dev .
+docker run --rm --interactive --tty --init --name empiric-dev \
+    --device /dev/fuse --cap-add SYS_ADMIN \
+    --volume "$PWD:/workspace" \
+    empiric-dev bash
 ```
 
-Without Docker, install the dependencies as
-[Install](docs/install.md#from-source) describes. `requirements.system` lists
-the system packages, one per line, with no comments; `requirements.txt` lists
-the Python packages, which are installed into `.venv/`.
+- `--device /dev/fuse` and `--cap-add SYS_ADMIN` give FUSE its device and the
+  right to mount. They weaken the isolation of the container: run only code
+  you trust in it. See [SECURITY.md](SECURITY.md).
+- `--init` reaps empiricd and TensorBoard when they end. They run in the
+  background, so their parent exits first and they pass to PID 1; a shell as
+  PID 1 would leave them as zombies for a while.
+- `--volume "$PWD:/workspace"` puts the project at `/workspace`, the working
+  directory of the image, whose `PATH` has `/workspace/build/bin`.
+- `--rm` removes the container when its shell ends. What you build stays in
+  the project, in `build/`.
+
+A mount is visible only inside its own container, so a second shell goes into
+the running container rather than starting a new one:
+
+```bash
+docker exec --interactive --tty empiric-dev bash
+```
+
+To open TensorBoard from the host, add `--publish 127.0.0.1:6006:6006` to
+`docker run`, then start a board with `--listen 0.0.0.0`: see
+[Getting started](docs/getting-started.md#tensorboard).
+
+For an environment of your own, such as an editor with your settings, build an
+image `FROM empiric-dev` and keep it, with the script that runs it, in
+[local/](local/README.md).
 
 ## Build
 
@@ -55,32 +85,29 @@ make build
 ```
 
 The commands are built into `build/bin/`. In the container this directory is
-in `PATH` (set by the `dev` stage of the `Dockerfile`), so `empiric` and the
-shebang of a node file run the latest build. Without Docker, run them by their
-path or install them: see [Install](docs/install.md). Tests and `scripts/`
-always run `build/bin/` by its path, never whatever is in `PATH`.
+in `PATH`, so `empiric` and the shebang of a node file run the latest build.
+On Linux, run them by their path, add `build/bin/` to `PATH`, or install
+them: see [Install](docs/install.md). Tests and `scripts/` always run
+`build/bin/` by its path, never whatever is in `PATH`.
 
 TensorFlow comes from its Python package: `make` symlinks `build/tensorflow`
-to it. `clangd` finds the TensorFlow headers after the first `make build`.
-Without Docker, pass the Python interpreter that has the package:
-
-```bash
-make build PYTHON=.venv/bin/python3
-```
+to it, from the Python of `.venv/` if there is one, `python3` otherwise.
+`PYTHON=` names another. `clangd` finds the TensorFlow headers after the first
+`make build`.
 
 ## Checks
 
-Run the tests in the container:
+Run the tests:
 
 ```bash
 scripts/test.sh
 ```
 
-They run in parallel, one per CPU; `scripts/test.sh -j 1` runs them one by one,
-and `scripts/test.sh mount-down fn` runs only the named ones.
+They run in parallel, one per CPU; `scripts/test.sh --jobs 1` runs them one
+by one, and `scripts/test.sh mount-down fn` runs only the named ones.
 
 Every change in behavior comes with a test for it: see [tests/](tests/README.md).
-Before committing, run this in the container:
+Before committing, run:
 
 ```bash
 make check
@@ -97,9 +124,11 @@ globals. Modules live in `namespace empiric`; code private to a file goes in
 an unnamed namespace. A header starts with `#pragma once` right after its
 leading comment, with no include guard. The build must produce no warnings.
 
-Refer to an option of our commands by its long name everywhere except in its
-declaration and in `--help`: `--mkdir`, not `-m`. See
-[src/cmd/](src/cmd/README.md).
+Write an option by its long name in the docs, scripts, comments, messages and
+tests: `--mkdir`, not `-m`; `docker build --tag`, not `-t`. The exceptions are
+the declaration of an option and `--help`, a counted flag such as `-v`, and
+the standard Unix tools, such as `cp`, `grep` or `mkdir`, whose long names
+exist only in GNU. See [src/cmd/](src/cmd/README.md).
 
 Code layout is defined by `.clang-format`, and `scripts/format.sh` applies it,
 so there is no other style to maintain by hand. `.clang-tidy` lists the checks
@@ -111,9 +140,5 @@ differently. `make check` runs both before the tests.
 
 ## Notes
 
-- `scripts/container.sh` gives the container `/dev/fuse` and `SYS_ADMIN`, which
-  weakens its isolation: run only code you trust in it. See
-  [SECURITY.md](SECURITY.md).
-- A mount is visible only inside its own container.
 - Your own editors, IDEs and scripts go in [local/](local/README.md), which git
   ignores except for its README.

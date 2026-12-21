@@ -1,4 +1,4 @@
-// A tensor in a file, as empiric node run -o x=@file writes it and
+// A tensor in a file, as empiric node run --output x=@file writes it and
 // -i x=@file reads it, by the extension of the file:
 //
 //   .npy   the format of NumPy: np.load("x.npy")

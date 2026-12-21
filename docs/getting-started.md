@@ -11,11 +11,18 @@ macOS and Windows empiric runs in a container. On Linux you can also
 ```bash
 git clone https://github.com/<owner>/empiric.git
 cd empiric
-scripts/container.sh
+docker build --tag empiric-dev --target dev .
+docker run --rm --interactive --tty --init --name empiric-dev \
+    --device /dev/fuse --cap-add SYS_ADMIN \
+    --volume "$PWD:/workspace" \
+    --publish 127.0.0.1:6006:6006 \
+    empiric-dev bash
 ```
 
-The first run builds the development image, with TensorFlow, and takes a few
+The first build of the development image, with TensorFlow, takes a few
 minutes. You get a shell in the container, in the project directory.
+[Install](install.md#docker) explains the options; `--publish` is for
+[TensorBoard](#tensorboard).
 
 ## 2. Mount the example graph
 
@@ -120,11 +127,11 @@ checks first and explains:
 empiric mk nodes/c.pbtxt Const --attr 'value=[1 2]'
 # empiric note: c is int32, guessed from the value
 # hint: --attr dtype=float makes it float
-empiric mk nodes/m.pbtxt Mul -i y -i c
+empiric mk nodes/m.pbtxt Mul --input y --input c
 # empiric error: m: inputs disagree on T: y is float, c is int32
-# hint: empiric node ch nodes/c.pbtxt -a dtype=float
-empiric ch nodes/c.pbtxt -a dtype=float
-empiric mk nodes/m.pbtxt Mul -i y -i c
+# hint: empiric node ch nodes/c.pbtxt --attr dtype=float
+empiric ch nodes/c.pbtxt --attr dtype=float
+empiric mk nodes/m.pbtxt Mul --input y --input c
 ./nodes/m.pbtxt --input x=3
 # [6 12]
 ```
@@ -174,15 +181,11 @@ ls /tmp/f/nodes/layer
 
 ## TensorBoard
 
-To open TensorBoard from the host, start the container with its port
-published, then start a board listening on all interfaces of the container:
+The container of step 1 publishes port 6006 to the host. Mount the example
+again, then start a board listening on all interfaces of the container, so
+that the published port reaches it:
 
 ```bash
-EMPIRIC_RUN_ARGS="-p 127.0.0.1:6006:6006" scripts/container.sh
-```
-
-```bash
-make build
 cp docs/examples/mul.pbtxt /tmp/graph.pbtxt
 empiric mount up --mkdir /tmp/graph.pbtxt /tmp/graph
 empiric board up --listen 0.0.0.0 /tmp/graph

@@ -24,8 +24,8 @@ expect "$("$EMPIRIC" node show --consumers nodes/x.pbtxt nodes/w.pbtxt)" "consum
 
 consumers
 └─ nodes/y.pbtxt  Mul float" "the consumers of x and w"
-expect "$("$EMPIRIC" node show -o file "$VFS/nodes/w.pbtxt")" "$VFS/nodes/w.pbtxt" \
+expect "$("$EMPIRIC" node show --field file "$VFS/nodes/w.pbtxt")" "$VFS/nodes/w.pbtxt" \
     "absolute as given"
 if "$EMPIRIC" node show nodes/y.pbtxt | grep -q '^file'; then
-    fail "a file in the block: -o file gives it"
+    fail "a file in the block: --field file gives it"
 fi

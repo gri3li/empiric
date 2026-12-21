@@ -23,9 +23,9 @@
 // With --color, the names are as they are, the values bright blue, the state
 // bold green when up and bold red when dead (src/lib/style). A field with no
 // value is "-". More objects, as boards by hand on one logdir, are apart by
-// an empty line. With -o <field>, only the values, a line per object, for a
-// script: `empiric board show -o pid /mnt/g`; more fields, by -o a,b or
-// -o a -o b, are on one line, apart by a tab.
+// an empty line. With --field <field>, only the values, a line per object, for a
+// script: `empiric board show --field pid /mnt/g`; more fields, by --field a,b or
+// --field a --field b, are on one line, apart by a tab.
 //
 // empiric mount ls and board ls print the same objects, a line each:
 // their graph, which names them to status, or the fields of -o.
@@ -54,7 +54,7 @@ struct Status {
     std::vector<std::string> values; // a value per field, "-" for none
 };
 
-// The fields of -o, as given: the command checks them.
+// The fields of --field, as given: the command checks them.
 using Selection = std::shared_ptr<std::vector<std::string>>;
 
 // Adds -o, --field of the fields of `kind` to `command`, and returns what it

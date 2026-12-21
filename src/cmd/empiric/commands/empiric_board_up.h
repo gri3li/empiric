@@ -2,8 +2,8 @@
 // [--purge <bool>] [--reload seconds] [--title title] target|source: starts
 // TensorBoard in the background on a logdir, in a session of its own, with its
 // output in a log, and returns once it answers. It prints the board as
-// empiric board show does, -o too (status.h); its address alone,
-// for a pipe: `xdg-open "$(empiric board up -o listen /mnt/g)"`.
+// empiric board show does, --field too (status.h); its address alone,
+// for a pipe: `xdg-open "$(empiric board up --field listen /mnt/g)"`.
 //
 // The board shows the logdir of the graph, <graph>.events next to it: a
 // mount names it by its target or its source, and a graph file, mounted or

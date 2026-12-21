@@ -4,7 +4,7 @@
 start
 cd "$VFS"
 expect_ok "$EMPIRIC" node mk nodes/k.pbtxt Placeholder --attr dtype=int32
-expect_ok "$EMPIRIC" node mk nodes/u.pbtxt Identity -i k
+expect_ok "$EMPIRIC" node mk nodes/u.pbtxt Identity --input k
 expect_error "hint: --input x=<float> --input k=<int32>" "$EMPIRIC" node run nodes/y.pbtxt --output u
 expect_error "hint: --input k=<int32>" "$EMPIRIC" node run nodes/y.pbtxt --output u --input x=1
 case $out in

@@ -65,8 +65,11 @@ empiric runs on Linux (FUSE); on macOS and Windows, use Docker:
 ```bash
 git clone https://github.com/<owner>/empiric.git
 cd empiric
-scripts/container.sh            # a shell in the development container
-make build
+docker build --tag empiric-dev --target dev .
+docker run --rm --interactive --tty --init --name empiric-dev \
+    --device /dev/fuse --cap-add SYS_ADMIN --volume "$PWD:/workspace" \
+    empiric-dev bash
+make build                      # in the container
 cp docs/examples/mul.pbtxt /tmp/graph.pbtxt
 empiric mount up --mkdir /tmp/graph.pbtxt /tmp/graph
 ls /tmp/graph/nodes/

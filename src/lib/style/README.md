@@ -44,5 +44,5 @@ based on `--color`, whether a stream gets colors at all.
   codes have no width on a terminal but do take room in a string, so `%-7s` of
   colored text comes out too short. `Label()` prints an uncolored label
   before a value in a column: the label, then the spaces.
-- What a command prints for scripts, such as the values of `-o`, is data and
+- What a command prints for scripts, such as the values of `--field`, is data and
   is never colored.

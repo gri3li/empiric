@@ -21,10 +21,10 @@
 //   feeds
 //   └─ nodes/x.pbtxt  Placeholder float
 //
-// --inputs, --consumers and --feeds show only those parts. -L gives the
-// levels of inputs and consumers, 1 by default, -R all of them. -o prints
+// --inputs, --consumers and --feeds show only those parts. --level gives the
+// levels of inputs and consumers, 1 by default, --recursive all of them. --field prints
 // the values of fields, a line per node, for a script, never painted. The
-// block has no file: it is the one given, and -o file gives it. With --color,
+// block has no file: it is the one given, and --field file gives it. With --color,
 // the labels and parts are as they are, the values painted, - faint
 // (src/lib/style).
 
@@ -58,7 +58,7 @@ namespace node_show {
 
 // A line of a part: what goes before the node, the edge to it, and what goes
 // after: (↑) for a node shown before, (fed) for one of --input, … for one
-// with more below than -L shows.
+// with more below than --level shows.
 struct Line {
     std::string lead;
     walk::Edge edge;
@@ -240,7 +240,7 @@ inline CLI::App* EmpiricNodeShow(CLI::App& node) {
             "An output with a value already, as --input of node run, not gone through: x or x=3"
         )
         ->type_name("<name>[=<value>]")
-        // One value an -i, so that the next argument is a node.
+        // One value an --input, so that the next argument is a node.
         ->allow_extra_args(false);
     const nodes::Selection fields =
         nodes::AddField(command, "a line per node of the parts given or the node");
@@ -312,7 +312,7 @@ inline CLI::App* EmpiricNodeShow(CLI::App& node) {
             bool blank = false;
             if (!chosen) {
                 for (const std::string& field : nodes::kFields) {
-                    // The file is the one given: -o file gives it, for a
+                    // The file is the one given: --field file gives it, for a
                     // script.
                     if (field == "file") {
                         continue;

@@ -9,5 +9,5 @@ stop
 PID=$!
 while ! mountpoint -q "$VFS"; do sleep 0.05; done
 put "$VFS/nodes/r.pbtxt" 'op: "NoOp"' || fail "write r"
-expect "$("$EMPIRIC" board inspect --run graph -o points,steps,from,to,disorder "$VFS")" \
+expect "$("$EMPIRIC" board inspect --run graph --field points,steps,from,to,disorder "$VFS")" \
     "$(printf '4\t4\t0\t3\t0')" "the graph at the load, q, the load again, r"

@@ -65,8 +65,8 @@ Creates an empty function with the given signature: the same as
 | `--ret <output=input>` | What an output returns. The body is empty, so it must be an argument: `y=x`. |
 
 ```bash
-empiric fn mk Twice -i x:float -o y:float --ret y=x
-empiric node mk library/Twice/nodes/s.pbtxt AddN -i x -i x
+empiric fn mk Twice --input x:float --output y:float --ret y=x
+empiric node mk library/Twice/nodes/s.pbtxt AddN --input x --input x
 empiric fn ch Twice --ret y=s
 ```
 
@@ -164,7 +164,7 @@ nodes the function returns cannot be removed while it returns them.
 A function that a node still calls stays, and the error lists the callers:
 
 ```
-hint: -r removes them too
+hint: --recursive removes them too
 ```
 
 | Option | Meaning |

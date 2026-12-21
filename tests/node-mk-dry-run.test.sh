@@ -3,7 +3,7 @@
 . "$(dirname "$0")/lib/lib.sh"
 start
 cd "$VFS"
-out=$("$EMPIRIC" node mk nodes/z.pbtxt AddN -i y -i w --dry-run)
+out=$("$EMPIRIC" node mk nodes/z.pbtxt AddN --input y --input w --dry-run)
 case $out in
 *'key: "N" value { i: 2 }'*) ;;
 *) fail "--dry-run: '$out'" ;;

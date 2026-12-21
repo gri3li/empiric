@@ -9,7 +9,7 @@ expect_error "no loop in y" "$EMPIRIC" fn mk F --from-loop nodes/y
 expect_error "only with --from-loop" "$EMPIRIC" fn mk Loop --cond C
 expect_error "--from or --from-loop, not both" "$EMPIRIC" fn mk Loop --from nodes/loop --from-loop nodes/loop
 expect_error "a node y exists; --call names the call" "$EMPIRIC" fn mk Loop --from-loop nodes/loop --call y
-expect "$("$EMPIRIC" fn mk -n Loop --from-loop nodes/loop | grep -v '^mk library/.*/nodes/' | grep -v '^rm ')" "mk library/Loop/function.pbtxt
+expect "$("$EMPIRIC" fn mk --dry-run Loop --from-loop nodes/loop | grep -v '^mk library/.*/nodes/' | grep -v '^rm ')" "mk library/Loop/function.pbtxt
 mk library/Loop_cond/function.pbtxt
 mk library/Loop_if_else_branch_0/function.pbtxt
 mk library/Loop_if_then_branch_0/function.pbtxt

@@ -9,8 +9,8 @@ codes.
 
 - [scripts/test.sh](../scripts/README.md) `[test...]` builds the commands and
   runs every `tests/*.test.sh`, or only the named ones, such as `rm-busy`,
-  several at once: one per CPU by default, `-j <n>` to choose. Run it in the
-  container or on Linux; `make check` runs it too.
+  several at once: one per CPU by default, `--jobs <n>` to choose. It needs
+  Linux with FUSE, natively or in the container; `make check` runs it too.
 - Every `.sh` file at the top of this directory is a test, and nothing else
   is there:
 

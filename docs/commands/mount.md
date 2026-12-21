@@ -89,7 +89,7 @@ has died is shown as `dead`, with a hint that `empiric mount down` cleans it
 up.
 
 ```bash
-empiric mount show -o listen /mnt/graph     # grpc://127.0.0.1:1561
+empiric mount show --field listen /mnt/graph     # grpc://127.0.0.1:1561
 ```
 
 ## mount ls
@@ -103,7 +103,7 @@ included. Each line names its mount for `mount show`:
 
 ```bash
 empiric mount ls | xargs -n1 empiric mount show
-empiric mount ls -o pid,mount
+empiric mount ls --field pid,mount
 ```
 
 Only mounts of the current user in the current mount namespace are visible:
@@ -125,7 +125,7 @@ line:
 | `logdir` | the TensorBoard logdir of the graph, `<graph>.events/` |
 | `log` | the log file |
 
-`-` means none. `-o <field>` prints only the values, separated by tabs, one
+`-` means none. `--field <field>` prints only the values, separated by tabs, one
 line per mount, for scripts.
 
 ## Addresses

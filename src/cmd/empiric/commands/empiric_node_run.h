@@ -368,7 +368,7 @@ inline std::string TypeName(TF_DataType type) {
     return tensorflow::DataTypeString(static_cast<tensorflow::DataType>(type));
 }
 
-// An -o split at its =@: "x:1=@x.npy" gives "x:1" and "x.npy"; "x" gives
+// An --output split at its =@: "x:1=@x.npy" gives "x:1" and "x.npy"; "x" gives
 // "x" and "", printed.
 inline std::pair<std::string, std::string> OutputFile(const std::string& output) {
     const size_t at = output.find("=@");

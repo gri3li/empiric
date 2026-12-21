@@ -9,21 +9,35 @@ Windows, use Docker.
 ## Docker
 
 A ready-to-use image is not published yet. Until it is, use the development
-container, which builds empiric from source:
+image, the `dev` stage of the `Dockerfile`, and build empiric in it:
 
 ```bash
 git clone https://github.com/<owner>/empiric.git
 cd empiric
-scripts/container.sh
+docker build --tag empiric-dev --target dev .
+docker run --rm --interactive --tty --init --name empiric-dev \
+    --device /dev/fuse --cap-add SYS_ADMIN \
+    --volume "$PWD:/workspace" \
+    empiric-dev bash
 ```
 
 Inside the container, `make build` builds the commands, and `build/bin/` is in
 `PATH`, so `empiric` and node files work right away. See
 [Getting started](getting-started.md).
 
-The container gets `/dev/fuse` and the `SYS_ADMIN` capability, which FUSE
-needs, so it is not a sandbox: see [Security](../SECURITY.md). A mount is
-visible only inside its container.
+- `--device /dev/fuse` and `--cap-add SYS_ADMIN` are what FUSE needs. They
+  make the container no sandbox: see [Security](../SECURITY.md).
+- `--init` reaps empiricd and TensorBoard, which run in the background, when
+  they end.
+- `--volume "$PWD:/workspace"` puts the project in the container, so the build
+  stays in `build/` after the container is gone.
+
+A mount is visible only inside its container. For a second shell, go into the
+running one:
+
+```bash
+docker exec --interactive --tty empiric-dev bash
+```
 
 ## From source
 
@@ -59,13 +73,13 @@ environment in `.venv/`:
 
 ```bash
 python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
+.venv/bin/pip install --requirement requirements.txt
 ```
 
-Build, telling `make` which Python has TensorFlow:
+Build; `make` takes TensorFlow from the Python of `.venv/`:
 
 ```bash
-make build PYTHON=.venv/bin/python3
+make build
 ```
 
 The commands appear in `build/bin/`.

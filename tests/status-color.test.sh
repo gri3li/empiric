@@ -19,7 +19,7 @@ logdir  $(p 94 "$WORK/graph.events")
 log     $(p 94 "$LOG")" "a status painted"
 expect "$("$EMPIRIC" mount show --color "$VFS" | sed "s/$esc\[[0-9;]*m//g")" \
     "$("$EMPIRIC" mount show "$VFS")" "the same columns without the colors"
-expect "$("$EMPIRIC" mount show --color -o state,pid "$VFS")" "up	$PID" "-o: no colors"
+expect "$("$EMPIRIC" mount show --color --field state,pid "$VFS")" "up	$PID" "-o: no colors"
 # ls lists the other mounts of the machine too.
 ls=$("$EMPIRIC" mount ls --color)
 echo "$ls" | grep -qx "$GRAPH" || fail "no $GRAPH in ls: $ls"

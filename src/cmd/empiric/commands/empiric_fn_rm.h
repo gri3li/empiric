@@ -73,7 +73,8 @@ inline void Remove(
     }
     if (!callers.empty() && !recursive) {
         throw std::runtime_error(
-            given + ": called by nodes, which stay:" + files + "\nhint: -r removes them too"
+            given + ": called by nodes, which stay:" + files +
+            "\nhint: --recursive removes them too"
         );
     }
     for (const auto& [area, names] : callers) {

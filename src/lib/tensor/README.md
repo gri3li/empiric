@@ -4,7 +4,7 @@
 
 A tensor as text, in one format for everything empiric shows and reads: a
 value in `resources/`, the inputs and outputs of `empiric node run`. Also a
-tensor in a `.npy` or `.pb` file, for `node run -o x=@file`.
+tensor in a `.npy` or `.pb` file, for `node run --output x=@file`.
 
 ## Rules
 

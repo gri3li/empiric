@@ -2,7 +2,7 @@
 . "$(dirname "$0")/lib/lib.sh"
 start
 cd "$VFS"
-expect_ok "$EMPIRIC" node mk nodes/z.pbtxt AddN -i x -i w
+expect_ok "$EMPIRIC" node mk nodes/z.pbtxt AddN --input x --input w
 expect_ok "$EMPIRIC" node ch nodes/z.pbtxt --add-input w
 grep -q 'key: "N" value { i: 3 }' nodes/z.pbtxt || fail "N of z: $(cat nodes/z.pbtxt)"
 expect_ok "$EMPIRIC" node ch nodes/z.pbtxt --rm-input 0

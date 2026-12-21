@@ -40,7 +40,7 @@ the same options and output.
 `-v` and `--color` can be given before or after the command:
 `empiric -v node run ...` and `empiric node run -v ...` are the same.
 
-Output meant for scripts (`-o`, `ls`, `--raw`, `--dry-run` lists) is never
+Output meant for scripts (`--field`, `ls`, `--raw`, `--dry-run` lists) is never
 colored. Colors only highlight: removing them leaves the same text.
 
 ## Conventions
@@ -58,11 +58,12 @@ is mounted) and `graph.pbtxt` (the graph file) name the same mount, as in
 `rm`, all of `fn`) first apply the change to a snapshot of the graph with the
 same check empiricd uses, and explain a refusal with a `hint:`. A plain write
 to a file can only fail with an errno such as `Invalid argument`. `--dry-run`
-(`-n`) prints the result and writes nothing.
+(`--dry-run`) prints the result and writes nothing.
 
-**`-o` for scripts.** Commands that print an object accept `-o <field>`: it
+**`--field` for scripts.** Commands that print an object accept
+`--field <field>`: it
 prints only the values of those fields, separated by tabs, one line per
-object. Several fields are given as `-o a,b` or `-o a -o b`.
+object. Several fields are given as `--field a,b` or `--field a --field b`.
 
 **Idempotent `up`.** `mount up` and `board up` bring something to a state,
 like `docker compose up`: if it is already up, it is left as it is and

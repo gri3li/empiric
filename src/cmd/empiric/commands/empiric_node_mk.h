@@ -91,12 +91,12 @@ AddComment(CLI::App* command, std::vector<std::string>& lines, const std::string
             "A line of the comment " + what + ", the lines of # at the top of its file"
         )
         ->type_name("<line>")
-        // One line an -c, so that the next argument is not a line; "" as a
+        // One line a --comment, so that the next argument is not a line; "" as a
         // line too, an empty one.
         ->allow_extra_args(false);
 }
 
-// Gives `node` the comment of `lines`, a line each, as -c gives them.
+// Gives `node` the comment of `lines`, a line each, as --comment gives them.
 inline void SetComment(tensorflow::NodeDef& node, const std::vector<std::string>& lines) {
     std::string text = lines.front();
     for (size_t i = 1; i < lines.size(); ++i) {

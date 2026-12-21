@@ -79,23 +79,23 @@ the op, type and shape of every node:
 The sections are graphs, not trees: a node already shown appears as
 `nodes/x.pbtxt (↑)` and is not expanded again. An input from a non-first
 output is shown as `nodes/x.pbtxt:1`, and a control input as
-`^nodes/x.pbtxt`. `feeds` always walks all inputs, whatever `-L` says; a
+`^nodes/x.pbtxt`. `feeds` always walks all inputs, whatever `--level` says; a
 `PlaceholderWithDefault` needs no value.
 
-`-o comment` prints only the first line of the comment, so each node stays on
-one line.
+`--field comment` prints only the first line of the comment, so each node stays
+on one line.
 
 Examples:
 
 ```bash
 # the text of every node y depends on
-cat $(empiric node show -R --inputs -o file nodes/y.pbtxt)
+cat $(empiric node show --recursive --inputs --field file nodes/y.pbtxt)
 
 # a table of all nodes with their output types
-empiric node show -o file,op,type,shape $(find nodes -name '*.pbtxt')
+empiric node show --field file,op,type,shape $(find nodes -name '*.pbtxt')
 
 # what still needs a value once x is fed
-empiric node show --feeds -i x nodes/y.pbtxt
+empiric node show --feeds --input x nodes/y.pbtxt
 ```
 
 ## node mk
@@ -122,9 +122,9 @@ the attributes it infers, such as `T` and `N` of `AddN`.
 | `-m, --mkdir` | Create missing scopes, like `mkdir -p`. |
 
 ```bash
-empiric node mk nodes/z.pbtxt AddN -i y -i w -c 'z is y plus w.'
+empiric node mk nodes/z.pbtxt AddN --input y --input w --comment 'z is y plus w.'
 empiric node mk nodes/c.pbtxt Const --attr 'value=[1 2]'
-empiric node mk --mkdir nodes/layer/relu.pbtxt Relu -i y
+empiric node mk --mkdir nodes/layer/relu.pbtxt Relu --input y
 ```
 
 `mk` never replaces an existing node. A missing scope is an error unless
@@ -141,7 +141,7 @@ Inputs of different types are reported by name, with a fix:
 
 ```
 empiric error: m: inputs disagree on T: p is float, c is int32
-hint: empiric node ch nodes/c.pbtxt -a dtype=float
+hint: empiric node ch nodes/c.pbtxt --attr dtype=float
 ```
 
 **Guessed types.** A tensor without a `dtype` gets its type from the text, as
@@ -189,7 +189,7 @@ the new type cannot hold, such as 1.5 as int32.
 ```bash
 empiric node ch nodes/y.pbtxt --input 1=z
 empiric node ch nodes/w.pbtxt --attr value=5
-empiric node ch nodes/w.pbtxt -c 'w is the weight.'
+empiric node ch nodes/w.pbtxt --comment 'w is the weight.'
 ```
 
 ## node rm
@@ -207,7 +207,7 @@ nothing:
 $ empiric node rm nodes/x.pbtxt
 empiric error: nodes/x.pbtxt: an input of other nodes, which stay:
   nodes/y.pbtxt
-hint: -r removes them too; empiric node ch changes their inputs
+hint: --recursive removes them too; empiric node ch changes their inputs
 ```
 
 | Option | Meaning |
@@ -349,10 +349,10 @@ types and defaults.
 checked together with the whole graph and with a test call of the function.
 In a body:
 
-- Inputs are written as in the graph, `-i mul` or `-i mul:1`; they are
+- Inputs are written as in the graph, `--input mul` or `--input mul:1`; they are
   converted to body form, `mul:z:0`. An argument of the function is written
-  by its name, `-i x`.
+  by its name, `--input x`.
 - TensorFlow infers no attributes in a body, so `mk` and `ch` infer them
   themselves: types from the inputs and `N` from their count.
 - Body files have no shebang and cannot be run.
-- `rm` keeps a node that the function returns, even with `-r`.
+- `rm` keeps a node that the function returns, even with `--recursive`.

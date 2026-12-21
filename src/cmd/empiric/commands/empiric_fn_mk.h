@@ -151,7 +151,8 @@ inline CLI::App* EmpiricFnMk(CLI::App& group) {
             if (!inputs->empty() || !outputs->empty() || !ret->empty()) {
                 throw CLI::ValidationError(
                     option,
-                    "the arguments, outputs and ret come of the scope: no -i, -o or --ret"
+                    "the arguments, outputs and ret come of the scope: no --input, --output or "
+                    "--ret"
                 );
             }
             const client::NodeFile scope = client::LocateNodes(given);
@@ -209,7 +210,8 @@ inline CLI::App* EmpiricFnMk(CLI::App& group) {
                 throw CLI::ValidationError(
                     "--ret",
                     arg.name() + ": an output returns nothing; the body is empty, so --ret " +
-                        arg.name() + "=<argument>, or empiric fn ch -o once the body has nodes"
+                        arg.name() +
+                        "=<argument>, or empiric fn ch --output once the body has nodes"
                 );
             }
         }

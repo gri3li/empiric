@@ -11,7 +11,7 @@
 // than points are points it does not show. from and to are the least and the
 // greatest step; last, min and max the values of a scalar, NaN left out of
 // min and max; disorder the points whose step is below that of the point
-// before, as a writer that starts again writes them. -o prints the values of
+// before, as a writer that starts again writes them. --field prints the values of
 // fields, apart by a tab, without the header, for a script, never painted;
 // --run and --tag keep those only. With --color, the table is painted by
 // what each value is (src/lib/style).
@@ -156,7 +156,7 @@ inline CLI::App* EmpiricBoardInspect(CLI::App& board) {
             "Print only the values of these fields, a line per tag: " + names
         )
         ->type_name("<field>")
-        // One value an -o, so that the next argument is not a field; a,b as
+        // One value a --field, so that the next argument is not a field; a,b as
         // a and b.
         ->allow_extra_args(false)
         ->delimiter(',')
