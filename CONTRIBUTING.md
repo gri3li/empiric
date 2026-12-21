@@ -61,6 +61,29 @@ docker run --rm --interactive --tty --init --name empiric-dev \
 - `--rm` removes the container when its shell ends. What you build stays in
   the project, in `build/`.
 
+The container runs as root, so on Linux what it makes in the project, such as
+`build/`, belongs to root on the host. Run it as yourself instead:
+
+```bash
+docker run --rm --interactive --tty --init --name empiric-dev \
+    --device /dev/fuse --cap-add SYS_ADMIN \
+    --user "$(id -u):$(id -g)" --volume /etc/passwd:/etc/passwd:ro \
+    --env HOME=/tmp \
+    --volume "$PWD:/workspace" \
+    empiric-dev bash
+```
+
+- `--user` runs it with your user and group IDs.
+- `--volume /etc/passwd:/etc/passwd:ro` gives that ID its name:
+  `fusermount3`, which mounts FUSE without root, refuses a user it cannot
+  name.
+- `--env HOME=/tmp` gives it a home, since yours is not in the container.
+
+`--cap-add SYS_ADMIN` stays: `fusermount3` needs it to mount. `docker exec`
+then enters as the same user. On macOS and Windows, Docker Desktop maps the
+owner of the files already, and so do rootless Docker and Podman, so these
+options are not needed there.
+
 A mount is visible only inside its own container, so a second shell goes into
 the running container rather than starting a new one:
 
