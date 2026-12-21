@@ -20,9 +20,9 @@ COPY requirements.system /tmp/requirements.system
 RUN apt-get update && xargs -a /tmp/requirements.system apt-get install --yes --no-install-recommends \
     && rm -rf /tmp/requirements.system /var/lib/apt/lists/*
 
-COPY requirements.txt /tmp/requirements.txt
-RUN pip install --no-cache-dir --disable-pip-version-check --requirement /tmp/requirements.txt \
-    && rm /tmp/requirements.txt
+COPY requirements.txt requirements-dev.txt /tmp/
+RUN pip install --no-cache-dir --disable-pip-version-check --requirement /tmp/requirements-dev.txt \
+    && rm /tmp/requirements.txt /tmp/requirements-dev.txt
 
 # The project is mounted here, and what make builds runs by its name, as after
 # make install: `empiric`, and the shebang of a node file,

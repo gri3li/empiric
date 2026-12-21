@@ -54,7 +54,7 @@ AllowAllArgumentsOnNextLine: false
 AllowAllParametersOfDeclarationOnNextLine: false
 # BlockIndent: break after "(" and before ")". clang-format 22 replaces it
 # with a bool plus BreakAfterOpenBracket*/BreakBeforeCloseBracket* options;
-# clang-format 21 of requirements.txt knows only this form.
+# clang-format 21 of requirements-dev.txt knows only this form.
 AlignAfterOpenBracket: BlockIndent
 AlignOperands: DontAlign
 AlignTrailingComments: false

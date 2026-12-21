@@ -53,7 +53,8 @@ docker exec --interactive --tty empiric-dev bash
   `tensorflow` pip package
 
 The exact package lists are in `requirements.system` (system packages) and
-`requirements.txt` (Python packages).
+`requirements.txt` (Python packages). `requirements-dev.txt` adds the tools
+for working on empiric, which you do not need to build and run it.
 
 ### Build
 

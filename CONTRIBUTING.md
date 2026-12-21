@@ -27,15 +27,19 @@ everything after that is the same.
 
 ### On Linux
 
-Install the dependencies as [Install](docs/install.md#from-source) describes.
-`requirements.system` lists the system packages, one per line, with no
-comments; `requirements.txt` lists the Python packages, which go into
-`.venv/`. Activate it, so that the scripts find `clang-format` and
-`clang-tidy`:
+Install the dependencies as [Install](docs/install.md#from-source) describes,
+then the tools of development, `clang-format` and `clang-tidy`, into the same
+`.venv/`, and activate it, so that the scripts find them:
 
 ```bash
+.venv/bin/pip install --requirement requirements-dev.txt
 . .venv/bin/activate
 ```
+
+`requirements.system` lists the system packages, one per line, with no
+comments. `requirements.txt` lists the Python packages that empiric needs to
+build and run, and `requirements-dev.txt` adds the tools of development to
+them. The `Dockerfile` installs all three.
 
 ### In Docker, on any system
 
@@ -158,11 +162,10 @@ Code layout is defined by `.clang-format`, and `make format` applies it, so
 there is no other style to maintain by hand. `.clang-tidy` lists the checks
 run by `make lint`, and each disabled check comes with its reason;
 `scripts/lint.sh --fix` applies the fixes it can, and `scripts/lint.sh <file>`
-checks one file. A
-warning that is wrong in a specific place is silenced on that line with
-`// NOLINTNEXTLINE(<check>)` and an explanation. Both tools are version 21,
-pinned in `requirements.txt`; an editor with another version may format
-differently. `make check` runs both before the tests.
+checks one file. A warning that is wrong in a specific place is silenced on
+that line with `// NOLINTNEXTLINE(<check>)` and an explanation. Both tools are
+version 21, pinned in `requirements-dev.txt`; an editor with another version
+may format differently. `make check` runs both before the tests.
 
 ## Notes
 
