@@ -277,7 +277,7 @@ flowchart TB
         endpoint["endpoint<br/>--listen, a port in use,<br/>a server that answers"]
         spawn["spawn<br/>a program in the background,<br/>its log"]
         log["log<br/>messages, -v"]
-        style["style<br/>--color: roles, their colors"]
+        style_["style<br/>--color: roles, their colors"]
         version["version<br/>--version"]
         cli11["cli11<br/>--help"]
     end
@@ -306,7 +306,7 @@ flowchart TB
     resources --> tensor
     version --> tensorflow
     log --> tensorflow
-    log --> style
+    log --> style_
     cli11 --> cli
     tree --> definition
     tree --> layout
@@ -338,7 +338,7 @@ flowchart TB
     empiric --> probe
     empiric --> walk
     empiric --> events
-    empiric --> log & style & version & cli11
+    empiric --> log & style_ & version & cli11
     empiric -.->|"session: to move to lib"| tensorflow
 ```
 
