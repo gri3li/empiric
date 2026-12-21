@@ -47,7 +47,7 @@ docker build --tag empiric-dev --target dev .
 docker run --rm --interactive --tty --init --name empiric-dev \
     --device /dev/fuse --cap-add SYS_ADMIN \
     --volume "$PWD:/workspace" \
-    empiric-dev bash
+    empiric-dev
 ```
 
 - `--device /dev/fuse` and `--cap-add SYS_ADMIN` give FUSE its device and the
@@ -70,7 +70,7 @@ docker run --rm --interactive --tty --init --name empiric-dev \
     --user "$(id -u):$(id -g)" --volume /etc/passwd:/etc/passwd:ro \
     --env HOME=/tmp \
     --volume "$PWD:/workspace" \
-    empiric-dev bash
+    empiric-dev
 ```
 
 - `--user` runs it with your user and group IDs.

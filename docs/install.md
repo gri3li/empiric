@@ -18,7 +18,7 @@ docker build --tag empiric-dev --target dev .
 docker run --rm --interactive --tty --init --name empiric-dev \
     --device /dev/fuse --cap-add SYS_ADMIN \
     --volume "$PWD:/workspace" \
-    empiric-dev bash
+    empiric-dev
 ```
 
 Inside the container, `make build` builds the commands, and `build/bin/` is in

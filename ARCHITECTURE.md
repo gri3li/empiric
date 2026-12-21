@@ -381,6 +381,7 @@ them, through the names the definition declares.
 | mounts | done: one per graph, enforced by a check in `mount up` and a `flock` held by empiricd; identified by target or source; `mount up` is idempotent; `mount down` refuses a busy mount and lists its processes, `--lazy` stops it anyway | |
 | addresses | done: `--listen` from `lib/endpoint` for empiricd, `mount up`, `board up`; a port in use is an error that suggests a free port in its `hint:` | |
 | file reads | done: one text per open, a snapshot kept in the handle; a resource gives one value per open | |
+| images | the `dev` stage of the `Dockerfile`: the environment to build and work in, a shell by default, run with `--init` | a published `runtime` stage: the commands by `make install`, TensorFlow and TensorBoard, no compilers; `tini` as `ENTRYPOINT`, since TensorBoard ignores SIGTERM as PID 1; the command given in `docker run` (`empiricd ...` or `empiric board up --foreground ...`), as the image has two programs; `board up --foreground` so that a board can be the main process of a container; a `compose.yaml` with empiricd and a board in two containers, sharing the directory of the graph |
 
 ## Not done on purpose
 

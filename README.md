@@ -68,7 +68,7 @@ cd empiric
 docker build --tag empiric-dev --target dev .
 docker run --rm --interactive --tty --init --name empiric-dev \
     --device /dev/fuse --cap-add SYS_ADMIN --volume "$PWD:/workspace" \
-    empiric-dev bash
+    empiric-dev
 make build                      # in the container
 cp docs/examples/mul.pbtxt /tmp/graph.pbtxt
 empiric mount up --mkdir /tmp/graph.pbtxt /tmp/graph

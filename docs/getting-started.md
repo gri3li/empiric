@@ -16,7 +16,7 @@ docker run --rm --interactive --tty --init --name empiric-dev \
     --device /dev/fuse --cap-add SYS_ADMIN \
     --volume "$PWD:/workspace" \
     --publish 127.0.0.1:6006:6006 \
-    empiric-dev bash
+    empiric-dev
 ```
 
 The first build of the development image, with TensorFlow, takes a few
