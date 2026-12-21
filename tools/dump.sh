@@ -2,7 +2,7 @@
 # Print a mounted tree as text, to compare with diff: a directory as `path/`, a
 # link as `path -> target`, a file as `== path` and its text (or the error of
 # reading it), sorted by path.
-# usage: tool/dump.sh [dir]    /tmp/vfs without an argument
+# usage: tools/dump.sh [dir]    /tmp/vfs without an argument
 set -eu
 cd "${1:-/tmp/vfs}"
 

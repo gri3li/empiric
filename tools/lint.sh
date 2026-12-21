@@ -1,12 +1,12 @@
 #!/bin/sh
 # Checks the C++ sources of src/ with clang-tidy and .clang-tidy. Run it in the
 # container, which has clang-tidy 21 of requirements.txt.
-# usage: tool/lint.sh [--fix] [file.cc...]    every src/**/*.cc without a file
+# usage: tools/lint.sh [--fix] [file.cc...]    every src/**/*.cc without a file
 #
 # clang-tidy reads the flags of compile_flags.txt, as clangd does. A warning
 # in a header shows once, not once per file that includes it. Exit 1 when
 # there is a warning, or a file does not parse. --fix applies the fixes, one
-# file at a time so that a header is fixed once, then runs tool/format.sh.
+# file at a time so that a header is fixed once, then runs tools/format.sh.
 set -eu
 cd "$(dirname "$0")/.."
 
@@ -16,7 +16,7 @@ if [ "${1:-}" = --fix ]; then
     shift
 fi
 case "${1:-}" in
--*) echo "usage: tool/lint.sh [--fix] [file.cc...]" >&2; exit 2 ;;
+-*) echo "usage: tools/lint.sh [--fix] [file.cc...]" >&2; exit 2 ;;
 esac
 command -v clang-tidy >/dev/null || { echo "$0: no clang-tidy: pip install -r requirements.txt" >&2; exit 1; }
 [ $# -gt 0 ] || set -- $(find src -name '*.cc' | sort)
@@ -47,7 +47,7 @@ cat "$out"/*.log | awk '
 ' && found=0 || found=1
 
 if [ -n "$fix" ]; then
-    tool/format.sh
+    tools/format.sh
     echo "$0: fixes applied; build and test before committing" >&2
     exit 0
 fi

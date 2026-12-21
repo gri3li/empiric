@@ -4,9 +4,9 @@
 # changed. The container is named as its image: a second call goes into the
 # running one and sees its mounts; the first call starts it, and the container
 # goes away when that call ends.
-# usage: tool/shell.sh [command...]
+# usage: tools/shell.sh [command...]
 #
-# A personal wrapper, in local/tool/, sets these:
+# A personal wrapper, in local/tools/, sets these:
 #   EMPIRIC_BUILD     a directory with a Dockerfile FROM empiric-base, built as
 #                   EMPIRIC_IMAGE
 #   EMPIRIC_IMAGE     the image to run: empiric-base by default

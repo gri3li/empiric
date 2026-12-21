@@ -1,8 +1,8 @@
 #!/bin/sh
-# Stop empiricd started by tool/start.sh, with `empiric mount down`: it
+# Stop empiricd started by tools/start.sh, with `empiric mount down`: it
 # unmounts and exits, and this returns after its end. A mount left by an
 # empiricd that died is unmounted too. Run it in the container or on Linux.
-# usage: tool/stop.sh [dir]    /tmp/vfs without an argument
+# usage: tools/stop.sh [dir]    /tmp/vfs without an argument
 set -eu
 
 # Absolute before the cd, without realpath: a mount whose empiricd died

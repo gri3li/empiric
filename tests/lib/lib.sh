@@ -1,5 +1,5 @@
 # The helpers of the tests: each test sources it, mounts a graph of its own and
-# checks one thing. Run the tests with tool/test.sh.
+# checks one thing. Run the tests with tools/test.sh.
 #
 # A test gets a work directory, $WORK, with a copy of its graph ($GRAPH), the
 # mount point ($VFS) and the log of empiricd ($LOG); all of it goes at the end.

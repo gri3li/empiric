@@ -36,7 +36,7 @@ The project's commands, one directory per command.
 - Every option has a long name, and a short alias only if it is typed often:
   `-m,--mkdir`. Everything written about the commands refers to an option by
   its long name: the docs, comments, messages (`--mkdir creates it`), the
-  scripts in `tool/` and the tests. The short alias appears only where the
+  scripts in `tools/` and the tests. The short alias appears only where the
   option is declared and in `--help`, which lists both.
 - A counted flag is the exception: `-v`, `-vv`, `-vvv` express a level by
   their count, which `--verbose --verbose` would not.

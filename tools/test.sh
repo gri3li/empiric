@@ -4,7 +4,7 @@
 # from 2700: its own TEST_PORT and the nine after it, so tests that run at once
 # never take each other's ports. Prints a line per test as it ends, then the
 # output of each test that failed. Run it in the container or on Linux.
-# usage: tool/test.sh [-j jobs] [test...]    every tests/*.test.sh without a test
+# usage: tools/test.sh [-j jobs] [test...]    every tests/*.test.sh without a test
 # A test is named as its file, with or without tests/ and .test.sh: rm-busy.
 # -j 1 runs them one by one, in order.
 set -eu

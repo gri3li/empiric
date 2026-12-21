@@ -26,7 +26,7 @@ Tasks other than the build. Each script can be run from any directory.
   2482, the tests use 2700 and up, ten ports per test.
 - `shell.sh` takes `EMPIRIC_BUILD`, `EMPIRIC_IMAGE` and `EMPIRIC_RUN_ARGS` from
   a personal wrapper: see [local/](../local/README.md).
-- Personal scripts go in [local/tool/](../local/README.md), which git ignores.
+- Personal scripts go in [local/tools/](../local/README.md), which git ignores.
 - `data/` has the graphs the scripts mount by default: `mul.pbtxt`
   (`y = x * w`), the graph of `start.sh` and of the docs, and `square.pbtxt`
   (a function), which `compare.sh` covers too. They are stubs of the scripts

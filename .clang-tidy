@@ -1,8 +1,8 @@
 # clang-tidy checks for empiric: real bugs and cheap wins, not taste.
 # Formatting is .clang-format's job. CLion and clangd read this file; from the
 # shell, in the container:
-#   tool/lint.sh          # report
-#   tool/lint.sh --fix    # apply the fixes
+#   tools/lint.sh          # report
+#   tools/lint.sh --fix    # apply the fixes
 #
 # For AI coding agents: every warning is a fix the agent may be asked to make,
 # and every noisy check is tokens spent on code that was fine. So only checks

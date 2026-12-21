@@ -11,11 +11,11 @@ own rules in its `README.md`.
 | [ARCHITECTURE.md](ARCHITECTURE.md) | the two sources of truth, the modules, the plan |
 | [src/cmd/](src/cmd/README.md) | the commands, one directory per command |
 | [src/lib/](src/lib/README.md) | the modules shared by the commands |
-| [tool/](tool/README.md) | scripts: dependencies, mounting, a shell |
+| [tools/](tools/README.md) | scripts: dependencies, mounting, a shell |
 | [tests/](tests/README.md) | the tests, one file per behavior |
 | `Makefile` | the build |
 | `compile_flags.txt` | the compiler flags, for `make` and `clangd` |
-| `Dockerfile` | the image; its `dev` stage, `empiric-base`, is the one `tool/shell.sh` runs |
+| `Dockerfile` | the image; its `dev` stage, `empiric-base`, is the one `tools/shell.sh` runs |
 | [local/](local/README.md) | personal files, not in git |
 | `build/` | build output, not in git |
 
@@ -24,27 +24,27 @@ own rules in its `README.md`.
 FUSE is available on Linux only, so the code is built and run in a container:
 
 ```bash
-tool/shell.sh
+tools/shell.sh
 ```
 
-Running `tool/shell.sh` again opens another shell in the same container, which
+Running `tools/shell.sh` again opens another shell in the same container, which
 sees the same mounts. Given a command, it runs the command there and exits:
-`tool/shell.sh make build`.
+`tools/shell.sh make build`.
 
 For a custom environment, such as an editor with your own settings, write a
-wrapper around `tool/shell.sh` in [local/](local/README.md).
+wrapper around `tools/shell.sh` in [local/](local/README.md).
 
 To run TensorBoard at http://localhost:6006 on the host:
 
 ```bash
-EMPIRIC_RUN_ARGS="-p 127.0.0.1:6006:6006" tool/shell.sh tensorboard --logdir runs --host 0.0.0.0
+EMPIRIC_RUN_ARGS="-p 127.0.0.1:6006:6006" tools/shell.sh tensorboard --logdir runs --host 0.0.0.0
 ```
 
 Without Docker, on Debian 13 or a similar system, install `make` first, then
 the dependencies:
 
 ```bash
-tool/deps.sh
+tools/deps.sh
 ```
 
 `requirements.system` lists the system packages, one per line, with no
@@ -62,7 +62,7 @@ make build
 The commands are built into `build/bin/`. In the container this directory is
 in `PATH` (set by the `dev` stage of the `Dockerfile`), so `empiric` and the
 shebang of a node file run the latest build. Without Docker, run them by their
-path or install them: see [Install](docs/install.md). Tests and `tool/`
+path or install them: see [Install](docs/install.md). Tests and `tools/`
 always run `build/bin/` by its path, never whatever is in `PATH`.
 `compile_flags.txt` takes one flag per line, with no comments.
 
@@ -79,25 +79,25 @@ make build PYTHON=.venv/bin/python3
 Run the tests in the container:
 
 ```bash
-tool/test.sh
+tools/test.sh
 ```
 
-They run in parallel, one per CPU; `tool/test.sh -j 1` runs them one by one,
-and `tool/test.sh mount-down fn` runs only the named ones.
+They run in parallel, one per CPU; `tools/test.sh -j 1` runs them one by one,
+and `tools/test.sh mount-down fn` runs only the named ones.
 
 Every change in behavior comes with a test for it: see [tests/](tests/README.md).
 Before committing, run this in a container whose image has `clangd`:
 
 ```bash
-tool/check.sh
+tools/check.sh
 ```
 
 It checks that the build has no warnings, runs `clangd` on the changed files,
 and runs the tests. To check whether the working copy mounts the graphs of
-`tool/data/` as the same trees as a commit does (`HEAD` by default):
+`tools/data/` as the same trees as a commit does (`HEAD` by default):
 
 ```bash
-tool/compare.sh
+tools/compare.sh
 ```
 
 ## Code
@@ -112,17 +112,17 @@ Refer to an option of our commands by its long name everywhere except in its
 declaration and in `--help`: `--mkdir`, not `-m`. See
 [src/cmd/](src/cmd/README.md).
 
-Code layout is defined by `.clang-format`, and `tool/format.sh` applies it, so
+Code layout is defined by `.clang-format`, and `tools/format.sh` applies it, so
 there is no other style to maintain by hand. `.clang-tidy` lists the checks run
-by `tool/lint.sh`, and each disabled check comes with its reason. A warning
+by `tools/lint.sh`, and each disabled check comes with its reason. A warning
 that is wrong in a specific place is silenced on that line with
 `// NOLINTNEXTLINE(<check>)` and an explanation. Both tools are version 21,
 pinned in `requirements.txt`; an editor with another version may format
-differently. `tool/check.sh` runs both before the tests.
+differently. `tools/check.sh` runs both before the tests.
 
 ## Notes
 
-- `tool/shell.sh` gives the container `/dev/fuse` and `SYS_ADMIN`, which weakens
+- `tools/shell.sh` gives the container `/dev/fuse` and `SYS_ADMIN`, which weakens
   its isolation: run only code you trust in it. See [SECURITY.md](SECURITY.md).
 - A mount is visible only inside its own container.
 - Your own editors, IDEs and scripts go in [local/](local/README.md), which git

@@ -1,6 +1,6 @@
 #!/bin/sh
 # Install the dependencies without Docker, on Debian or Ubuntu.
-# usage: tool/deps.sh [system|python]    both without an argument
+# usage: tools/deps.sh [system|python]    both without an argument
 set -eu
 cd "$(dirname "$0")/.."
 
