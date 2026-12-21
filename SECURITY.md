@@ -51,7 +51,7 @@ anything from it.
 
 ### The development container is not a sandbox
 
-`scripts/shell.sh` gives the container `/dev/fuse` and the `SYS_ADMIN`
+`scripts/container.sh` gives the container `/dev/fuse` and the `SYS_ADMIN`
 capability, which FUSE needs. This weakens the container's isolation from the
 host. Run only code you trust in it.
 

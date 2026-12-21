@@ -1,7 +1,7 @@
 # Every script of scripts/ prints its usage with --help and -h, starting with a
 # "usage: scripts/<name>" line, and is named in the table of scripts/README.md;
 # every script of that table exists. Neither runs anything else, so this is
-# safe for shell.sh too, which has no docker in the container.
+# safe for container.sh too, which has no docker in the container.
 . "$(dirname "$0")/lib/lib.sh"
 SCRIPTS=$ROOT/scripts
 for script in "$SCRIPTS"/*.sh; do

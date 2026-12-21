@@ -11,7 +11,7 @@ macOS and Windows empiric runs in a container. On Linux you can also
 ```bash
 git clone https://github.com/<owner>/empiric.git
 cd empiric
-scripts/shell.sh
+scripts/container.sh
 ```
 
 The first run builds the development image, with TensorFlow, and takes a few
@@ -19,12 +19,12 @@ minutes. You get a shell in the container, in the project directory.
 
 ## 2. Mount the example graph
 
-`scripts/data/mul.pbtxt` is the graph `y = x * w`, where `x` is a placeholder and
-`w` is the constant 2. `scripts/start.sh` builds empiric, copies the example to
-`/tmp/vfs.pbtxt` and mounts it at `/tmp/vfs`:
+`scripts/data/mul.pbtxt` is the graph `y = x * w`, where `x` is a placeholder
+and `w` is the constant 2. `scripts/mount-up.sh` builds empiric, copies the
+example to `/tmp/vfs.pbtxt` and mounts it at `/tmp/vfs`:
 
 ```bash
-scripts/start.sh
+scripts/mount-up.sh
 cd /tmp/vfs
 ```
 
@@ -138,7 +138,7 @@ mv nodes/tmp/neg.pbtxt nodes/neg.pbtxt     # keep it after all
 
 ```bash
 cd /
-scripts/stop.sh
+scripts/mount-down.sh
 ```
 
 The graph, with all your changes, stays in `/tmp/vfs.pbtxt`.
@@ -162,7 +162,7 @@ tf.io.write_graph(graph.as_graph_def(), ".", "f.pbtxt")
 Then mount it. Unlike the example, your own graph is edited in place:
 
 ```bash
-scripts/start.sh f.pbtxt
+scripts/mount-up.sh f.pbtxt
 ls /tmp/vfs/nodes/layer
 ```
 
@@ -172,11 +172,11 @@ To open TensorBoard from the host, start the container with its port
 published, then start a board listening on all interfaces of the container:
 
 ```bash
-EMPIRIC_RUN_ARGS="-p 127.0.0.1:6006:6006" scripts/shell.sh
+EMPIRIC_RUN_ARGS="-p 127.0.0.1:6006:6006" scripts/container.sh
 ```
 
 ```bash
-scripts/start.sh
+scripts/mount-up.sh
 empiric board up --listen 0.0.0.0 /tmp/vfs
 ```
 

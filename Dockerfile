@@ -1,6 +1,6 @@
 # The stage dev: the image to build and work in, empiric-base, which
-# scripts/shell.sh runs with the project at /workspace. Images of local/ are FROM
-# it. An image to publish will be stages of its own after it, which put the
+# scripts/container.sh runs with the project at /workspace. Images of local/ are
+# FROM it. An image to publish will be stages of its own after it, which put the
 # commands into /usr/local/bin with make install; so build this one with
 # --target dev.
 FROM python:3.14-trixie AS dev

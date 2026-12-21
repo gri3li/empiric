@@ -1,9 +1,10 @@
 #!/bin/sh
-# usage: scripts/deps.sh [system|python]
+# usage: scripts/install-deps.sh [system|python]
 #
 # Install the dependencies, without Docker, on Debian or Ubuntu.
 #
-#   system   the packages of requirements.system, with apt-get, through sudo unless root
+#   system   the packages of requirements.system, with apt-get, through
+#            sudo unless root
 #   python   the packages of requirements.txt, in a virtual environment at
 #            .venv/, or at $VENV
 #   (none)   both

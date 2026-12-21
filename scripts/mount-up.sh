@@ -1,10 +1,10 @@
 #!/bin/sh
-# usage: scripts/start.sh [graph [dir [option...]]]
+# usage: scripts/mount-up.sh [graph [dir [option...]]]
 #
 # Build the commands and start empiricd in the background with
 # `empiric mount up --mkdir`: it mounts a graph at a directory and runs a
-# server of TensorFlow. Returns when the graph is mounted. scripts/stop.sh stops
-# it.
+# server of TensorFlow. Returns when the graph is mounted.
+# scripts/mount-down.sh stops it.
 #
 #   graph    the graph file: empiricd saves every change to it. By default a
 #            copy of scripts/data/mul.pbtxt at <dir>.pbtxt, made anew, so the

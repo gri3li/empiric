@@ -1,5 +1,5 @@
 #!/bin/sh
-# usage: scripts/shell.sh [command...]
+# usage: scripts/container.sh [command...]
 #
 # Open a shell in the container of the project, or run a command there. It
 # builds the image first, empiric-base, the dev stage of the Dockerfile, from

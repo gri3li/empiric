@@ -1,9 +1,9 @@
 #!/bin/sh
-# usage: scripts/compare.sh [ref [graph...]]
+# usage: scripts/compare-trees.sh [ref [graph...]]
 #
 # Compare the trees that the working copy and a commit mount from the same
 # graphs: build both, mount each graph with both, diff the dumps of
-# scripts/dump.sh. Exits 1 when a tree differs.
+# scripts/dump-tree.sh. Exits 1 when a tree differs.
 #
 #   ref     the commit: HEAD by default
 #   graph   the graphs to mount: scripts/data/* by default
@@ -82,8 +82,8 @@ for graph in $graphs; do
     done
     start "$(daemon)" "$work/old/$(basename "$graph")" "$work/old/mnt" 2481
     start build/bin/empiricd "$work/new/$(basename "$graph")" "$work/new/mnt" 2482
-    scripts/dump.sh "$work/old/mnt" | sed -e "s#$work/old/#<work>/#g" -e "s#:2481\$#:<port>#" >"$work/old.txt"
-    scripts/dump.sh "$work/new/mnt" | sed -e "s#$work/new/#<work>/#g" -e "s#:2482\$#:<port>#" >"$work/new.txt"
+    scripts/dump-tree.sh "$work/old/mnt" | sed -e "s#$work/old/#<work>/#g" -e "s#:2481\$#:<port>#" >"$work/old.txt"
+    scripts/dump-tree.sh "$work/new/mnt" | sed -e "s#$work/new/#<work>/#g" -e "s#:2482\$#:<port>#" >"$work/new.txt"
     for pid in $pids; do kill "$pid"; wait "$pid"; done
     pids=
     if diff -u --label "$ref" --label "working copy" "$work/old.txt" "$work/new.txt"; then

@@ -6,6 +6,8 @@
 
 CXXFLAGS ?= -O1 -g
 CXXFLAGS += $(shell cat compile_flags.txt)
+# WERROR=1 turns warnings into errors, as make check does.
+CXXFLAGS += $(if $(WERROR),-Werror)
 PREFIX ?= /usr/local
 
 # TensorFlow comes from its Python package: build/tensorflow links to it, for
@@ -74,6 +76,15 @@ install: $(BINS) ## Copy the commands to PREFIX/bin
 .PHONY: clean
 clean: ## Remove what was built
 	rm -rf build/obj build/bin $(LIB) $(TF)
+
+##@ Checks
+
+.PHONY: check
+check: ## Check before a commit: a build without warnings, format, lint, tests
+	$(MAKE) build WERROR=1
+	scripts/format.sh --check
+	scripts/lint.sh
+	scripts/test.sh
 
 ##@ Stuff
 

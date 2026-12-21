@@ -25,27 +25,27 @@ FUSE is available on Linux only, so the code is built and run in a container,
 the `dev` stage of the `Dockerfile`, tagged `empiric-base`:
 
 ```bash
-scripts/shell.sh
+scripts/container.sh
 ```
 
-Running `scripts/shell.sh` again opens another shell in the same container, which
-sees the same mounts. Given a command, it runs the command there and exits:
-`scripts/shell.sh make build`.
+Running `scripts/container.sh` again opens another shell in the same container,
+which sees the same mounts. Given a command, it runs the command there and
+exits: `scripts/container.sh make build`.
 
 For a custom environment, such as an editor with your own settings, write a
-wrapper around `scripts/shell.sh` in [local/](local/README.md).
+wrapper around `scripts/container.sh` in [local/](local/README.md).
 
 To run TensorBoard at http://localhost:6006 on the host:
 
 ```bash
-EMPIRIC_RUN_ARGS="-p 127.0.0.1:6006:6006" scripts/shell.sh tensorboard --logdir runs --host 0.0.0.0
+EMPIRIC_RUN_ARGS="-p 127.0.0.1:6006:6006" scripts/container.sh tensorboard --logdir runs --host 0.0.0.0
 ```
 
 Without Docker, on Debian 13 or a similar system, install `make` first, then
 the dependencies:
 
 ```bash
-scripts/deps.sh
+scripts/install-deps.sh
 ```
 
 `requirements.system` lists the system packages, one per line, with no
@@ -86,18 +86,19 @@ They run in parallel, one per CPU; `scripts/test.sh -j 1` runs them one by one,
 and `scripts/test.sh mount-down fn` runs only the named ones.
 
 Every change in behavior comes with a test for it: see [tests/](tests/README.md).
-Before committing, run this in a container whose image has `clangd`:
+Before committing, run this in the container:
 
 ```bash
-scripts/check.sh
+make check
 ```
 
-It checks that the build has no warnings, runs `clangd` on the changed files,
-and runs the tests. To check whether the working copy mounts the graphs of
-`scripts/data/` as the same trees as a commit does (`HEAD` by default):
+It builds with warnings as errors (`WERROR=1`), then runs
+`scripts/format.sh --check`, `scripts/lint.sh` and the tests. To check whether
+the working copy mounts the graphs of `scripts/data/` as the same trees as a
+commit does (`HEAD` by default):
 
 ```bash
-scripts/compare.sh
+scripts/compare-trees.sh
 ```
 
 ## Code
@@ -112,18 +113,19 @@ Refer to an option of our commands by its long name everywhere except in its
 declaration and in `--help`: `--mkdir`, not `-m`. See
 [src/cmd/](src/cmd/README.md).
 
-Code layout is defined by `.clang-format`, and `scripts/format.sh` applies it, so
-there is no other style to maintain by hand. `.clang-tidy` lists the checks run
-by `scripts/lint.sh`, and each disabled check comes with its reason. A warning
-that is wrong in a specific place is silenced on that line with
+Code layout is defined by `.clang-format`, and `scripts/format.sh` applies it,
+so there is no other style to maintain by hand. `.clang-tidy` lists the checks
+run by `scripts/lint.sh`, and each disabled check comes with its reason. A
+warning that is wrong in a specific place is silenced on that line with
 `// NOLINTNEXTLINE(<check>)` and an explanation. Both tools are version 21,
 pinned in `requirements.txt`; an editor with another version may format
-differently. `scripts/check.sh` runs both before the tests.
+differently. `make check` runs both before the tests.
 
 ## Notes
 
-- `scripts/shell.sh` gives the container `/dev/fuse` and `SYS_ADMIN`, which weakens
-  its isolation: run only code you trust in it. See [SECURITY.md](SECURITY.md).
+- `scripts/container.sh` gives the container `/dev/fuse` and `SYS_ADMIN`, which
+  weakens its isolation: run only code you trust in it. See
+  [SECURITY.md](SECURITY.md).
 - A mount is visible only inside its own container.
 - Your own editors, IDEs and scripts go in [local/](local/README.md), which git
   ignores except for its README.

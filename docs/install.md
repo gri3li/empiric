@@ -14,7 +14,7 @@ container, which builds empiric from source:
 ```bash
 git clone https://github.com/<owner>/empiric.git
 cd empiric
-scripts/shell.sh
+scripts/container.sh
 ```
 
 Inside the container, `make build` builds the commands, and `build/bin/` is in
@@ -47,7 +47,7 @@ Install the dependencies, with TensorFlow in a virtual environment in
 `.venv/`:
 
 ```bash
-scripts/deps.sh
+scripts/install-deps.sh
 ```
 
 Build, telling `make` which Python has TensorFlow:
