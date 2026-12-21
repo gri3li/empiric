@@ -1,9 +1,17 @@
 #!/bin/sh
-# Compare the tree of the working copy with the one of a commit: build both,
-# mount each graph with both, diff the dumps. Exits 1 when a tree differs. Run
-# it in the container. The build of a commit stays in build/compare/.
-# usage: tools/compare.sh [ref [graph...]]    HEAD and tools/data/* by default
+# usage: tools/compare.sh [ref [graph...]]
+#
+# Compare the trees that the working copy and a commit mount from the same
+# graphs: build both, mount each graph with both, diff the dumps of
+# tools/dump.sh. Exits 1 when a tree differs.
+#
+#   ref     the commit: HEAD by default
+#   graph   the graphs to mount: tools/data/* by default
+#
+# Each build mounts its own copy of a graph, on ports 2481 and 2482. The build
+# of a commit stays in build/compare/. Run it in the container or on Linux.
 set -eu
+case "${1:-}" in -h | --help) awk 'NR > 1 { if (!/^#/) exit; sub(/^# ?/, ""); print }' "$0"; exit 0 ;; esac
 
 ref=${1:-HEAD}
 [ $# -gt 0 ] && shift

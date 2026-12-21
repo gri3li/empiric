@@ -1,17 +1,21 @@
 #!/bin/sh
-# Open a shell in the container of the project, or run a command there. Run it
-# on the host. It builds the image first, from the cache of Docker when nothing
-# changed. The container is named as its image: a second call goes into the
-# running one and sees its mounts; the first call starts it, and the container
-# goes away when that call ends.
 # usage: tools/shell.sh [command...]
 #
-# A personal wrapper, in local/tools/, sets these:
+# Open a shell in the container of the project, or run a command there. It
+# builds the image first, empiric-base, the dev stage of the Dockerfile, from
+# the cache of Docker when nothing changed. The container is named as its
+# image: a second call goes into the running one and sees its mounts; the first
+# call starts it, and the container goes away when that call ends. -h and
+# --help as the first argument show this; to pass them to a command, name the
+# command first.
+#
+# Run it on the host. A personal wrapper, in local/tools/, sets these:
 #   EMPIRIC_BUILD     a directory with a Dockerfile FROM empiric-base, built as
-#                   EMPIRIC_IMAGE
+#                     EMPIRIC_IMAGE
 #   EMPIRIC_IMAGE     the image to run: empiric-base by default
 #   EMPIRIC_RUN_ARGS  more flags of docker run, split at spaces
 set -eu
+case "${1:-}" in -h | --help) awk 'NR > 1 { if (!/^#/) exit; sub(/^# ?/, ""); print }' "$0"; exit 0 ;; esac
 cd "$(dirname "$0")/.."
 
 image=${EMPIRIC_IMAGE:-empiric-base}

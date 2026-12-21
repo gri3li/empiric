@@ -1,13 +1,20 @@
 #!/bin/sh
-# Builds the commands and runs the tests of tests/, each in a shell of its own,
-# several at once, one per CPU by default. Each test owns a block of ten ports,
-# from 2700: its own TEST_PORT and the nine after it, so tests that run at once
-# never take each other's ports. Prints a line per test as it ends, then the
-# output of each test that failed. Run it in the container or on Linux.
-# usage: tools/test.sh [-j jobs] [test...]    every tests/*.test.sh without a test
-# A test is named as its file, with or without tests/ and .test.sh: rm-busy.
-# -j 1 runs them one by one, in order.
+# usage: tools/test.sh [-j jobs] [test...]
+#
+# Build the commands and run the tests of tests/, each in a shell of its own,
+# several at once. Prints a line per test as it ends, then the output of each
+# test that failed, and exits 1 if one did.
+#
+#   -j jobs   how many at once: one per CPU by default; -j 1 runs them one by
+#             one, in order
+#   test      the tests to run, named as their files, with or without tests/
+#             and .test.sh: rm-busy. Every tests/*.test.sh by default
+#
+# Each test owns a block of ten ports, from 2700: its own TEST_PORT and the nine
+# after it, so tests that run at once never take each other's ports. Run it in
+# the container or on Linux.
 set -eu
+case "${1:-}" in -h | --help) awk 'NR > 1 { if (!/^#/) exit; sub(/^# ?/, ""); print }' "$0"; exit 0 ;; esac
 cd "$(dirname "$0")/.."
 
 jobs=$(nproc 2>/dev/null || echo 4)

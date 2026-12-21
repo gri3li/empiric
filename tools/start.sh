@@ -1,14 +1,22 @@
 #!/bin/sh
+# usage: tools/start.sh [graph [dir [option...]]]
+#
 # Build the commands and start empiricd in the background with
-# `empiric mount up`: it mounts a graph at a directory and runs a server of
-# TensorFlow. Returns when the graph is mounted. The log is next to the
-# directory, <dir>.log. tools/stop.sh stops it. The options after the directory
-# go to empiric mount up, such as --listen or --log-level debug. Run it in the
-# container or on Linux.
-# empiricd saves every change to the graph file. Without a graph, it starts on a
-# copy of tools/data/mul.pbtxt at <dir>.pbtxt, made anew, so the example stays.
-# usage: tools/start.sh [graph [dir [option...]]]    a copy of tools/data/mul.pbtxt at /tmp/vfs
+# `empiric mount up --mkdir`: it mounts a graph at a directory and runs a
+# server of TensorFlow. Returns when the graph is mounted. tools/stop.sh stops
+# it.
+#
+#   graph    the graph file: empiricd saves every change to it. By default a
+#            copy of tools/data/mul.pbtxt at <dir>.pbtxt, made anew, so the
+#            example stays
+#   dir      the mount: /tmp/vfs by default, created if missing
+#   option   options of empiric mount up, such as --listen 127.0.0.1:2300 or
+#            --log-level debug
+#
+# The log is next to the directory, <dir>.log. Run it in the container or on
+# Linux.
 set -eu
+case "${1:-}" in -h | --help) awk 'NR > 1 { if (!/^#/) exit; sub(/^# ?/, ""); print }' "$0"; exit 0 ;; esac
 
 # The paths of the arguments are from here, before the cd.
 graph=

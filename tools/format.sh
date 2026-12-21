@@ -1,9 +1,13 @@
 #!/bin/sh
-# Formats the C++ sources of src/ with clang-format and .clang-format. Run it in
-# the container, which has clang-format 21 of requirements.txt.
-# usage: tools/format.sh [--check]    --check only reports: exit 1 if a file
-#                                    needs formatting
+# usage: tools/format.sh [--check]
+#
+# Format the C++ sources of src/ with clang-format and .clang-format.
+#
+#   --check   only report: exit 1 if a file needs formatting
+#
+# Run it in the container, which has clang-format 21 of requirements.txt.
 set -eu
+case "${1:-}" in -h | --help) awk 'NR > 1 { if (!/^#/) exit; sub(/^# ?/, ""); print }' "$0"; exit 0 ;; esac
 cd "$(dirname "$0")/.."
 
 case "${1:-}" in

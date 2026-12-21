@@ -1,10 +1,15 @@
 #!/bin/sh
+# usage: tools/check.sh
+#
 # Check before a commit: the build gives no warnings, clangd finds no errors in
 # the changed files, the code is formatted (tools/format.sh), clang-tidy finds
-# nothing (tools/lint.sh), and the tests of tests/ pass. Run it in the container.
-# Without clangd, which empiric-base has not, that step is skipped.
-# usage: tools/check.sh
+# nothing (tools/lint.sh), and the tests of tests/ pass. Exits 1 at the first
+# check that fails.
+#
+# Run it in the container. Without clangd, which empiric-base has not, that step
+# is skipped.
 set -eu
+case "${1:-}" in -h | --help) awk 'NR > 1 { if (!/^#/) exit; sub(/^# ?/, ""); print }' "$0"; exit 0 ;; esac
 cd "$(dirname "$0")/.."
 
 echo "== build"

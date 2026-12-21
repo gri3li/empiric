@@ -1,7 +1,17 @@
 #!/bin/sh
-# Install the dependencies without Docker, on Debian or Ubuntu.
-# usage: tools/deps.sh [system|python]    both without an argument
+# usage: tools/deps.sh [system|python]
+#
+# Install the dependencies, without Docker, on Debian or Ubuntu.
+#
+#   system   the packages of requirements.system, with apt-get, through sudo unless root
+#   python   the packages of requirements.txt, in a virtual environment at
+#            .venv/, or at $VENV
+#   (none)   both
+#
+# CLI11 must be 2.5 or newer, which Debian trixie has only in forky: see how
+# the Dockerfile takes it.
 set -eu
+case "${1:-}" in -h | --help) awk 'NR > 1 { if (!/^#/) exit; sub(/^# ?/, ""); print }' "$0"; exit 0 ;; esac
 cd "$(dirname "$0")/.."
 
 VENV=${VENV:-.venv}
