@@ -31,6 +31,8 @@
 #include <vector>
 
 #include "boards/boards.h"
+#include "cmd/empiric/components/table_printer.h"
+#include "components/text_colorizer.h"
 #include "events/read.h"
 #include "style/style.h"
 
@@ -91,39 +93,14 @@ inline std::string Value(const events::Tag& tag, const std::string& field) {
 
 // The role of a value of `field` in the table: a value, but a disorder, red,
 // and -, faint.
-inline style::Role RoleOf(const std::string& field, const std::string& value) {
+inline TextColorizer::Role RoleOf(const std::string& field, const std::string& value) {
     if (value == "-") {
-        return style::Role::kNone;
+        return TextColorizer::Role::kNone;
     }
     if (field == "disorder" && value != "0") {
-        return style::Role::kBad;
+        return TextColorizer::Role::kBad;
     }
-    return style::Role::kValue;
-}
-
-// Prints `rows`, the header first, each column as wide as its widest value
-// and two spaces apart, as docker ps does; the last column is not padded.
-// With --color, the header, the labels of the columns, is as it is, and each
-// value is painted by RoleOf(), once padded: the codes have no width.
-inline void Table(const std::vector<std::vector<std::string>>& rows) {
-    std::vector<size_t> widths(kFields.size(), 0);
-    for (const std::vector<std::string>& row : rows) {
-        for (size_t i = 0; i < row.size(); ++i) {
-            widths[i] = std::max(widths[i], row[i].size());
-        }
-    }
-    for (size_t r = 0; r < rows.size(); ++r) {
-        const std::vector<std::string>& row = rows[r];
-        std::string line;
-        for (size_t i = 0; i < row.size(); ++i) {
-            line += r == 0 ? row[i]
-                           : style::Paint(style::Stream::kOut, RoleOf(kFields[i], row[i]), row[i]);
-            if (i + 1 < row.size()) {
-                line += std::string(widths[i] - row[i].size() + 2, ' ');
-            }
-        }
-        std::printf("%s\n", line.c_str());
-    }
+    return TextColorizer::Role::kValue;
 }
 
 } // namespace board_inspect
@@ -206,7 +183,10 @@ inline CLI::App* EmpiricBoardInspect(CLI::App& board) {
             rows.push_back(std::move(row));
         }
         if (fields->empty()) {
-            board_inspect::Table(rows);
+            const TextColorizer colorizer(style::On(style::Stream::kOut));
+            const TablePrinter table(colorizer);
+
+            table.Print(rows, board_inspect::RoleOf);
             return;
         }
         for (const std::vector<std::string>& row : rows) {

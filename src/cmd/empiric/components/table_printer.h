@@ -1,6 +1,6 @@
-// A table on stdout, as empiric tensor diff prints it: the header first, each
-// column as wide as its widest value and two spaces apart, the last one not
-// padded.
+// A table on stdout, as empiric tensor diff and board inspect print it: the
+// header first, each column as wide as its widest value and two spaces apart,
+// as docker ps does, the last one not padded.
 
 #pragma once
 
