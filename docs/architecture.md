@@ -259,10 +259,14 @@ flowchart TB
         cli["CLI11"]
     end
 
+    subgraph components["components"]
+        op_registry["OpRegistry<br/>the ops of TensorFlow,<br/>their kernels"]
+    end
+
     subgraph lib["lib"]
         tf["tf<br/>status, server"]
         tensor["tensor<br/>tensor ↔ text, .npy, .pb"]
-        attr["attr<br/>attributes from text,<br/>the op registry,<br/>inference in bodies"]
+        attr["attr<br/>attributes from text,<br/>inference in bodies"]
         events["events<br/>the graph for TensorBoard"]
         probe["probe<br/>a summary of a tensor<br/>on the server"]
         tfdbg["tfdbg<br/>Debugger V2: debug ops,<br/>graphs, flush"]
@@ -292,7 +296,8 @@ flowchart TB
     definition --> tf
     definition --> tensorflow
     definition --> layout
-    attr --> tf
+    op_registry --> tf
+    attr --> op_registry
     attr --> tensorflow
     attr --> tensor
     attr --> definition
@@ -327,6 +332,7 @@ flowchart TB
     empiricd --> endpoint
     empiricd --> log & version & cli11
     empiric --> definition
+    empiric --> op_registry
     empiric --> attr
     empiric --> client
     empiric --> mounts
@@ -343,11 +349,13 @@ flowchart TB
 ```
 
 An arrow means "uses". The groups are the directories: `cmd` is `src/cmd/`,
-the programs; `lib` is `src/lib/`, the modules; `external` is third-party
-code. A module that calls the C API through `tf` has no arrow of its own to
-TensorFlow. `log` uses absl, not the C API, and `definition` uses TensorFlow's
-C++ API for the one thing the C API lacks: the tf2xla pass that turns a
-control flow v1 loop into a `While` (`definition::Functionalize`). The dashed
+the programs; `components` is `src/components/`, the shared classes; `lib` is
+`src/lib/`, the older shared modules, which move to `components` a class at a
+time; `external` is third-party code. A module that calls the C API through
+`tf` has no arrow of its own to TensorFlow. `log` uses absl, not the C API, and
+`definition` uses TensorFlow's C++ API for the one thing the C API lacks: the
+tf2xla pass that turns a control flow v1 loop into a `While`
+(`definition::Functionalize`). The dashed
 arrow is technical debt: `empiric node run` opens its session with the C API
 directly, and that code belongs in `lib`.
 
@@ -365,6 +373,7 @@ them, through the names the definition declares.
 
 | | Now | Target |
 |---|---|---|
+| shared code | `src/lib/`, modules of functions; `OpRegistry` in `src/components/` | classes that are given what they depend on, by the [rules of components](../src/components/README.md); no `src/lib/` |
 | definition | done: `lib/definition`, `cmd/empiricd/definition.cc` | |
 | check | done: `definition::Checked`, a `TF_Graph`, no session | |
 | resources | done: variables, tables and iterators in `lib/resources` and `resources/`; no `resources.cc` in empiricd, which keeps only the server address | queues, if needed |
@@ -374,7 +383,7 @@ them, through the names the definition declares.
 | functions | done: `library/<f>/function.pbtxt` and `nodes/`, written like the graph's `nodes/`, plus `mkdir`, `rmdir` and `mv` of a function; each change checks the function with a call of its own (`definition::CheckFunction`) | gradients |
 | function commands | done: `empiric fn ls`, `show`, `mk`, `ch`, `mv`, `rm`, checked by `definition::CheckFunction` before a file is written; `fn mk --from` turns a scope into a function, with a call in its place; `fn mk --from-loop` turns a control flow v1 loop into a `While`; `empiric node mk`, `ch`, `rm` inside a body, with the attributes TensorFlow infers set by `attr` | |
 | node times | done: `_btime`, `_mtime`, `_ctime` in `definition/times`, for the graph and each body, reported by `getattr`, set by `utimens` | |
-| reference | done: `empiric op ls`, `show`, from the registry through `lib/attr` | op descriptions: the TensorFlow package includes few |
+| reference | done: `empiric op ls`, `show`, from the registry through `OpRegistry` | op descriptions: the TensorFlow package includes few |
 | run | done: `empiric node run`, the shebang in node files, the `.empiric/server` file at the root; a killed run stops its step on the server and closes its session, unless killed with `SIGKILL`; errors are cleaned up and get a `hint:` | |
 | Debugger V2 | done: `node run --debug[=<mode>]`, debug ops only in the run's own graph, the client's main file set, one run ID per logdir, empiricd flushing every second | `full-tensor`, once TensorBoard no longer deadlocks on it; control flow loops |
 | TensorBoard | done: `<graph>.events/` next to the graph, exposed in `.empiric/logdir`; the graph in `<logdir>/graph/` on load and on each save; `empiric board up`, `down`, `show` by target or source, `ls`; logs in `<graph>.logs/`, at `warning` level by default; a separate process, found through `/proc` | |

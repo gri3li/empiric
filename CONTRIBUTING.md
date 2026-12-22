@@ -10,7 +10,9 @@ the [README](README.md). Each directory has its own rules in its `README.md`.
 - [Security](docs/security.md): the threat model and how to report a
   vulnerability
 - [Commands](src/cmd/README.md): one directory per command
-- [Modules](src/lib/README.md): the code shared by the commands
+- [Components](src/components/README.md): the classes shared by the commands,
+  and the rules for a class
+- [Modules](src/lib/README.md): the older shared code, moving to components
 - [Tests](tests/README.md): one file per behavior
 - [Scripts](scripts/README.md): tests, formatting, lint
 - [Personal files](local/README.md): your own editors and scripts, not in git

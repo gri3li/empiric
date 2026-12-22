@@ -4,16 +4,17 @@
 
 Node attributes from short text, as given on a command line: `T=float`,
 `shape='[? 3]'`, `value='[1 2]'`. Used by `empiric node mk` and
-`empiric node ch`; it also lists TensorFlow ops for `empiric op`.
+`empiric node ch`.
 
 ## Rules
 
 - A value is parsed according to the attribute's type in the op's `OpDef`,
-  taken from the TensorFlow registry (`OpDefOf()`); an attribute the op does
+  taken from the TensorFlow registry (`OpDefOf()`, which is
+  `OpRegistry::Get()` of [components/](../../components/README.md)); an attribute the op does
   not have is an error that lists the attributes it does have.
 - An op unknown to TensorFlow throws `std::runtime_error`, not
   `std::invalid_argument`: it is a refused node (exit code 1), not an invalid
-  command line. Its `hint:` lists up to 5 ops from `SimilarOps()`, ranked by
+  command line. Its `hint:` lists up to 5 ops with a similar name, ranked by
   edit distance between lowercased names (`matmul` gives `MatMul`), or
   otherwise the ops whose names contain it; internal ops such as `_Send` are
   left out.
@@ -26,8 +27,6 @@ Node attributes from short text, as given on a command line: `T=float`,
   attributes. `InferInBody()` sets what TensorFlow infers in a graph but not
   in a body, the input types and `N`: from the signature for an argument, and
   from the node for an output.
-- `AllOps()` is the TensorFlow registry, and `Devices()` the devices an op has
-  a kernel for; both are for `empiric op`.
 - `Set()` returns the type it guessed for a tensor, so a command can warn about
   an int32 the user may not want. When it changes `dtype` without a new tensor,
   it converts the node's tensors with `Convert()`: TensorFlow does not check

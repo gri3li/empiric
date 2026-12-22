@@ -8,8 +8,8 @@ TensorFlow's C API for the commands: its errors as exceptions, and a server.
 
 - Only this module, the check in [definition/](../definition/README.md)
   (`check.h`), [resources/](../resources/README.md),
-  [tensor/](../tensor/README.md) and [version/](../version/README.md) call the
-  C API. This one covers what is not about a graph (errors, the server);
+  [tensor/](../tensor/README.md), [version/](../version/README.md) and
+  `OpRegistry` of [components/](../../components/README.md) call the C API. This one covers what is not about a graph (errors, the server);
   `definition` covers the graph, `resources` the actions on the server,
   `tensor` the text form of a tensor, and `version` the TensorFlow version.
   Other code uses the types through their headers. A command that uses them

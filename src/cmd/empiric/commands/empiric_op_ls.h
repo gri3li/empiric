@@ -12,33 +12,12 @@
 #pragma once
 
 #include <CLI/CLI.hpp>
-#include <algorithm>
-#include <cstdio>
 #include <memory>
-#include <string>
-#include <vector>
 
-#include "attr/attr.h"
-#include "tensorflow/core/framework/op_def.pb.h"
+#include "cmd/empiric/components/op_list_printer.h"
+#include "components/op_registry.h"
 
 namespace empiric {
-
-// What empiric op ls and op show share.
-namespace op_ls {
-
-// A text on one line: its line breaks as spaces.
-inline std::string OneLine(std::string text) {
-    std::replace(text.begin(), text.end(), '\n', ' ');
-    return text;
-}
-
-// Whether a server of empiricd runs `op`: it has a kernel for CPU.
-inline bool Runs(const std::string& op) {
-    const std::vector<std::string> devices = attr::Devices(op);
-    return std::find(devices.begin(), devices.end(), "CPU") != devices.end();
-}
-
-} // namespace op_ls
 
 inline CLI::App* EmpiricOpLs(CLI::App& group) {
     CLI::App* command =
@@ -53,25 +32,10 @@ inline CLI::App* EmpiricOpLs(CLI::App& group) {
         "List only the ops a server of empiricd runs: those with a kernel for CPU"
     );
     command->callback([all, kernel] {
-        const tensorflow::OpList list = attr::AllOps();
-        std::vector<const tensorflow::OpDef*> ops;
-        for (const tensorflow::OpDef& op : list.op()) {
-            if ((*all || !op.name().starts_with('_')) && (!*kernel || op_ls::Runs(op.name()))) {
-                ops.push_back(&op);
-            }
-        }
-        std::sort(ops.begin(), ops.end(), [](const auto* a, const auto* b) {
-            return a->name() < b->name();
-        });
-        for (const tensorflow::OpDef* op : ops) {
-            const std::string summary = op_ls::OneLine(op->summary());
-            std::printf(
-                "%s%s%s\n",
-                op->name().c_str(),
-                summary.empty() ? "" : "\t",
-                summary.c_str()
-            );
-        }
+        const OpRegistry registry;
+        const OpListPrinter printer(registry);
+
+        printer.Print({.internal = *all, .kernel_only = *kernel});
     });
     return command;
 }

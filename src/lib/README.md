@@ -2,7 +2,9 @@
 
 ## Purpose
 
-The modules shared by the commands, one directory per module.
+The modules shared by the commands, one directory per module. This code moves
+to [src/components/](../components/README.md), a class at a time; new code
+starts there.
 
 ## Subfolders
 
@@ -51,7 +53,7 @@ The modules shared by the commands, one directory per module.
 - A header is included with the module name:
   `#include "definition/definition.h"`.
 - A module does not depend on [a command](../cmd/README.md). It may use other
-  modules, without cycles.
+  modules and [components](../components/README.md), without cycles.
 - The files sit directly in the module directory: `make` does not look
   deeper.
 - A new module comes with a `README.md` and a line in Subfolders.

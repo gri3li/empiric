@@ -1,0 +1,42 @@
+# src/components/
+
+## Purpose
+
+The classes shared by the commands, one class per file. A class that only one
+command needs is in the `components/` of that command, such as
+[src/cmd/empiric/components/](../cmd/empiric/components/), under the same
+rules.
+
+The code of [src/lib/](../lib/README.md) moves here a class at a time; new
+code starts here.
+
+## Rules
+
+- One class per file: `OpRegistry` is `op_registry.h` and `op_registry.cc`,
+  directly in the directory. A small type without logic of its own, such as a
+  struct of options, an enum or an error, stays with the class it belongs to.
+- The comment at the top of the header says what the class is for: there is no
+  `README.md` per class.
+- A component gives out classes only. A free function stays inside a `.cc`, in
+  an anonymous namespace.
+- A name is what the class is about, then its role: `OpRegistry`,
+  `OpListPrinter`. A *registry* tells what there is, a *printer* prints to
+  stdout. A new role is added here, so that one role has one word.
+- A class is a *service*, which does something and may need other services, or
+  a *value*, which holds data and the methods on it.
+- The constructor of a service takes what it depends on, by reference; its
+  methods take the data to work on, such as a graph. A service does not create
+  another one, and what it is given must outlive it.
+- No class of `static` methods only, and no singleton: neither can be given as
+  a dependency. A `static` method that makes an object of its class is fine.
+- An interface comes with its second implementation, not before.
+- The objects are put together where they are used: in the callback of a
+  command, first the objects, then the work.
+- Dependencies go one way: a command, then its `components/`, then
+  `src/components/`. A component may use `src/lib/` until that code moves here,
+  and the code of `src/lib/` may use a component, without cycles.
+- The namespace is `empiric`, and the name of a class is unique in the whole
+  project, so it says what it is about: `OpRegistry`, not `Registry`.
+- A header is included by its path from `src/`:
+  `#include "components/op_registry.h"`,
+  `#include "cmd/empiric/components/op_list_printer.h"`.

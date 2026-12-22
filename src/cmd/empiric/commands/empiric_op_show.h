@@ -31,9 +31,8 @@
 #include <string_view>
 #include <vector>
 
-#include "attr/attr.h"
+#include "components/op_registry.h"
 #include "definition/text.h"
-#include "empiric_op_ls.h"
 #include "style/style.h"
 #include "tensorflow/core/framework/attr_value.pb.h"
 #include "tensorflow/core/framework/op_def.pb.h"
@@ -47,6 +46,12 @@ namespace op_show {
 // `text` painted on stdout as `role`.
 inline std::string Paint(style::Role role, std::string_view text) {
     return style::Paint(style::Stream::kOut, role, text);
+}
+
+// A text on one line: its line breaks as spaces.
+inline std::string OneLine(std::string text) {
+    std::replace(text.begin(), text.end(), '\n', ' ');
+    return text;
 }
 
 // The type of an argument: T, float, N * T, a list Tlist, ref T.
@@ -135,7 +140,7 @@ inline std::string ValueText(const tensorflow::AttrValue& value) {
         default:
             break;
     }
-    return "{ " + op_ls::OneLine(definition::MessageText(value)) + "}";
+    return "{ " + OneLine(definition::MessageText(value)) + "}";
 }
 
 // The text of an attribute after its name: its type, what it may be, its
@@ -200,7 +205,7 @@ inline std::string Indented(const std::string& text, const std::string& indent) 
 // labels, kernels and attributes, the names of the arguments, and the parts
 // as they are; each value painted, the types of the arguments too, the kernels too, but none, red. The example is a command to copy,
 // as is; --raw is data, never painted.
-inline std::string Text(const tensorflow::OpDef& def) {
+inline std::string Text(const OpRegistry& registry, const tensorflow::OpDef& def) {
     // The signature: the op bold, the title of all, its arguments, and what
     // only draws it, ( ) and ->, faint.
     std::string text = Paint(style::Role::kTitle, def.name()) + Paint(style::Role::kNone, "(") +
@@ -215,7 +220,7 @@ inline std::string Text(const tensorflow::OpDef& def) {
     // Its fields, as the block of node show: a label, as it is, in a column
     // as wide as the longest and a space, and a value.
     std::string devices;
-    for (const std::string& device : attr::Devices(def.name())) {
+    for (const std::string& device : registry.Devices(def.name())) {
         devices += devices.empty() ? device : ", " + device;
     }
     text += "\n" + style::Label("kernels", 8) +
@@ -256,8 +261,10 @@ inline CLI::App* EmpiricOpShow(CLI::App& group) {
         ->required();
     command->add_flag("--raw", *raw, "Print its OpDef in the text format of protobuf instead");
     command->callback([op, raw] {
-        const tensorflow::OpDef def = attr::OpDefOf(*op);
-        const std::string text = *raw ? definition::MessageText(def) : op_show::Text(def);
+        const OpRegistry registry;
+
+        const tensorflow::OpDef def = registry.Get(*op);
+        const std::string text = *raw ? definition::MessageText(def) : op_show::Text(registry, def);
         std::fputs(text.c_str(), stdout);
     });
     return command;

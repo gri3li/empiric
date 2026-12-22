@@ -1,8 +1,8 @@
-# Building the commands of src/cmd/ with the modules of src/lib/, in C++, and
-# the tasks around it: install, test, format, lint, check. Linux only: empiricd
-# needs libfuse3 and its headers, and both commands need TensorFlow; see
-# docs/install.md. The compiler flags are in compile_flags.txt, which clangd
-# reads too. make alone lists the targets.
+# Building the commands of src/cmd/ with the classes of src/components/ and the
+# modules of src/lib/, in C++, and the tasks around it: install, test, format,
+# lint, check. Linux only: empiricd needs libfuse3 and its headers, and both
+# commands need TensorFlow; see docs/install.md. The compiler flags are in
+# compile_flags.txt, which clangd reads too. make alone lists the targets.
 
 CXXFLAGS ?= -O1 -g
 CXXFLAGS += $(shell cat compile_flags.txt)
@@ -17,15 +17,16 @@ PREFIX ?= /usr/local
 PYTHON ?= $(if $(wildcard .venv/bin/python3),.venv/bin/python3,python3)
 TF := build/tensorflow
 
-# A command per directory of src/cmd/ with a main.cc. The modules go into one
+# A command per directory of src/cmd/ with a main.cc. The shared code goes into one
 # static library, so a command gets only what it uses.
-# Only src/cmd/<command>/*.cc and src/lib/<module>/*.cc are built: a .cc file
-# deeper down is not.
+# Only these are built, a .cc file deeper down is not: src/components/*.cc and
+# src/lib/<module>/*.cc into the library, src/cmd/<command>/*.cc and
+# src/cmd/<command>/components/*.cc into the command.
 CMDS := $(patsubst src/cmd/%/main.cc,%,$(wildcard src/cmd/*/main.cc))
 BINS := $(CMDS:%=build/bin/%)
 LIB := build/libempiric.a
 obj = $(patsubst src/%.cc,build/obj/%.o,$(1))
-LIB_OBJ := $(call obj,$(wildcard src/lib/*/*.cc))
+LIB_OBJ := $(call obj,$(wildcard src/components/*.cc src/lib/*/*.cc))
 
 .DEFAULT_GOAL := help
 
@@ -65,7 +66,7 @@ $(LIB): $(LIB_OBJ)
 	$(AR) rcs $@ $^
 
 define command
-build/bin/$(1): $(call obj,$(wildcard src/cmd/$(1)/*.cc)) $(LIB)
+build/bin/$(1): $(call obj,$(wildcard src/cmd/$(1)/*.cc src/cmd/$(1)/components/*.cc)) $(LIB)
 	@mkdir -p $$(@D)
 	$$(CXX) $$(LDFLAGS) -o $$@ $$^ $$(LDLIBS)
 endef
@@ -79,7 +80,7 @@ build/bin/empiricd: LDLIBS += $(TF_LIBS) $(shell pkg-config --libs fuse3)
 build/bin/empiricd: LDLIBS += -ldl -Wl,--export-dynamic-symbol=bind
 
 # Rebuild after a change of a header.
--include $(wildcard build/obj/*/*/*.d)
+-include $(wildcard build/obj/*/*.d build/obj/*/*/*.d build/obj/*/*/*/*.d)
 
 .PHONY: install
 install: $(BINS) ## Copy the commands to PREFIX/bin

@@ -15,12 +15,13 @@ The project's commands, one directory per command.
 
 - `make` builds `<name>/` into `build/bin/<name>`.
 - A command has a `main.cc`: this is how `make` finds commands. The other `.cc`
-  files in the directory are linked in too; `make` does not look into
-  subfolders.
+  files in the directory and in its `components/` are linked in too; `make`
+  does not look into other subfolders.
 - Files of a command include each other by relative path:
   `#include "../tree.h"`.
 - A command parses its arguments and wires the modules together. Anything a
-  second command might need goes in [src/lib/](../lib/README.md).
+  second command might need goes in
+  [src/components/](../components/README.md), as a class.
 - `main()` is the router: the whole command line is parsed there with
   [CLI11](https://github.com/CLIUtils/CLI11), and parse errors become exit
   codes there. `--help` and `--version` exit with 0, an invalid command line

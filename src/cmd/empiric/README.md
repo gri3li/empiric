@@ -14,6 +14,8 @@ there.
 ## Subfolders
 
 - `commands/` — the commands, one header per command: endpoints only.
+- `components/` — the classes behind the commands that only `empiric` needs,
+  by the rules of [src/components/](../../components/README.md).
 
 ## What belongs in empiric
 
@@ -154,12 +156,17 @@ there.
   (`/proc`, sockets, processes), may stay inline in the command's namespace,
   such as `empiric::board_up::Verbosity`. Anything a second command needs, or
   anything that touches the system, moves out:
-  - to [src/lib/](../../lib/README.md), as a module, when it is about the
-    graph, a mount, a board, a process or the system, such as `lib/boards`
-    and `lib/spawn`;
-  - next to `main.cc`, in `src/cmd/empiric/`, when it belongs to the `empiric`
-    interface only, such as `status.h`, `nodes.h` and `stat.h`. `make` builds
-    its `.cc` into `empiric`; a command includes it as `"../status.h"`.
+  - to [src/components/](../../components/README.md), as a class, when it is
+    about TensorFlow, the graph, a mount, a board, a process or the system,
+    such as `OpRegistry`;
+  - to `components/` here, as a class, when it belongs to the `empiric`
+    interface only, such as `OpListPrinter`.
+
+  The older code of both kinds is still in [src/lib/](../../lib/README.md) and
+  next to `main.cc` (`status.h`, `nodes.h`, `stat.h`), and moves there a class
+  at a time.
+- A callback first puts its objects together, giving each what it depends on,
+  then does the work, as in `empiric_op_ls.h`.
 - A command's option values live in `std::shared_ptr`s held by its callback,
   so they live as long as the command. Options shared by every command, when
   there are any, will go in a `Context` in `empiric.h`, filled by `Empiric()`

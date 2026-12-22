@@ -14,9 +14,8 @@
 
 namespace empiric::attr {
 
-// The OpDef of `op`, from the registry of TensorFlow. Throws
-// std::runtime_error for an op it does not know, "no op X in TensorFlow",
-// then a line "hint:" with the ops of SimilarOps().
+// The OpDef of `op`, as OpRegistry::Get(), for the code that does not take an
+// OpRegistry yet.
 tensorflow::OpDef OpDefOf(const std::string& op);
 
 // The OpDef of `op` in a graph: the signature of its function of that name,
@@ -31,18 +30,6 @@ tensorflow::OpDef OpDefOf(const std::string& op, const tensorflow::GraphDef& gra
 // for an output the node has not.
 std::string
 BodyInput(const tensorflow::GraphDef& graph, const std::string& function, const std::string& input);
-
-// All the ops of the registry of TensorFlow, internal ones too, in the order
-// of the registry.
-tensorflow::OpList AllOps();
-
-// The devices that `op` has a kernel for, such as CPU and GPU, each once, by
-// name; none for an op that no device runs, such as PyFunc here.
-std::vector<std::string> Devices(const std::string& op);
-
-// The ops of TensorFlow whose names are near `op`, for a typo or a case:
-// matmul gives MatMul. At most 5, the nearest first; none starts with _.
-std::vector<std::string> SimilarOps(const std::string& op);
 
 // Sets in `node`, of the body of `function`, the attributes of Inferred()
 // that it has not, as TensorFlow infers them in a graph and not in a body:
