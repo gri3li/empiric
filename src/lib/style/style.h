@@ -17,6 +17,8 @@
 #include <string_view>
 #include <vector>
 
+#include "components/text_colorizer.h"
+
 namespace empiric::style {
 
 // When the streams take colors: the values of --color.
@@ -31,24 +33,9 @@ When WhenOf(const std::string& name);
 // Where a text goes.
 enum class Stream { kOut, kErr };
 
-// What a piece of text is. A label, the name of a field or a part, has no
-// role: it is not painted. A value is, the same for all.
-enum class Role {
-    kError, // an error: empiric error: ...
-    kWarning, // a warning: empiric warning: ...
-    kHint, // what to do about an error: a line of hint:
-    kGood, // a state that is well: up
-    kBad, // a state that is not: dead, no kernel
-    kTitle, // what a whole output is of: the op of op show
-    kValue, // the value of a label: of a field, an attribute, a column
-    kNone, // no value: -
-    // Of the trees of node show only, as they were drawn before labels and
-    // values: their branches and marks, the file, op and type of a node.
-    kTree,
-    kPath,
-    kOp,
-    kType,
-};
+// What a piece of text is: the roles of TextColorizer, for the code that does not
+// take a colorizer yet.
+using Role = TextColorizer::Role;
 
 // Decides for stdout and stderr each, once the command line is parsed.
 void Setup(When when);

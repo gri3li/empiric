@@ -19,9 +19,12 @@ code starts here.
   `README.md` per class.
 - A component gives out classes only. A free function stays inside a `.cc`, in
   an anonymous namespace.
-- A name is what the class is about, then its role: `OpRegistry`,
-  `OpListPrinter`. A *registry* tells what there is, a *printer* prints to
-  stdout. A new role is added here, so that one role has one word.
+- A name is the subject of the class, then the part of it, then the role:
+  `OpListPrinter`, `OpDetailsPrinter`, `OpSignatureFormatter`. The part is
+  left out only when the class is about the whole subject: `OpRegistry`. A
+  *registry* tells what there is, a *printer* prints to stdout, a *formatter*
+  returns text, a *colorizer* colors it. A new role is added here, so that one
+  role has one word.
 - A class is a *service*, which does something and may need other services, or
   a *value*, which holds data and the methods on it.
 - The constructor of a service takes what it depends on, by reference; its

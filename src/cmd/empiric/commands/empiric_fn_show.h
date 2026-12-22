@@ -35,11 +35,13 @@
 #include <vector>
 
 #include "client/client.h"
+#include "cmd/empiric/components/op_signature_formatter.h"
+#include "components/text_colorizer.h"
 #include "definition/edit.h"
 #include "empiric_fn.h"
-#include "empiric_op_show.h"
 #include "layout/layout.h"
 #include "style/style.h"
+#include "tensorflow/core/framework/op_def.pb.h"
 
 namespace empiric {
 
@@ -47,32 +49,39 @@ namespace empiric {
 namespace fn_show {
 
 // A part: a heading, then its lines, each after two spaces; - for none.
-inline std::string Part(const std::string& heading, const std::vector<std::string>& lines) {
+inline std::string Part(
+    const TextColorizer& colorizer,
+    const std::string& heading,
+    const std::vector<std::string>& lines
+) {
     std::string text = "\n" + heading + "\n";
     for (const std::string& line : lines) {
         text += "  " + line + "\n";
     }
     if (lines.empty()) {
-        text += op_show::Paint(style::Role::kNone, "-") + "\n";
+        text += colorizer.Colorize(TextColorizer::Role::kNone, "-") + "\n";
     }
     return text;
 }
 
 // The arguments as lines: the name, its type painted, then its description,
 // if it has one, the lines of a long one under its first.
-inline std::vector<std::string>
-ArgLines(const google::protobuf::RepeatedPtrField<tensorflow::OpDef::ArgDef>& args) {
+inline std::vector<std::string> ArgLines(
+    const TextColorizer& colorizer,
+    const OpSignatureFormatter& formatter,
+    const google::protobuf::RepeatedPtrField<tensorflow::OpDef::ArgDef>& args
+) {
     size_t name_width = 0;
     size_t type_width = 0;
     for (const tensorflow::OpDef::ArgDef& arg : args) {
         name_width = std::max(name_width, arg.name().size());
-        type_width = std::max(type_width, op_show::ArgType(arg).size());
+        type_width = std::max(type_width, formatter.ArgType(arg).size());
     }
     std::vector<std::string> lines;
     for (const tensorflow::OpDef::ArgDef& arg : args) {
-        const std::string type = op_show::ArgType(arg);
-        std::string line =
-            style::Label(arg.name(), name_width + 2) + op_show::Paint(style::Role::kValue, type);
+        const std::string type = formatter.ArgType(arg);
+        std::string line = colorizer.Label(arg.name(), name_width + 2) +
+            colorizer.Colorize(TextColorizer::Role::kValue, type);
         bool first = true;
         size_t start = 0;
         const std::string& description = arg.description();
@@ -96,8 +105,10 @@ ArgLines(const google::protobuf::RepeatedPtrField<tensorflow::OpDef::ArgDef>& ar
 }
 
 // Pairs as lines of two columns, the first as wide as the longest.
-inline std::vector<std::string>
-Columns(const std::vector<std::pair<std::string, std::string>>& pairs) {
+inline std::vector<std::string> Columns(
+    const TextColorizer& colorizer,
+    const std::vector<std::pair<std::string, std::string>>& pairs
+) {
     size_t width = 0;
     for (const auto& [first, second] : pairs) {
         width = std::max(width, first.size());
@@ -105,7 +116,8 @@ Columns(const std::vector<std::pair<std::string, std::string>>& pairs) {
     std::vector<std::string> lines;
     for (const auto& [first, second] : pairs) {
         lines.push_back(
-            style::Label(first, width + 2) + op_show::Paint(style::Role::kValue, second)
+            colorizer.Label(first, width + 2) +
+            colorizer.Colorize(TextColorizer::Role::kValue, second)
         );
     }
     return lines;
@@ -124,43 +136,45 @@ inline CLI::App* EmpiricFnShow(CLI::App& group) {
         ->type_name("<function>")
         ->required();
     command->callback([name] {
+        const TextColorizer colorizer(style::On(style::Stream::kOut));
+        const OpSignatureFormatter formatter(colorizer);
+
         const client::NodeFile located = client::LocateFunction(*name);
         const std::string& function = located.location.function;
         const bool relative = std::filesystem::path(*name).is_relative();
         const tensorflow::GraphDef def = client::ReadGraph(located.root);
         const tensorflow::FunctionDef& f = fn::Get(def, function, *name);
         const tensorflow::OpDef& signature = f.signature();
-        std::string text = op_show::Paint(style::Role::kTitle, function) +
-            op_show::Paint(style::Role::kNone, "(") + op_show::Args(signature.input_arg()) +
-            op_show::Paint(style::Role::kNone, ")") + " " +
-            op_show::Paint(style::Role::kNone, "->") + " " + op_show::Args(signature.output_arg()) +
-            "\n";
-        // Its contract, as op show tells that of an op.
-        if (!signature.summary().empty()) {
-            text += "\n" + op_show::Indented(signature.summary(), "  ");
-        }
-        if (!signature.description().empty()) {
-            text += "\n" + op_show::Indented(signature.description(), "  ");
-        }
+        // Its signature and contract, as op show tells those of an op.
+        std::string text = formatter.Head(function, signature);
         const std::string file = client::Display(
             located.root / layout::FunctionPath(function) / layout::kFunctionFile,
             relative
         );
-        text += "\n" + style::Label("file", 6) + op_show::Paint(style::Role::kValue, file) + "\n";
-        text += fn_show::Part("inputs", fn_show::ArgLines(signature.input_arg()));
-        text += fn_show::Part("outputs", fn_show::ArgLines(signature.output_arg()));
+        text += "\n" + colorizer.Label("file", 6) +
+            colorizer.Colorize(TextColorizer::Role::kValue, file) + "\n";
+        text += fn_show::Part(
+            colorizer,
+            "inputs",
+            fn_show::ArgLines(colorizer, formatter, signature.input_arg())
+        );
+        text += fn_show::Part(
+            colorizer,
+            "outputs",
+            fn_show::ArgLines(colorizer, formatter, signature.output_arg())
+        );
         std::vector<std::pair<std::string, std::string>> ret;
         for (const auto& arg : signature.output_arg()) {
             const auto it = f.ret().find(arg.name());
             ret.emplace_back(arg.name(), it == f.ret().end() ? "-" : it->second);
         }
-        text += fn_show::Part("ret", fn_show::Columns(ret));
+        text += fn_show::Part(colorizer, "ret", fn_show::Columns(colorizer, ret));
         std::vector<std::string> calls;
         for (const std::string& caller : definition::Callers(def, function)) {
             const std::string path = fn::CallerFile(located.root, caller, relative);
             calls.push_back(path.empty() ? caller : path);
         }
-        text += fn_show::Part("calls", calls);
+        text += fn_show::Part(colorizer, "calls", calls);
         std::vector<std::pair<std::string, std::string>> body;
         for (const tensorflow::NodeDef& node : f.node_def()) {
             body.emplace_back(
@@ -169,7 +183,7 @@ inline CLI::App* EmpiricFnShow(CLI::App& group) {
             );
         }
         std::sort(body.begin(), body.end());
-        text += fn_show::Part("body", fn_show::Columns(body));
+        text += fn_show::Part(colorizer, "body", fn_show::Columns(colorizer, body));
         std::fputs(text.c_str(), stdout);
     });
     return command;

@@ -8,8 +8,10 @@ based on `--color`, whether a stream gets colors at all.
 
 ## Rules
 
-- A role says what a text is, not what color it has. A single table, `Code()`,
-  gives the color of each role:
+- A role says what a text is, not what color it has. A single table, `Code()`
+  of `TextColorizer` in [components/](../../components/README.md), gives the color
+  of each role. A class is given a `TextColorizer`; `style::Paint()` and
+  `style::Label()` stay for the code that does not take one yet.
 
   | Role | For | Color |
   |---|---|---|
