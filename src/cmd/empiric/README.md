@@ -154,7 +154,7 @@ there.
 - `commands/` holds only endpoints: a command's options and its callback. A
   small helper that only one command uses, and that does not touch the system
   (`/proc`, sockets, processes), may stay inline in the command's namespace,
-  such as `empiric::board_up::Verbosity`. Anything a second command needs, or
+  such as `empiric::board_up::Samples`. Anything a second command needs, or
   anything that touches the system, moves out:
   - to [src/components/](../../components/README.md), as a class, when it is
     about TensorFlow, the graph, a mount, a board, a process or the system,

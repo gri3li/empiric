@@ -20,27 +20,16 @@
 #pragma once
 
 #include <CLI/CLI.hpp>
-#include <cerrno>
-#include <chrono>
-#include <cstdio>
-#include <cstdlib>
-#include <cstring>
-#include <fcntl.h>
-#include <filesystem>
-#include <iostream>
 #include <memory>
-#include <sstream>
 #include <stdexcept>
 #include <string>
-#include <sys/wait.h>
-#include <thread>
-#include <unistd.h>
 #include <vector>
 
 #include "../status.h"
 #include "boards/boards.h"
+#include "cmd/empiric/components/board_starter.h"
+#include "cmd/empiric/components/tensorboard_launcher.h"
 #include "endpoint/endpoint.h"
-#include "log/log.h"
 #include "spawn/spawn.h"
 
 namespace empiric {
@@ -48,22 +37,9 @@ namespace empiric {
 // What only empiric board up uses.
 namespace board_up {
 
-namespace fs = std::filesystem;
-
 // The log when --log-file does not name one: next to that of empiricd, in
 // the logs of the graph.
 inline const char kLog[] = "<graph>.logs/tensorboard.log";
-
-// --verbosity of TensorBoard, of absl.logging, for a level of spawn::kLevels.
-inline std::string Verbosity(const std::string& level) {
-    return level == "error" ? "-2" : level == "warning" ? "-1" : level == "info" ? "0" : "1";
-}
-
-// TF_CPP_MIN_LOG_LEVEL for a level of spawn::kLevels: the C++ of TensorFlow
-// that TensorBoard loads, which absl does not tell.
-inline std::string MinLogLevel(const std::string& level) {
-    return level == "error" ? "2" : level == "warning" ? "1" : "0";
-}
 
 // --samples_per_plugin of TensorBoard from the values of --samples, each
 // plugin=n with n of 0 or more, 0 for all: "scalars=0,images=5". Throws
@@ -79,33 +55,6 @@ inline std::string Samples(const std::vector<std::string>& samples) {
         text += (text.empty() ? "" : ",") + sample;
     }
     return text;
-}
-
-// A number as a person writes it, as --reload_interval and board show tell
-// it: 5, 0.5.
-inline std::string Number(double value) {
-    std::ostringstream text;
-    text << value;
-    return text.str();
-}
-
-// How long TensorBoard has to answer: it loads TensorFlow first.
-constexpr std::chrono::seconds kWait{120};
-
-// tensorboard in PATH.
-inline fs::path Program() {
-    const char* path = std::getenv("PATH");
-    const std::string dirs = path == nullptr ? "" : path;
-    size_t start = 0;
-    while (start <= dirs.size()) {
-        const size_t end = std::min(dirs.find(':', start), dirs.size());
-        const fs::path program = fs::path(dirs.substr(start, end - start)) / "tensorboard";
-        if (access(program.c_str(), X_OK) == 0) {
-            return program;
-        }
-        start = end + 1;
-    }
-    throw std::runtime_error("no tensorboard in PATH; pip install tensorboard");
 }
 
 } // namespace board_up
@@ -188,7 +137,6 @@ inline CLI::App* EmpiricBoardUp(CLI::App& board) {
         ->type_name("<text>")
         ->default_str("the file of the graph");
     command->callback([dir, listen, log, level, samples, purge, reload, title, fields] {
-        namespace fs = std::filesystem;
         const std::string samples_per_plugin = board_up::Samples(*samples);
         endpoint::Endpoint at;
         try {
@@ -196,103 +144,21 @@ inline CLI::App* EmpiricBoardUp(CLI::App& board) {
         } catch (const std::invalid_argument& error) {
             throw CLI::ValidationError("--listen", error.what());
         }
-        const std::string graph = boards::GraphOf(*dir);
-        const std::string logdir = mounts::Logdir(graph);
-        const std::string window_title =
-            title->empty() ? fs::path(graph).filename().string() : *title;
-        for (const boards::Board& running : boards::List()) {
-            if (running.logdir == logdir) {
-                log::Note(
-                    "tensorboard " + std::to_string(running.pid) + " shows " + logdir + " already"
-                );
-                status::Print({status::Of(running)}, *fields);
-                return;
-            }
-        }
-        // The graph exists, unmounted: a typo is not a new logdir.
-        std::error_code error;
-        if (!mounts::Resolve(*dir) && !fs::is_regular_file(*dir, error)) {
-            throw std::runtime_error(mounts::Path(*dir) + ": no such graph, nor mount of empiricd");
-        }
-        fs::create_directories(logdir);
-        const fs::path program = board_up::Program();
-        // Here: TensorBoard would only exit, and another process answer.
-        if (!endpoint::Free(at)) {
-            throw std::runtime_error(endpoint::InUse(at));
-        }
 
-        const fs::path file = spawn::LogFile(*log, graph, "tensorboard");
-        const int fd = open(file.c_str(), O_WRONLY | O_CREAT | O_APPEND | O_CLOEXEC, 0644);
-        if (fd < 0) {
-            throw std::runtime_error(file.string() + ": " + std::strerror(errno));
-        }
-        const off_t offset = lseek(fd, 0, SEEK_END);
-        std::vector<std::string> argv = {
-            program.string(),
-            "--logdir",
-            logdir,
-            "--host",
-            at.host,
-            "--port",
-            std::to_string(at.port),
-            "--verbosity",
-            board_up::Verbosity(*level),
-            "--purge_orphaned_data",
-            *purge ? "true" : "false",
-            "--reload_interval",
-            board_up::Number(*reload),
-            // The tab of each board says which graph it shows.
-            "--window_title",
-            window_title,
-        };
-        if (!samples_per_plugin.empty()) {
-            argv.insert(argv.end(), {"--samples_per_plugin", samples_per_plugin});
-        }
-        // To TensorBoard, through the environment it inherits.
-        setenv("TF_CPP_MIN_LOG_LEVEL", board_up::MinLogLevel(*level).c_str(), 1);
-        pid_t pid = 0;
-        try {
-            pid = spawn::Spawn(argv, fd);
-        } catch (...) {
-            close(fd);
-            throw;
-        }
-        close(fd);
+        const TensorBoardLauncher launcher;
+        const BoardStarter starter(launcher);
 
-        // Until it answers, or exits first. Nothing waits for it after: it
-        // lives on, in its own session.
-        const auto end = std::chrono::steady_clock::now() + board_up::kWait;
-        while (!endpoint::Answers(at)) {
-            int status = 0;
-            if (waitpid(pid, &status, WNOHANG) == pid) {
-                std::cerr << spawn::Tail(file, offset, pid);
-                throw std::runtime_error(
-                    "tensorboard did not start, exit code " +
-                    std::to_string(
-                        WIFEXITED(status) ? WEXITSTATUS(status) : 128 + WTERMSIG(status)
-                    ) +
-                    "; log " + file.string()
-                );
-            }
-            if (std::chrono::steady_clock::now() > end) {
-                throw std::runtime_error(
-                    "tensorboard " + std::to_string(pid) + " did not answer in " +
-                    std::to_string(board_up::kWait.count()) + " s; log " + file.string()
-                );
-            }
-            std::this_thread::sleep_for(std::chrono::milliseconds(100));
-        }
-        const boards::Board started{
-            .pid = pid,
-            .logdir = logdir,
-            .port = at.port,
-            .host = at.host,
-            .samples = samples_per_plugin,
-            .purge = *purge ? "true" : "false",
-            .reload = board_up::Number(*reload),
-            .title = window_title,
-        };
-        status::Print({status::Of(started)}, *fields);
+        const boards::Board shown = starter.Start(
+            *dir,
+            at,
+            {.log = *log,
+             .level = *level,
+             .samples = samples_per_plugin,
+             .purge = *purge,
+             .reload = *reload,
+             .title = *title}
+        );
+        status::Print({status::Of(shown)}, *fields);
     });
     return command;
 }

@@ -1,0 +1,33 @@
+// TensorBoard as a process: started in the background, in a session of its
+// own, with its output in a log, and waited for until it answers.
+
+#pragma once
+
+#include <string>
+
+#include "boards/boards.h"
+#include "endpoint/endpoint.h"
+
+namespace empiric {
+
+class TensorBoardLauncher {
+public:
+    // What TensorBoard is started with.
+    struct Settings {
+        std::string graph{}; // the graph file, whose logs take the log by default
+        std::string logdir{}; // what it shows
+        std::string log; // the log file, "" for <graph>.logs/tensorboard.log
+        std::string level; // of spawn::kLevels: what it writes
+        std::string samples; // --samples_per_plugin, "" for none
+        bool purge = true; // --purge_orphaned_data
+        double reload = 5; // --reload_interval, in seconds
+        std::string title; // --window_title
+    };
+
+    // Starts the tensorboard of PATH at `at` and returns once it answers.
+    // Throws std::runtime_error when there is none, the port is in use, or it
+    // exits first, then with what it wrote on stderr, or does not answer.
+    boards::Board Launch(const endpoint::Endpoint& at, const Settings& settings) const;
+};
+
+} // namespace empiric
