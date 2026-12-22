@@ -22,7 +22,6 @@
 #pragma once
 
 #include <CLI/CLI.hpp>
-#include <cmath>
 #include <cstdio>
 #include <exception>
 #include <memory>
@@ -31,134 +30,15 @@
 #include <vector>
 
 #include "../exit.h"
+#include "cmd/empiric/components/table_printer.h"
+#include "cmd/empiric/components/tensor_diff_printer.h"
+#include "components/text_colorizer.h"
 #include "log/log.h"
 #include "style/style.h"
 #include "tensor/diff.h"
 #include "tensor/file.h"
-#include "tensorflow/core/framework/types.h"
 
 namespace empiric {
-
-// What only empiric tensor diff uses.
-namespace tensor_diff {
-
-// The fields of a column, in the order of the table.
-inline const std::vector<std::string> kFields =
-    {"column", "max", "at", "mean", "rel", "differ", "nan"};
-
-// A number, short: 0.0031, 5e-06, inf, nan.
-inline std::string Number(double value) {
-    if (std::isnan(value)) {
-        return "nan";
-    }
-    char text[32];
-    std::snprintf(text, sizeof(text), "%.3g", value);
-    return text;
-}
-
-// The value of `field` of `column`, "-" for none.
-inline std::string Value(const tensor::Column& column, const std::string& field) {
-    if (field == "column") {
-        return std::to_string(column.index);
-    }
-    if (field == "max") {
-        return Number(column.max);
-    }
-    if (field == "at") {
-        if (column.at.empty()) {
-            return "-"; // no difference, or a scalar
-        }
-        if (column.at.size() == 1) {
-            return std::to_string(column.at[0]);
-        }
-        std::string text = "[";
-        for (size_t i = 0; i < column.at.size(); ++i) {
-            text += (i > 0 ? " " : "") + std::to_string(column.at[i]);
-        }
-        return text + "]";
-    }
-    if (field == "mean") {
-        return std::isnan(column.mean) ? "-" : Number(column.mean);
-    }
-    if (field == "rel") {
-        return Number(column.rel);
-    }
-    if (field == "differ") {
-        return std::to_string(column.differ);
-    }
-    return std::to_string(column.nan);
-}
-
-// The role of a value of `field` in the table: a value, but a count of values
-// that differ, red, and -, faint.
-inline style::Role RoleOf(const std::string& field, const std::string& value) {
-    if (value == "-") {
-        return style::Role::kNone;
-    }
-    if ((field == "differ" || field == "nan") && value != "0") {
-        return style::Role::kBad;
-    }
-    return style::Role::kValue;
-}
-
-// A type as TensorFlow names it: float, int32.
-inline std::string TypeName(TF_DataType type) {
-    return tensorflow::DataTypeString(static_cast<tensorflow::DataType>(type));
-}
-
-// The lines above the table: the shape, the type, what differs.
-inline std::string Head(const tensor::Diff& diff, double atol, double rtol) {
-    std::string shape = "[";
-    for (size_t i = 0; i < diff.shape.size(); ++i) {
-        shape += (i > 0 ? " " : "") + std::to_string(diff.shape[i]);
-    }
-    shape += "]";
-    std::string type = TypeName(diff.a_type);
-    if (diff.b_type != diff.a_type) {
-        type += " and " + TypeName(diff.b_type);
-    }
-    size_t differing = 0;
-    for (const tensor::Column& column : diff.columns) {
-        differing += column.differ > 0 ? 1 : 0;
-    }
-    const std::string counts = std::to_string(differing) + " of " +
-        std::to_string(diff.columns.size()) + " columns, " + std::to_string(diff.differ) + " of " +
-        std::to_string(diff.values) + " values";
-    const auto paint = [](style::Role role, const std::string& text) {
-        return style::Paint(style::Stream::kOut, role, text);
-    };
-    return style::Label("shape", 8) + paint(style::Role::kValue, shape) + "\n" +
-        style::Label("type", 8) + paint(style::Role::kValue, type) + "\n" +
-        style::Label("differ", 8) +
-        paint(diff.differ > 0 ? style::Role::kBad : style::Role::kGood, counts) + "; atol " +
-        Number(atol) + ", rtol " + Number(rtol) + "\n";
-}
-
-// Prints `rows`, the header first, each column as wide as its widest value
-// and two spaces apart; the last column is not padded. With --color, each
-// value is painted by RoleOf(), once padded.
-inline void Table(const std::vector<std::vector<std::string>>& rows) {
-    std::vector<size_t> widths(kFields.size(), 0);
-    for (const std::vector<std::string>& row : rows) {
-        for (size_t i = 0; i < row.size(); ++i) {
-            widths[i] = std::max(widths[i], row[i].size());
-        }
-    }
-    for (size_t r = 0; r < rows.size(); ++r) {
-        const std::vector<std::string>& row = rows[r];
-        std::string line;
-        for (size_t i = 0; i < row.size(); ++i) {
-            line += r == 0 ? row[i]
-                           : style::Paint(style::Stream::kOut, RoleOf(kFields[i], row[i]), row[i]);
-            if (i + 1 < row.size()) {
-                line += std::string(widths[i] - row[i].size() + 2, ' ');
-            }
-        }
-        std::printf("%s\n", line.c_str());
-    }
-}
-
-} // namespace tensor_diff
 
 inline CLI::App* EmpiricTensorDiff(CLI::App& group) {
     CLI::App* command = group.add_subcommand(
@@ -198,7 +78,7 @@ inline CLI::App* EmpiricTensorDiff(CLI::App& group) {
             ->type_name("<n>");
     command->add_flag("-a,--all", *all, "Print every column, not only those that differ");
     std::string names;
-    for (const std::string& field : tensor_diff::kFields) {
+    for (const std::string& field : TensorDiffPrinter::kFields) {
         names += (names.empty() ? "" : ", ") + field;
     }
     command
@@ -212,7 +92,7 @@ inline CLI::App* EmpiricTensorDiff(CLI::App& group) {
         // a and b.
         ->allow_extra_args(false)
         ->delimiter(',')
-        ->check(CLI::IsMember(tensor_diff::kFields).description(""));
+        ->check(CLI::IsMember(TensorDiffPrinter::kFields).description(""));
     command->callback([=] {
         tensor::Diff diff;
         try {
@@ -230,37 +110,11 @@ inline CLI::App* EmpiricTensorDiff(CLI::App& group) {
             log::Error(error.what());
             throw Exit{2};
         }
-        std::vector<std::vector<std::string>> rows;
-        if (fields->empty()) {
-            rows.push_back(tensor_diff::kFields);
-        }
-        const std::vector<std::string>& columns = fields->empty() ? tensor_diff::kFields : *fields;
-        for (const tensor::Column& column : diff.columns) {
-            if (!*all && column.differ == 0) {
-                continue;
-            }
-            std::vector<std::string> row;
-            row.reserve(columns.size());
-            for (const std::string& field : columns) {
-                row.push_back(tensor_diff::Value(column, field));
-            }
-            rows.push_back(std::move(row));
-        }
-        if (fields->empty()) {
-            std::fputs(tensor_diff::Head(diff, *atol, *rtol).c_str(), stdout);
-            if (rows.size() > 1) {
-                std::fputs("\n", stdout);
-                tensor_diff::Table(rows);
-            }
-        } else {
-            for (const std::vector<std::string>& row : rows) {
-                std::string line;
-                for (const std::string& value : row) {
-                    line += (line.empty() ? "" : "\t") + value;
-                }
-                std::printf("%s\n", line.c_str());
-            }
-        }
+        const TextColorizer colorizer(style::On(style::Stream::kOut));
+        const TablePrinter table(colorizer);
+        const TensorDiffPrinter printer(colorizer, table);
+
+        printer.Print(diff, {.atol = *atol, .rtol = *rtol, .all = *all, .fields = *fields});
         std::fflush(stdout);
         if (diff.differ > 0) {
             throw Exit{1};
