@@ -123,8 +123,10 @@ empiric fn mk Dense --from nodes/dense
   (such as `Assign`). Their outputs come in as arguments.
 
 A node outside the scope that sits between two nodes of the scope is an
-error, since the call would then depend on its own output. The whole new
-graph is checked and written at once.
+error, since the call would then depend on its own output. In the body of a
+loop of control flow v1, the way back through `NextIteration` to the next
+iteration does not count, so a scope there can become a function. The whole
+new graph is checked and written at once.
 
 ### From a loop: `--from-loop`
 

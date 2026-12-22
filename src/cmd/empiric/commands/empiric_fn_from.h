@@ -146,11 +146,18 @@ inline Extracted Extract(
     };
 
     // A node out of the scope that a node of it reaches, and that reaches one
-    // of it, is between them: the call would take its own output.
+    // of it, is between them: the call would take its own output. Not past a
+    // NextIteration of a loop of control flow v1: it hands its value to the
+    // next iteration, so its edge to the Merge goes back, not on, and every
+    // node of a body would be after itself.
     std::map<std::string, std::vector<std::string>> consumers;
+    std::set<std::string> next_iterations;
     for (const tensorflow::NodeDef& node : def.node()) {
         for (const std::string& input : node.input()) {
             consumers[OutputOf(input).node].push_back(node.name());
+        }
+        if (node.op() == "NextIteration" || node.op() == "RefNextIteration") {
+            next_iterations.insert(node.name());
         }
     }
     std::set<std::string> after;
@@ -158,6 +165,9 @@ inline Extracted Extract(
     while (!queue.empty()) {
         const std::string name = queue.front();
         queue.pop_front();
+        if (next_iterations.contains(name)) {
+            continue;
+        }
         for (const std::string& consumer : consumers[name]) {
             if (!members.contains(consumer) && after.insert(consumer).second) {
                 queue.push_back(consumer);
