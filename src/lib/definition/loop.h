@@ -16,8 +16,10 @@ namespace empiric::definition {
 // `def` with the loops of the nodes of `scope` made into While nodes, and
 // their functions in the library, with the names TensorFlow gives:
 // _functionalize_body_0, _functionalize_cond_0. The nodes out of the scope are
-// left as they are. Throws tf::Error with why TensorFlow cannot, such as a
-// loop with a node out of the scope.
+// left as they are. The variables of a loop keep the order of its Enter
+// nodes in `def`, which is the order of the loop_vars of tf.while_loop.
+// Throws tf::Error with why TensorFlow cannot, such as a loop with a node out
+// of the scope.
 tensorflow::GraphDef Functionalize(const tensorflow::GraphDef& def, const std::string& scope);
 
 } // namespace empiric::definition

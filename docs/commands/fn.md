@@ -152,8 +152,10 @@ empiric fn mk Loop --from-loop nodes/loop
 A `tf.cond` inside the loop becomes an `If` node, with its branches as
 functions named after the body, such as `Loop_if_then_branch_0`. Nodes of the
 body lose the scope prefix (`loop/mul` becomes `mul`), and the arguments are
-named after the inputs of the `While`. This uses TensorFlow's own XLA pass, so
-the result runs the same as the loop did.
+named after the inputs of the `While`. The variables keep the order of the
+`loop_vars` of `tf.while_loop`, and the values the loop takes from outside
+come last. This uses TensorFlow's own XLA pass, so the result runs the same
+as the loop did.
 
 ## fn ch
 

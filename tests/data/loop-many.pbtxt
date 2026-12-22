@@ -1,0 +1,863 @@
+# A loop of control flow v1 with eleven variables, as tf.while_loop of
+# TensorFlow 2 makes it with control flow v2 off: their Enter nodes are
+# loop/Enter, loop/Enter_1, ..., loop/Enter_10, whose names do not sort as
+# the variables come:
+#   v0..v10 = 0..10; while v0 < 3: each += x;  out0..out10 = Identity(each)
+
+node {
+  name: "x"
+  op: "Placeholder"
+  attr { key: "dtype" value { type: DT_FLOAT } }
+  attr { key: "shape" value { shape { } } }
+}
+
+node {
+  name: "v0"
+  op: "Const"
+  attr { key: "dtype" value { type: DT_FLOAT } }
+  attr {
+    key: "value"
+    value { tensor { dtype: DT_FLOAT tensor_shape { } float_val: 0 } }
+  }
+}
+
+node {
+  name: "v1"
+  op: "Const"
+  attr { key: "dtype" value { type: DT_FLOAT } }
+  attr {
+    key: "value"
+    value { tensor { dtype: DT_FLOAT tensor_shape { } float_val: 1 } }
+  }
+}
+
+node {
+  name: "v2"
+  op: "Const"
+  attr { key: "dtype" value { type: DT_FLOAT } }
+  attr {
+    key: "value"
+    value { tensor { dtype: DT_FLOAT tensor_shape { } float_val: 2 } }
+  }
+}
+
+node {
+  name: "v3"
+  op: "Const"
+  attr { key: "dtype" value { type: DT_FLOAT } }
+  attr {
+    key: "value"
+    value { tensor { dtype: DT_FLOAT tensor_shape { } float_val: 3 } }
+  }
+}
+
+node {
+  name: "v4"
+  op: "Const"
+  attr { key: "dtype" value { type: DT_FLOAT } }
+  attr {
+    key: "value"
+    value { tensor { dtype: DT_FLOAT tensor_shape { } float_val: 4 } }
+  }
+}
+
+node {
+  name: "v5"
+  op: "Const"
+  attr { key: "dtype" value { type: DT_FLOAT } }
+  attr {
+    key: "value"
+    value { tensor { dtype: DT_FLOAT tensor_shape { } float_val: 5 } }
+  }
+}
+
+node {
+  name: "v6"
+  op: "Const"
+  attr { key: "dtype" value { type: DT_FLOAT } }
+  attr {
+    key: "value"
+    value { tensor { dtype: DT_FLOAT tensor_shape { } float_val: 6 } }
+  }
+}
+
+node {
+  name: "v7"
+  op: "Const"
+  attr { key: "dtype" value { type: DT_FLOAT } }
+  attr {
+    key: "value"
+    value { tensor { dtype: DT_FLOAT tensor_shape { } float_val: 7 } }
+  }
+}
+
+node {
+  name: "v8"
+  op: "Const"
+  attr { key: "dtype" value { type: DT_FLOAT } }
+  attr {
+    key: "value"
+    value { tensor { dtype: DT_FLOAT tensor_shape { } float_val: 8 } }
+  }
+}
+
+node {
+  name: "v9"
+  op: "Const"
+  attr { key: "dtype" value { type: DT_FLOAT } }
+  attr {
+    key: "value"
+    value { tensor { dtype: DT_FLOAT tensor_shape { } float_val: 9 } }
+  }
+}
+
+node {
+  name: "v10"
+  op: "Const"
+  attr { key: "dtype" value { type: DT_FLOAT } }
+  attr {
+    key: "value"
+    value { tensor { dtype: DT_FLOAT tensor_shape { } float_val: 10 } }
+  }
+}
+
+node {
+  name: "loop/Enter"
+  op: "Enter"
+  input: "v0"
+  attr { key: "T" value { type: DT_FLOAT } }
+  attr { key: "frame_name" value { s: "loop/while_context" } }
+  attr { key: "is_constant" value { b: false } }
+  attr { key: "parallel_iterations" value { i: 10 } }
+}
+
+node {
+  name: "loop/Enter_1"
+  op: "Enter"
+  input: "v1"
+  attr { key: "T" value { type: DT_FLOAT } }
+  attr { key: "frame_name" value { s: "loop/while_context" } }
+  attr { key: "is_constant" value { b: false } }
+  attr { key: "parallel_iterations" value { i: 10 } }
+}
+
+node {
+  name: "loop/Enter_2"
+  op: "Enter"
+  input: "v2"
+  attr { key: "T" value { type: DT_FLOAT } }
+  attr { key: "frame_name" value { s: "loop/while_context" } }
+  attr { key: "is_constant" value { b: false } }
+  attr { key: "parallel_iterations" value { i: 10 } }
+}
+
+node {
+  name: "loop/Enter_3"
+  op: "Enter"
+  input: "v3"
+  attr { key: "T" value { type: DT_FLOAT } }
+  attr { key: "frame_name" value { s: "loop/while_context" } }
+  attr { key: "is_constant" value { b: false } }
+  attr { key: "parallel_iterations" value { i: 10 } }
+}
+
+node {
+  name: "loop/Enter_4"
+  op: "Enter"
+  input: "v4"
+  attr { key: "T" value { type: DT_FLOAT } }
+  attr { key: "frame_name" value { s: "loop/while_context" } }
+  attr { key: "is_constant" value { b: false } }
+  attr { key: "parallel_iterations" value { i: 10 } }
+}
+
+node {
+  name: "loop/Enter_5"
+  op: "Enter"
+  input: "v5"
+  attr { key: "T" value { type: DT_FLOAT } }
+  attr { key: "frame_name" value { s: "loop/while_context" } }
+  attr { key: "is_constant" value { b: false } }
+  attr { key: "parallel_iterations" value { i: 10 } }
+}
+
+node {
+  name: "loop/Enter_6"
+  op: "Enter"
+  input: "v6"
+  attr { key: "T" value { type: DT_FLOAT } }
+  attr { key: "frame_name" value { s: "loop/while_context" } }
+  attr { key: "is_constant" value { b: false } }
+  attr { key: "parallel_iterations" value { i: 10 } }
+}
+
+node {
+  name: "loop/Enter_7"
+  op: "Enter"
+  input: "v7"
+  attr { key: "T" value { type: DT_FLOAT } }
+  attr { key: "frame_name" value { s: "loop/while_context" } }
+  attr { key: "is_constant" value { b: false } }
+  attr { key: "parallel_iterations" value { i: 10 } }
+}
+
+node {
+  name: "loop/Enter_8"
+  op: "Enter"
+  input: "v8"
+  attr { key: "T" value { type: DT_FLOAT } }
+  attr { key: "frame_name" value { s: "loop/while_context" } }
+  attr { key: "is_constant" value { b: false } }
+  attr { key: "parallel_iterations" value { i: 10 } }
+}
+
+node {
+  name: "loop/Enter_9"
+  op: "Enter"
+  input: "v9"
+  attr { key: "T" value { type: DT_FLOAT } }
+  attr { key: "frame_name" value { s: "loop/while_context" } }
+  attr { key: "is_constant" value { b: false } }
+  attr { key: "parallel_iterations" value { i: 10 } }
+}
+
+node {
+  name: "loop/Enter_10"
+  op: "Enter"
+  input: "v10"
+  attr { key: "T" value { type: DT_FLOAT } }
+  attr { key: "frame_name" value { s: "loop/while_context" } }
+  attr { key: "is_constant" value { b: false } }
+  attr { key: "parallel_iterations" value { i: 10 } }
+}
+
+node {
+  name: "loop/Merge"
+  op: "Merge"
+  input: "loop/Enter"
+  input: "loop/NextIteration"
+  attr { key: "N" value { i: 2 } }
+  attr { key: "T" value { type: DT_FLOAT } }
+}
+
+node {
+  name: "loop/Merge_1"
+  op: "Merge"
+  input: "loop/Enter_1"
+  input: "loop/NextIteration_1"
+  attr { key: "N" value { i: 2 } }
+  attr { key: "T" value { type: DT_FLOAT } }
+}
+
+node {
+  name: "loop/Merge_2"
+  op: "Merge"
+  input: "loop/Enter_2"
+  input: "loop/NextIteration_2"
+  attr { key: "N" value { i: 2 } }
+  attr { key: "T" value { type: DT_FLOAT } }
+}
+
+node {
+  name: "loop/Merge_3"
+  op: "Merge"
+  input: "loop/Enter_3"
+  input: "loop/NextIteration_3"
+  attr { key: "N" value { i: 2 } }
+  attr { key: "T" value { type: DT_FLOAT } }
+}
+
+node {
+  name: "loop/Merge_4"
+  op: "Merge"
+  input: "loop/Enter_4"
+  input: "loop/NextIteration_4"
+  attr { key: "N" value { i: 2 } }
+  attr { key: "T" value { type: DT_FLOAT } }
+}
+
+node {
+  name: "loop/Merge_5"
+  op: "Merge"
+  input: "loop/Enter_5"
+  input: "loop/NextIteration_5"
+  attr { key: "N" value { i: 2 } }
+  attr { key: "T" value { type: DT_FLOAT } }
+}
+
+node {
+  name: "loop/Merge_6"
+  op: "Merge"
+  input: "loop/Enter_6"
+  input: "loop/NextIteration_6"
+  attr { key: "N" value { i: 2 } }
+  attr { key: "T" value { type: DT_FLOAT } }
+}
+
+node {
+  name: "loop/Merge_7"
+  op: "Merge"
+  input: "loop/Enter_7"
+  input: "loop/NextIteration_7"
+  attr { key: "N" value { i: 2 } }
+  attr { key: "T" value { type: DT_FLOAT } }
+}
+
+node {
+  name: "loop/Merge_8"
+  op: "Merge"
+  input: "loop/Enter_8"
+  input: "loop/NextIteration_8"
+  attr { key: "N" value { i: 2 } }
+  attr { key: "T" value { type: DT_FLOAT } }
+}
+
+node {
+  name: "loop/Merge_9"
+  op: "Merge"
+  input: "loop/Enter_9"
+  input: "loop/NextIteration_9"
+  attr { key: "N" value { i: 2 } }
+  attr { key: "T" value { type: DT_FLOAT } }
+}
+
+node {
+  name: "loop/Merge_10"
+  op: "Merge"
+  input: "loop/Enter_10"
+  input: "loop/NextIteration_10"
+  attr { key: "N" value { i: 2 } }
+  attr { key: "T" value { type: DT_FLOAT } }
+}
+
+node {
+  name: "loop/Less/y"
+  op: "Const"
+  input: "^loop/Merge"
+  attr { key: "dtype" value { type: DT_FLOAT } }
+  attr {
+    key: "value"
+    value { tensor { dtype: DT_FLOAT tensor_shape { } float_val: 3 } }
+  }
+}
+
+node {
+  name: "loop/Less"
+  op: "Less"
+  input: "loop/Merge"
+  input: "loop/Less/y"
+  attr { key: "T" value { type: DT_FLOAT } }
+}
+
+node {
+  name: "loop/LoopCond"
+  op: "LoopCond"
+  input: "loop/Less"
+}
+
+node {
+  name: "loop/Switch"
+  op: "Switch"
+  input: "loop/Merge"
+  input: "loop/LoopCond"
+  attr { key: "T" value { type: DT_FLOAT } }
+  attr { key: "_class" value { list { s: "loc:@loop/Merge" } } }
+}
+
+node {
+  name: "loop/Switch_1"
+  op: "Switch"
+  input: "loop/Merge_1"
+  input: "loop/LoopCond"
+  attr { key: "T" value { type: DT_FLOAT } }
+  attr { key: "_class" value { list { s: "loc:@loop/Merge_1" } } }
+}
+
+node {
+  name: "loop/Switch_2"
+  op: "Switch"
+  input: "loop/Merge_2"
+  input: "loop/LoopCond"
+  attr { key: "T" value { type: DT_FLOAT } }
+  attr { key: "_class" value { list { s: "loc:@loop/Merge_2" } } }
+}
+
+node {
+  name: "loop/Switch_3"
+  op: "Switch"
+  input: "loop/Merge_3"
+  input: "loop/LoopCond"
+  attr { key: "T" value { type: DT_FLOAT } }
+  attr { key: "_class" value { list { s: "loc:@loop/Merge_3" } } }
+}
+
+node {
+  name: "loop/Switch_4"
+  op: "Switch"
+  input: "loop/Merge_4"
+  input: "loop/LoopCond"
+  attr { key: "T" value { type: DT_FLOAT } }
+  attr { key: "_class" value { list { s: "loc:@loop/Merge_4" } } }
+}
+
+node {
+  name: "loop/Switch_5"
+  op: "Switch"
+  input: "loop/Merge_5"
+  input: "loop/LoopCond"
+  attr { key: "T" value { type: DT_FLOAT } }
+  attr { key: "_class" value { list { s: "loc:@loop/Merge_5" } } }
+}
+
+node {
+  name: "loop/Switch_6"
+  op: "Switch"
+  input: "loop/Merge_6"
+  input: "loop/LoopCond"
+  attr { key: "T" value { type: DT_FLOAT } }
+  attr { key: "_class" value { list { s: "loc:@loop/Merge_6" } } }
+}
+
+node {
+  name: "loop/Switch_7"
+  op: "Switch"
+  input: "loop/Merge_7"
+  input: "loop/LoopCond"
+  attr { key: "T" value { type: DT_FLOAT } }
+  attr { key: "_class" value { list { s: "loc:@loop/Merge_7" } } }
+}
+
+node {
+  name: "loop/Switch_8"
+  op: "Switch"
+  input: "loop/Merge_8"
+  input: "loop/LoopCond"
+  attr { key: "T" value { type: DT_FLOAT } }
+  attr { key: "_class" value { list { s: "loc:@loop/Merge_8" } } }
+}
+
+node {
+  name: "loop/Switch_9"
+  op: "Switch"
+  input: "loop/Merge_9"
+  input: "loop/LoopCond"
+  attr { key: "T" value { type: DT_FLOAT } }
+  attr { key: "_class" value { list { s: "loc:@loop/Merge_9" } } }
+}
+
+node {
+  name: "loop/Switch_10"
+  op: "Switch"
+  input: "loop/Merge_10"
+  input: "loop/LoopCond"
+  attr { key: "T" value { type: DT_FLOAT } }
+  attr { key: "_class" value { list { s: "loc:@loop/Merge_10" } } }
+}
+
+node {
+  name: "loop/Identity"
+  op: "Identity"
+  input: "loop/Switch:1"
+  attr { key: "T" value { type: DT_FLOAT } }
+}
+
+node {
+  name: "loop/Identity_1"
+  op: "Identity"
+  input: "loop/Switch_1:1"
+  attr { key: "T" value { type: DT_FLOAT } }
+}
+
+node {
+  name: "loop/Identity_2"
+  op: "Identity"
+  input: "loop/Switch_2:1"
+  attr { key: "T" value { type: DT_FLOAT } }
+}
+
+node {
+  name: "loop/Identity_3"
+  op: "Identity"
+  input: "loop/Switch_3:1"
+  attr { key: "T" value { type: DT_FLOAT } }
+}
+
+node {
+  name: "loop/Identity_4"
+  op: "Identity"
+  input: "loop/Switch_4:1"
+  attr { key: "T" value { type: DT_FLOAT } }
+}
+
+node {
+  name: "loop/Identity_5"
+  op: "Identity"
+  input: "loop/Switch_5:1"
+  attr { key: "T" value { type: DT_FLOAT } }
+}
+
+node {
+  name: "loop/Identity_6"
+  op: "Identity"
+  input: "loop/Switch_6:1"
+  attr { key: "T" value { type: DT_FLOAT } }
+}
+
+node {
+  name: "loop/Identity_7"
+  op: "Identity"
+  input: "loop/Switch_7:1"
+  attr { key: "T" value { type: DT_FLOAT } }
+}
+
+node {
+  name: "loop/Identity_8"
+  op: "Identity"
+  input: "loop/Switch_8:1"
+  attr { key: "T" value { type: DT_FLOAT } }
+}
+
+node {
+  name: "loop/Identity_9"
+  op: "Identity"
+  input: "loop/Switch_9:1"
+  attr { key: "T" value { type: DT_FLOAT } }
+}
+
+node {
+  name: "loop/Identity_10"
+  op: "Identity"
+  input: "loop/Switch_10:1"
+  attr { key: "T" value { type: DT_FLOAT } }
+}
+
+node {
+  name: "loop/add"
+  op: "AddV2"
+  input: "loop/Identity"
+  input: "loop/add/Enter"
+  attr { key: "T" value { type: DT_FLOAT } }
+}
+
+node {
+  name: "loop/add/Enter"
+  op: "Enter"
+  input: "x"
+  attr { key: "T" value { type: DT_FLOAT } }
+  attr { key: "frame_name" value { s: "loop/while_context" } }
+  attr { key: "is_constant" value { b: true } }
+  attr { key: "parallel_iterations" value { i: 10 } }
+}
+
+node {
+  name: "loop/add_1"
+  op: "AddV2"
+  input: "loop/Identity_1"
+  input: "loop/add/Enter"
+  attr { key: "T" value { type: DT_FLOAT } }
+}
+
+node {
+  name: "loop/add_2"
+  op: "AddV2"
+  input: "loop/Identity_2"
+  input: "loop/add/Enter"
+  attr { key: "T" value { type: DT_FLOAT } }
+}
+
+node {
+  name: "loop/add_3"
+  op: "AddV2"
+  input: "loop/Identity_3"
+  input: "loop/add/Enter"
+  attr { key: "T" value { type: DT_FLOAT } }
+}
+
+node {
+  name: "loop/add_4"
+  op: "AddV2"
+  input: "loop/Identity_4"
+  input: "loop/add/Enter"
+  attr { key: "T" value { type: DT_FLOAT } }
+}
+
+node {
+  name: "loop/add_5"
+  op: "AddV2"
+  input: "loop/Identity_5"
+  input: "loop/add/Enter"
+  attr { key: "T" value { type: DT_FLOAT } }
+}
+
+node {
+  name: "loop/add_6"
+  op: "AddV2"
+  input: "loop/Identity_6"
+  input: "loop/add/Enter"
+  attr { key: "T" value { type: DT_FLOAT } }
+}
+
+node {
+  name: "loop/add_7"
+  op: "AddV2"
+  input: "loop/Identity_7"
+  input: "loop/add/Enter"
+  attr { key: "T" value { type: DT_FLOAT } }
+}
+
+node {
+  name: "loop/add_8"
+  op: "AddV2"
+  input: "loop/Identity_8"
+  input: "loop/add/Enter"
+  attr { key: "T" value { type: DT_FLOAT } }
+}
+
+node {
+  name: "loop/add_9"
+  op: "AddV2"
+  input: "loop/Identity_9"
+  input: "loop/add/Enter"
+  attr { key: "T" value { type: DT_FLOAT } }
+}
+
+node {
+  name: "loop/add_10"
+  op: "AddV2"
+  input: "loop/Identity_10"
+  input: "loop/add/Enter"
+  attr { key: "T" value { type: DT_FLOAT } }
+}
+
+node {
+  name: "loop/NextIteration"
+  op: "NextIteration"
+  input: "loop/add"
+  attr { key: "T" value { type: DT_FLOAT } }
+}
+
+node {
+  name: "loop/NextIteration_1"
+  op: "NextIteration"
+  input: "loop/add_1"
+  attr { key: "T" value { type: DT_FLOAT } }
+}
+
+node {
+  name: "loop/NextIteration_2"
+  op: "NextIteration"
+  input: "loop/add_2"
+  attr { key: "T" value { type: DT_FLOAT } }
+}
+
+node {
+  name: "loop/NextIteration_3"
+  op: "NextIteration"
+  input: "loop/add_3"
+  attr { key: "T" value { type: DT_FLOAT } }
+}
+
+node {
+  name: "loop/NextIteration_4"
+  op: "NextIteration"
+  input: "loop/add_4"
+  attr { key: "T" value { type: DT_FLOAT } }
+}
+
+node {
+  name: "loop/NextIteration_5"
+  op: "NextIteration"
+  input: "loop/add_5"
+  attr { key: "T" value { type: DT_FLOAT } }
+}
+
+node {
+  name: "loop/NextIteration_6"
+  op: "NextIteration"
+  input: "loop/add_6"
+  attr { key: "T" value { type: DT_FLOAT } }
+}
+
+node {
+  name: "loop/NextIteration_7"
+  op: "NextIteration"
+  input: "loop/add_7"
+  attr { key: "T" value { type: DT_FLOAT } }
+}
+
+node {
+  name: "loop/NextIteration_8"
+  op: "NextIteration"
+  input: "loop/add_8"
+  attr { key: "T" value { type: DT_FLOAT } }
+}
+
+node {
+  name: "loop/NextIteration_9"
+  op: "NextIteration"
+  input: "loop/add_9"
+  attr { key: "T" value { type: DT_FLOAT } }
+}
+
+node {
+  name: "loop/NextIteration_10"
+  op: "NextIteration"
+  input: "loop/add_10"
+  attr { key: "T" value { type: DT_FLOAT } }
+}
+
+node {
+  name: "loop/Exit"
+  op: "Exit"
+  input: "loop/Switch"
+  attr { key: "T" value { type: DT_FLOAT } }
+}
+
+node {
+  name: "loop/Exit_1"
+  op: "Exit"
+  input: "loop/Switch_1"
+  attr { key: "T" value { type: DT_FLOAT } }
+}
+
+node {
+  name: "loop/Exit_2"
+  op: "Exit"
+  input: "loop/Switch_2"
+  attr { key: "T" value { type: DT_FLOAT } }
+}
+
+node {
+  name: "loop/Exit_3"
+  op: "Exit"
+  input: "loop/Switch_3"
+  attr { key: "T" value { type: DT_FLOAT } }
+}
+
+node {
+  name: "loop/Exit_4"
+  op: "Exit"
+  input: "loop/Switch_4"
+  attr { key: "T" value { type: DT_FLOAT } }
+}
+
+node {
+  name: "loop/Exit_5"
+  op: "Exit"
+  input: "loop/Switch_5"
+  attr { key: "T" value { type: DT_FLOAT } }
+}
+
+node {
+  name: "loop/Exit_6"
+  op: "Exit"
+  input: "loop/Switch_6"
+  attr { key: "T" value { type: DT_FLOAT } }
+}
+
+node {
+  name: "loop/Exit_7"
+  op: "Exit"
+  input: "loop/Switch_7"
+  attr { key: "T" value { type: DT_FLOAT } }
+}
+
+node {
+  name: "loop/Exit_8"
+  op: "Exit"
+  input: "loop/Switch_8"
+  attr { key: "T" value { type: DT_FLOAT } }
+}
+
+node {
+  name: "loop/Exit_9"
+  op: "Exit"
+  input: "loop/Switch_9"
+  attr { key: "T" value { type: DT_FLOAT } }
+}
+
+node {
+  name: "loop/Exit_10"
+  op: "Exit"
+  input: "loop/Switch_10"
+  attr { key: "T" value { type: DT_FLOAT } }
+}
+
+node {
+  name: "out0"
+  op: "Identity"
+  input: "loop/Exit"
+  attr { key: "T" value { type: DT_FLOAT } }
+}
+
+node {
+  name: "out1"
+  op: "Identity"
+  input: "loop/Exit_1"
+  attr { key: "T" value { type: DT_FLOAT } }
+}
+
+node {
+  name: "out2"
+  op: "Identity"
+  input: "loop/Exit_2"
+  attr { key: "T" value { type: DT_FLOAT } }
+}
+
+node {
+  name: "out3"
+  op: "Identity"
+  input: "loop/Exit_3"
+  attr { key: "T" value { type: DT_FLOAT } }
+}
+
+node {
+  name: "out4"
+  op: "Identity"
+  input: "loop/Exit_4"
+  attr { key: "T" value { type: DT_FLOAT } }
+}
+
+node {
+  name: "out5"
+  op: "Identity"
+  input: "loop/Exit_5"
+  attr { key: "T" value { type: DT_FLOAT } }
+}
+
+node {
+  name: "out6"
+  op: "Identity"
+  input: "loop/Exit_6"
+  attr { key: "T" value { type: DT_FLOAT } }
+}
+
+node {
+  name: "out7"
+  op: "Identity"
+  input: "loop/Exit_7"
+  attr { key: "T" value { type: DT_FLOAT } }
+}
+
+node {
+  name: "out8"
+  op: "Identity"
+  input: "loop/Exit_8"
+  attr { key: "T" value { type: DT_FLOAT } }
+}
+
+node {
+  name: "out9"
+  op: "Identity"
+  input: "loop/Exit_9"
+  attr { key: "T" value { type: DT_FLOAT } }
+}
+
+node {
+  name: "out10"
+  op: "Identity"
+  input: "loop/Exit_10"
+  attr { key: "T" value { type: DT_FLOAT } }
+}
+
+versions { producer: 2474 }
