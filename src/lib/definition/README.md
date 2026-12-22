@@ -64,12 +64,15 @@ TensorFlow check (`check.h`). Nothing here runs a graph: there is no session.
   above the node, and parses it back:
   - in a node file, the `#` lines at the top, after any shebang; a text with
     none keeps a `_comment` written as an attribute;
-  - in `graph.pbtxt`, the `#` lines right above `node {`; a blank line
-    separates a comment from the node below, which is how a comment for the
-    whole file is written, and such a comment is not kept;
+  - in `graph.pbtxt`, the `#` lines right above `node {`, and above
+    `node_def {` for a node of a body, at its indent; a blank line separates
+    a comment from the node below, which is how a comment for the whole file
+    is written, and such a comment is not kept. A node with none keeps a
+    `_comment` written as an attribute, as an older file has it; the next
+    save writes it as `#` lines. A node is always open, so its comment has a
+    line of its own above it;
   - other comments are lost, since the protobuf text format has no place for
-    them. So are comments on function nodes in `graph.pbtxt`; those nodes
-    keep `_comment` as an attribute;
+    them;
   - text that is not a valid message throws `std::invalid_argument` with
     protobuf's first error, `line:column: message`.
   TensorFlow does not check attributes that start with `_` and keeps them, and

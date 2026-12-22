@@ -214,29 +214,33 @@ bool HasComment(const NodeDef& node) {
     return it != node.attr().end() && it->second.value_case() == tensorflow::AttrValue::kS;
 }
 
-// The comment of a node as lines of #; "" with none.
-std::string CommentLines(const NodeDef& node) {
+// The comment of a node as lines of #, each after `pad`; "" with none.
+std::string CommentLines(const NodeDef& node, const std::string& pad = "") {
     if (!HasComment(node)) {
         return "";
     }
     std::string text;
     for (const std::string_view line : Lines(node.attr().at(kComment).s())) {
-        text.append(line.empty() ? "#" : "# ").append(line).append("\n");
+        text.append(pad).append(line.empty() ? "#" : "# ").append(line).append("\n");
     }
     return text;
+}
+
+// The node without its times.
+NodeDef Untimed(const NodeDef& node) {
+    NodeDef untimed = node;
+    untimed.mutable_attr()->erase(kBirthTime);
+    untimed.mutable_attr()->erase(kModifyTime);
+    untimed.mutable_attr()->erase(kChangeTime);
+    return untimed;
 }
 
 // The node without its comment, which is shown as lines of #, and without
 // its times unless `times`.
 NodeDef Shown(const NodeDef& node, bool times) {
-    NodeDef shown = node;
+    NodeDef shown = times ? node : Untimed(node);
     if (HasComment(shown)) {
         shown.mutable_attr()->erase(kComment);
-    }
-    if (!times) {
-        shown.mutable_attr()->erase(kBirthTime);
-        shown.mutable_attr()->erase(kModifyTime);
-        shown.mutable_attr()->erase(kChangeTime);
     }
     return shown;
 }
@@ -275,7 +279,8 @@ bool KeyLess(const Message& a, const Message& b) {
 
 // The fields of `message`, one per line at `indent`, in the order of
 // TextFormat. A message field is on one line if it fits in kWidth; if not, it
-// is open, and the same holds for its fields.
+// is open, and the same holds for its fields. A node, such as one of a body,
+// is as in a graph: its comment as lines of # above it, and always open.
 void AppendFields(const Message& message, size_t indent, std::string& text) {
     static const TextFormat::Printer printer = MakePrinter(false);
     const Reflection* reflection = message.GetReflection();
@@ -305,6 +310,13 @@ void AppendFields(const Message& message, size_t indent, std::string& text) {
             const Message& value = field->is_repeated()
                 ? reflection->GetRepeatedMessage(message, field, i)
                 : reflection->GetMessage(message, field);
+            if (const auto* node = dynamic_cast<const NodeDef*>(&value)) {
+                text.append(CommentLines(*node, pad)).append(pad).append(field->name());
+                text.append(" {\n");
+                AppendFields(Shown(*node, true), indent + 2, text);
+                text.append(pad).append("}\n");
+                continue;
+            }
             const std::string inside = OneLine(value);
             const std::string line = pad + std::string(field->name()) +
                 (inside.empty() ? " { }" : " { " + inside + " }");
@@ -408,10 +420,11 @@ std::string GraphText(const GraphDef& def, bool times) {
     rest.clear_node();
     if (!times && rest.has_library()) {
         // The nodes of the bodies have them too; not mutable_library() of a
-        // graph with none, which would make one.
+        // graph with none, which would make one. Their comments stay: the
+        // fields of a node show them as lines of #.
         for (tensorflow::FunctionDef& function : *rest.mutable_library()->mutable_function()) {
             for (NodeDef& node : *function.mutable_node_def()) {
-                node = Shown(node, false);
+                node = Untimed(node);
             }
         }
     }
@@ -427,11 +440,13 @@ GraphDef ParseGraph(const std::string& text) {
     GraphDef def;
     TextFormat::ParseInfoTree locations;
     Parse(text, def, &locations);
-    const google::protobuf::FieldDescriptor* field =
-        GraphDef::descriptor()->FindFieldByName("node");
     const std::vector<std::string_view> lines = Lines(text);
-    for (int i = 0; i < def.node_size(); ++i) {
-        const int line = locations.GetLocation(field, i).line;
+    // The lines of # right above the line `line` of a node, its comment. A
+    // node with none keeps its _comment, as written in an older file.
+    const auto comment_above = [&](int line, NodeDef& node) {
+        if (line < 0) {
+            return;
+        }
         int first = line;
         while (first > 0 && static_cast<size_t>(first - 1) < lines.size() &&
                IsComment(lines[first - 1])) {
@@ -441,7 +456,25 @@ GraphDef ParseGraph(const std::string& text) {
         for (int j = first; j < line; ++j) {
             comment.push_back(CommentOf(lines[j]));
         }
-        SetComment(*def.mutable_node(i), comment);
+        SetComment(node, comment);
+    };
+    const FieldDescriptor* node_field = GraphDef::descriptor()->FindFieldByName("node");
+    for (int i = 0; i < def.node_size(); ++i) {
+        comment_above(locations.GetLocation(node_field, i).line, *def.mutable_node(i));
+    }
+    // The nodes of the bodies: library { function { node_def { } } }.
+    const FieldDescriptor* library_field = GraphDef::descriptor()->FindFieldByName("library");
+    const FieldDescriptor* function_field =
+        tensorflow::FunctionDefLibrary::descriptor()->FindFieldByName("function");
+    const FieldDescriptor* node_def_field =
+        tensorflow::FunctionDef::descriptor()->FindFieldByName("node_def");
+    const TextFormat::ParseInfoTree* library = locations.GetTreeForNested(library_field, -1);
+    for (int f = 0; library != nullptr && f < def.library().function_size(); ++f) {
+        const TextFormat::ParseInfoTree* function = library->GetTreeForNested(function_field, f);
+        tensorflow::FunctionDef& body = *def.mutable_library()->mutable_function(f);
+        for (int k = 0; function != nullptr && k < body.node_def_size(); ++k) {
+            comment_above(function->GetLocation(node_def_field, k).line, *body.mutable_node_def(k));
+        }
     }
     return def;
 }

@@ -41,9 +41,40 @@ SquareOf	(x: float) -> y: float	1
 empiric fn show <function>
 ```
 
-Prints a function's signature and file, then three sections: `ret` (what each
-output returns), `calls` (the files of the nodes that call it) and `body` (the
-files of its nodes, with their ops).
+Prints a function's signature, its contract, as `op show` prints that of an
+op, and its file, then its sections: `inputs` and `outputs` (each argument
+with its type and description), `ret` (what each output returns), `calls`
+(the files of the nodes that call it) and `body` (the files of its nodes, with
+their ops).
+
+```
+SquareOf(x: float) -> y: float
+
+  Квадрат числа.
+
+  Умножает x на себя.
+
+file  library/SquareOf/function.pbtxt
+
+inputs
+  x  float  Число.
+
+outputs
+  y  float  Его квадрат.
+
+ret
+  y  mul:z:0
+
+calls
+  nodes/y.pbtxt
+
+body
+  library/SquareOf/nodes/mul.pbtxt  Mul
+```
+
+The contract is the `summary` and `description` of the signature and the
+`description` of each argument, written in `library/<f>/function.pbtxt`; a
+function without them shows only the signature and the types.
 
 ## fn mk
 

@@ -1,10 +1,19 @@
 // empiric fn show <function>: one function of the graph, as op show tells an
-// op: its signature, its file, then its parts: the ret, what calls it, and
-// its body, the files of its nodes with their ops.
+// op: its signature, its summary and description when it has them, its file,
+// then its parts: its inputs and outputs, each with its type and description,
+// the ret, what calls it, and its body, the files of its nodes with their ops.
 //
 //   SquareOf(x: float) -> y: float
 //
+//     The square of a number.
+//
 //   file  library/SquareOf/function.pbtxt
+//
+//   inputs
+//     x  float  A number.
+//
+//   outputs
+//     y  float  Its square.
 //
 //   ret
 //     y  mul:z:0
@@ -49,6 +58,43 @@ inline std::string Part(const std::string& heading, const std::vector<std::strin
     return text;
 }
 
+// The arguments as lines: the name, its type painted, then its description,
+// if it has one, the lines of a long one under its first.
+inline std::vector<std::string>
+ArgLines(const google::protobuf::RepeatedPtrField<tensorflow::OpDef::ArgDef>& args) {
+    size_t name_width = 0;
+    size_t type_width = 0;
+    for (const tensorflow::OpDef::ArgDef& arg : args) {
+        name_width = std::max(name_width, arg.name().size());
+        type_width = std::max(type_width, op_show::ArgType(arg).size());
+    }
+    std::vector<std::string> lines;
+    for (const tensorflow::OpDef::ArgDef& arg : args) {
+        const std::string type = op_show::ArgType(arg);
+        std::string line =
+            style::Label(arg.name(), name_width + 2) + op_show::Paint(style::Role::kValue, type);
+        bool first = true;
+        size_t start = 0;
+        const std::string& description = arg.description();
+        while (!description.empty() && start <= description.size()) {
+            const size_t end = std::min(description.find('\n', start), description.size());
+            const std::string text = description.substr(start, end - start);
+            if (first) {
+                line += std::string(type_width - type.size() + 2, ' ') + text;
+                lines.push_back(line);
+                first = false;
+            } else {
+                lines.push_back(std::string(name_width + 2 + type_width + 2, ' ') + text);
+            }
+            start = end + 1;
+        }
+        if (first) {
+            lines.push_back(line);
+        }
+    }
+    return lines;
+}
+
 // Pairs as lines of two columns, the first as wide as the longest.
 inline std::vector<std::string>
 Columns(const std::vector<std::pair<std::string, std::string>>& pairs) {
@@ -70,7 +116,8 @@ Columns(const std::vector<std::pair<std::string, std::string>>& pairs) {
 inline CLI::App* EmpiricFnShow(CLI::App& group) {
     CLI::App* command = group.add_subcommand(
         "show",
-        "Print a function: its signature, ret, what calls it and the files of its body"
+        "Print a function: its signature, description, arguments, ret, what calls it and the "
+        "files of its body"
     );
     auto name = std::make_shared<std::string>();
     command->add_option("function", *name, "The function, such as SquareOf or library/SquareOf")
@@ -88,11 +135,20 @@ inline CLI::App* EmpiricFnShow(CLI::App& group) {
             op_show::Paint(style::Role::kNone, ")") + " " +
             op_show::Paint(style::Role::kNone, "->") + " " + op_show::Args(signature.output_arg()) +
             "\n";
+        // Its contract, as op show tells that of an op.
+        if (!signature.summary().empty()) {
+            text += "\n" + op_show::Indented(signature.summary(), "  ");
+        }
+        if (!signature.description().empty()) {
+            text += "\n" + op_show::Indented(signature.description(), "  ");
+        }
         const std::string file = client::Display(
             located.root / layout::FunctionPath(function) / layout::kFunctionFile,
             relative
         );
         text += "\n" + style::Label("file", 6) + op_show::Paint(style::Role::kValue, file) + "\n";
+        text += fn_show::Part("inputs", fn_show::ArgLines(signature.input_arg()));
+        text += fn_show::Part("outputs", fn_show::ArgLines(signature.output_arg()));
         std::vector<std::pair<std::string, std::string>> ret;
         for (const auto& arg : signature.output_arg()) {
             const auto it = f.ret().find(arg.name());
