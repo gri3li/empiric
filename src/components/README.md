@@ -24,7 +24,7 @@ code starts here.
   left out only when the class is about the whole subject: `OpRegistry`. A
   *registry* tells what there is, a *printer* prints to stdout, a *formatter*
   returns text, a *colorizer* colors it, a *reader* reads from files, a *launcher* starts a process, a *starter* brings
-  something up, unless it is up already. A new role is added here, so that one
+  something up, unless it is up already, a *stopper* takes it down and tells so. A new role is added here, so that one
   role has one word.
 - A class is a *service*, which does something and may need other services, or
   a *value*, which holds data and the methods on it.
