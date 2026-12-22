@@ -30,6 +30,7 @@
 #include "cmd/empiric/components/status.h"
 #include "cmd/empiric/components/status_field_option.h"
 #include "cmd/empiric/components/status_printer.h"
+#include "components/process_launcher.h"
 #include "components/text_colorizer.h"
 #include "endpoint/endpoint.h"
 #include "mounts/mounts.h"
@@ -87,7 +88,8 @@ inline CLI::App* EmpiricMountUp(CLI::App& mount) {
         const TextColorizer colorizer(style::On(style::Stream::kOut));
         const StatusPrinter printer(colorizer);
 
-        const EmpiricdLauncher launcher;
+        const ProcessLauncher process_launcher;
+        const EmpiricdLauncher launcher(process_launcher);
         const MountStarter starter(launcher);
 
         if (const std::optional<mounts::Mount> there = starter.AlreadyUp(*graph, *dir)) {

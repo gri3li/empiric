@@ -5,6 +5,7 @@
 
 #include <string>
 
+#include "components/process_launcher.h"
 #include "endpoint/endpoint.h"
 #include "mounts/mounts.h"
 
@@ -12,6 +13,10 @@ namespace empiric {
 
 class EmpiricdLauncher {
 public:
+    // `launcher` must outlive this one.
+    explicit EmpiricdLauncher(const ProcessLauncher& launcher)
+        : launcher_(launcher) {}
+
     // What empiricd is started with.
     struct Settings {
         std::string log{}; // the log file, "" for <graph>.logs/empiricd.log
@@ -28,6 +33,9 @@ public:
         const endpoint::Endpoint& at,
         const Settings& settings
     ) const;
+
+private:
+    const ProcessLauncher& launcher_;
 };
 
 } // namespace empiric

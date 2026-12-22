@@ -33,6 +33,7 @@
 #include "cmd/empiric/components/status_field_option.h"
 #include "cmd/empiric/components/status_printer.h"
 #include "cmd/empiric/components/tensorboard_launcher.h"
+#include "components/process_launcher.h"
 #include "components/text_colorizer.h"
 #include "endpoint/endpoint.h"
 #include "spawn/spawn.h"
@@ -140,7 +141,8 @@ inline CLI::App* EmpiricBoardUp(CLI::App& board) {
             throw CLI::ValidationError("--listen", error.what());
         }
 
-        const TensorBoardLauncher launcher;
+        const ProcessLauncher process_launcher;
+        const TensorBoardLauncher launcher(process_launcher);
         const BoardStarter starter(launcher);
 
         const boards::Board shown = starter.Start(

@@ -1,17 +1,11 @@
 #include "cmd/empiric/components/tensorboard_launcher.h"
 
 #include <algorithm>
-#include <cerrno>
 #include <chrono>
 #include <cstdlib>
-#include <cstring>
-#include <fcntl.h>
 #include <filesystem>
-#include <iostream>
 #include <sstream>
 #include <stdexcept>
-#include <sys/wait.h>
-#include <thread>
 #include <unistd.h>
 #include <vector>
 
@@ -70,12 +64,7 @@ TensorBoardLauncher::Launch(const endpoint::Endpoint& at, const Settings& settin
         throw std::runtime_error(endpoint::InUse(at));
     }
 
-    const fs::path file = spawn::LogFile(settings.log, settings.graph, "tensorboard");
-    const int fd = open(file.c_str(), O_WRONLY | O_CREAT | O_APPEND | O_CLOEXEC, 0644);
-    if (fd < 0) {
-        throw std::runtime_error(file.string() + ": " + std::strerror(errno));
-    }
-    const off_t offset = lseek(fd, 0, SEEK_END);
+    const fs::path log = spawn::LogFile(settings.log, settings.graph, "tensorboard");
     std::vector<std::string> argv = {
         program.string(),
         "--logdir",
@@ -99,36 +88,10 @@ TensorBoardLauncher::Launch(const endpoint::Endpoint& at, const Settings& settin
     }
     // To TensorBoard, through the environment it inherits.
     setenv("TF_CPP_MIN_LOG_LEVEL", MinLogLevel(settings.level).c_str(), 1);
-    pid_t pid = 0;
-    try {
-        pid = spawn::Spawn(argv, fd);
-    } catch (...) {
-        close(fd);
-        throw;
-    }
-    close(fd);
-
-    // Until it answers, or exits first. Nothing waits for it after: it
-    // lives on, in its own session.
-    const auto end = std::chrono::steady_clock::now() + kWait;
-    while (!endpoint::Answers(at)) {
-        int status = 0;
-        if (waitpid(pid, &status, WNOHANG) == pid) {
-            std::cerr << spawn::Tail(file, offset, pid);
-            throw std::runtime_error(
-                "tensorboard did not start, exit code " +
-                std::to_string(WIFEXITED(status) ? WEXITSTATUS(status) : 128 + WTERMSIG(status)) +
-                "; log " + file.string()
-            );
-        }
-        if (std::chrono::steady_clock::now() > end) {
-            throw std::runtime_error(
-                "tensorboard " + std::to_string(pid) + " did not answer in " +
-                std::to_string(kWait.count()) + " s; log " + file.string()
-            );
-        }
-        std::this_thread::sleep_for(std::chrono::milliseconds(100));
-    }
+    const pid_t pid =
+        launcher_.Launch({.name = "tensorboard", .argv = argv, .log = log, .wait = kWait}, [&at] {
+            return endpoint::Answers(at);
+        });
     return {
         .pid = pid,
         .logdir = settings.logdir,

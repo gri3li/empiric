@@ -6,12 +6,17 @@
 #include <string>
 
 #include "boards/boards.h"
+#include "components/process_launcher.h"
 #include "endpoint/endpoint.h"
 
 namespace empiric {
 
 class TensorBoardLauncher {
 public:
+    // `launcher` must outlive this one.
+    explicit TensorBoardLauncher(const ProcessLauncher& launcher)
+        : launcher_(launcher) {}
+
     // What TensorBoard is started with.
     struct Settings {
         std::string graph{}; // the graph file, whose logs take the log by default
@@ -28,6 +33,9 @@ public:
     // Throws std::runtime_error when there is none, the port is in use, or it
     // exits first, then with what it wrote on stderr, or does not answer.
     boards::Board Launch(const endpoint::Endpoint& at, const Settings& settings) const;
+
+private:
+    const ProcessLauncher& launcher_;
 };
 
 } // namespace empiric

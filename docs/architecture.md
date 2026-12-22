@@ -262,6 +262,7 @@ flowchart TB
     subgraph components["components"]
         op_registry["OpRegistry<br/>the ops of TensorFlow,<br/>their kernels"]
         text_colorizer["TextColorizer<br/>roles, their colors"]
+        process_launcher["ProcessLauncher<br/>a program in the background,<br/>waited for"]
     end
 
     subgraph lib["lib"]
@@ -298,6 +299,7 @@ flowchart TB
     definition --> tensorflow
     definition --> layout
     op_registry --> tf
+    process_launcher --> spawn
     style_ --> text_colorizer
     attr --> op_registry
     attr --> tensorflow
@@ -336,6 +338,7 @@ flowchart TB
     empiric --> definition
     empiric --> op_registry
     empiric --> text_colorizer
+    empiric --> process_launcher
     empiric --> attr
     empiric --> client
     empiric --> mounts
@@ -376,7 +379,7 @@ them, through the names the definition declares.
 
 | | Now | Target |
 |---|---|---|
-| shared code | `src/lib/`, modules of functions; `OpRegistry` and `TextColorizer` in `src/components/` | classes that are given what they depend on, by the [rules of components](../src/components/README.md); no `src/lib/` |
+| shared code | `src/lib/`, modules of functions; `OpRegistry`, `TextColorizer` and `ProcessLauncher` in `src/components/` | classes that are given what they depend on, by the [rules of components](../src/components/README.md); no `src/lib/` |
 | definition | done: `lib/definition`, `cmd/empiricd/definition.cc` | |
 | check | done: `definition::Checked`, a `TF_Graph`, no session | |
 | resources | done: variables, tables and iterators in `lib/resources` and `resources/`; no `resources.cc` in empiricd, which keeps only the server address | queues, if needed |
