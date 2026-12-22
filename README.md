@@ -32,6 +32,9 @@ Want to change empiric itself? Start with [Contributing](CONTRIBUTING.md).
   `.pb`. → [`node run`](docs/commands/node.md#node-run)
 - **Big tensors as a few numbers.** `--stat` prints min, max, mean and NaN
   counts computed on the server. → [`--stat`](docs/commands/node.md#--stat)
+- **Outputs checked against a reference.** `empiric tensor diff` compares two
+  `.npy` or `.pb` files a column at a time, as `numpy.isclose`, and exits
+  like `cmp`. → [`empiric tensor`](docs/commands/tensor.md)
 - **Values live on the server.** Variables, tables and iterators appear in
   `resources/`: `cat` reads one, `rm` destroys it.
   → [Resources](docs/concepts.md#resources)

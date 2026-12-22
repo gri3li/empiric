@@ -23,6 +23,11 @@ there.
   (`ls`, `find` and `grep -rl 'op: "Placeholder"' nodes/` do it). What files do
   not tell, such as the type of an output, is a field of `node show --field`,
   which takes the files `find` returns.
+- `tensor diff` needs no graph, but the usual tools do not do its job: no
+  Unix tool reads a tensor, NumPy does not read the `.pb` files that
+  `node run --output` writes, and a comparison a column at a time, with
+  tolerances and NaN, is no one-liner. It checks what a run gives, the main
+  use of empiric.
 - The commands read only the mount's files: there is no connection to
   empiricd. The mount root, the graph and its server address come from
   [src/lib/client/](../../lib/client/README.md).
@@ -42,7 +47,7 @@ there.
 - The commands form a tree by what they work on, and the `--help` of each level
   lists the next. A group called without a command prints its help.
 - The groups are ordered by what they work on: `node`, `fn`, `mount`, `board`,
-  then `op`, which needs no mount. The commands of a group are listed under
+  then `op` and `tensor`, which need no mount. The commands of a group are listed under
   `Commands:`.
 - The root's `--help` has two blocks, like docker's: `Common Commands:`, then
   `Management Commands:` (the groups). A common command is a command of a
@@ -133,7 +138,10 @@ there.
 - `main.cc` is the router: it builds the command tree, one call per command,
   parses the command line and turns errors into exit codes: 0 for success, 1
   for a command error (such as a file that is not a node), 2 for an invalid
-  command line.
+  command line. A command that has told all already throws `Exit` (`exit.h`)
+  with its own code, which `main.cc` returns without a message:
+  `tensor diff` exits with 1 for tensors that differ and 2 for trouble, as
+  `cmp` does.
 - One command per header in `commands/`: `empiric_<group>_<command>.h` with a
   single function `Empiric<Group><Command>(CLI::App& group)` that adds the
   command and its callback, where the work is done, to the given parent, and

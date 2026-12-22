@@ -36,6 +36,9 @@
 #include "commands/empiric_op.h"
 #include "commands/empiric_op_ls.h"
 #include "commands/empiric_op_show.h"
+#include "commands/empiric_tensor.h"
+#include "commands/empiric_tensor_diff.h"
+#include "exit.h"
 #include "log/log.h"
 
 int main(int argc, char* argv[]) {
@@ -80,13 +83,15 @@ int main(int argc, char* argv[]) {
     empiric::EmpiricBoardShow(board);
     empiric::EmpiricBoardLs(board);
     empiric::EmpiricBoardInspect(board);
-    // The last group: it is of TensorFlow, not of a mount.
+    // The groups of no mount, last: the ops of TensorFlow, then files of tensors.
     CLI::App& op = empiric::EmpiricOp(app);
     empiric::EmpiricOpLs(op);
     empiric::EmpiricOpShow(op);
+    CLI::App& tensor = empiric::EmpiricTensor(app);
+    empiric::EmpiricTensorDiff(tensor);
     // After their commands: CLI11 gives a new command the group of its
     // parent, and the commands of a group are under "Commands:".
-    for (CLI::App* group : {&node, &fn, &mount, &board, &op}) {
+    for (CLI::App* group : {&node, &fn, &mount, &board, &op, &tensor}) {
         group->group(empiric::cli11::kManagement);
     }
 
@@ -99,6 +104,10 @@ int main(int argc, char* argv[]) {
         }
         empiric::log::Error(error.what());
         return 2;
+    } catch (const empiric::Exit& exit) {
+        // A command that has told all, such as tensor diff of tensors that
+        // differ: its code, and no message.
+        return exit.code;
     } catch (const std::exception& error) {
         // An error of a command, such as a file that is not a node.
         empiric::log::Error(error.what());

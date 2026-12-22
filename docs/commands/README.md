@@ -21,6 +21,7 @@ date. This reference explains the behavior behind the options.
 | [`empiric mount`](mount.md) | mounts: a graph at a directory, with its server | `up`, `down`, `show`, `ls` |
 | [`empiric board`](board.md) | TensorBoard on the logdir of a graph | `up`, `down`, `show`, `ls`, `inspect` |
 | [`empiric op`](op.md) | the TensorFlow op reference; no mount needed | `ls`, `show` |
+| [`empiric tensor`](tensor.md) | tensors in `.npy` and `.pb` files; no mount needed | `diff` |
 | [`empiricd`](empiricd.md) | the daemon itself | — |
 
 The most used commands are also available at the root, the way `docker run`
@@ -91,3 +92,6 @@ something worth knowing.
 | 1 | The command failed: TensorFlow refused a change, a run failed, a mount is busy, and so on. |
 | 2 | Invalid command line: an unknown option, a missing argument, an invalid value. |
 | 129, 130, 143 | `node run` was stopped by SIGHUP, SIGINT or SIGTERM (it closes its session first). |
+
+`tensor diff` exits as `cmp` does instead: 1 when the tensors differ, 2 for
+any trouble. See [`tensor diff`](tensor.md#tensor-diff).

@@ -33,7 +33,8 @@ expect "$(printf '%s\n' "$out" | sed -n '/^Management Commands:$/,$p' | awk 'NR 
 fn
 mount
 board
-op" "the groups, op last"
+op
+tensor" "the groups, those of no mount last"
 case $("$EMPIRIC" node --help) in
 *"
 Commands:

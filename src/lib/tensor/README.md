@@ -4,7 +4,8 @@
 
 A tensor as text, in one format for everything empiric shows and reads: a
 value in `resources/`, the inputs and outputs of `empiric node run`. Also a
-tensor in a `.npy` or `.pb` file, for `node run --output x=@file`.
+tensor in a `.npy` or `.pb` file, for `node run --output x=@file`, and two
+tensors compared, for `empiric tensor diff`.
 
 ## Rules
 
@@ -48,5 +49,14 @@ tensor in a `.npy` or `.pb` file, for `node run --output x=@file`.
   `tf.make_tensor_proto` writes a small tensor. Anything else, or a size that
   does not match the shape, throws `std::invalid_argument` with the reason;
   for Fortran order the message suggests `np.ascontiguousarray`.
+- `Compare(a, b, atol, rtol, axis)` (`diff.h`) compares two tensors of one
+  shape element by element, as `numpy.isclose(a, b)`: a value is close when
+  `|a - b| <= atol + rtol * |b|`, `b` the reference. NaN in both is close, in
+  one only it is not and counts in `nan`; an infinity is close to the same
+  infinity only. It reports a column at a time, along the last axis for a
+  rank of 2 and more, or along `axis`; a vector or a scalar is one column.
+  Each value is read as a double, so the types may differ; a string throws
+  `std::invalid_argument`, as do shapes that differ and an axis out of the
+  rank. For `empiric tensor diff`.
 - A command that uses this module links `libtensorflow_cc` and
   `libtensorflow_framework`.
