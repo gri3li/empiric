@@ -34,31 +34,6 @@
 
 namespace empiric {
 
-// What only empiric board up uses.
-namespace board_up {
-
-// The log when --log-file does not name one: next to that of empiricd, in
-// the logs of the graph.
-inline const char kLog[] = "<graph>.logs/tensorboard.log";
-
-// --samples_per_plugin of TensorBoard from the values of --samples, each
-// plugin=n with n of 0 or more, 0 for all: "scalars=0,images=5". Throws
-// CLI::ValidationError.
-inline std::string Samples(const std::vector<std::string>& samples) {
-    std::string text;
-    for (const std::string& sample : samples) {
-        const size_t eq = sample.find('=');
-        const std::string n = eq == std::string::npos ? "" : sample.substr(eq + 1);
-        if (eq == 0 || n.empty() || n.find_first_not_of("0123456789") != std::string::npos) {
-            throw CLI::ValidationError("--samples", sample + ": not plugin=n, such as scalars=0");
-        }
-        text += (text.empty() ? "" : ",") + sample;
-    }
-    return text;
-}
-
-} // namespace board_up
-
 inline CLI::App* EmpiricBoardUp(CLI::App& board) {
     CLI::App* command =
         board.add_subcommand("up", "Start TensorBoard in the background on the logdir of a graph");
@@ -90,7 +65,7 @@ inline CLI::App* EmpiricBoardUp(CLI::App& board) {
         ->capture_default_str();
     command->add_option("-f,--log-file", *log, "Where TensorBoard writes, appended")
         ->type_name("<file>")
-        ->default_str(board_up::kLog);
+        ->default_str("<graph>.logs/tensorboard.log");
     // As --log-level of empiric mount up.
     command
         ->add_option(
@@ -137,7 +112,20 @@ inline CLI::App* EmpiricBoardUp(CLI::App& board) {
         ->type_name("<text>")
         ->default_str("the file of the graph");
     command->callback([dir, listen, log, level, samples, purge, reload, title, fields] {
-        const std::string samples_per_plugin = board_up::Samples(*samples);
+        // --samples_per_plugin of TensorBoard from the values of --samples,
+        // each plugin=n with n of 0 or more, 0 for all: "scalars=0,images=5".
+        std::string samples_per_plugin;
+        for (const std::string& sample : *samples) {
+            const size_t eq = sample.find('=');
+            const std::string n = eq == std::string::npos ? "" : sample.substr(eq + 1);
+            if (eq == 0 || n.empty() || n.find_first_not_of("0123456789") != std::string::npos) {
+                throw CLI::ValidationError(
+                    "--samples",
+                    sample + ": not plugin=n, such as scalars=0"
+                );
+            }
+            samples_per_plugin += (samples_per_plugin.empty() ? "" : ",") + sample;
+        }
         endpoint::Endpoint at;
         try {
             at = endpoint::Parse(*listen, {.host = "127.0.0.1", .port = boards::kPort});
