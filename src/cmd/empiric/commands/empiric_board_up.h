@@ -2,8 +2,9 @@
 // [--purge <bool>] [--reload seconds] [--title title] target|source: starts
 // TensorBoard in the background on a logdir, in a session of its own, with its
 // output in a log, and returns once it answers. It prints the board as
-// empiric board show does, --field too (status.h); its address alone,
-// for a pipe: `xdg-open "$(empiric board up --field listen /mnt/g)"`.
+// empiric board show does, --field too (components/status.h); its address
+// alone, for a pipe:
+// `xdg-open "$(empiric board up --field listen /mnt/g)"`.
 //
 // The board shows the logdir of the graph, <graph>.events next to it: a
 // mount names it by its target or its source, and a graph file, mounted or
@@ -25,12 +26,17 @@
 #include <string>
 #include <vector>
 
-#include "../status.h"
 #include "boards/boards.h"
 #include "cmd/empiric/components/board_starter.h"
+#include "cmd/empiric/components/board_status_reader.h"
+#include "cmd/empiric/components/status.h"
+#include "cmd/empiric/components/status_field_option.h"
+#include "cmd/empiric/components/status_printer.h"
 #include "cmd/empiric/components/tensorboard_launcher.h"
+#include "components/text_colorizer.h"
 #include "endpoint/endpoint.h"
 #include "spawn/spawn.h"
+#include "style/style.h"
 
 namespace empiric {
 
@@ -76,7 +82,8 @@ inline CLI::App* EmpiricBoardUp(CLI::App& board) {
         ->type_name("<level>")
         ->check(CLI::IsMember(spawn::kLevels).description(""))
         ->capture_default_str();
-    const status::Selection fields = status::AddField(command, status::Kind::kBoard);
+    const StatusFieldOption field_option;
+    const StatusFieldOption::Selection fields = field_option.AddTo(command, Status::Kind::kBoard);
     // The options of TensorBoard, rarely given: no short names. With its
     // defaults but the title.
     command
@@ -146,7 +153,12 @@ inline CLI::App* EmpiricBoardUp(CLI::App& board) {
              .reload = *reload,
              .title = *title}
         );
-        status::Print({status::Of(shown)}, *fields);
+
+        const BoardStatusReader reader;
+        const TextColorizer colorizer(style::On(style::Stream::kOut));
+        const StatusPrinter printer(colorizer);
+
+        printer.Print({reader.Read(shown)}, *fields);
     });
     return command;
 }

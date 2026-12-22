@@ -1,11 +1,11 @@
-// empiric mount up [--listen <host:port>] [--log-file <file>]
-// [--log-level <level>] [--mkdir] source target: starts empiricd in the background, in a session of its own, with its
-// output in a log, and returns once the graph is mounted. If empiricd exits
-// first, it prints what empiricd wrote and exits 1. It prints the mount as
-// empiric mount show does, --field too (status.h). As docker compose
-// up, it is up once: the same graph at the same target, mounted already, is
-// left as it is, whatever the options, and printed as by a start, with a
-// note on stderr.
+// empiric mount up [--listen <host:port>] [--log-file <file>] [--log-level
+// <level>] [--mkdir] source target: starts empiricd in the background, in a
+// session of its own, with its output in a log, and returns once the graph
+// is mounted. If empiricd exits first, it prints what empiricd wrote and
+// exits 1. It prints the mount as empiric mount show does, --field too
+// (components/status.h). As docker compose up, it is up once: the same
+// graph at the same target, mounted already, is left as it is, whatever the
+// options, and printed as by a start, with a note on stderr.
 //
 // The options of empiricd are declared here again, not shared: one line each.
 // tests/cli-mount-up-options.test.sh checks that every option of empiricd
@@ -40,11 +40,16 @@
 #include <unistd.h>
 #include <vector>
 
-#include "../status.h"
+#include "cmd/empiric/components/mount_status_reader.h"
+#include "cmd/empiric/components/status.h"
+#include "cmd/empiric/components/status_field_option.h"
+#include "cmd/empiric/components/status_printer.h"
+#include "components/text_colorizer.h"
 #include "endpoint/endpoint.h"
 #include "log/log.h"
 #include "mounts/mounts.h"
 #include "spawn/spawn.h"
+#include "style/style.h"
 
 namespace empiric {
 
@@ -122,8 +127,13 @@ inline CLI::App* EmpiricMountUp(CLI::App& mount) {
     // As mount --mkdir of util-linux: only when asked, so that a typo in the
     // target is an error, not a new directory.
     command->add_flag("-m,--mkdir", *mkdir, "Create the target directory if it is missing");
-    const status::Selection fields = status::AddField(command, status::Kind::kMount);
+    const StatusFieldOption field_option;
+    const StatusFieldOption::Selection fields = field_option.AddTo(command, Status::Kind::kMount);
     command->callback([graph, dir, listen, log, level, mkdir, fields] {
+        const MountStatusReader reader;
+        const TextColorizer colorizer(style::On(style::Stream::kOut));
+        const StatusPrinter printer(colorizer);
+
         namespace fs = std::filesystem;
         std::string target = mounts::Path(*dir);
         const std::string source = mounts::Path(*graph);
@@ -133,7 +143,7 @@ inline CLI::App* EmpiricMountUp(CLI::App& mount) {
             const std::optional<pid_t> pid = mounts::Daemon(target);
             if (there->graph == source && pid) {
                 log::Note("empiricd mounts " + source + " at " + target + " already");
-                status::Print({status::Of(*there)}, *fields);
+                printer.Print({reader.Read(*there)}, *fields);
                 return;
             }
             throw std::runtime_error(
@@ -212,7 +222,7 @@ inline CLI::App* EmpiricMountUp(CLI::App& mount) {
             }
             std::this_thread::sleep_for(std::chrono::milliseconds(50));
         }
-        status::Print({status::Of(*mounts::Find(target))}, *fields);
+        printer.Print({reader.Read(*mounts::Find(target))}, *fields);
     });
     return command;
 }
