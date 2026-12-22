@@ -1,6 +1,7 @@
 #include "definition/text.h"
 
 #include <algorithm>
+#include <array>
 #include <cstddef>
 #include <numeric>
 #include <stdexcept>
@@ -27,6 +28,114 @@ using tensorflow::NodeDef;
 
 // A message goes on one line when the line, with its indent, has no more.
 constexpr size_t kWidth = 80;
+
+// Whether `text` is UTF-8: each character a lead byte and as many bytes
+// 10xxxxxx as it gives, in its shortest form, not a surrogate, at most
+// U+10FFFF.
+bool IsUtf8(std::string_view text) {
+    size_t i = 0;
+    while (i < text.size()) {
+        const auto lead = static_cast<unsigned char>(text[i]);
+        size_t more = 0;
+        if (lead < 0x80) {
+            more = 0;
+        } else if ((lead & 0xE0) == 0xC0) {
+            more = 1;
+        } else if ((lead & 0xF0) == 0xE0) {
+            more = 2;
+        } else if ((lead & 0xF8) == 0xF0) {
+            more = 3;
+        } else {
+            return false;
+        }
+        if (i + more >= text.size() && more > 0) {
+            return false;
+        }
+        // The bits of the lead byte, then six of each byte after it.
+        char32_t code = lead & (0x7FU >> more);
+        for (size_t k = 1; k <= more; ++k) {
+            const auto next = static_cast<unsigned char>(text[i + k]);
+            if ((next & 0xC0) != 0x80) {
+                return false;
+            }
+            code = (code << 6) | (next & 0x3FU);
+        }
+        constexpr std::array<char32_t, 4> kLeast = {0, 0x80, 0x800, 0x10000};
+        if (code < kLeast[more] || code > 0x10FFFF || (code >= 0xD800 && code <= 0xDFFF)) {
+            return false;
+        }
+        i += more + 1;
+    }
+    return true;
+}
+
+// A string or bytes field as TextFormat writes it, but text in UTF-8, such as
+// Russian, stays as it is instead of octal escapes, so a comment or a
+// description reads in a diff. Bytes that are not UTF-8, such as a binary
+// string of a tensor, are escaped all, as before, so the file stays UTF-8.
+// It escapes by itself: the PrintBytes of the base calls PrintString, which
+// would come back here.
+class Utf8ValuePrinter : public TextFormat::FastFieldValuePrinter {
+public:
+    void
+    PrintString(const std::string& value, TextFormat::BaseTextGenerator* generator) const override {
+        generator->PrintString(Quoted(value));
+    }
+
+    void
+    PrintBytes(const std::string& value, TextFormat::BaseTextGenerator* generator) const override {
+        generator->PrintString(Quoted(value));
+    }
+
+private:
+    // `value` in quotes: the quotes, the backslash and control characters
+    // escaped, and the bytes past ASCII too unless `value` is UTF-8.
+    static std::string Quoted(const std::string& value) {
+        const bool utf8 = IsUtf8(value);
+        std::string text = "\"";
+        for (const char c : value) {
+            const auto byte = static_cast<unsigned char>(c);
+            switch (c) {
+                case '\n':
+                    text += "\\n";
+                    break;
+                case '\r':
+                    text += "\\r";
+                    break;
+                case '\t':
+                    text += "\\t";
+                    break;
+                case '"':
+                    text += "\\\"";
+                    break;
+                case '\'':
+                    text += "\\'";
+                    break;
+                case '\\':
+                    text += "\\\\";
+                    break;
+                default:
+                    if (byte < 0x20 || byte == 0x7F || (byte >= 0x80 && !utf8)) {
+                        text += '\\';
+                        text += static_cast<char>('0' + (byte >> 6));
+                        text += static_cast<char>('0' + ((byte >> 3) & 7));
+                        text += static_cast<char>('0' + (byte & 7));
+                    } else {
+                        text += c;
+                    }
+            }
+        }
+        return text + '"';
+    }
+};
+
+// The printer of the files: UTF-8 as it is, on one line if asked.
+TextFormat::Printer MakePrinter(bool single_line) {
+    TextFormat::Printer printer;
+    printer.SetDefaultFieldValuePrinter(new Utf8ValuePrinter);
+    printer.SetSingleLineMode(single_line);
+    return printer;
+}
 
 // The first error of the parser, as "line:column: message", counted from 1.
 class FirstError : public google::protobuf::io::ErrorCollector {
@@ -134,11 +243,7 @@ NodeDef Shown(const NodeDef& node, bool times) {
 
 // A message on one line, without braces: "key: \"T\" value { type: DT_FLOAT }".
 std::string OneLine(const Message& message) {
-    static const TextFormat::Printer printer = [] {
-        TextFormat::Printer one_line;
-        one_line.SetSingleLineMode(true);
-        return one_line;
-    }();
+    static const TextFormat::Printer printer = MakePrinter(true);
     std::string text;
     printer.PrintToString(message, &text);
     while (!text.empty() && text.back() == ' ') {
@@ -172,7 +277,7 @@ bool KeyLess(const Message& a, const Message& b) {
 // TextFormat. A message field is on one line if it fits in kWidth; if not, it
 // is open, and the same holds for its fields.
 void AppendFields(const Message& message, size_t indent, std::string& text) {
-    static const TextFormat::Printer printer;
+    static const TextFormat::Printer printer = MakePrinter(false);
     const Reflection* reflection = message.GetReflection();
     std::vector<const FieldDescriptor*> fields;
     reflection->ListFields(message, &fields);

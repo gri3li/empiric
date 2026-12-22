@@ -50,6 +50,12 @@ TensorFlow check (`check.h`). Nothing here runs a graph: there is no session.
   graph, a blank line follows each node for readability. A long string, such
   as `tensor_content`, stays on one line. Fields are in TextFormat order: by
   field number, and map entries by key.
+- A string or bytes value in UTF-8, such as a Russian comment or description,
+  is written as it is, so it reads in a diff; only the quotes, the backslash
+  and control characters are escaped. A value that is not UTF-8, such as a
+  binary string of a tensor, is escaped as TextFormat does, in octal, so the
+  file stays UTF-8. TextFormat's own `SetUseUtf8StringEscaping` is not enough:
+  it leaves bytes fields escaped, and a comment, `AttrValue.s`, is bytes.
 - A node file is parsed either as `node { ... }` or as the bare fields of a
   `NodeDef`, as written by `printf 'op: "NoOp"' > z.pbtxt`. Text whose first
   word is `node` is a `GraphDef`, which must contain exactly one node and

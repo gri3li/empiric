@@ -18,7 +18,7 @@ extern const char kComment[];
 
 // The text format of the files: as TextFormat, but a message goes on one line
 // when the line fits in 80 columns, with its indent; otherwise it is open, and
-// so on for its fields.
+// so on for its fields. Text in UTF-8 stays as it is, not in octal escapes.
 //
 //   attr { key: "T" value { type: DT_FLOAT } }
 
