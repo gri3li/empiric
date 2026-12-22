@@ -314,6 +314,21 @@ tensorflow::NodeDef Checked::Complete(const tensorflow::NodeDef& node) const {
         TF_DeleteGraph
     );
     tf::Status status;
+    // The functions of the graph too: a node that calls one has it as its op,
+    // which the scratch graph would not know otherwise.
+    const int count = TF_GraphNumFunctions(graph_);
+    std::vector<TF_Function*> functions(static_cast<size_t>(count), nullptr);
+    const int got = TF_GraphGetFunctions(graph_, functions.data(), count, status.get());
+    std::vector<std::unique_ptr<TF_Function, decltype(&TF_DeleteFunction)>> owned;
+    owned.reserve(static_cast<size_t>(std::max(got, 0)));
+    for (int i = 0; i < got; ++i) {
+        owned.emplace_back(functions[static_cast<size_t>(i)], TF_DeleteFunction);
+    }
+    status.Check(node.name() + ": the functions of the graph");
+    for (const auto& function : owned) {
+        TF_GraphCopyFunction(scratch.get(), function.get(), nullptr, status.get());
+        status.Check(node.name() + ": the function " + TF_FunctionName(function.get()));
+    }
     tensorflow::NodeDef copy = node;
     Real real;
     copy.clear_input();

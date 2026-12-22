@@ -149,7 +149,10 @@ TensorFlow check (`check.h`). Nothing here runs a graph: there is no session.
     new `Checked` is built from the changed `GraphDef`. `Complete(node)`
     returns the attributes of a node that replaces another, as `Extend()`
     would, using a scratch graph whose inputs are placeholders with the types
-    and shapes found here;
+    and shapes found here. The scratch graph gets the functions of the graph
+    too, so that a node that calls one, whose op is the function, is known
+    there: without them, `node ch` on a call, or a write that makes it call
+    another function, failed with "Op type not registered";
   - `Canonical(name)` returns a node as TensorFlow keeps it, with all its
     attributes;
   - `InputTypes(name)` and `OutputTypes(name)` return the types TensorFlow
