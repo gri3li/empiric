@@ -43,7 +43,9 @@ struct EditError : std::runtime_error {
 // kInUse: a node out of tmp/ takes the one that would move in.
 
 // Adds `node`, or replaces the node of its name. Its inputs are of nodes
-// that exist, or of arguments in a body.
+// that exist, or of arguments in a body, and each function an attribute
+// names, such as the f of a MapDataset, is of the library or an op of
+// TensorFlow: kInvalid otherwise, since TensorFlow checks it only in a run.
 void Put(
     tensorflow::GraphDef& def,
     const tensorflow::NodeDef& node,
@@ -95,8 +97,9 @@ void RenameFunction(tensorflow::GraphDef& def, const std::string& from, const st
 // node of the body of f, "gradient of f" for the library.
 std::vector<std::string> Callers(const tensorflow::GraphDef& def, const std::string& name);
 
-// Checks a whole graph as Put() checks a node: good names, each once, and
-// inputs of nodes that exist.
+// Checks a whole graph as Put() checks a node: good names, each once, inputs
+// of nodes that exist, and functions of attributes that exist, in the nodes
+// of the graph and of the bodies.
 void Check(const tensorflow::GraphDef& def);
 
 // Whether `name` may name a node in TensorFlow: [A-Za-z0-9.][A-Za-z0-9_.\-/>]*,

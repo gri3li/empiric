@@ -337,11 +337,28 @@ the op's signature:
 | int, float, bool, string | `N=2`, `alpha=0.2`, `transpose_a=true`, `padding=SAME` |
 | shape | `shape='[? 3]'` (`?` is an unknown dimension), `shape='?'` (unknown rank) |
 | tensor | `value='[1 2]'`, `value=5`, `value='"text"'` |
-| list of types, ints, floats, bools or strings | `strides='[1 2 2 1]'` |
-| anything else, such as a function or a list of shapes | an `AttrValue` in braces, in the protobuf text format: `body='{ func { name: "Loop" } }'` |
+| list of types, ints, floats, bools, strings or functions | `strides='[1 2 2 1]'`, `branches='[Then Else]'` |
+| list of shapes | `output_shapes='[[] [? 3]]'`, each shape as above |
+| function | `f=Double`, the name of a function of the library |
+| anything else, such as a function with attributes of its own | an `AttrValue` in braces, in the protobuf text format: `f='{ func { name: "Double" attr { ... } } }'` |
 
 Run [`empiric op show <Op>`](op.md#op-show) to see an op's attributes, their
 types and defaults.
+
+A function that an attribute names, such as the `f` of a `MapDataset`, must be
+a function of the library or an op: `mk`, `ch` and a write of the file refuse
+another, `f: no function Nope; empiric fn mk makes it`. Its signature is not
+checked against the dataset: TensorFlow checks it only when the dataset runs,
+so a function of other types fails at the first `IteratorGetNext`, not on
+write.
+
+```bash
+empiric fn mk Double --input x:int64 --output y:int64 --ret y=x
+empiric node mk library/Double/nodes/s.pbtxt AddN --input x --input x
+empiric fn ch Double --ret y=s
+empiric node mk nodes/map.pbtxt MapDataset --input range --attr f=Double \
+    --attr 'output_types=[int64]' --attr 'output_shapes=[[]]'
+```
 
 ## Nodes in a function body
 

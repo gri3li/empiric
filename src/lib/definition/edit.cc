@@ -8,6 +8,7 @@
 
 #include "definition/definition.h"
 #include "layout/layout.h"
+#include "tensorflow/core/framework/op.h"
 
 namespace empiric::definition {
 namespace {
@@ -234,6 +235,29 @@ void RenameFunctions(AttrValue& value, const std::string& from, const std::strin
     }
 }
 
+// Throws, for a function that an attribute of `node` names, such as the f of
+// a MapDataset, if it is neither a function of the library of `def` nor an op
+// of TensorFlow: TensorFlow does not check such an attribute until a run.
+void CheckCalled(const GraphDef& def, const NodeDef& node) {
+    for (const auto& [key, value] : node.attr()) {
+        Functions(value, [&](const std::string& function) {
+            for (const FunctionDef& f : def.library().function()) {
+                if (f.signature().name() == function) {
+                    return;
+                }
+            }
+            const tensorflow::OpRegistrationData* op = nullptr;
+            if (tensorflow::OpRegistry::Global()->LookUp(function, &op).ok()) {
+                return;
+            }
+            std::string message = node.name();
+            message.append(": ").append(key).append(": no function ").append(function);
+            message.append("; empiric fn mk makes it");
+            throw EditError(Fault::kInvalid, message);
+        });
+    }
+}
+
 // Whether `node` calls the function `name`.
 bool Calls(const NodeDef& node, const std::string& name) {
     bool calls = node.op() == name;
@@ -264,6 +288,7 @@ void Put(GraphDef& def, const NodeDef& node, const std::string& function) {
         }
     }
     CheckTemporary(area, node);
+    CheckCalled(def, node);
     const int i = Find(*area.nodes, node.name());
     if (i < 0) {
         *area.nodes->Add() = node;
@@ -489,6 +514,12 @@ void Check(const GraphDef& def) {
             }
         }
         CheckTemporary(area, node);
+        CheckCalled(def, node);
+    }
+    for (const FunctionDef& function : def.library().function()) {
+        for (const NodeDef& node : function.node_def()) {
+            CheckCalled(def, node);
+        }
     }
 }
 

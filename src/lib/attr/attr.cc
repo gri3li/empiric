@@ -114,6 +114,39 @@ tensorflow::TensorShapeProto ShapeOf(const std::string& text) {
     return shape;
 }
 
+// The shapes of a list(shape): each in brackets, or ? for an unknown rank,
+// all in brackets: "[[] [2 3] [? 4] ?]".
+std::vector<tensorflow::TensorShapeProto> ShapesOf(const std::string& text) {
+    const size_t open = text.find_first_not_of(" \t");
+    const size_t close = text.find_last_not_of(" \t");
+    if (open == std::string::npos || text[open] != '[' || text[close] != ']') {
+        throw std::invalid_argument("not shapes in brackets, such as [[] [2 3]]: " + text);
+    }
+    std::vector<tensorflow::TensorShapeProto> shapes;
+    size_t i = open + 1;
+    while (i < close) {
+        const char c = text[i];
+        if (c == ' ' || c == '\t' || c == ',') {
+            ++i;
+        } else if (c == '[') {
+            const size_t end = text.find(']', i);
+            if (end == std::string::npos || end > close) {
+                throw std::invalid_argument("no ] of a shape in " + text);
+            }
+            shapes.push_back(ShapeOf(text.substr(i, end - i + 1)));
+            i = end + 1;
+        } else if (c == '?') {
+            shapes.push_back(ShapeOf("?"));
+            ++i;
+        } else {
+            throw std::invalid_argument(
+                "not a shape in brackets nor ? at '" + text.substr(i) + "' of " + text
+            );
+        }
+    }
+    return shapes;
+}
+
 // The type of a tensor whose type no attribute gives, as Python guesses it:
 // a quote is a string, true or false a bool, a dot or an exponent a float,
 // int32 otherwise.
@@ -199,8 +232,9 @@ tensorflow::TensorProto TensorOf(const std::string& text, tensorflow::DataType t
 
 // The value of the attribute `attr` from its text, by the type of the
 // attribute in the OpDef. `node` gives the attributes set before, such as
-// dtype for a tensor. A text in braces is an AttrValue in the text format, for
-// what the short forms do not cover: '{ func { name: "f" } }'.
+// dtype for a tensor. A func is the name of a function: f=Double. A text in
+// braces is an AttrValue in the text format, for what the short forms do not
+// cover, such as a func with attributes: '{ func { name: "f" attr { ... } } }'.
 tensorflow::AttrValue AttrOf(
     const tensorflow::OpDef::AttrDef& attr,
     const std::string& text,
@@ -230,6 +264,13 @@ tensorflow::AttrValue AttrOf(
         value.set_s(text);
     } else if (type == "shape") {
         *value.mutable_shape() = ShapeOf(text);
+    } else if (type == "func") {
+        if (text.empty() || text.find_first_of(" \t[]{}\"") != std::string::npos) {
+            throw std::invalid_argument(
+                "not the name of a function: '" + text + "', such as f=Double"
+            );
+        }
+        value.mutable_func()->set_name(text);
     } else if (type == "tensor") {
         const auto dtype = node.attr().find("dtype");
         const tensorflow::DataType t =
@@ -245,6 +286,13 @@ tensorflow::AttrValue AttrOf(
                 ", --attr dtype=... changes it"
             );
         }
+    } else if (type == "list(shape)") {
+        for (tensorflow::TensorShapeProto& shape : ShapesOf(text)) {
+            *value.mutable_list()->add_shape() = std::move(shape);
+        }
+        if (!value.has_list()) {
+            value.mutable_list(); // [] is an empty list, not no value
+        }
     } else if (type.starts_with("list(")) {
         tensorflow::AttrValue::ListValue* list = value.mutable_list();
         const std::string element = type.substr(5, type.size() - 6);
@@ -259,6 +307,8 @@ tensorflow::AttrValue AttrOf(
                 list->add_b(BoolOf(atom));
             } else if (element == "string") {
                 list->add_s(atom);
+            } else if (element == "func") {
+                list->add_func()->set_name(atom);
             } else {
                 throw std::invalid_argument(
                     "a " + type + " is given in braces: '{ list { ... } }'"

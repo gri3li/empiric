@@ -112,8 +112,11 @@ TensorFlow check (`check.h`). Nothing here runs a graph: there is no session.
   sets everything except its body, `RemoveFunction()` removes one that nothing
   calls (`kInUse`) and that has no body (`kNotEmpty`), and `RenameFunction()`
   renames one along with its calls. A function is called by a node whose `op`
-  is its name, by a function-valued attribute (`body` of `While`), and by a
-  gradient. Its name contains no `/` and does not start with `.`
+  is its name, by a function-valued attribute (`body` of `While`, `f` of a
+  `MapDataset`), and by a gradient. `Put()` and `Check()` refuse a node whose
+  attribute names a function that is neither in the library nor an op
+  (`kInvalid`): TensorFlow checks such an attribute only in a run. They do not
+  check its signature, which only a run of the dataset does. Its name contains no `/` and does not start with `.`
   (`IsValidFunctionName()`), since it is a single directory in `library/`.
 - TensorFlow checks a function body only where a node calls it.
   `CheckFunction()` checks a function with a call of its own in a scratch graph

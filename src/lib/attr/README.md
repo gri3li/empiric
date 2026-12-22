@@ -39,8 +39,12 @@ Node attributes from short text, as given on a command line: `T=float`,
   `dtype`; without `dtype`, its type is guessed the way Python does, and
   `dtype` is set to it. Values are stored in `int_val`, `float_val` and so on,
   so the file stays readable.
-- Anything the short forms do not cover is written as an `AttrValue` in
-  braces, in the protobuf text format.
+- A function is its name, `f=Double`; a list of functions, `[Then Else]`, as
+  the other lists; a list of shapes, each shape in brackets or `?`, all in
+  brackets: `[[] [? 3] ?]`.
+- Anything the short forms do not cover, such as a function with attributes
+  of its own, is written as an `AttrValue` in braces, in the protobuf text
+  format.
 - `Inferred()` lists the attributes TensorFlow infers from the inputs, such as
   `T` and `N` of `AddN`, so a change of inputs can drop them.
 - An invalid value throws `std::invalid_argument` with `"<name>: <reason>"`.

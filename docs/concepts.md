@@ -130,7 +130,11 @@ A function is a directory in `library/`:
 
 Inside a body, an input is `x` for an argument of the function, `mul:z:0` for
 an output of the body node `mul`, and `^mul` for a control input. A node of
-the graph calls a function by using its name as `op`.
+the graph calls a function by using its name as `op`, or by naming it in an
+attribute, as the `body` of a `While` or the `f` of a `MapDataset` do. Both
+are calls: `empiric fn` lists them, renames them with the function, and
+keeps a function that has them from removal. A node that names a function
+the library does not have is refused.
 
 | Operation | Effect |
 |---|---|
