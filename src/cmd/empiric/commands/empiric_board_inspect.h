@@ -19,91 +19,17 @@
 #pragma once
 
 #include <CLI/CLI.hpp>
-#include <algorithm>
-#include <charconv>
-#include <cmath>
-#include <cstdio>
-#include <filesystem>
 #include <memory>
-#include <stdexcept>
 #include <string>
-#include <system_error>
 #include <vector>
 
-#include "boards/boards.h"
+#include "cmd/empiric/components/board_tag_printer.h"
+#include "cmd/empiric/components/board_tag_reader.h"
 #include "cmd/empiric/components/table_printer.h"
 #include "components/text_colorizer.h"
-#include "events/read.h"
 #include "style/style.h"
 
 namespace empiric {
-
-// What only empiric board inspect uses.
-namespace board_inspect {
-
-// The fields of a tag, in the order of the table.
-inline const std::vector<std::string> kFields =
-    {"run", "tag", "kind", "points", "steps", "from", "to", "last", "min", "max", "disorder"};
-
-// A value as the shortest text that reads back as it, of float32 for a
-// scalar of float32: 94598.95, nan.
-inline std::string Number(double value, bool single) {
-    if (std::isnan(value)) {
-        return "nan";
-    }
-    char text[64];
-    const std::to_chars_result result = single
-        ? std::to_chars(text, text + sizeof(text), static_cast<float>(value))
-        : std::to_chars(text, text + sizeof(text), value);
-    return std::string(text, result.ptr);
-}
-
-// The value of `field` of `tag`, "-" for none.
-inline std::string Value(const events::Tag& tag, const std::string& field) {
-    if (field == "run") {
-        return tag.run;
-    }
-    if (field == "tag") {
-        return tag.tag.empty() ? "-" : tag.tag;
-    }
-    if (field == "kind") {
-        return tag.kind;
-    }
-    if (field == "points") {
-        return std::to_string(tag.points);
-    }
-    if (field == "steps") {
-        return std::to_string(tag.steps);
-    }
-    if (field == "from") {
-        return std::to_string(tag.from);
-    }
-    if (field == "to") {
-        return std::to_string(tag.to);
-    }
-    if (field == "disorder") {
-        return std::to_string(tag.disorder);
-    }
-    if (!tag.scalar) {
-        return "-";
-    }
-    const double value = field == "last" ? tag.last : field == "min" ? tag.min : tag.max;
-    return Number(value, tag.single);
-}
-
-// The role of a value of `field` in the table: a value, but a disorder, red,
-// and -, faint.
-inline TextColorizer::Role RoleOf(const std::string& field, const std::string& value) {
-    if (value == "-") {
-        return TextColorizer::Role::kNone;
-    }
-    if (field == "disorder" && value != "0") {
-        return TextColorizer::Role::kBad;
-    }
-    return TextColorizer::Role::kValue;
-}
-
-} // namespace board_inspect
 
 inline CLI::App* EmpiricBoardInspect(CLI::App& board) {
     CLI::App* command = board.add_subcommand(
@@ -123,7 +49,7 @@ inline CLI::App* EmpiricBoardInspect(CLI::App& board) {
         ->type_name("<target|source>")
         ->required();
     std::string names;
-    for (const std::string& field : board_inspect::kFields) {
+    for (const std::string& field : BoardTagPrinter::kFields) {
         names += (names.empty() ? "" : ", ") + field;
     }
     command
@@ -137,7 +63,7 @@ inline CLI::App* EmpiricBoardInspect(CLI::App& board) {
         // a and b.
         ->allow_extra_args(false)
         ->delimiter(',')
-        ->check(CLI::IsMember(board_inspect::kFields).description(""));
+        ->check(CLI::IsMember(BoardTagPrinter::kFields).description(""));
     command->add_option("--run", *runs, "Keep the tags of this run only, such as graph")
         ->type_name("<run>")
         ->allow_extra_args(false);
@@ -145,57 +71,12 @@ inline CLI::App* EmpiricBoardInspect(CLI::App& board) {
         ->type_name("<tag>")
         ->allow_extra_args(false);
     command->callback([dir, fields, runs, tags] {
-        namespace fs = std::filesystem;
-        const std::string logdir = boards::LogdirOf(*dir);
-        std::error_code error;
-        if (!fs::is_directory(logdir, error)) {
-            throw std::runtime_error(
-                logdir + ": no events; empiricd and the summary ops write them"
-            );
-        }
-        const auto kept = [&](const std::vector<std::string>& wanted, const std::string& value) {
-            return wanted.empty() || std::find(wanted.begin(), wanted.end(), value) != wanted.end();
-        };
-        std::vector<events::Tag> shown;
-        for (events::Tag& tag : events::Tags(logdir)) {
-            if (kept(*runs, tag.run) && kept(*tags, tag.tag)) {
-                shown.push_back(std::move(tag));
-            }
-        }
-        if (shown.empty() && (!runs->empty() || !tags->empty())) {
-            throw std::runtime_error(
-                logdir + ": no tag of --run and --tag; empiric board inspect " + *dir +
-                " lists them"
-            );
-        }
-        std::vector<std::vector<std::string>> rows;
-        if (fields->empty()) {
-            rows.push_back(board_inspect::kFields);
-        }
-        const std::vector<std::string>& columns =
-            fields->empty() ? board_inspect::kFields : *fields;
-        for (const events::Tag& tag : shown) {
-            std::vector<std::string> row;
-            row.reserve(columns.size());
-            for (const std::string& field : columns) {
-                row.push_back(board_inspect::Value(tag, field));
-            }
-            rows.push_back(std::move(row));
-        }
-        if (fields->empty()) {
-            const TextColorizer colorizer(style::On(style::Stream::kOut));
-            const TablePrinter table(colorizer);
+        const BoardTagReader reader;
+        const TextColorizer colorizer(style::On(style::Stream::kOut));
+        const TablePrinter table(colorizer);
+        const BoardTagPrinter printer(table);
 
-            table.Print(rows, board_inspect::RoleOf);
-            return;
-        }
-        for (const std::vector<std::string>& row : rows) {
-            std::string line;
-            for (const std::string& value : row) {
-                line += (line.empty() ? "" : "\t") + value;
-            }
-            std::printf("%s\n", line.c_str());
-        }
+        printer.Print(reader.Read(*dir, {.runs = *runs, .tags = *tags}), {.fields = *fields});
     });
     return command;
 }
