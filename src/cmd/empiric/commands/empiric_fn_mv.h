@@ -14,6 +14,7 @@
 #include <string>
 
 #include "client/client.h"
+#include "cmd/empiric/components/function_editor.h"
 #include "cmd/empiric/components/function_reader.h"
 #include "definition/check.h"
 #include "definition/edit.h"
@@ -31,6 +32,7 @@ inline CLI::App* EmpiricFnMv(CLI::App& group) {
         ->required();
     command->add_option("name", *to, "Its new name")->type_name("<name>")->required();
     command->callback([from, to] {
+        const FunctionEditor editor;
         const FunctionReader reader;
 
         const client::NodeFile located = client::LocateFunction(*from);
@@ -40,7 +42,7 @@ inline CLI::App* EmpiricFnMv(CLI::App& group) {
         if (definition::IsOp(*to)) {
             throw std::runtime_error(*to + ": an op of TensorFlow, which no function is named as");
         }
-        fn::Checked(def, *to, [&](tensorflow::GraphDef& next) {
+        editor.Checked(def, *to, [&](tensorflow::GraphDef& next) {
             definition::RenameFunction(next, function, *to);
         });
         const std::string a = (located.root / layout::FunctionPath(function)).string();

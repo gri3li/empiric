@@ -8,70 +8,32 @@
 //
 // empiric fn mk <function> --from <scope> [--call name] [--dry-run] makes it
 // of the nodes of a scope of nodes/ instead, with a node that calls it in
-// their place (empiric_fn_from.h): the new graph is checked whole, then
+// their place (components/function_scope_extractor.h): the new graph is checked whole, then
 // written at once, as graph.pbtxt; --dry-run prints the files it makes,
 // changes and removes.
 //
 // empiric fn mk <function> --from-loop <scope> [--cond name] [--call name]
 // [--dry-run] makes it of the body of a loop of control flow v1 in a scope,
 // as tf.while_loop makes it, with its condition as the function of --cond,
-// <function>_cond by default, and a While in its place (empiric_fn_loop.h);
+// <function>_cond by default, and a While in its place (components/function_loop_extractor.h);
 // written as with --from.
 
 #pragma once
 
 #include <CLI/CLI.hpp>
-#include <cerrno>
-#include <cstdio>
-#include <cstring>
-#include <filesystem>
 #include <memory>
-#include <stdexcept>
 #include <string>
 #include <vector>
 
-#include "attr/attr.h"
-#include "client/client.h"
+#include "cmd/empiric/components/function_editor.h"
+#include "cmd/empiric/components/function_loop_extractor.h"
+#include "cmd/empiric/components/function_maker.h"
 #include "cmd/empiric/components/function_reader.h"
+#include "cmd/empiric/components/function_scope_extractor.h"
 #include "cmd/empiric/components/function_writer.h"
-#include "definition/check.h"
-#include "definition/edit.h"
 #include "empiric_fn.h"
-#include "empiric_fn_from.h"
-#include "empiric_fn_loop.h"
-#include "layout/layout.h"
 
 namespace empiric {
-
-// What empiric fn mk and ch share.
-namespace fn_mk {
-
-// Sets the ret of `function` from `pairs`, output=input, each of an output
-// it has; an input is written as node mk reads it in a body, mul as mul:z:0.
-inline void SetRet(
-    tensorflow::FunctionDef& function,
-    const tensorflow::GraphDef& graph,
-    const std::vector<std::string>& pairs
-) {
-    for (const std::string& pair : pairs) {
-        const size_t eq = pair.find('=');
-        if (eq == std::string::npos) {
-            throw CLI::ValidationError("--ret", pair + ": not output=input, such as y=mul");
-        }
-        const std::string output = pair.substr(0, eq);
-        bool found = false;
-        for (const auto& arg : function.signature().output_arg()) {
-            found = found || arg.name() == output;
-        }
-        if (!found) {
-            throw CLI::ValidationError("--ret", pair + ": no output " + output);
-        }
-        (*function.mutable_ret())[output] =
-            attr::BodyInput(graph, function.signature().name(), pair.substr(eq + 1));
-    }
-}
-
-} // namespace fn_mk
 
 inline CLI::App* EmpiricFnMk(CLI::App& group) {
     CLI::App* command = group.add_subcommand(
@@ -130,115 +92,22 @@ inline CLI::App* EmpiricFnMk(CLI::App& group) {
     command->callback([=] {
         const FunctionReader reader;
         const FunctionWriter writer;
+        const FunctionEditor editor;
+        const FunctionScopeExtractor scopes;
+        const FunctionLoopExtractor loops(scopes);
+        const FunctionMaker maker(reader, writer, editor, scopes, loops);
 
-        namespace fs = std::filesystem;
-        const client::NodeFile located = client::LocateFunction(*name);
-        const std::string& function = located.location.function;
-        const tensorflow::GraphDef def = client::ReadGraph(located.root);
-        if (reader.Find(def, function)) {
-            throw std::runtime_error(*name + ": the function exists; empiric fn ch changes it");
-        }
-        if (definition::IsOp(function)) {
-            throw std::runtime_error(*name + ": " + function + " is an op of TensorFlow");
-        }
-        if (!from->empty() && !from_loop->empty()) {
-            throw CLI::ValidationError("--from-loop", "--from or --from-loop, not both");
-        }
-        if (!cond->empty() && from_loop->empty()) {
-            throw CLI::ValidationError("--cond", "only with --from-loop");
-        }
-        if (!call->empty() && from->empty() && from_loop->empty()) {
-            throw CLI::ValidationError("--call", "only with --from or --from-loop");
-        }
-        if (!from->empty() || !from_loop->empty()) {
-            const std::string option = from->empty() ? "--from-loop" : "--from";
-            const std::string& given = from->empty() ? *from_loop : *from;
-            if (!inputs->empty() || !outputs->empty() || !ret->empty()) {
-                throw CLI::ValidationError(
-                    option,
-                    "the arguments, outputs and ret come of the scope: no --input, --output or "
-                    "--ret"
-                );
-            }
-            const client::NodeFile scope = client::LocateNodes(given);
-            if (scope.location.kind != layout::Kind::kScope || scope.location.name.empty() ||
-                !scope.location.function.empty() || scope.root != located.root) {
-                throw std::runtime_error(given + ": not a scope of nodes/ of this mount");
-            }
-            const std::string caller = call->empty() ? scope.location.name : *call;
-            const std::string condition = cond->empty() ? function + "_cond" : *cond;
-            if (!from_loop->empty() && condition == function) {
-                throw CLI::ValidationError("--cond", "the condition and the body are one function");
-            }
-            const fn_from::Extracted extracted = from->empty()
-                ? fn_loop::Extract(def, scope.location.name, function, condition, caller)
-                : fn_from::Extract(def, scope.location.name, function, caller);
-            const definition::Checked checked(extracted.def);
-            for (const tensorflow::FunctionDef& made : extracted.def.library().function()) {
-                if (!reader.Find(def, made.signature().name())) {
-                    definition::CheckFunction(extracted.def, made.signature().name());
-                }
-            }
-            if (*dry_run) {
-                for (const std::string& change : extracted.changes) {
-                    std::printf("%s\n", change.c_str());
-                }
-                return;
-            }
-            try {
-                client::WriteNode(
-                    located.root / "graph.pbtxt",
-                    definition::GraphText(extracted.def),
-                    false
-                );
-            } catch (const std::runtime_error& error) {
-                throw std::runtime_error(
-                    std::string(error.what()) +
-                    "; the graph changed after the check, see the log of empiricd (empiric mount "
-                    "show)"
-                );
-            }
-            return;
-        }
-        tensorflow::FunctionDef made;
-        made.mutable_signature()->set_name(function);
-        for (const std::string& input : *inputs) {
-            *made.mutable_signature()->add_input_arg() = fn::ParseArg("--input", input);
-        }
-        for (const std::string& output : *outputs) {
-            *made.mutable_signature()->add_output_arg() = fn::ParseArg("--output", output);
-        }
-        fn_mk::SetRet(made, def, *ret);
-        // The body is empty: an output returns an argument, or nothing yet.
-        for (const auto& arg : made.signature().output_arg()) {
-            if (!made.ret().contains(arg.name())) {
-                throw CLI::ValidationError(
-                    "--ret",
-                    arg.name() + ": an output returns nothing; the body is empty, so --ret " +
-                        arg.name() +
-                        "=<argument>, or empiric fn ch --output once the body has nodes"
-                );
-            }
-        }
-        fn::Checked(def, function, [&](tensorflow::GraphDef& next) {
-            definition::MakeFunction(next, function);
-            definition::PutFunction(next, made);
-        });
-        if (*dry_run) {
-            std::fputs(writer.Text(made).c_str(), stdout);
-            return;
-        }
-        const fs::path dir = located.root / layout::FunctionPath(function);
-        if (!fs::create_directory(dir)) {
-            throw std::runtime_error(*name + ": the function exists; empiric fn ch changes it");
-        }
-        try {
-            writer.Write(located.root, made);
-        } catch (...) {
-            std::error_code ignored;
-            fs::remove(dir, ignored);
-            throw;
-        }
+        maker.Make(
+            *name,
+            {.inputs = *inputs,
+             .outputs = *outputs,
+             .ret = *ret,
+             .from = *from,
+             .from_loop = *from_loop,
+             .cond = *cond,
+             .call = *call,
+             .dry_run = *dry_run}
+        );
     });
     return command;
 }

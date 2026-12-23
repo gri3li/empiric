@@ -1,28 +1,10 @@
-// What empiric fn mk --from uses: a function made of the nodes of a scope of
-// the graph, and a node that calls it in their place, as a refactoring
-// "extract function" of a program:
-//
-//   nodes/dense/MatMul.pbtxt ...   ->   library/Dense/nodes/MatMul.pbtxt ...
-//                                       nodes/dense.pbtxt, op: "Dense"
-//
-// The inputs from out of the scope become the arguments of the function, and
-// the outputs taken out of it its outputs, with the types TensorFlow infers;
-// the nodes that took them take the call. A control input from out of the
-// scope goes to the call, and one on a node of the scope from out of it
-// becomes one on the call. What a function cannot hold stays in the graph,
-// with its file: a placeholder, a node that declares a resource, such as a
-// variable, and a node with an input or output of a reference, such as
-// Assign: its output comes in as an argument.
-
-#pragma once
+#include "cmd/empiric/components/function_scope_extractor.h"
 
 #include <algorithm>
 #include <cctype>
 #include <deque>
 #include <map>
-#include <set>
 #include <stdexcept>
-#include <string>
 #include <vector>
 
 #include "attr/attr.h"
@@ -30,18 +12,10 @@
 #include "definition/definition.h"
 #include "layout/layout.h"
 #include "tensorflow/core/framework/function.pb.h"
-#include "tensorflow/core/framework/graph.pb.h"
 #include "tensorflow/core/framework/types.h"
 
 namespace empiric {
-namespace fn_from {
-
-// The graph with the function, and what changed in it, a line each:
-// "mk <file>", "ch <file>", "rm <file>", relative to the root.
-struct Extracted {
-    tensorflow::GraphDef def;
-    std::vector<std::string> changes;
-};
+namespace {
 
 // An output of a node, as an input names it: the node and the index; a
 // control input has none, -1.
@@ -50,7 +24,7 @@ struct Output {
     int index;
 };
 
-inline Output OutputOf(const std::string& input) {
+Output OutputOf(const std::string& input) {
     if (input.starts_with('^')) {
         return {input.substr(1), -1};
     }
@@ -62,31 +36,12 @@ inline Output OutputOf(const std::string& input) {
 }
 
 // An input of the graph to `node`, output `index`: x for 0, x:1 for others.
-inline std::string InputOf(const std::string& node, int index) {
+std::string InputOf(const std::string& node, int index) {
     return index == 0 ? node : node + ":" + std::to_string(index);
 }
 
-// A name of an argument or an output of a function, as TensorFlow takes it,
-// [a-z][a-z0-9_]*, from `text`, and not one of `taken`, which it joins.
-inline std::string ArgName(const std::string& text, std::set<std::string>& taken) {
-    std::string name;
-    for (const char c : text) {
-        const auto u = static_cast<unsigned char>(c);
-        name += std::isalnum(u) ? static_cast<char>(std::tolower(u)) : '_';
-    }
-    if (name.empty() || !std::islower(static_cast<unsigned char>(name[0]))) {
-        name = "a_" + name;
-    }
-    std::string unique = name;
-    for (int i = 1; taken.contains(unique); ++i) {
-        unique = name + "_" + std::to_string(i);
-    }
-    taken.insert(unique);
-    return unique;
-}
-
 // Whether `node` stays in the graph: a function cannot hold it.
-inline bool StaysOut(const tensorflow::NodeDef& node, const definition::Checked& checked) {
+bool StaysOut(const tensorflow::NodeDef& node, const definition::Checked& checked) {
     static const std::set<std::string> kPlaceholders = {
         "Placeholder",
         "PlaceholderV2",
@@ -104,16 +59,32 @@ inline bool StaysOut(const tensorflow::NodeDef& node, const definition::Checked&
         std::any_of(outputs.begin(), outputs.end(), ref);
 }
 
-// The nodes of `scope` of `def` made into the function `function`, called by
-// the node `call` in their place. Throws std::runtime_error with why it
-// cannot be: no node to move, or a node out of the scope between two of it,
-// which would make a cycle through the call.
-inline Extracted Extract(
+} // namespace
+
+std::string
+FunctionScopeExtractor::ArgName(const std::string& text, std::set<std::string>& taken) const {
+    std::string name;
+    for (const char c : text) {
+        const auto u = static_cast<unsigned char>(c);
+        name += std::isalnum(u) ? static_cast<char>(std::tolower(u)) : '_';
+    }
+    if (name.empty() || !std::islower(static_cast<unsigned char>(name[0]))) {
+        name = "a_" + name;
+    }
+    std::string unique = name;
+    for (int i = 1; taken.contains(unique); ++i) {
+        unique = name + "_" + std::to_string(i);
+    }
+    taken.insert(unique);
+    return unique;
+}
+
+FunctionExtraction FunctionScopeExtractor::Extract(
     const tensorflow::GraphDef& def,
     const std::string& scope,
     const std::string& function,
     const std::string& call
-) {
+) const {
     const definition::Checked checked(def);
     const std::string prefix = scope.empty() ? "" : scope + "/";
     std::set<std::string> members;
@@ -181,10 +152,12 @@ inline Extracted Extract(
         for (const std::string& input : node.input()) {
             const std::string& from = OutputOf(input).node;
             if (after.contains(from)) {
-                throw std::runtime_error(
-                    from + " is between nodes of " + scope + ": it takes one and " + node.name() +
-                    " takes it, so the call would take its own output; move it into the scope"
-                );
+                std::string message = from;
+                message += " is between nodes of " + scope + ": it takes one and ";
+                message += node.name();
+                message += " takes it, so the call would take its own output; move it into the "
+                           "scope";
+                throw std::runtime_error(message);
             }
         }
     }
@@ -274,7 +247,7 @@ inline Extracted Extract(
 
     // The graph: the call in the place of the first node of the scope, the
     // nodes out of it taking the call, and the function in the library.
-    Extracted out;
+    FunctionExtraction out;
     out.def = def;
     out.def.clear_node();
     tensorflow::NodeDef caller;
@@ -363,5 +336,4 @@ inline Extracted Extract(
     return out;
 }
 
-} // namespace fn_from
 } // namespace empiric

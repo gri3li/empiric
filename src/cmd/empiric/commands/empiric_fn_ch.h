@@ -18,11 +18,11 @@
 #include <vector>
 
 #include "client/client.h"
+#include "cmd/empiric/components/function_editor.h"
 #include "cmd/empiric/components/function_reader.h"
 #include "cmd/empiric/components/function_writer.h"
 #include "definition/edit.h"
 #include "empiric_fn.h"
-#include "empiric_fn_mk.h"
 
 namespace empiric {
 
@@ -72,6 +72,7 @@ inline CLI::App* EmpiricFnCh(CLI::App& group) {
     command->callback([=] {
         const FunctionReader reader;
         const FunctionWriter writer;
+        const FunctionEditor editor;
 
         const client::NodeFile located = client::LocateFunction(*name);
         const std::string& function = located.location.function;
@@ -86,14 +87,14 @@ inline CLI::App* EmpiricFnCh(CLI::App& group) {
             changed.mutable_ret()->erase(output);
         }
         for (const std::string& input : *inputs) {
-            *signature.add_input_arg() = fn::ParseArg("--input", input);
+            *signature.add_input_arg() = editor.ParseArg("--input", input);
         }
         for (const std::string& output : *outputs) {
-            *signature.add_output_arg() = fn::ParseArg("--output", output);
+            *signature.add_output_arg() = editor.ParseArg("--output", output);
         }
-        fn_mk::SetRet(changed, def, *ret);
+        editor.SetRet(changed, def, *ret);
         changed.clear_node_def();
-        fn::Checked(def, function, [&](tensorflow::GraphDef& next) {
+        editor.Checked(def, function, [&](tensorflow::GraphDef& next) {
             definition::PutFunction(next, changed);
         });
         if (*dry_run) {

@@ -1,22 +1,4 @@
-// What empiric fn mk --from-loop uses: a loop of control flow v1 in a scope of
-// the graph, as tf.while_loop makes it, made into a While node with a function
-// for its body and one for its condition (definition::Functionalize):
-//
-//   nodes/loop/Enter.pbtxt, Merge, Switch, ..., Exit   ->   nodes/loop.pbtxt, op: "While"
-//                                                           library/Loop/nodes/...
-//                                                           library/Loop_cond/nodes/...
-//
-// TensorFlow names what it makes for itself; here the body is the function
-// asked for, the condition the one of --cond, and the functions of what is in
-// the loop, an If of a tf.cond or a While of a loop in it, are named after the
-// body: Loop_if_then_branch_0. The nodes of a body lose the scope, loop/mul
-// becomes mul; the arguments of the body and of the condition, arg0, ...,
-// take the names of the inputs of the While, the outputs of the body the same,
-// and the output of the condition is cond.
-// The While takes the name of the call, the scope by default. The nodes the
-// loop leaves are as they were, but for the inputs that now take the While.
-
-#pragma once
+#include "cmd/empiric/components/function_loop_extractor.h"
 
 #include <algorithm>
 #include <map>
@@ -28,19 +10,16 @@
 #include "definition/check.h"
 #include "definition/edit.h"
 #include "definition/loop.h"
-#include "empiric_fn.h"
-#include "empiric_fn_from.h"
 #include "layout/layout.h"
 #include "tensorflow/core/framework/function.pb.h"
 #include "tensorflow/core/framework/graph.pb.h"
 
 namespace empiric {
-namespace fn_loop {
+namespace {
 
 // `input` of a node of the graph or of a body, ^n, n, n:1 or n:z:0, with its
 // node renamed by `rename`, a node it has not left as it is.
-inline std::string
-Renamed(const std::string& input, const std::map<std::string, std::string>& rename) {
+std::string Renamed(const std::string& input, const std::map<std::string, std::string>& rename) {
     const bool control = input.starts_with('^');
     const std::string core = control ? input.substr(1) : input;
     const size_t colon = core.find(':');
@@ -55,7 +34,7 @@ Renamed(const std::string& input, const std::map<std::string, std::string>& rena
 // Renames the nodes and the arguments of the body of `function` by `rename`,
 // and its outputs by `outputs`: their names, the inputs that name them and
 // the ret.
-inline void RenameIn(
+void RenameIn(
     tensorflow::FunctionDef& function,
     const std::map<std::string, std::string>& rename,
     const std::map<std::string, std::string>& outputs
@@ -93,16 +72,15 @@ inline void RenameIn(
     *function.mutable_control_ret() = control_ret;
 }
 
-// The loop of `scope` of `def` made into a While named `call`, with the body
-// `function` and the condition `cond`. Throws std::runtime_error with why it
-// cannot be: no loop in the scope, more than one, a name taken.
-inline fn_from::Extracted Extract(
+} // namespace
+
+FunctionExtraction FunctionLoopExtractor::Extract(
     const tensorflow::GraphDef& def,
     const std::string& scope,
     const std::string& function,
     const std::string& cond,
     const std::string& call
-) {
+) const {
     const tensorflow::GraphDef made = definition::Functionalize(def, scope);
     std::map<std::string, std::string> before; // node -> op
     for (const tensorflow::NodeDef& node : def.node()) {
@@ -160,22 +138,34 @@ inline fn_from::Extracted Extract(
             ours = cond;
         } else {
             const std::string kMade = "_functionalize";
-            ours = function + (name.starts_with(kMade) ? name.substr(kMade.size()) : "_" + name);
+            ours = function;
+            if (name.starts_with(kMade)) {
+                ours += name.substr(kMade.size());
+            } else {
+                ours += "_";
+                ours += name;
+            }
         }
         if (!definition::IsValidFunctionName(ours)) {
             throw std::runtime_error(ours + ": not a name of a function");
         }
         const std::string other = name == cond_name ? "; --cond names another" : "";
         if (old_functions.contains(ours)) {
-            throw std::runtime_error("a function " + ours + " exists" + other);
+            std::string message = "a function ";
+            message += ours;
+            message += " exists";
+            message += other;
+            throw std::runtime_error(message);
         }
         if (definition::IsOp(ours)) {
-            throw std::runtime_error(ours + " is an op of TensorFlow" + other);
+            std::string message = ours;
+            message += " is an op of TensorFlow" + other;
+            throw std::runtime_error(message);
         }
         functions[name] = ours;
     }
 
-    fn_from::Extracted out;
+    FunctionExtraction out;
     out.def = made;
     out.def.clear_node();
     // The library: the functions of `def` as they were, then the new ones,
@@ -206,7 +196,7 @@ inline fn_from::Extracted Extract(
         if (input.starts_with('^')) {
             continue;
         }
-        const std::string name = fn_from::ArgName(input, taken);
+        const std::string name = names_.ArgName(input, taken);
         args["arg" + std::to_string(i)] = name;
         retvals["retval" + std::to_string(i)] = name;
     }
@@ -308,5 +298,4 @@ inline fn_from::Extracted Extract(
     return out;
 }
 
-} // namespace fn_loop
 } // namespace empiric
