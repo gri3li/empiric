@@ -15,12 +15,12 @@
 #include <string>
 
 #include "cmd/empiric/handlers/mount/inner/stopper.h"
+#include "inner/text/color_mode.h"
 #include "inner/text/colorizer.h"
-#include "style/style.h"
 
 namespace empiric::cmd::empiric::handlers::mount {
 
-inline CLI::App* Down(CLI::App& mount) {
+inline CLI::App* Down(CLI::App& mount, const ::empiric::inner::text::ColorMode& color_mode) {
     CLI::App* command =
         mount.add_subcommand("down", "Stop the empiricd of a mount and wait for its end");
     auto dir = std::make_shared<std::string>();
@@ -30,8 +30,8 @@ inline CLI::App* Down(CLI::App& mount) {
         ->required();
     command
         ->add_flag("--lazy", *lazy, "Stop it even if busy: its users keep a directory of no mount");
-    command->callback([dir, lazy] {
-        const ::empiric::inner::text::Colorizer colorizer(style::On(style::Stream::kOut));
+    command->callback([dir, lazy, &color_mode] {
+        const ::empiric::inner::text::Colorizer colorizer(color_mode.Out());
         const Stopper stopper(colorizer);
 
         stopper.Stop(*dir, *lazy);

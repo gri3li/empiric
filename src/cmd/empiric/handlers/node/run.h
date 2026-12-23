@@ -33,14 +33,14 @@
 #include "cmd/empiric/inner/client/locator.h"
 #include "cmd/empiric/inner/client/reader.h"
 #include "inner/op/registry.h"
+#include "inner/text/color_mode.h"
 #include "inner/text/colorizer.h"
 #include "probe/probe.h"
-#include "style/style.h"
 #include "tfdbg/tfdbg.h"
 
 namespace empiric::cmd::empiric::handlers::node {
 
-inline CLI::App* Run(CLI::App& node) {
+inline CLI::App* Run(CLI::App& node, const ::empiric::inner::text::ColorMode& color_mode) {
     CLI::App* command =
         node.add_subcommand("run", "Run a node on the server of its mount and print its outputs");
     // The values live as long as the command: its callback holds them.
@@ -109,8 +109,8 @@ inline CLI::App* Run(CLI::App& node) {
                 return std::string(error.what());
             }
         });
-    command->callback([file, inputs, outputs, mode, summed] {
-        const ::empiric::inner::text::Colorizer colorizer(style::On(style::Stream::kOut));
+    command->callback([file, inputs, outputs, mode, summed, &color_mode] {
+        const ::empiric::inner::text::Colorizer colorizer(color_mode.Out());
         const RunSignalWatcher signals;
         const RunOutputParser output_parser;
         const inner::client::Locator locator;

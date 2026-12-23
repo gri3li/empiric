@@ -27,7 +27,7 @@ and from FUSE, all in one format, and how many of them are shown, set by `-v`.
   only when it is not INFO or DEBUG: `empiric: run y on ...`,
   `empiric error: run: ...`, `tensorflow warning: ...`. One colon per line.
 - On a terminal, depending on empiric's `--color`
-  ([style/](../style/README.md)), an empiric error is red and a warning
+  ([ColorMode](../../inner/text/color_mode.h)), an empiric error is red and a warning
   yellow, in full, one line at a time, since a pager resets color at the end
   of a line; a `hint:` line is cyan. empiricd never uses color: it writes to a
   log.
@@ -39,8 +39,8 @@ and from FUSE, all in one format, and how many of them are shown, set by `-v`.
   ERROR always, WARNING with `-v`, INFO (what is being done) with `-vv`, DEBUG
   with `-vvv`, such as FUSE requests in empiricd and TensorFlow's `VLOG(1)`.
   `Shown(level)` tells whether a level is shown.
-- `Setup()` sets the command's scope, the level and the format once the
-  command line is parsed, before TensorFlow logs anything. TensorFlow logs
+- `Setup()` sets the command's scope, the level, the format and whether
+  stderr takes colors once the command line is parsed, before TensorFlow logs anything. TensorFlow logs
   through absl, which reads `TF_CPP_MIN_LOG_LEVEL` when the library is loaded,
   before `main()`, so the level is set on absl itself, using the same levels
   (`absl::SetMinLogLevel`, plus `absl::SetGlobalVLogLevel(1)` with `-vvv`).

@@ -36,11 +36,11 @@ enum class Level { kFatal, kError, kNote, kWarning, kInfo, kDebug };
 // The line with the time and columns, for empiricd; the short one, for empiric.
 enum class Format { kDaemon, kCommandLine };
 
-// Sets the scope of the command ("EMPIRICD"), the count of -v and the format,
-// before TensorFlow logs anything. From then on the logs of TensorFlow and
+// Sets the scope of the command ("EMPIRICD"), the count of -v the format and
+// whether stderr takes colors, before TensorFlow logs anything. From then on the logs of TensorFlow and
 // gRPC come here, not to stderr of absl, by the same levels; -vvv turns on
 // VLOG(1) of TensorFlow, as DEBUG. Once a process.
-void Setup(const std::string& command, int verbosity, Format format);
+void Setup(const std::string& command, int verbosity, Format format, bool colors = false);
 
 // Whether messages of `level` are printed with this -v.
 bool Shown(Level level);

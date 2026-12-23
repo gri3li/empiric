@@ -7,14 +7,15 @@
 #include <iostream>
 #include <memory>
 
+#include "inner/text/color_mode.h"
 #include "log/log.h"
-#include "style/style.h"
 #include "version/version.h"
 
 namespace empiric::cmd::empiric::handlers::main {
 
 // The root of the tree of commands: main() adds the commands after it.
-inline void Main(CLI::App& empiric) {
+// `color_mode` is set once the line is parsed and must outlive the parsing.
+inline void Main(CLI::App& empiric, ::empiric::inner::text::ColorMode& color_mode) {
     // As empiricd: a flag says what it does, from a small letter, no period.
     // The commands take the help flag from here.
     empiric.set_help_flag("-h,--help", "Print this help and exit");
@@ -39,14 +40,14 @@ inline void Main(CLI::App& empiric) {
             "--color{always}",
             *color,
             "Color the output: auto, on a terminal without NO_COLOR, always or never; always "
-            "when no value is given" // src/lib/style
+            "when no value is given" // inner::text::ColorMode
         )
         ->type_name("<when>")
-        ->check(CLI::IsMember(style::kWhens).description(""));
+        ->check(CLI::IsMember(::empiric::inner::text::ColorMode::kWhens).description(""));
     empiric.fallthrough();
-    empiric.parse_complete_callback([verbosity, color] {
-        style::Setup(style::WhenOf(*color));
-        log::Setup("EMPIRIC", *verbosity, log::Format::kCommandLine);
+    empiric.parse_complete_callback([verbosity, color, &color_mode] {
+        color_mode.Set(*color);
+        log::Setup("EMPIRIC", *verbosity, log::Format::kCommandLine, color_mode.Err());
     });
     empiric.callback([&empiric] {
         if (empiric.get_subcommands().empty()) {

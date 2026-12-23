@@ -31,12 +31,12 @@
 #include "cmd/empiric/handlers/op/inner/example_builder.h"
 #include "inner/op/registry.h"
 #include "inner/op/signature_formatter.h"
+#include "inner/text/color_mode.h"
 #include "inner/text/colorizer.h"
-#include "style/style.h"
 
 namespace empiric::cmd::empiric::handlers::op {
 
-inline CLI::App* Show(CLI::App& group) {
+inline CLI::App* Show(CLI::App& group, const ::empiric::inner::text::ColorMode& color_mode) {
     CLI::App* command = group.add_subcommand(
         "show",
         "Print one op of TensorFlow: its inputs, outputs, attributes, kernels and an example of "
@@ -49,9 +49,9 @@ inline CLI::App* Show(CLI::App& group) {
         ->type_name("<Op>")
         ->required();
     command->add_flag("--raw", *raw, "Print its OpDef in the text format of protobuf instead");
-    command->callback([op, raw] {
+    command->callback([op, raw, &color_mode] {
         const ::empiric::inner::op::Registry registry;
-        const ::empiric::inner::text::Colorizer colorizer(style::On(style::Stream::kOut));
+        const ::empiric::inner::text::Colorizer colorizer(color_mode.Out());
         const ::empiric::inner::op::SignatureFormatter formatter(colorizer);
         const AttrFormatter attrs;
         const ExampleBuilder examples;

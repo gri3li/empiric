@@ -16,12 +16,12 @@
 #include "cmd/empiric/inner/process/status.h"
 #include "cmd/empiric/inner/process/status_field_option.h"
 #include "cmd/empiric/inner/process/status_printer.h"
+#include "inner/text/color_mode.h"
 #include "inner/text/colorizer.h"
-#include "style/style.h"
 
 namespace empiric::cmd::empiric::handlers::board {
 
-inline CLI::App* Show(CLI::App& board) {
+inline CLI::App* Show(CLI::App& board, const ::empiric::inner::text::ColorMode& color_mode) {
     CLI::App* command = board.add_subcommand(
         "show",
         "Print the state, pid, listen and paths of the board of a graph"
@@ -34,11 +34,11 @@ inline CLI::App* Show(CLI::App& board) {
     const inner::process::StatusFieldOption field_option;
     const inner::process::StatusFieldOption::Selection fields =
         field_option.AddTo(command, inner::process::Status::Kind::kBoard);
-    command->callback([dir, fields] {
+    command->callback([dir, fields, &color_mode] {
         const Registry registry;
         const GraphReader graphs;
         const StatusReader reader(registry, graphs);
-        const ::empiric::inner::text::Colorizer colorizer(style::On(style::Stream::kOut));
+        const ::empiric::inner::text::Colorizer colorizer(color_mode.Out());
         const inner::process::StatusPrinter printer(colorizer);
 
         printer.Print(reader.Read(*dir), *fields);

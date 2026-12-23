@@ -1,7 +1,8 @@
 // The colors of what a command prints, by what a piece of text is, not by its
 // color: a command marks a piece with a role, and the colorizer alone knows the
 // color of a role. A colorizer is of one stream: it is told whether that stream
-// takes colors, as src/lib/style decides from --color.
+// takes colors, as ColorMode decides from --color. A new color is a new role,
+// red and yellow are of what is wrong only.
 
 #pragma once
 

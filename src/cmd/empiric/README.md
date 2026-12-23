@@ -71,7 +71,7 @@ The layout of a program and the parsing of its command line are those of
   under a heading, `-` for an empty one. A table has its columns two spaces
   apart, like `docker ps`.
 - `--field` prints values only, tab-separated, a line an object, for scripts.
-- Colors follow the roles of [src/lib/style/](../../lib/style/README.md) and add
+- Colors follow the roles of [Colorizer](../../inner/text/colorizer.h) and add
   nothing but color. Output for scripts and commands to copy are plain.
 - A note goes through `log::Note()`.
 - A relative path in gives relative paths out, an absolute one absolute paths.

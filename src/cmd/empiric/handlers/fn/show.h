@@ -13,12 +13,12 @@
 #include "cmd/empiric/inner/client/path_formatter.h"
 #include "cmd/empiric/inner/client/reader.h"
 #include "inner/op/signature_formatter.h"
+#include "inner/text/color_mode.h"
 #include "inner/text/colorizer.h"
-#include "style/style.h"
 
 namespace empiric::cmd::empiric::handlers::fn {
 
-inline CLI::App* Show(CLI::App& group) {
+inline CLI::App* Show(CLI::App& group, const ::empiric::inner::text::ColorMode& color_mode) {
     CLI::App* command = group.add_subcommand(
         "show",
         "Print a function: its signature, description, arguments, ret, what calls it and the "
@@ -28,13 +28,13 @@ inline CLI::App* Show(CLI::App& group) {
     command->add_option("function", *name, "The function, such as SquareOf or library/SquareOf")
         ->type_name("<function>")
         ->required();
-    command->callback([name] {
+    command->callback([name, &color_mode] {
         const inner::client::Locator locator;
         const inner::client::Reader mount_reader;
         const inner::client::PathFormatter paths;
         const Reader reader(paths);
 
-        const ::empiric::inner::text::Colorizer colorizer(style::On(style::Stream::kOut));
+        const ::empiric::inner::text::Colorizer colorizer(color_mode.Out());
         const ::empiric::inner::op::SignatureFormatter formatter(colorizer);
 
         const DetailsPrinter printer(reader, formatter, colorizer, locator, mount_reader, paths);

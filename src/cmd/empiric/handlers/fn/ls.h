@@ -9,18 +9,18 @@
 #include "cmd/empiric/inner/client/locator.h"
 #include "cmd/empiric/inner/client/reader.h"
 #include "inner/op/signature_formatter.h"
+#include "inner/text/color_mode.h"
 #include "inner/text/colorizer.h"
-#include "style/style.h"
 
 namespace empiric::cmd::empiric::handlers::fn {
 
-inline CLI::App* Ls(CLI::App& group) {
+inline CLI::App* Ls(CLI::App& group, const ::empiric::inner::text::ColorMode& color_mode) {
     CLI::App* command = group.add_subcommand(
         "ls",
         "List the functions of the graph, one per line: name<TAB>signature<TAB>calls"
     );
-    command->callback([] {
-        const ::empiric::inner::text::Colorizer colorizer(style::On(style::Stream::kOut));
+    command->callback([&color_mode] {
+        const ::empiric::inner::text::Colorizer colorizer(color_mode.Out());
         const ::empiric::inner::op::SignatureFormatter formatter(colorizer);
         const inner::client::Locator locator;
         const inner::client::Reader mount_reader;

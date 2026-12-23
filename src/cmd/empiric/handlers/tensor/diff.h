@@ -30,16 +30,16 @@
 #include <vector>
 
 #include "cmd/empiric/handlers/tensor/inner/diff_printer.h"
+#include "inner/text/color_mode.h"
 #include "inner/text/colorizer.h"
 #include "inner/text/table_printer.h"
 #include "log/log.h"
-#include "style/style.h"
 #include "tensor/diff.h"
 #include "tensor/file.h"
 
 namespace empiric::cmd::empiric::handlers::tensor {
 
-inline CLI::App* Diff(CLI::App& group) {
+inline CLI::App* Diff(CLI::App& group, const ::empiric::inner::text::ColorMode& color_mode) {
     CLI::App* command = group.add_subcommand(
         "diff",
         "Compare two tensors in files a column at a time, as numpy.isclose; exit 1 if they differ"
@@ -92,7 +92,7 @@ inline CLI::App* Diff(CLI::App& group) {
         ->allow_extra_args(false)
         ->delimiter(',')
         ->check(CLI::IsMember(DiffPrinter::kFields).description(""));
-    command->callback([=] {
+    command->callback([=, &color_mode] {
         ::empiric::tensor::Diff diff;
         try {
             const ::empiric::tensor::Tensor left = ::empiric::tensor::Load(*a);
@@ -109,7 +109,7 @@ inline CLI::App* Diff(CLI::App& group) {
             log::Error(error.what());
             throw CLI::RuntimeError(2);
         }
-        const ::empiric::inner::text::Colorizer colorizer(style::On(style::Stream::kOut));
+        const ::empiric::inner::text::Colorizer colorizer(color_mode.Out());
         const ::empiric::inner::text::TablePrinter table(colorizer);
         const DiffPrinter printer(colorizer, table);
 

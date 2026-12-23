@@ -23,8 +23,6 @@ starts there.
   `/proc`: their graph, directory and process.
 - [probe](probe/README.md) — ops added after an output of a run that
   summarize its tensor on the server: DebugNumericSummaryV2 and its modes.
-- [style](style/README.md) — the colors of command output, by role, and
-  `--color`.
 - [tensor](tensor/README.md) — a tensor as text, in both directions, and in a
   `.npy` or `.pb` file.
 - [tfdbg](tfdbg/README.md) — TensorBoard Debugger V2 dumps for

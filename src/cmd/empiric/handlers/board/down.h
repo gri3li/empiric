@@ -11,12 +11,12 @@
 #include "cmd/empiric/handlers/board/inner/graph_reader.h"
 #include "cmd/empiric/handlers/board/inner/registry.h"
 #include "cmd/empiric/handlers/board/inner/stopper.h"
+#include "inner/text/color_mode.h"
 #include "inner/text/colorizer.h"
-#include "style/style.h"
 
 namespace empiric::cmd::empiric::handlers::board {
 
-inline CLI::App* Down(CLI::App& board) {
+inline CLI::App* Down(CLI::App& board, const ::empiric::inner::text::ColorMode& color_mode) {
     CLI::App* command = board.add_subcommand(
         "down",
         "Stop the boards on the logdir of a graph and wait for their end"
@@ -26,8 +26,8 @@ inline CLI::App* Down(CLI::App& board) {
     command->add_option("graph", *what, "The target of a mount, or its source: a graph")
         ->type_name("<target|source>")
         ->required();
-    command->callback([what] {
-        const ::empiric::inner::text::Colorizer colorizer(style::On(style::Stream::kOut));
+    command->callback([what, &color_mode] {
+        const ::empiric::inner::text::Colorizer colorizer(color_mode.Out());
         const Registry registry;
         const GraphReader graphs;
         const Stopper stopper(colorizer, registry, graphs);

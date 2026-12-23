@@ -37,12 +37,12 @@
 #include "cmd/empiric/inner/process/status_field_option.h"
 #include "cmd/empiric/inner/process/status_printer.h"
 #include "endpoint/endpoint.h"
+#include "inner/text/color_mode.h"
 #include "inner/text/colorizer.h"
-#include "style/style.h"
 
 namespace empiric::cmd::empiric::handlers::board {
 
-inline CLI::App* Up(CLI::App& board) {
+inline CLI::App* Up(CLI::App& board, const ::empiric::inner::text::ColorMode& color_mode) {
     CLI::App* command =
         board.add_subcommand("up", "Start TensorBoard in the background on the logdir of a graph");
     // The values live as long as the command: its callback holds them.
@@ -121,51 +121,54 @@ inline CLI::App* Up(CLI::App& board) {
     command->add_option("--title", *title, "The title of the page of TensorBoard")
         ->type_name("<text>")
         ->default_str("the file of the graph");
-    command->callback([dir, listen, log, level, samples, purge, reload, title, fields] {
-        // --samples_per_plugin of TensorBoard from the values of --samples,
-        // each plugin=n with n of 0 or more, 0 for all: "scalars=0,images=5".
-        std::string samples_per_plugin;
-        for (const std::string& sample : *samples) {
-            const size_t eq = sample.find('=');
-            const std::string n = eq == std::string::npos ? "" : sample.substr(eq + 1);
-            if (eq == 0 || n.empty() || n.find_first_not_of("0123456789") != std::string::npos) {
-                throw CLI::ValidationError(
-                    "--samples",
-                    sample + ": not plugin=n, such as scalars=0"
-                );
+    command->callback(
+        [dir, listen, log, level, samples, purge, reload, title, fields, &color_mode] {
+            // --samples_per_plugin of TensorBoard from the values of --samples,
+            // each plugin=n with n of 0 or more, 0 for all: "scalars=0,images=5".
+            std::string samples_per_plugin;
+            for (const std::string& sample : *samples) {
+                const size_t eq = sample.find('=');
+                const std::string n = eq == std::string::npos ? "" : sample.substr(eq + 1);
+                if (eq == 0 || n.empty() ||
+                    n.find_first_not_of("0123456789") != std::string::npos) {
+                    throw CLI::ValidationError(
+                        "--samples",
+                        sample + ": not plugin=n, such as scalars=0"
+                    );
+                }
+                samples_per_plugin += (samples_per_plugin.empty() ? "" : ",") + sample;
             }
-            samples_per_plugin += (samples_per_plugin.empty() ? "" : ",") + sample;
+            endpoint::Endpoint at;
+            try {
+                at = endpoint::Parse(*listen, {.host = "127.0.0.1", .port = Board::kPort});
+            } catch (const std::invalid_argument& error) {
+                throw CLI::ValidationError("--listen", error.what());
+            }
+
+            const inner::process::Launcher process_launcher;
+            const TensorBoardLauncher launcher(process_launcher);
+            const Registry registry;
+            const GraphReader graphs;
+            const Starter starter(launcher, registry, graphs);
+
+            const Board shown = starter.Start(
+                *dir,
+                at,
+                {.log = *log,
+                 .level = *level,
+                 .samples = samples_per_plugin,
+                 .purge = *purge,
+                 .reload = *reload,
+                 .title = *title}
+            );
+
+            const StatusReader reader(registry, graphs);
+            const ::empiric::inner::text::Colorizer colorizer(color_mode.Out());
+            const inner::process::StatusPrinter printer(colorizer);
+
+            printer.Print({reader.Read(shown)}, *fields);
         }
-        endpoint::Endpoint at;
-        try {
-            at = endpoint::Parse(*listen, {.host = "127.0.0.1", .port = Board::kPort});
-        } catch (const std::invalid_argument& error) {
-            throw CLI::ValidationError("--listen", error.what());
-        }
-
-        const inner::process::Launcher process_launcher;
-        const TensorBoardLauncher launcher(process_launcher);
-        const Registry registry;
-        const GraphReader graphs;
-        const Starter starter(launcher, registry, graphs);
-
-        const Board shown = starter.Start(
-            *dir,
-            at,
-            {.log = *log,
-             .level = *level,
-             .samples = samples_per_plugin,
-             .purge = *purge,
-             .reload = *reload,
-             .title = *title}
-        );
-
-        const StatusReader reader(registry, graphs);
-        const ::empiric::inner::text::Colorizer colorizer(style::On(style::Stream::kOut));
-        const inner::process::StatusPrinter printer(colorizer);
-
-        printer.Print({reader.Read(shown)}, *fields);
-    });
+    );
     return command;
 }
 

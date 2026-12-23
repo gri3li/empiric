@@ -8,6 +8,7 @@
 #include <CLI/CLI.hpp>
 #include <exception>
 #include <memory>
+#include <vector>
 
 #include "cli11/formatter.h"
 #include "cmd/empiric/handlers/board/down.h"
@@ -39,59 +40,64 @@
 #include "cmd/empiric/handlers/op/show.h"
 #include "cmd/empiric/handlers/tensor/diff.h"
 #include "cmd/empiric/handlers/tensor/main.h"
+#include "inner/text/color_mode.h"
 #include "log/log.h"
 
 // The commands, by their path: cli::op::Ls() is handlers/op/ls.h.
 namespace cli = empiric::cmd::empiric::handlers;
 
 int main(int argc, char* argv[]) {
+    // What --color says, for the commands that print in colors.
+    empiric::inner::text::ColorMode color_mode;
     CLI::App app("The client of a mount of empiricd", "empiric");
     // Before the commands, which take it from their parent.
     app.formatter(std::make_shared<empiric::cli11::Formatter>());
-    cli::main::Main(app);
+    cli::main::Main(app, color_mode);
     CLI::App& node = cli::node::Main(app);
     // run is of node only: a node file runs itself, by its shebang
     // `empiric node run`, so the root needs none.
-    cli::node::Run(node);
+    cli::node::Run(node, color_mode);
     // The commands used most, at the root too, as docker run is docker
     // container run: the same function adds each to both, no copy of it.
     // `empiric show` is `empiric node show`. By use, as docker's: look
     // first, rm, which loses, last.
-    using Add = CLI::App* (*)(CLI::App&);
-    for (const Add add : {
-             &cli::node::Show,
-             &cli::node::Mk,
-             &cli::node::Ch,
-             &cli::node::Rm,
-         }) {
-        add(node);
-        add(app)->group(empiric::cli11::kCommon);
+    const auto add = [&color_mode](CLI::App& group) {
+        return std::vector<CLI::App*>{
+            cli::node::Show(group, color_mode),
+            cli::node::Mk(group),
+            cli::node::Ch(group),
+            cli::node::Rm(group),
+        };
+    };
+    add(node);
+    for (CLI::App* command : add(app)) {
+        command->group(empiric::cli11::kCommon);
     }
     // The functions, after the nodes: a body is of nodes too.
     CLI::App& fn = cli::fn::Main(app);
-    cli::fn::Ls(fn);
-    cli::fn::Show(fn);
+    cli::fn::Ls(fn, color_mode);
+    cli::fn::Show(fn, color_mode);
     cli::fn::Mk(fn);
     cli::fn::Ch(fn);
     cli::fn::Mv(fn);
     cli::fn::Rm(fn);
     CLI::App& mount = cli::mount::Main(app);
-    cli::mount::Up(mount);
-    cli::mount::Down(mount);
-    cli::mount::Show(mount);
-    cli::mount::Ls(mount);
+    cli::mount::Up(mount, color_mode);
+    cli::mount::Down(mount, color_mode);
+    cli::mount::Show(mount, color_mode);
+    cli::mount::Ls(mount, color_mode);
     CLI::App& board = cli::board::Main(app);
-    cli::board::Up(board);
-    cli::board::Down(board);
-    cli::board::Show(board);
-    cli::board::Ls(board);
-    cli::board::Inspect(board);
+    cli::board::Up(board, color_mode);
+    cli::board::Down(board, color_mode);
+    cli::board::Show(board, color_mode);
+    cli::board::Ls(board, color_mode);
+    cli::board::Inspect(board, color_mode);
     // The groups of no mount, last: the ops of TensorFlow, then files of tensors.
     CLI::App& op = cli::op::Main(app);
     cli::op::Ls(op);
-    cli::op::Show(op);
+    cli::op::Show(op, color_mode);
     CLI::App& tensor = cli::tensor::Main(app);
-    cli::tensor::Diff(tensor);
+    cli::tensor::Diff(tensor, color_mode);
     // After their commands: CLI11 gives a new command the group of its
     // parent, and the commands of a group are under "Commands:".
     for (CLI::App* group : {&node, &fn, &mount, &board, &op, &tensor}) {

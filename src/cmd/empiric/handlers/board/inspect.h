@@ -14,7 +14,7 @@
 // before, as a writer that starts again writes them. --field prints the values of
 // fields, apart by a tab, without the header, for a script, never painted;
 // --run and --tag keep those only. With --color, the table is painted by
-// what each value is (src/lib/style).
+// what each value is (inner::text::Colorizer).
 
 #pragma once
 
@@ -26,13 +26,13 @@
 #include "cmd/empiric/handlers/board/inner/graph_reader.h"
 #include "cmd/empiric/handlers/board/inner/tag_printer.h"
 #include "cmd/empiric/handlers/board/inner/tag_reader.h"
+#include "inner/text/color_mode.h"
 #include "inner/text/colorizer.h"
 #include "inner/text/table_printer.h"
-#include "style/style.h"
 
 namespace empiric::cmd::empiric::handlers::board {
 
-inline CLI::App* Inspect(CLI::App& board) {
+inline CLI::App* Inspect(CLI::App& board, const ::empiric::inner::text::ColorMode& color_mode) {
     CLI::App* command = board.add_subcommand(
         "inspect",
         "Print the tags of the events of a graph, from their files: points, steps and values"
@@ -71,10 +71,10 @@ inline CLI::App* Inspect(CLI::App& board) {
     command->add_option("--tag", *tags, "Keep this tag only, such as loss")
         ->type_name("<tag>")
         ->allow_extra_args(false);
-    command->callback([dir, fields, runs, tags] {
+    command->callback([dir, fields, runs, tags, &color_mode] {
         const GraphReader graphs;
         const TagReader reader(graphs);
-        const ::empiric::inner::text::Colorizer colorizer(style::On(style::Stream::kOut));
+        const ::empiric::inner::text::Colorizer colorizer(color_mode.Out());
         const ::empiric::inner::text::TablePrinter table(colorizer);
         const TagPrinter printer(table);
 

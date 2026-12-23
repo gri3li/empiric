@@ -15,7 +15,7 @@
 #include "absl/log/log_entry.h"
 #include "absl/log/log_sink.h"
 #include "absl/log/log_sink_registry.h"
-#include "style/style.h"
+#include "inner/text/colorizer.h"
 
 namespace empiric::log {
 namespace {
@@ -25,6 +25,7 @@ struct State {
     std::string command = "EMPIRIC";
     int verbosity = 0;
     Format format = Format::kCommandLine;
+    bool colors = false;
 };
 
 State state;
@@ -103,18 +104,20 @@ std::string Painted(Scope scope, Level level, std::string_view message) {
         text += message;
         return text;
     }
-    const style::Role role = level == Level::kWarning ? style::Role::kWarning : style::Role::kError;
+    const inner::text::Colorizer colorizer(state.colors);
+    using Role = inner::text::Colorizer::Role;
+    const Role role = level == Level::kWarning ? Role::kWarning : Role::kError;
     std::string painted;
     // A line at a time: a pager such as less -R resets the color at a line end.
     for (std::size_t start = 0;;) {
         const std::size_t end = message.find('\n', start);
         text += message.substr(start, end - start);
         if (text.starts_with("hint:")) {
-            painted += style::Paint(style::Stream::kErr, style::Role::kHint, text);
+            painted += colorizer.Colorize(Role::kHint, text);
         } else if (level == Level::kNote) {
             painted += text; // nothing wrong: no color
         } else {
-            painted += style::Paint(style::Stream::kErr, role, text);
+            painted += colorizer.Colorize(role, text);
         }
         if (end == std::string_view::npos) {
             return painted;
@@ -165,8 +168,8 @@ public:
 
 } // namespace
 
-void Setup(const std::string& command, int verbosity, Format format) {
-    state = {command, verbosity, format};
+void Setup(const std::string& command, int verbosity, Format format, bool colors) {
+    state = {command, verbosity, format, colors};
     // TensorFlow logs through absl, which read TF_CPP_MIN_LOG_LEVEL when the
     // library was loaded: its level is set here, on absl itself. What passes
     // goes to our sink alone: the sink of absl to stderr takes nothing once

@@ -26,7 +26,7 @@
 // the values of fields, a line per node, for a script, never painted. The
 // block has no file: it is the one given, and --field file gives it. With --color,
 // the labels and parts are as they are, the values painted, - faint
-// (src/lib/style).
+// (inner::text::Colorizer).
 
 #pragma once
 
@@ -50,12 +50,12 @@
 #include "cmd/empiric/inner/client/path_formatter.h"
 #include "cmd/empiric/inner/client/reader.h"
 #include "inner/op/registry.h"
+#include "inner/text/color_mode.h"
 #include "inner/text/colorizer.h"
-#include "style/style.h"
 
 namespace empiric::cmd::empiric::handlers::node {
 
-inline CLI::App* Show(CLI::App& node) {
+inline CLI::App* Show(CLI::App& node, const ::empiric::inner::text::ColorMode& color_mode) {
     CLI::App* command = node.add_subcommand(
         "show",
         "Print a node with its inputs, consumers and feeds, each drawn as a tree"
@@ -102,7 +102,7 @@ inline CLI::App* Show(CLI::App& node) {
     const FieldOption field_option;
     const FieldOption::Selection fields =
         field_option.AddTo(command, "a line per node of the parts given or the node");
-    command->callback([files, level, levels, recursive, parts, inputs, fields] {
+    command->callback([files, level, levels, recursive, parts, inputs, fields, &color_mode] {
         // Not CLI11's excludes(), which --help would print.
         if (*recursive && levels->count() > 0) {
             throw CLI::ValidationError("-L and -R: one or the other");
@@ -123,7 +123,7 @@ inline CLI::App* Show(CLI::App& node) {
         const EdgeBuilder edges;
         const FeedBuilder feeds;
         const TreeBuilder builder(edges, feeds);
-        const ::empiric::inner::text::Colorizer colorizer(style::On(style::Stream::kOut));
+        const ::empiric::inner::text::Colorizer colorizer(color_mode.Out());
         DetailsPrinter printer(
             builder,
             outputs,
