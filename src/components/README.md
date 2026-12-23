@@ -3,9 +3,8 @@
 ## Purpose
 
 The classes shared by the commands, one class per file. A class that only one
-command needs is in the `components/` of that command, such as
-[src/cmd/empiric/components/](../cmd/empiric/components/), under the same
-rules.
+command needs stays with that command, in the `components/` and `*/inner/` of
+[src/cmd/empiric/](../cmd/empiric/README.md), under the same rules.
 
 The code of [src/lib/](../lib/README.md) moves here a class at a time; new
 code starts here.
@@ -44,11 +43,11 @@ code starts here.
 - An interface comes with its second implementation, not before.
 - The objects are put together where they are used: in the callback of a
   command, first the objects, then the work.
-- Dependencies go one way: a command, then its `components/`, then
+- Dependencies go one way: a command, then the classes of its group, then
   `src/components/`. A component may use `src/lib/` until that code moves here,
   and the code of `src/lib/` may use a component, without cycles.
 - The namespace is `empiric`, and the name of a class is unique in the whole
   project, so it says what it is about: `OpRegistry`, not `Registry`.
 - A header is included by its path from `src/`:
   `#include "components/op_registry.h"`,
-  `#include "cmd/empiric/components/op_list_printer.h"`.
+  `#include "cmd/empiric/op/inner/op_list_printer.h"`.

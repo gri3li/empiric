@@ -1,0 +1,114 @@
+// empiric fn mk <function> [-i name:type]... [-o name:type]... [--ret
+// output=input]... [--dry-run]: makes a function of the library: its
+// directory, library/<f>, and its file, with the arguments and outputs given.
+// Its body is empty: its nodes come by empiric node mk, so an output is
+// returned from an argument here, --ret y=x, or added later by empiric fn ch.
+// It is checked as empiricd checks it before anything is made; --dry-run
+// prints the file instead.
+//
+// empiric fn mk <function> --from <scope> [--call name] [--dry-run] makes it
+// of the nodes of a scope of nodes/ instead, with a node that calls it in
+// their place (fn/inner/function_scope_extractor.h): the new graph is checked whole, then
+// written at once, as graph.pbtxt; --dry-run prints the files it makes,
+// changes and removes.
+//
+// empiric fn mk <function> --from-loop <scope> [--cond name] [--call name]
+// [--dry-run] makes it of the body of a loop of control flow v1 in a scope,
+// as tf.while_loop makes it, with its condition as the function of --cond,
+// <function>_cond by default, and a While in its place (fn/inner/function_loop_extractor.h);
+// written as with --from.
+
+#pragma once
+
+#include <CLI/CLI.hpp>
+#include <memory>
+#include <string>
+#include <vector>
+
+#include "cmd/empiric/fn/inner/function_editor.h"
+#include "cmd/empiric/fn/inner/function_loop_extractor.h"
+#include "cmd/empiric/fn/inner/function_maker.h"
+#include "cmd/empiric/fn/inner/function_reader.h"
+#include "cmd/empiric/fn/inner/function_scope_extractor.h"
+#include "cmd/empiric/fn/inner/function_writer.h"
+
+namespace empiric {
+
+inline CLI::App* EmpiricFnMk(CLI::App& group) {
+    CLI::App* command = group.add_subcommand(
+        "mk",
+        "Make a function with its arguments and outputs, checked as empiricd checks it"
+    );
+    auto name = std::make_shared<std::string>();
+    auto inputs = std::make_shared<std::vector<std::string>>();
+    auto outputs = std::make_shared<std::vector<std::string>>();
+    auto ret = std::make_shared<std::vector<std::string>>();
+    auto dry_run = std::make_shared<bool>(false);
+    auto from = std::make_shared<std::string>();
+    auto call = std::make_shared<std::string>();
+    auto from_loop = std::make_shared<std::string>();
+    auto cond = std::make_shared<std::string>();
+    command->add_option("function", *name, "The function to make, such as Twice or library/Twice")
+        ->type_name("<function>")
+        ->required();
+    command->add_option("-i,--input", *inputs, "An argument, in order: x:float")
+        ->type_name("<name:type>");
+    command->add_option("-o,--output", *outputs, "An output, in order: y:float")
+        ->type_name("<name:type>");
+    command->add_option("--ret", *ret, "What an output returns: y=x, an argument here")
+        ->type_name("<output=input>");
+    command
+        ->add_option(
+            "--from",
+            *from,
+            "Make it of the nodes of a scope, such as nodes/dense, with a call in their place"
+        )
+        ->type_name("<scope>");
+    command
+        ->add_option(
+            "--from-loop",
+            *from_loop,
+            "Make it of the body of a loop of tf.while_loop in a scope, such as nodes/while, with "
+            "a While in its place"
+        )
+        ->type_name("<scope>");
+    command
+        ->add_option(
+            "--cond",
+            *cond,
+            "The function of the condition with --from-loop; <function>_cond by default"
+        )
+        ->type_name("<function>");
+    command
+        ->add_option(
+            "--call",
+            *call,
+            "The name of the call with --from or --from-loop; the scope by default"
+        )
+        ->type_name("<name>");
+    command
+        ->add_flag("-n,--dry-run", *dry_run, "Check the function and print its file, make nothing");
+    command->callback([=] {
+        const FunctionReader reader;
+        const FunctionWriter writer;
+        const FunctionEditor editor;
+        const FunctionScopeExtractor scopes;
+        const FunctionLoopExtractor loops(scopes);
+        const FunctionMaker maker(reader, writer, editor, scopes, loops);
+
+        maker.Make(
+            *name,
+            {.inputs = *inputs,
+             .outputs = *outputs,
+             .ret = *ret,
+             .from = *from,
+             .from_loop = *from_loop,
+             .cond = *cond,
+             .call = *call,
+             .dry_run = *dry_run}
+        );
+    });
+    return command;
+}
+
+} // namespace empiric

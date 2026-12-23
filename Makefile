@@ -21,7 +21,8 @@ TF := build/tensorflow
 # static library, so a command gets only what it uses.
 # Only these are built, a .cc file deeper down is not: src/components/*.cc and
 # src/lib/<module>/*.cc into the library, src/cmd/<command>/*.cc and
-# src/cmd/<command>/components/*.cc into the command.
+# src/cmd/<command>/components/*.cc and src/cmd/<command>/*/inner/*.cc into the
+# command.
 CMDS := $(patsubst src/cmd/%/main.cc,%,$(wildcard src/cmd/*/main.cc))
 BINS := $(CMDS:%=build/bin/%)
 LIB := build/libempiric.a
@@ -66,7 +67,7 @@ $(LIB): $(LIB_OBJ)
 	$(AR) rcs $@ $^
 
 define command
-build/bin/$(1): $(call obj,$(wildcard src/cmd/$(1)/*.cc src/cmd/$(1)/components/*.cc)) $(LIB)
+build/bin/$(1): $(call obj,$(wildcard src/cmd/$(1)/*.cc src/cmd/$(1)/components/*.cc src/cmd/$(1)/*/inner/*.cc)) $(LIB)
 	@mkdir -p $$(@D)
 	$$(CXX) $$(LDFLAGS) -o $$@ $$^ $$(LDLIBS)
 endef

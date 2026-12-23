@@ -1,0 +1,63 @@
+#include "cmd/empiric/node/inner/node_runner.h"
+
+#include <set>
+#include <stdexcept>
+
+#include "client/client.h"
+#include "definition/definition.h"
+#include "log/log.h"
+#include "tensor/tensor.h"
+#include "tensorflow/c/c_api.h"
+#include "tensorflow/core/framework/graph.pb.h"
+#include "tf/status.h"
+
+namespace empiric {
+
+void NodeRunner::Run(const std::string& file, const Settings& settings) const {
+    const client::NodeFile node = client::Locate(file);
+    if (!node.location.function.empty()) {
+        throw std::runtime_error(file + ": a node of a function is not run alone");
+    }
+    const tensorflow::GraphDef def = client::ReadGraph(node.root);
+    // Before TensorFlow makes its threads, which take the mask.
+    signals_.Block();
+    const std::string server = client::Server(node.root);
+    log::Info("run " + node.location.name + " on " + server);
+    const NodeRunSession session(def, server);
+    signals_.Watch(session.handle());
+
+    NodeRunOutputs outputs = outputs_.Parse(session, node.location.name, settings.outputs);
+    const NodeRunInputs inputs = inputs_.Read(session, settings.inputs);
+    if (!settings.debug.empty()) {
+        debugger_.Add(session, def, node.root, inputs, settings.debug, outputs);
+    }
+    const NodeRunFetches fetches = stats_.Build(session, settings.stat, outputs);
+    std::vector<TF_Tensor*> raw;
+    raw.reserve(inputs.values.size());
+    for (const tensor::Tensor& value : inputs.values) {
+        raw.push_back(value.get());
+    }
+
+    std::vector<tensor::Tensor> results;
+    try {
+        results = session.Run(inputs.fed, raw, fetches.asked, outputs.targets);
+    } catch (const tf::Error& error) {
+        std::vector<std::string> starts = {node.location.name};
+        for (const std::string& output : settings.outputs) {
+            const std::string name = outputs_.Split(output).first;
+            starts.push_back(definition::InputNode(name.starts_with('^') ? name.substr(1) : name));
+        }
+        std::set<std::string> given;
+        for (const std::string& input : settings.inputs) {
+            given.insert(definition::InputNode(input.substr(0, input.find('='))));
+        }
+        const std::string hint = hints_.Build(error.what(), def, starts, given);
+        if (hint.empty()) {
+            throw;
+        }
+        throw tf::Error(std::string(error.what()) + "\n" + hint);
+    }
+    printer_.Print(outputs, fetches, results, settings.stat);
+}
+
+} // namespace empiric

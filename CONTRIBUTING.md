@@ -153,6 +153,15 @@ globals. Modules live in `namespace empiric`; code private to a file goes in
 an unnamed namespace. A header starts with `#pragma once` right after its
 leading comment, with no include guard. The build must produce no warnings.
 
+The two programs are organized differently:
+
+- [empiric](src/cmd/empiric/README.md) is put together by includes. Each
+  command is a header with one function, `main.cc` includes them all and builds
+  the command tree, and the callback of a command creates the objects it needs.
+- [empiricd](src/cmd/empiricd/README.md) is one long-running process. It is
+  planned to move to a shared dependency container, which will create its
+  objects once; it does not have one yet.
+
 Write an option by its long name in the docs, scripts, comments, messages and
 tests: `--mkdir`, not `-m`; `docker build --tag`, not `-t`. The exceptions are
 the declaration of an option and `--help`, a counted flag such as `-v`, and

@@ -363,7 +363,7 @@ time; `external` is third-party code. A module that calls the C API through
 tf2xla pass that turns a control flow v1 loop into a `While`
 (`definition::Functionalize`). The dashed
 arrow is technical debt: `empiric node run` opens its session with the C API
-directly, and that code belongs in `lib`.
+directly (`NodeRunSession`), and that code belongs in `src/components/`.
 
 There is no arrow between `definition` and `resources`: the daemon connects
 them, through the names the definition declares.
