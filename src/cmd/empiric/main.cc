@@ -38,7 +38,6 @@
 #include "commands/empiric_op_show.h"
 #include "commands/empiric_tensor.h"
 #include "commands/empiric_tensor_diff.h"
-#include "exit.h"
 #include "log/log.h"
 
 int main(int argc, char* argv[]) {
@@ -97,6 +96,10 @@ int main(int argc, char* argv[]) {
 
     try {
         app.parse(argc, argv);
+    } catch (const CLI::RuntimeError& error) {
+        // A command that has told all, such as tensor diff of tensors that
+        // differ: its code, and no message. Before ParseError, its base.
+        return error.get_exit_code();
     } catch (const CLI::ParseError& error) {
         // --help and --version come as errors with the code 0.
         if (error.get_exit_code() == static_cast<int>(CLI::ExitCodes::Success)) {
@@ -104,10 +107,6 @@ int main(int argc, char* argv[]) {
         }
         empiric::log::Error(error.what());
         return 2;
-    } catch (const empiric::Exit& exit) {
-        // A command that has told all, such as tensor diff of tensors that
-        // differ: its code, and no message.
-        return exit.code;
     } catch (const std::exception& error) {
         // An error of a command, such as a file that is not a node.
         empiric::log::Error(error.what());

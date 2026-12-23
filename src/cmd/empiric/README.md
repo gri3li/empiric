@@ -140,7 +140,7 @@ there.
 - `main.cc` is the router: it builds the command tree, one call per command,
   parses the command line and turns errors into exit codes: 0 for success, 1
   for a command error (such as a file that is not a node), 2 for an invalid
-  command line. A command that has told all already throws `Exit` (`exit.h`)
+  command line. A command that has told all already throws `CLI::RuntimeError`
   with its own code, which `main.cc` returns without a message:
   `tensor diff` exits with 1 for tensors that differ and 2 for trouble, as
   `cmp` does.

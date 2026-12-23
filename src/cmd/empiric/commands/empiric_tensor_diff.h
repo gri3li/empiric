@@ -29,7 +29,6 @@
 #include <string>
 #include <vector>
 
-#include "../exit.h"
 #include "cmd/empiric/components/table_printer.h"
 #include "cmd/empiric/components/tensor_diff_printer.h"
 #include "components/text_colorizer.h"
@@ -108,7 +107,7 @@ inline CLI::App* EmpiricTensorDiff(CLI::App& group) {
         } catch (const std::exception& error) {
             // Trouble is 2, as of cmp: 1 is for tensors that differ.
             log::Error(error.what());
-            throw Exit{2};
+            throw CLI::RuntimeError(2);
         }
         const TextColorizer colorizer(style::On(style::Stream::kOut));
         const TablePrinter table(colorizer);
@@ -117,7 +116,7 @@ inline CLI::App* EmpiricTensorDiff(CLI::App& group) {
         printer.Print(diff, {.atol = *atol, .rtol = *rtol, .all = *all, .fields = *fields});
         std::fflush(stdout);
         if (diff.differ > 0) {
-            throw Exit{1};
+            throw CLI::RuntimeError(1);
         }
     });
     return command;
