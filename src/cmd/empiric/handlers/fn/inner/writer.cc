@@ -2,7 +2,7 @@
 
 #include <stdexcept>
 
-#include "definition/text.h"
+#include "inner/definition/text_formatter.h"
 #include "inner/layout/location.h"
 
 namespace empiric::cmd::empiric::handlers::fn {
@@ -10,7 +10,7 @@ namespace empiric::cmd::empiric::handlers::fn {
 std::string Writer::Text(const tensorflow::FunctionDef& function) const {
     tensorflow::FunctionDef file = function;
     file.clear_node_def();
-    return definition::MessageText(file);
+    return text_formatter_.Message(file);
 }
 
 void Writer::Write(

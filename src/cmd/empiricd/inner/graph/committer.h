@@ -13,6 +13,7 @@
 #include "cmd/empiricd/inner/graph/store.h"
 #include "definition/check.h"
 #include "definition/edit.h"
+#include "inner/definition/text_formatter.h"
 
 namespace empiric::cmd::empiricd::inner::graph {
 
@@ -25,8 +26,14 @@ public:
     using Edit = std::function<void(tensorflow::GraphDef&)>;
 
     // Has TensorFlow check the graph of `store`; every change is saved to
-    // `path`. `store` and `keeps` must outlive the committer.
-    Committer(Store& store, const KeepRemover& keeps, std::string path, Saved saved = {});
+    // `path`. `store`, `keeps` and `text_formatter` must outlive the committer.
+    Committer(
+        Store& store,
+        const KeepRemover& keeps,
+        std::string path,
+        const ::empiric::inner::definition::TextFormatter& text_formatter,
+        Saved saved = {}
+    );
 
     // "", or why TensorFlow refused the graph: then the definition is read-only.
     const std::string& ReadOnly() const { return read_only_; }
@@ -46,7 +53,7 @@ public:
     void CommitUnchecked(const Edit& edit);
 
 private:
-    // Sets the times of the nodes of `def` (definition/times.h), saves it,
+    // Sets the times of the nodes of `def` (inner::definition::Times), saves it,
     // then puts it and `next` in place. No `next`: checked_ took the change
     // itself, by Extend().
     void Finish(tensorflow::GraphDef& def, std::unique_ptr<definition::Checked> next);
@@ -55,11 +62,12 @@ private:
     static void Structural(const std::function<void()>& edit);
     static int Code(definition::Fault fault);
     // The persistent part of a graph as it is saved: two alike save the same.
-    static std::string SavedText(const tensorflow::GraphDef& def);
+    std::string SavedText(const tensorflow::GraphDef& def) const;
 
     Store& store_;
     const KeepRemover& keeps_;
     const std::string path_;
+    const ::empiric::inner::definition::TextFormatter& text_formatter_;
     const Saved saved_;
     std::string read_only_; // why there is no checked graph
 

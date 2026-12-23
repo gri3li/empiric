@@ -2,7 +2,7 @@
 
 #include <set>
 
-#include "definition/definition.h"
+#include "inner/definition/input.h"
 
 namespace empiric::cmd::empiric::handlers::node {
 
@@ -16,7 +16,8 @@ EdgeBuilder::Build(const tensorflow::GraphDef& def, bool consumers) const {
         std::set<std::string> seen;
         for (const std::string& input : node.input()) {
             const bool control = input.starts_with('^');
-            const std::string from = definition::InputNode(control ? input.substr(1) : input);
+            const std::string from =
+                ::empiric::inner::definition::Input::Node(control ? input.substr(1) : input);
             if (!consumers) {
                 std::string after = control ? "" : input.substr(from.size());
                 if (after == ":0") {

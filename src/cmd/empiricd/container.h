@@ -26,6 +26,8 @@
 #include "cmd/empiricd/inner/graph/store.h"
 #include "cmd/empiricd/inner/resources/reader.h"
 #include "cmd/empiricd/inner/resources/remover.h"
+#include "inner/definition/text_formatter.h"
+#include "inner/definition/text_parser.h"
 #include "inner/events/reader.h"
 #include "inner/log/logger.h"
 #include "inner/tensor/formatter.h"
@@ -48,15 +50,16 @@ public:
               store_,
               keeps_,
               graph,
+              text_formatter_,
               [this](const tensorflow::GraphDef& def) { publisher_.Publish(def); }
           )
         , nodes_(graph_committer_, keeps_)
         , scopes_(store_, graph_committer_, nodes_, keeps_)
         , functions_(graph_committer_)
         , runner_(logger)
-        , tree_(info_)
+        , tree_(info_, text_formatter_)
         , reader_(store_, tree_)
-        , committer_(graph_committer_, nodes_, functions_, runner_)
+        , committer_(graph_committer_, nodes_, functions_, runner_, text_parser_)
         , resources_(tensor_formatter_)
         , opener_(reader_, runner_, resources_, info_) {}
 
@@ -95,6 +98,8 @@ public:
 
 private:
     const inner::files::Info info_;
+    ::empiric::inner::definition::TextFormatter text_formatter_;
+    ::empiric::inner::definition::TextParser text_parser_;
     ::empiric::inner::events::Reader events_;
     inner::daemon::GraphPublisher publisher_;
     inner::graph::Store store_;

@@ -1,6 +1,7 @@
 #include "cmd/empiric/handlers/node/inner/run_hint_builder.h"
 
-#include "definition/definition.h"
+#include "inner/definition/input.h"
+#include "inner/definition/resource.h"
 #include "inner/layout/location.h"
 
 namespace empiric::cmd::empiric::handlers::node {
@@ -39,7 +40,8 @@ std::string RunHintBuilder::Build(
     // The nodes that declare it: its name, or its shared_name.
     std::vector<std::string> declared;
     for (const tensorflow::NodeDef& node : def.node()) {
-        if (node.name() == variable || definition::ResourceName(node) == variable) {
+        if (node.name() == variable ||
+            ::empiric::inner::definition::Resource::Name(node) == variable) {
             declared.push_back(node.name());
         }
     }
@@ -49,7 +51,7 @@ std::string RunHintBuilder::Build(
             continue;
         }
         for (const std::string& name : declared) {
-            if (definition::InputNode(node.input(0)) == name) {
+            if (::empiric::inner::definition::Input::Node(node.input(0)) == name) {
                 return "hint: " + variable + " has no value yet: run " +
                     ::empiric::inner::layout::Location::NodePath("", node.name()) +
                     " first, it sets it";

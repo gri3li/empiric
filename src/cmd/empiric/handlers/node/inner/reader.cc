@@ -3,7 +3,7 @@
 #include <stdexcept>
 #include <utility>
 
-#include "definition/definition.h"
+#include "inner/definition/input.h"
 
 namespace empiric::cmd::empiric::handlers::node {
 
@@ -50,7 +50,8 @@ Reader::Locate(const std::string& file, const tensorflow::GraphDef& graph) const
 std::set<std::string> Reader::Fed(const Area& area, const std::vector<std::string>& inputs) const {
     std::set<std::string> fed;
     for (const std::string& input : inputs) {
-        const std::string given = definition::InputNode(input.substr(0, input.find('=')));
+        const std::string given =
+            ::empiric::inner::definition::Input::Node(input.substr(0, input.find('=')));
         if (!area.Has(given)) {
             std::string message = "--input " + input;
             message += ": no node " + given;

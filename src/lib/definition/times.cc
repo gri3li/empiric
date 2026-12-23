@@ -2,9 +2,11 @@
 
 #include <chrono>
 #include <map>
+#include <string>
 
 #include "google/protobuf/io/coded_stream.h"
 #include "google/protobuf/io/zero_copy_stream_impl_lite.h"
+#include "inner/definition/times.h"
 
 namespace empiric::definition {
 namespace {
@@ -15,9 +17,9 @@ using tensorflow::NodeDef;
 // entries of a map in one order.
 std::string Content(const NodeDef& node) {
     NodeDef copy = node;
-    copy.mutable_attr()->erase(kBirthTime);
-    copy.mutable_attr()->erase(kModifyTime);
-    copy.mutable_attr()->erase(kChangeTime);
+    copy.mutable_attr()->erase(inner::definition::Times::kBirthTime);
+    copy.mutable_attr()->erase(inner::definition::Times::kModifyTime);
+    copy.mutable_attr()->erase(inner::definition::Times::kChangeTime);
     std::string bytes;
     {
         google::protobuf::io::StringOutputStream stream(&bytes);
@@ -50,22 +52,6 @@ void Copy(NodeDef& to, const NodeDef& from, const char* name) {
 
 } // namespace
 
-const char kBirthTime[] = "_btime";
-const char kModifyTime[] = "_mtime";
-const char kChangeTime[] = "_ctime";
-
-bool IsTime(const std::string& name) {
-    return name == kBirthTime || name == kModifyTime || name == kChangeTime;
-}
-
-Times TimesOf(const NodeDef& node, int64_t fallback) {
-    const auto time = [&](const char* name) {
-        const tensorflow::AttrValue* value = Find(node, name);
-        return value ? value->i() : fallback;
-    };
-    return {time(kBirthTime), time(kModifyTime), time(kChangeTime)};
-}
-
 int64_t Now() {
     return std::chrono::duration_cast<std::chrono::nanoseconds>(
                std::chrono::system_clock::now().time_since_epoch()
@@ -85,30 +71,30 @@ void StampArea(Next& nodes, const Before& before, int64_t now) {
     for (NodeDef& node : nodes) {
         const auto it = old.find(node.name());
         if (it == old.end()) {
-            if (!Find(node, kModifyTime)) {
-                Set(node, kBirthTime, now);
-                Set(node, kModifyTime, now);
+            if (!Find(node, inner::definition::Times::kModifyTime)) {
+                Set(node, inner::definition::Times::kBirthTime, now);
+                Set(node, inner::definition::Times::kModifyTime, now);
             }
-            Set(node, kChangeTime, now);
+            Set(node, inner::definition::Times::kChangeTime, now);
             continue;
         }
         const NodeDef& was = *it->second;
         if (Content(node) != Content(was)) {
-            Copy(node, was, kBirthTime);
-            Set(node, kModifyTime, now);
-            Set(node, kChangeTime, now);
+            Copy(node, was, inner::definition::Times::kBirthTime);
+            Set(node, inner::definition::Times::kModifyTime, now);
+            Set(node, inner::definition::Times::kChangeTime, now);
             continue;
         }
-        const tensorflow::AttrValue* modify = Find(node, kModifyTime);
-        const tensorflow::AttrValue* was_modify = Find(was, kModifyTime);
+        const tensorflow::AttrValue* modify = Find(node, inner::definition::Times::kModifyTime);
+        const tensorflow::AttrValue* was_modify = Find(was, inner::definition::Times::kModifyTime);
         const bool touched = modify && (!was_modify || modify->i() != was_modify->i());
-        Copy(node, was, kBirthTime);
+        Copy(node, was, inner::definition::Times::kBirthTime);
         if (!touched) {
-            Copy(node, was, kModifyTime);
-            Copy(node, was, kChangeTime);
+            Copy(node, was, inner::definition::Times::kModifyTime);
+            Copy(node, was, inner::definition::Times::kChangeTime);
             continue;
         }
-        Set(node, kChangeTime, now);
+        Set(node, inner::definition::Times::kChangeTime, now);
     }
 }
 

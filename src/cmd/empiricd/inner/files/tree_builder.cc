@@ -3,8 +3,9 @@
 #include <algorithm>
 #include <set>
 
-#include "definition/text.h"
 #include "definition/times.h"
+#include "inner/definition/text_formatter.h"
+#include "inner/definition/times.h"
 
 namespace empiric::cmd::empiricd::inner::files {
 
@@ -20,11 +21,11 @@ Entry TreeBuilder::File(bool writable, std::string text) {
     return {static_cast<mode_t>(S_IFREG | (writable ? 0644 : 0444)), std::move(text), {}};
 }
 
-Entry TreeBuilder::Runnable(const tensorflow::NodeDef& node) {
+Entry TreeBuilder::Runnable(const tensorflow::NodeDef& node) const {
     return {
         static_cast<mode_t>(S_IFREG | 0755),
         ::empiric::inner::layout::Location::kShebang + std::string("\n") +
-            definition::NodeText(node),
+            text_formatter_.Node(node),
         {}
     };
 }
@@ -82,7 +83,7 @@ std::optional<Entry> TreeBuilder::Untimed(
                  "resources"}
             );
         case Kind::kGraph:
-            return File(true, definition::GraphText(graph.def));
+            return File(true, text_formatter_.Graph(graph.def));
         case Kind::kInfo:
             return Dir(false, {"logdir", "server"});
         case Kind::kServer:
@@ -113,7 +114,7 @@ std::optional<Entry> TreeBuilder::Untimed(
             // Without its body, which is in library/<f>/nodes/.
             tensorflow::FunctionDef def = *it->second.def;
             def.clear_node_def();
-            return File(true, definition::MessageText(def));
+            return File(true, text_formatter_.Message(def));
         }
         case Kind::kResources:
             return Resource(graph, location.name, list);
@@ -137,8 +138,9 @@ std::optional<Entry> TreeBuilder::Untimed(
         }
         // A node of a function is not run alone.
         Entry entry = location.function.empty() ? Runnable(*it->second)
-                                                : File(true, definition::NodeText(*it->second));
-        const definition::Times times = definition::TimesOf(*it->second, graph.loaded);
+                                                : File(true, text_formatter_.Node(*it->second));
+        const ::empiric::inner::definition::Times times =
+            ::empiric::inner::definition::Times::Of(*it->second, graph.loaded);
         entry.mtime = times.modify;
         entry.ctime = times.change;
         return entry;

@@ -6,7 +6,7 @@
 #include <string>
 #include <vector>
 
-#include "definition/text.h"
+#include "inner/definition/text_formatter.h"
 #include "tensorflow/core/framework/types.h"
 
 namespace empiric::cmd::empiric::handlers::op {
@@ -65,7 +65,7 @@ std::string AttrFormatter::Value(const tensorflow::AttrValue& value) const {
             break;
     }
     // Another one, such as a tensor: its text format, on one line.
-    std::string message = definition::MessageText(value);
+    std::string message = text_formatter_.Message(value);
     std::replace(message.begin(), message.end(), '\n', ' ');
     return "{ " + message + "}";
 }

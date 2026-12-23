@@ -5,13 +5,13 @@
 #include <cstdio>
 #include <string>
 
-#include "definition/text.h"
+#include "inner/definition/text_formatter.h"
 
 namespace empiric::cmd::empiric::handlers::op {
 
 void DetailsPrinter::Print(const std::string& name, const Options& options) const {
     const tensorflow::OpDef def = registry_.Get(name);
-    const std::string text = options.raw ? definition::MessageText(def) : Text(def);
+    const std::string text = options.raw ? text_formatter_.Message(def) : Text(def);
     std::fputs(text.c_str(), stdout);
 }
 

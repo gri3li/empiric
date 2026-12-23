@@ -9,6 +9,7 @@
 
 #include "definition/check.h"
 #include "definition/definition.h"
+#include "inner/definition/resource.h"
 #include "inner/layout/location.h"
 #include "tensorflow/core/framework/function.pb.h"
 #include "tensorflow/core/framework/types.h"
@@ -317,7 +318,7 @@ bool ScopeExtractor::StaysOut(const tensorflow::NodeDef& node, const definition:
         "PlaceholderV2",
         "PlaceholderWithDefault",
     };
-    if (kPlaceholders.contains(node.op()) || definition::ResourceName(node)) {
+    if (kPlaceholders.contains(node.op()) || ::empiric::inner::definition::Resource::Name(node)) {
         return true;
     }
     const auto ref = [](tensorflow::DataType type) {

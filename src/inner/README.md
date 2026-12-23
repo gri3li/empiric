@@ -6,18 +6,19 @@ The classes shared by both programs and by [src/lib/](../lib/README.md), in
 packages, a directory a subject:
 
 ```
-cli11/     CLI11, compiled once, and the layout of --help
-endpoint/  an address to listen at, of --listen
-events/    the events of TensorBoard in a logdir, read
-layout/    the paths of the tree of a mount
-log/       the messages on stderr
-mounts/    the mounts of empiricd on this machine
-probe/     the probes of the outputs of a run
-tensor/    a tensor as text and in a file, and two compared
-op/        the ops of TensorFlow
-tf/        the errors of the C API of TensorFlow
-version/   the versions for --version
-text/      text on a terminal: colors, tables
+cli11/      CLI11, compiled once, and the layout of --help
+definition/ the inputs, times, resources and text of a graph
+endpoint/   an address to listen at, of --listen
+events/     the events of TensorBoard in a logdir, read
+layout/     the paths of the tree of a mount
+log/        the messages on stderr
+mounts/     the mounts of empiricd on this machine
+probe/      the probes of the outputs of a run
+tensor/     a tensor as text and in a file, and two compared
+op/         the ops of TensorFlow
+tf/         the errors of the C API of TensorFlow
+version/    the versions for --version
+text/       text on a terminal: colors, tables
 ```
 
 New code is written as classes in an `inner/`, and the code of

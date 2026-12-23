@@ -7,22 +7,25 @@
 #include "cmd/empiricd/inner/graph/committer.h"
 #include "cmd/empiricd/inner/graph/function_editor.h"
 #include "cmd/empiricd/inner/graph/node_editor.h"
+#include "inner/definition/text_parser.h"
 
 namespace empiric::cmd::empiricd::inner::files {
 
 class Committer {
 public:
-    // What it takes must outlive the committer.
+    // What it takes must outlive it.
     Committer(
         graph::Committer& graph,
         const graph::NodeEditor& nodes,
         const graph::FunctionEditor& functions,
-        const ChangeRunner& runner
+        const ChangeRunner& runner,
+        const ::empiric::inner::definition::TextParser& text_parser
     )
         : graph_(graph)
         , nodes_(nodes)
         , functions_(functions)
-        , runner_(runner) {}
+        , runner_(runner)
+        , text_parser_(text_parser) {}
 
     // Commits the text of `handle` if it changed: the node named by the path,
     // the function for the file of a function, or the graph for graph.pbtxt. With `written_only`, only if it was written to. Returns 0
@@ -39,6 +42,7 @@ private:
     const graph::NodeEditor& nodes_;
     const graph::FunctionEditor& functions_;
     const ChangeRunner& runner_;
+    const ::empiric::inner::definition::TextParser& text_parser_;
 };
 
 } // namespace empiric::cmd::empiricd::inner::files

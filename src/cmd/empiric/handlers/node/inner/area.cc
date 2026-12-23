@@ -2,7 +2,7 @@
 
 #include <utility>
 
-#include "definition/text.h"
+#include "inner/definition/text_formatter.h"
 #include "inner/layout/location.h"
 
 namespace empiric::cmd::empiric::handlers::node {
@@ -52,7 +52,7 @@ std::string Area::Value(const std::string& name, const std::string& field) const
     } else if (field == "file") {
         value = File(name);
     } else if (field == "comment") {
-        const auto it = node.attr().find(definition::kComment);
+        const auto it = node.attr().find(::empiric::inner::definition::TextFormatter::kComment);
         if (it != node.attr().end()) {
             value = it->second.s();
         }

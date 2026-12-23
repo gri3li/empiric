@@ -4,7 +4,7 @@
 #include <sstream>
 #include <stdexcept>
 
-#include "definition/text.h"
+#include "inner/definition/text_parser.h"
 #include "inner/layout/location.h"
 
 namespace empiric::cmd::empiric::inner::client {
@@ -22,7 +22,7 @@ std::string Reader::ReadFile(const std::filesystem::path& root, const std::strin
 
 tensorflow::GraphDef Reader::ReadGraph(const std::filesystem::path& root) const {
     try {
-        return definition::ParseGraph(ReadFile(root, "graph.pbtxt"));
+        return text_parser_.Graph(ReadFile(root, "graph.pbtxt"));
     } catch (const std::invalid_argument& error) {
         throw std::runtime_error(
             (root / "graph.pbtxt").string() + ": not a GraphDef: " + error.what()

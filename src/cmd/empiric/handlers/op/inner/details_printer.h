@@ -8,6 +8,7 @@
 
 #include "cmd/empiric/handlers/op/inner/attr_formatter.h"
 #include "cmd/empiric/handlers/op/inner/example_builder.h"
+#include "inner/definition/text_formatter.h"
 #include "inner/op/registry.h"
 #include "inner/op/signature_formatter.h"
 #include "inner/text/colorizer.h"
@@ -22,19 +23,21 @@ public:
         bool raw = false; // the OpDef in the text format of protobuf instead
     };
 
-    // All of them must outlive the printer.
+    // What it takes must outlive it.
     DetailsPrinter(
         const ::empiric::inner::op::Registry& registry,
         const ::empiric::inner::op::SignatureFormatter& formatter,
         const ::empiric::inner::text::Colorizer& colorizer,
         const AttrFormatter& attrs,
-        const ExampleBuilder& examples
+        const ExampleBuilder& examples,
+        const ::empiric::inner::definition::TextFormatter& text_formatter
     )
         : registry_(registry)
         , formatter_(formatter)
         , colorizer_(colorizer)
         , attrs_(attrs)
-        , examples_(examples) {}
+        , examples_(examples)
+        , text_formatter_(text_formatter) {}
 
     // Prints the op `name` to stdout. Throws std::runtime_error for an op
     // that TensorFlow does not know, with the names near it.
@@ -48,6 +51,7 @@ private:
     const ::empiric::inner::text::Colorizer& colorizer_;
     const AttrFormatter& attrs_;
     const ExampleBuilder& examples_;
+    const ::empiric::inner::definition::TextFormatter& text_formatter_;
 };
 
 } // namespace empiric::cmd::empiric::handlers::op

@@ -32,6 +32,7 @@
 #include "cmd/empiric/handlers/node/inner/runner.h"
 #include "cmd/empiric/inner/client/locator.h"
 #include "cmd/empiric/inner/client/reader.h"
+#include "inner/definition/text_parser.h"
 #include "inner/log/logger.h"
 #include "inner/op/registry.h"
 #include "inner/probe/builder.h"
@@ -122,6 +123,7 @@ Run(CLI::App& node,
             }
         });
     command->callback([file, inputs, outputs, mode, summed, &color_mode, &logger] {
+        const ::empiric::inner::definition::TextParser text_parser;
         const ::empiric::inner::tensor::Parser tensor_parser;
         const ::empiric::inner::tensor::Reader tensor_reader;
         const ::empiric::inner::tensor::Formatter tensor_formatter;
@@ -130,7 +132,7 @@ Run(CLI::App& node,
         const RunSignalWatcher signals;
         const RunOutputParser output_parser;
         const inner::client::Locator locator;
-        const inner::client::Reader mount_reader;
+        const inner::client::Reader mount_reader(text_parser);
         const RunInputReader input_reader(mount_reader, tensor_reader, tensor_parser);
         const ::empiric::inner::probe::Builder probes;
         const RunInstrumenter instrumenter(probes);

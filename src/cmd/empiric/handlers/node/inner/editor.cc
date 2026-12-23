@@ -1,6 +1,6 @@
 #include "cmd/empiric/handlers/node/inner/editor.h"
 
-#include "definition/text.h"
+#include "inner/definition/text_formatter.h"
 
 namespace empiric::cmd::empiric::handlers::node {
 
@@ -9,7 +9,7 @@ void Editor::SetComment(tensorflow::NodeDef& node, const std::vector<std::string
     for (size_t i = 1; i < lines.size(); ++i) {
         text += "\n" + lines[i];
     }
-    (*node.mutable_attr())[definition::kComment].set_s(text);
+    (*node.mutable_attr())[::empiric::inner::definition::TextFormatter::kComment].set_s(text);
 }
 
 void Editor::ResolveBodyInputs(

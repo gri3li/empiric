@@ -1,6 +1,6 @@
 // The tree of a mount, made on demand from a graph: nothing of it is kept
 // between requests. The meaning of paths is in inner/layout/location.h, and all text
-// comes from definition/text.h.
+// comes from inner::definition::TextFormatter.
 //
 // A node of nodes/ starts with the shebang of layout and a blank line, and is
 // executable (0755), so ./y.pbtxt runs it; a node of a function is not run
@@ -21,15 +21,17 @@
 #include "cmd/empiricd/inner/files/entry.h"
 #include "cmd/empiricd/inner/files/info.h"
 #include "definition/definition.h"
+#include "inner/definition/text_formatter.h"
 #include "inner/layout/location.h"
 
 namespace empiric::cmd::empiricd::inner::files {
 
 class TreeBuilder {
 public:
-    // `info` gives the files of .empiric/ and must outlive the builder.
-    explicit TreeBuilder(const Info& info)
-        : info_(info) {}
+    // What it takes must outlive it.
+    TreeBuilder(const Info& info, const ::empiric::inner::definition::TextFormatter& text_formatter)
+        : info_(info)
+        , text_formatter_(text_formatter) {}
 
     // The entry at `path`, such as "/nodes/y.pbtxt"; none if there is no such
     // path. `list` asks for the names in a directory. The caller keeps `graph`
@@ -44,7 +46,7 @@ private:
 
     // A node of nodes/: writable, and run by its first line, the shebang, which
     // a blank line parts from the rest.
-    static Entry Runnable(const tensorflow::NodeDef& node);
+    Entry Runnable(const tensorflow::NodeDef& node) const;
 
     // What is right in the scope: "mul.pbtxt" for a node, "layer" for a scope.
     // A node and a scope may have one name: "dense.pbtxt" and "dense".
@@ -63,6 +65,7 @@ private:
     ) const;
 
     const Info& info_;
+    const ::empiric::inner::definition::TextFormatter& text_formatter_;
 };
 
 } // namespace empiric::cmd::empiricd::inner::files

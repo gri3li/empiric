@@ -2,7 +2,7 @@
 
 #include <stdexcept>
 
-#include "definition/definition.h"
+#include "inner/definition/input.h"
 
 namespace empiric::cmd::empiric::inner::node {
 
@@ -85,7 +85,9 @@ std::map<std::string, std::vector<std::string>> RemovalOrderBuilder::Users(
                 continue;
             }
             referred.insert(
-                definition::InputNode(input.starts_with('^') ? input.substr(1) : input)
+                ::empiric::inner::definition::Input::Node(
+                    input.starts_with('^') ? input.substr(1) : input
+                )
             );
         }
         const auto colocation = node.attr().find("_class");

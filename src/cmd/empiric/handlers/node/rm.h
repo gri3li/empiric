@@ -18,6 +18,7 @@
 #include "cmd/empiric/inner/client/reader.h"
 #include "cmd/empiric/inner/node/removal_order_builder.h"
 #include "cmd/empiric/inner/node/remover.h"
+#include "inner/definition/text_parser.h"
 
 namespace empiric::cmd::empiric::handlers::node {
 
@@ -41,9 +42,10 @@ inline CLI::App* Rm(CLI::App& node) {
         ->type_name("<node>")
         ->required();
     command->callback([files, recursive, dry_run] {
+        const ::empiric::inner::definition::TextParser text_parser;
         const inner::node::RemovalOrderBuilder builder;
         const inner::client::Locator locator;
-        const inner::client::Reader mount_reader;
+        const inner::client::Reader mount_reader(text_parser);
         const inner::client::PathFormatter paths;
         const inner::node::Remover remover(builder, locator, mount_reader, paths);
 

@@ -30,6 +30,8 @@
 #include "cmd/empiric/inner/client/path_formatter.h"
 #include "cmd/empiric/inner/client/reader.h"
 #include "cmd/empiric/inner/client/writer.h"
+#include "inner/definition/text_formatter.h"
+#include "inner/definition/text_parser.h"
 #include "inner/op/registry.h"
 #include "inner/tensor/parser.h"
 
@@ -78,6 +80,8 @@ inline CLI::App* Ch(CLI::App& node) {
     command
         ->add_flag("-n,--dry-run", *dry_run, "Check the change and print the node, write nothing");
     command->callback([=] {
+        const ::empiric::inner::definition::TextFormatter text_formatter;
+        const ::empiric::inner::definition::TextParser text_parser;
         const ::empiric::inner::tensor::Parser tensor_parser;
         // Here, not by excludes(), which --help would print.
         if (!comment->empty() && *uncomment) {
@@ -87,19 +91,28 @@ inline CLI::App* Ch(CLI::App& node) {
         const AreaExtractor areas;
         const OutputFormatter outputs(registry);
         const inner::client::Locator locator;
-        const inner::client::Reader mount_reader;
+        const inner::client::Reader mount_reader(text_parser);
         const inner::client::Writer mount_writer;
         const inner::client::PathFormatter paths;
         const Reader reader(areas, outputs, locator, mount_reader, paths);
         const inner::attr::OpDefReader op_defs(registry);
         const inner::attr::BodyBuilder bodies(op_defs);
-        const inner::attr::Parser parser(tensor_parser);
+        const inner::attr::Parser parser(tensor_parser, text_parser);
         const inner::attr::Converter converter;
         const inner::attr::Editor attr_editor(parser, converter);
         const Editor editor(bodies);
-        const Writer writer(mount_writer);
-        const Changer
-            changer(reader, editor, writer, op_defs, attr_editor, bodies, locator, mount_reader);
+        const Writer writer(mount_writer, text_formatter);
+        const Changer changer(
+            reader,
+            editor,
+            writer,
+            op_defs,
+            attr_editor,
+            bodies,
+            locator,
+            mount_reader,
+            text_parser
+        );
 
         changer.Change(
             *file,

@@ -8,7 +8,7 @@
 
 #include "definition/check.h"
 #include "definition/edit.h"
-#include "definition/text.h"
+#include "inner/definition/text_formatter.h"
 #include "inner/layout/location.h"
 
 namespace empiric::cmd::empiric::handlers::fn {
@@ -71,7 +71,7 @@ void Maker::Make(const std::string& name, const Settings& settings) const {
         }
         try {
             mount_writer_
-                .Write(located.root / "graph.pbtxt", definition::GraphText(extracted.def), false);
+                .Write(located.root / "graph.pbtxt", text_formatter_.Graph(extracted.def), false);
         } catch (const std::runtime_error& error) {
             throw std::runtime_error(
                 std::string(error.what()) +

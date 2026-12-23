@@ -16,6 +16,7 @@
 #include "cmd/empiric/inner/client/locator.h"
 #include "cmd/empiric/inner/client/node_file.h"
 #include "cmd/empiric/inner/client/reader.h"
+#include "inner/definition/text_parser.h"
 #include "tensorflow/core/framework/node_def.pb.h"
 #include "tensorflow/core/framework/op_def.pb.h"
 
@@ -46,7 +47,8 @@ public:
         const inner::attr::Editor& attrs,
         const inner::attr::BodyBuilder& bodies,
         const inner::client::Locator& locator,
-        const inner::client::Reader& mount_reader
+        const inner::client::Reader& mount_reader,
+        const ::empiric::inner::definition::TextParser& text_parser
     )
         : reader_(reader)
         , editor_(editor)
@@ -55,7 +57,8 @@ public:
         , attrs_(attrs)
         , bodies_(bodies)
         , locator_(locator)
-        , mount_reader_(mount_reader) {}
+        , mount_reader_(mount_reader)
+        , text_parser_(text_parser) {}
 
     // Changes the node file `file`. Throws CLI::ValidationError for a change
     // the node cannot take, and std::runtime_error for a node that is not
@@ -88,6 +91,7 @@ private:
     const inner::attr::BodyBuilder& bodies_;
     const inner::client::Locator& locator_;
     const inner::client::Reader& mount_reader_;
+    const ::empiric::inner::definition::TextParser& text_parser_;
 };
 
 } // namespace empiric::cmd::empiric::handlers::node

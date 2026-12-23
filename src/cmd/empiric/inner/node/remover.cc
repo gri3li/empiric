@@ -7,7 +7,7 @@
 #include <stdexcept>
 #include <unistd.h>
 
-#include "definition/definition.h"
+#include "inner/definition/input.h"
 #include "inner/layout/location.h"
 #include "tensorflow/core/framework/graph.pb.h"
 
@@ -86,7 +86,7 @@ void Remover::Remove(
         std::set<std::string> returned;
         for (const auto& [key, value] : body->ret()) {
             if (!arguments.contains(value)) {
-                returned.insert(definition::InputNode(value));
+                returned.insert(::empiric::inner::definition::Input::Node(value));
             }
         }
         for (const auto& [key, value] : body->control_ret()) {

@@ -3,7 +3,7 @@
 #include <deque>
 #include <map>
 
-#include "definition/definition.h"
+#include "inner/definition/input.h"
 
 namespace empiric::cmd::empiric::handlers::node {
 
@@ -39,8 +39,9 @@ std::vector<const tensorflow::NodeDef*> FeedBuilder::Build(
             needed.insert(name);
         }
         for (const std::string& input : node.input()) {
-            const std::string from =
-                definition::InputNode(input.starts_with('^') ? input.substr(1) : input);
+            const std::string from = ::empiric::inner::definition::Input::Node(
+                input.starts_with('^') ? input.substr(1) : input
+            );
             if (visited.insert(from).second) {
                 queue.push_back(from);
             }

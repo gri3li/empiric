@@ -8,7 +8,8 @@
 #include <set>
 #include <stdexcept>
 
-#include "definition/text.h"
+#include "inner/definition/text_formatter.h"
+#include "inner/definition/text_parser.h"
 
 namespace empiric::cmd::empiric::handlers::node {
 
@@ -21,7 +22,7 @@ void Changer::Change(const std::string& file, const Settings& settings) const {
         throw std::runtime_error(file + ": no node; empiric node mk makes it");
     }
     tensorflow::NodeDef def =
-        definition::ParseNode(mount_reader_.ReadFile(path.parent_path(), path.filename().string()));
+        text_parser_.Node(mount_reader_.ReadFile(path.parent_path(), path.filename().string()));
     def.set_name(located.location.name); // the path is the name
     const tensorflow::OpDef op_def = op_defs_.Read(def.op(), graph);
     ChangeFields(def, op_def, settings);
@@ -35,7 +36,7 @@ void Changer::Change(const std::string& file, const Settings& settings) const {
     if (!settings.comment.empty()) {
         editor_.SetComment(def, settings.comment);
     } else if (settings.uncomment) {
-        if (def.mutable_attr()->erase(definition::kComment) == 0) {
+        if (def.mutable_attr()->erase(::empiric::inner::definition::TextFormatter::kComment) == 0) {
             throw CLI::ValidationError("--rm-comment", def.name() + " has no comment");
         }
     }

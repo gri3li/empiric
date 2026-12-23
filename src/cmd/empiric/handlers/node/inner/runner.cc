@@ -3,7 +3,7 @@
 #include <set>
 #include <stdexcept>
 
-#include "definition/definition.h"
+#include "inner/definition/input.h"
 #include "inner/tensor/tensor.h"
 #include "inner/tf/status.h"
 #include "tensorflow/c/c_api.h"
@@ -43,11 +43,17 @@ void Runner::Run(const std::string& file, const Settings& settings) const {
         std::vector<std::string> starts = {node.location.name};
         for (const std::string& output : settings.outputs) {
             const std::string name = outputs_.Split(output).first;
-            starts.push_back(definition::InputNode(name.starts_with('^') ? name.substr(1) : name));
+            starts.push_back(
+                ::empiric::inner::definition::Input::Node(
+                    name.starts_with('^') ? name.substr(1) : name
+                )
+            );
         }
         std::set<std::string> given;
         for (const std::string& input : settings.inputs) {
-            given.insert(definition::InputNode(input.substr(0, input.find('='))));
+            given.insert(
+                ::empiric::inner::definition::Input::Node(input.substr(0, input.find('=')))
+            );
         }
         const std::string hint = hints_.Build(error.what(), def, starts, given);
         if (hint.empty()) {

@@ -5,6 +5,7 @@
 #include "cmd/empiricd/inner/graph/change_error.h"
 #include "definition/edit.h"
 #include "definition/times.h"
+#include "inner/definition/times.h"
 
 namespace empiric::cmd::empiricd::inner::graph {
 
@@ -61,7 +62,9 @@ void NodeEditor::Touch(const std::string& name, int64_t modify, const std::strin
         }
         for (tensorflow::NodeDef& node : *nodes) {
             if (node.name() == name) {
-                (*node.mutable_attr())[definition::kModifyTime].set_i(modify);
+                (*node.mutable_attr())[::empiric::inner::definition::Times::kModifyTime].set_i(
+                    modify
+                );
                 return;
             }
         }

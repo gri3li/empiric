@@ -3,7 +3,7 @@
 #include <deque>
 #include <map>
 
-#include "definition/definition.h"
+#include "inner/definition/input.h"
 #include "inner/tf/status.h"
 
 namespace empiric::cmd::empiric::handlers::node {
@@ -28,7 +28,9 @@ std::set<std::string> RunInstrumenter::Needed(
         }
         for (const std::string& input : it->second->input()) {
             queue.push_back(
-                ::empiric::definition::InputNode(input.starts_with('^') ? input.substr(1) : input)
+                ::empiric::inner::definition::Input::Node(
+                    input.starts_with('^') ? input.substr(1) : input
+                )
             );
         }
     }

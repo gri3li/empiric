@@ -4,7 +4,7 @@
 
 The definition from [Architecture](../../../docs/architecture.md), that is, what
 to compute: a TensorFlow graph as its `GraphDef`, with name indexes, loading
-and saving, the input syntax, the edits that keep its structure valid, and the
+and saving, the edits that keep its structure valid, and the
 TensorFlow check (`check.h`). Nothing here runs a graph: there is no session.
 
 ## Rules
@@ -17,73 +17,25 @@ TensorFlow check (`check.h`). Nothing here runs a graph: there is no session.
   `dense`) are next to each other. A function is indexed by its signature
   name, together with the nodes of its body.
 - `Graph::declarations` indexes the resources the graph declares (see
-  docs/architecture.md), by `ResourceName()`. This is the only link from the
-  definition to the resources. Only resources that live on the server until
-  destroyed are declared, not session resources:
-
-  | Ops | Name |
-  |---|---|
-  | `VarHandleOp`, `VariableV2` | `shared_name`, or the node name |
-  | `HashTableV2`, `MutableHashTableV2`, `MutableHashTableOfTensorsV2` | `shared_name`, or the node name with `use_node_name_sharing` |
-  | `IteratorV2`, `Iterator` | `shared_name` only |
-
-  If two nodes declare the same resource, the first one wins.
+  docs/architecture.md), by `inner::definition::Resource`. If two nodes declare
+  the same resource, the first one wins.
 - `Load()` reads text if the file name ends in `.pbtxt` and binary otherwise,
   and throws `std::runtime_error`, as `<file>:<line>:<column>: <message>` for
-  text. A text file is parsed like `graph.pbtxt` (`text.h`), so the `#` lines
-  above a node become its comment. A binary file keeps the comment as the
+  text. A text file is parsed like `graph.pbtxt`
+  (`inner::definition::TextParser`), so the `#` lines above a node become its
+  comment. A binary file keeps the comment as the
   attribute. A binary file that is not a `GraphDef`, such as a
   `saved_model.pb`, is rejected.
 - Inputs are written as in the `GraphDef`: `x`, `x:1`, `^x`, and `mul:z:0` in a
-  function body, where `x` is an argument. `InputNode()` returns the node or
-  the argument, and `IsArgument()` tells them apart.
+  function body, where `x` is an argument (`inner::definition::Input`).
 - `Save()` writes in the format `Load()` reads, through a temporary file next
   to the graph and a rename, so the file always holds either the old graph or
   the new one. A saved `.pbtxt` is byte for byte the text of `graph.pbtxt`. The
   graph is saved only after a change: empiricd does not rewrite the file when
   it starts.
-- File text (`text.h`) is the protobuf text format, laid out the way a person
-  would write it: a message goes on one line if that line, with its indent,
-  fits in 80 columns (`attr { key: "T" value { type: DT_FLOAT } }`); otherwise
-  it is expanded, and its fields follow the same rule. A node is always
-  expanded, as `node { ... }`, both in its own file and in `graph.pbtxt`. In a
-  graph, a blank line follows each node for readability. A long string, such
-  as `tensor_content`, stays on one line. Fields are in TextFormat order: by
-  field number, and map entries by key.
-- A string or bytes value in UTF-8, such as a Russian comment or description,
-  is written as it is, so it reads in a diff; only the quotes, the backslash
-  and control characters are escaped. A value that is not UTF-8, such as a
-  binary string of a tensor, is escaped as TextFormat does, in octal, so the
-  file stays UTF-8. TextFormat's own `SetUseUtf8StringEscaping` is not enough:
-  it leaves bytes fields escaped, and a comment, `AttrValue.s`, is bytes.
-- A node file is parsed either as `node { ... }` or as the bare fields of a
-  `NodeDef`, as written by `printf 'op: "NoOp"' > z.pbtxt`. Text whose first
-  word is `node` is a `GraphDef`, which must contain exactly one node and
-  nothing else.
-- File text shows a node's comment, its `_comment` attribute, as `#` lines
-  above the node, and parses it back:
-  - in a node file, the `#` lines at the top, after any shebang; a text with
-    none keeps a `_comment` written as an attribute;
-  - in `graph.pbtxt`, the `#` lines right above `node {`, and above
-    `node_def {` for a node of a body, at its indent; a blank line separates
-    a comment from the node below, which is how a comment for the whole file
-    is written, and such a comment is not kept. A node with none keeps a
-    `_comment` written as an attribute, as an older file has it; the next
-    save writes it as `#` lines. A node is always open, so its comment has a
-    line of its own above it;
-  - other comments are lost, since the protobuf text format has no place for
-    them;
-  - text that is not a valid message throws `std::invalid_argument` with
-    protobuf's first error, `line:column: message`.
-  TensorFlow does not check attributes that start with `_` and keeps them, and
-  `resources` does not copy them into its actions.
-- A node's times (`times.h`) are its attributes `_btime`, `_mtime` and
-  `_ctime`, integers of nanoseconds since the epoch: when the node was
-  created, when its text last changed, and when it last changed in any way,
-  renames included. They travel with the node, and only the graph file stores
-  them: `Save()` writes them (`GraphText(def, true)`), while the text of a node
-  and of `graph.pbtxt` in a mount leaves them out, since a client does not need
-  them and a run sends none to the server.
+- The text of the files is that of `inner::definition::TextFormatter` and
+  `TextParser`. A node's times are `inner::definition::Times`; only the graph
+  file stores them.
 - `Stamp(next, before, now)` sets them after a change, matching nodes by name:
   a node identical except for its times keeps the times from `before`; a
   changed node gets `_mtime` and `_ctime` set to now; a new node gets all
@@ -92,8 +44,7 @@ TensorFlow check (`check.h`). Nothing here runs a graph: there is no session.
   it. So rewriting the same text changes no times, and writing times by hand
   sets them. Nodes in a function body get times the same way, matched by
   function name and node name: a renamed function counts as new, so its
-  nodes, which already have an `_mtime`, keep their times. `GraphText()`
-  without times also leaves out the times of the bodies.
+  nodes, which already have an `_mtime`, keep their times.
 - A node without times, as in a graph created elsewhere, gets the time of the
   graph file at `Load()` (`Graph::loaded`), not 1970; nothing is added until
   the node changes, so an unchanged graph is not rewritten.

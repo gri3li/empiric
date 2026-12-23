@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "definition/edit.h"
+#include "inner/definition/input.h"
 #include "inner/layout/location.h"
 #include "inner/tf/status.h"
 #include "tensorflow/core/framework/op_def.pb.h"
@@ -22,16 +23,13 @@ Buffer NewBuffer() {
     return Buffer(TF_NewBuffer(), TF_DeleteBuffer);
 }
 
-std::string InputNode(const std::string& input) {
-    return input.substr(0, input.find(':'));
-}
-
 // The output of `input`, "x" or "x:1"; throws when there is no node x or the
 // number is not one.
 TF_Output Output(TF_Graph* graph, const std::string& node_name, const std::string& input) {
-    TF_Operation* op = TF_GraphOperationByName(graph, InputNode(input).c_str());
+    TF_Operation* op =
+        TF_GraphOperationByName(graph, inner::definition::Input::Node(input).c_str());
     if (!op) {
-        throw inner::tf::Error(node_name + ": no node " + InputNode(input));
+        throw inner::tf::Error(node_name + ": no node " + inner::definition::Input::Node(input));
     }
     const size_t colon = input.find(':');
     if (colon == std::string::npos) {

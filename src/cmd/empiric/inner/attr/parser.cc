@@ -3,7 +3,7 @@
 #include <stdexcept>
 #include <utility>
 
-#include "definition/text.h"
+#include "inner/definition/text_parser.h"
 #include "inner/tensor/tensor.h"
 #include "tensorflow/c/c_api.h"
 #include "tensorflow/c/tf_tstring.h"
@@ -21,7 +21,7 @@ tensorflow::AttrValue Parser::Parse(
         tensorflow::NodeDef wrapper;
         const std::string node_text = "attr { key: \"a\" value " + text + " }";
         try {
-            wrapper = definition::ParseNode(node_text);
+            wrapper = text_parser_.Node(node_text);
         } catch (const std::invalid_argument& error) {
             throw std::invalid_argument(std::string("not an AttrValue: ") + error.what());
         }

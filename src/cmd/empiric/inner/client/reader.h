@@ -6,12 +6,17 @@
 #include <filesystem>
 #include <string>
 
+#include "inner/definition/text_parser.h"
 #include "tensorflow/core/framework/graph.pb.h"
 
 namespace empiric::cmd::empiric::inner::client {
 
 class Reader {
 public:
+    // What it takes must outlive it.
+    explicit Reader(const ::empiric::inner::definition::TextParser& text_parser)
+        : text_parser_(text_parser) {}
+
     // The text of the file `name` in the directory `root`, such as graph.pbtxt.
     std::string ReadFile(const std::filesystem::path& root, const std::string& name) const;
 
@@ -32,6 +37,7 @@ private:
     // The value of the file `name` of .empiric/: its text without the line
     // break.
     std::string InfoOf(const std::filesystem::path& root, const std::string& name) const;
+    const ::empiric::inner::definition::TextParser& text_parser_;
 };
 
 } // namespace empiric::cmd::empiric::inner::client

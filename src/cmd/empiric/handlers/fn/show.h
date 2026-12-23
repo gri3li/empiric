@@ -12,6 +12,7 @@
 #include "cmd/empiric/inner/client/locator.h"
 #include "cmd/empiric/inner/client/path_formatter.h"
 #include "cmd/empiric/inner/client/reader.h"
+#include "inner/definition/text_parser.h"
 #include "inner/op/signature_formatter.h"
 #include "inner/text/color_mode.h"
 #include "inner/text/colorizer.h"
@@ -29,8 +30,9 @@ inline CLI::App* Show(CLI::App& group, const ::empiric::inner::text::ColorMode& 
         ->type_name("<function>")
         ->required();
     command->callback([name, &color_mode] {
+        const ::empiric::inner::definition::TextParser text_parser;
         const inner::client::Locator locator;
-        const inner::client::Reader mount_reader;
+        const inner::client::Reader mount_reader(text_parser);
         const inner::client::PathFormatter paths;
         const Reader reader(paths);
 

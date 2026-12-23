@@ -8,9 +8,9 @@
 #include <unistd.h>
 #include <utility>
 
-#include "definition/times.h"
 #include "google/protobuf/io/coded_stream.h"
 #include "google/protobuf/io/zero_copy_stream_impl_lite.h"
+#include "inner/definition/times.h"
 #include "tensorflow/core/util/event.pb.h"
 #include "tensorflow/core/util/events_writer.h"
 
@@ -78,7 +78,8 @@ std::string GraphPublisher::Serialized(const tensorflow::GraphDef& def) {
     for (tensorflow::NodeDef& node : *shown.mutable_node()) {
         auto& attrs = *node.mutable_attr();
         for (auto it = attrs.begin(); it != attrs.end();) {
-            it = definition::IsTime(it->first) ? attrs.erase(it) : std::next(it);
+            it = ::empiric::inner::definition::Times::IsName(it->first) ? attrs.erase(it)
+                                                                        : std::next(it);
         }
     }
     std::string bytes;

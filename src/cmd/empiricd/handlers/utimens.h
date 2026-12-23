@@ -13,7 +13,7 @@
 
 namespace empiric::cmd::empiricd::handlers {
 
-// Sets the _mtime of a node, of nodes/ or of a body (definition/times.h): UTIME_NOW is now,
+// Sets the _mtime of a node, of nodes/ or of a body (inner::definition::Times): UTIME_NOW is now,
 // UTIME_OMIT leaves it. The access time is not kept. The rest has the times
 // of the graph and says yes, so that touch and cp -p work on what exists.
 inline int UTimeNs(const char* path, const timespec times[2], fuse_file_info*) {

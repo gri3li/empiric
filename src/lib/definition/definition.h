@@ -34,10 +34,10 @@ struct Graph {
     NodeIndex nodes;
     std::map<std::string, FunctionIndex> functions; // by the name of the signature
     // The declarations: the resources that the graph declares, by the name of
-    // the resource (ResourceName()), each with the node that declares it.
+    // the resource (inner::definition::Resource), each with the node that declares it.
     NodeIndex declarations;
     // The time of the file of the graph when it was loaded, in nanoseconds
-    // since the epoch: the times of a node without its own (times.h), and of
+    // since the epoch: the times of a node without its own (inner::definition::Times), and of
     // what is not of the graph, such as the file server.
     int64_t loaded = 0;
     // The time of the last change of the graph: of graph.pbtxt and of the
@@ -65,25 +65,8 @@ void Save(const tensorflow::GraphDef& def, const std::string& path);
 // shows it. No other node takes them (edit.h).
 tensorflow::GraphDef Persistent(const tensorflow::GraphDef& def);
 
-// The name of the resource that `node` declares, one that lives
-// on the server until it is destroyed: its shared_name, or without one the
-// name of the node for a variable (VarHandleOp, VariableV2) and for a table
-// with use_node_name_sharing (HashTableV2, MutableHashTableV2,
-// MutableHashTableOfTensorsV2). An iterator (IteratorV2, Iterator) needs a
-// shared_name. None for other nodes, and for a resource of its session only,
-// such as a table or an iterator with no shared_name.
-std::optional<std::string> ResourceName(const tensorflow::NodeDef& node);
-
 // Whether `name` is a scope of `nodes`: some node is in it, such as
 // "dense/MatMul" in "dense". "" is the whole of `nodes`.
 bool IsScope(const NodeIndex& nodes, const std::string& name);
-
-// The node or argument of an input: "x" for "x", "x:1", "^x", and "mul" for
-// "mul:z:0" in the body of a function.
-std::string InputNode(const std::string& input);
-
-// Whether an input in the body of a function is an argument: "x", not
-// "mul:z:0" or "^x".
-bool IsArgument(const std::string& input);
 
 } // namespace empiric::definition

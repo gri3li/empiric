@@ -1,36 +1,12 @@
-// The times of a node, as a file has them: when it was made, its text last
-// changed, and the node itself last changed, a rename too. They are
-// attributes of the node, so they go with it, and are saved in the file of the
-// graph: _btime, _mtime, _ctime, an int each, in nanoseconds since the epoch.
-// TensorFlow does not check an attribute that starts with _. The text of a
-// node or of graph.pbtxt in a mount does not show them (text.h).
+// The times of the nodes after a change of a graph (inner::definition::Times).
 
 #pragma once
 
 #include <cstdint>
-#include <string>
 
 #include "tensorflow/core/framework/graph.pb.h"
-#include "tensorflow/core/framework/node_def.pb.h"
 
 namespace empiric::definition {
-
-extern const char kBirthTime[]; // _btime
-extern const char kModifyTime[]; // _mtime
-extern const char kChangeTime[]; // _ctime
-
-// Whether `name` is the name of one of the times.
-bool IsTime(const std::string& name);
-
-struct Times {
-    int64_t birth;
-    int64_t modify;
-    int64_t change;
-};
-
-// The times of `node`; `fallback` for each it has not, such as a node of a
-// graph made elsewhere.
-Times TimesOf(const tensorflow::NodeDef& node, int64_t fallback);
 
 // The time now, in nanoseconds since the epoch.
 int64_t Now();

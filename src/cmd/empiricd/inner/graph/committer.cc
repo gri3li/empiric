@@ -5,16 +5,23 @@
 #include <utility>
 
 #include "cmd/empiricd/inner/graph/change_error.h"
-#include "definition/text.h"
 #include "definition/times.h"
+#include "inner/definition/text_formatter.h"
 #include "inner/tf/status.h"
 
 namespace empiric::cmd::empiricd::inner::graph {
 
-Committer::Committer(Store& store, const KeepRemover& keeps, std::string path, Saved saved)
+Committer::Committer(
+    Store& store,
+    const KeepRemover& keeps,
+    std::string path,
+    const ::empiric::inner::definition::TextFormatter& text_formatter,
+    Saved saved
+)
     : store_(store)
     , keeps_(keeps)
     , path_(std::move(path))
+    , text_formatter_(text_formatter)
     , saved_(std::move(saved)) {
     try {
         checked_ = std::make_unique<definition::Checked>(store_.graph().def);
@@ -147,8 +154,8 @@ int Committer::Code(definition::Fault fault) {
     return EINVAL;
 }
 
-std::string Committer::SavedText(const tensorflow::GraphDef& def) {
-    return definition::GraphText(definition::Persistent(def), true);
+std::string Committer::SavedText(const tensorflow::GraphDef& def) const {
+    return text_formatter_.Graph(definition::Persistent(def), true);
 }
 
 } // namespace empiric::cmd::empiricd::inner::graph

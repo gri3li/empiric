@@ -6,6 +6,7 @@
 #include <string>
 
 #include "cmd/empiric/inner/client/writer.h"
+#include "inner/definition/text_formatter.h"
 #include "tensorflow/core/framework/function.pb.h"
 
 namespace empiric::cmd::empiric::handlers::fn {
@@ -13,8 +14,12 @@ namespace empiric::cmd::empiric::handlers::fn {
 class Writer {
 public:
     // What it takes must outlive it.
-    explicit Writer(const inner::client::Writer& mount_writer)
-        : mount_writer_(mount_writer) {}
+    Writer(
+        const inner::client::Writer& mount_writer,
+        const ::empiric::inner::definition::TextFormatter& text_formatter
+    )
+        : mount_writer_(mount_writer)
+        , text_formatter_(text_formatter) {}
 
     // The text of the file of a function: all of it but its body, as the mount
     // reads it.
@@ -26,6 +31,7 @@ public:
 
 private:
     const inner::client::Writer& mount_writer_;
+    const ::empiric::inner::definition::TextFormatter& text_formatter_;
 };
 
 } // namespace empiric::cmd::empiric::handlers::fn

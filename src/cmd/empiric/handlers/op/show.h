@@ -29,6 +29,7 @@
 #include "cmd/empiric/handlers/op/inner/attr_formatter.h"
 #include "cmd/empiric/handlers/op/inner/details_printer.h"
 #include "cmd/empiric/handlers/op/inner/example_builder.h"
+#include "inner/definition/text_formatter.h"
 #include "inner/op/registry.h"
 #include "inner/op/signature_formatter.h"
 #include "inner/text/color_mode.h"
@@ -50,12 +51,14 @@ inline CLI::App* Show(CLI::App& group, const ::empiric::inner::text::ColorMode& 
         ->required();
     command->add_flag("--raw", *raw, "Print its OpDef in the text format of protobuf instead");
     command->callback([op, raw, &color_mode] {
+        const ::empiric::inner::definition::TextFormatter text_formatter;
         const ::empiric::inner::op::Registry registry;
         const ::empiric::inner::text::Colorizer colorizer(color_mode.Out());
         const ::empiric::inner::op::SignatureFormatter formatter(colorizer);
-        const AttrFormatter attrs;
+        const AttrFormatter attrs(text_formatter);
         const ExampleBuilder examples;
-        const DetailsPrinter printer(registry, formatter, colorizer, attrs, examples);
+        const DetailsPrinter
+            printer(registry, formatter, colorizer, attrs, examples, text_formatter);
 
         printer.Print(*op, {.raw = *raw});
     });

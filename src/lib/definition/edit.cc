@@ -7,6 +7,7 @@
 #include <utility>
 
 #include "definition/definition.h"
+#include "inner/definition/input.h"
 #include "inner/layout/location.h"
 #include "tensorflow/core/framework/op.h"
 
@@ -75,7 +76,8 @@ int Find(const RepeatedPtrField<NodeDef>& nodes, const std::string& name) {
 
 // Whether an input is an argument of the body, not a node.
 bool IsArgumentOf(const Area& area, const std::string& input) {
-    return area.function && IsArgument(input) && area.arguments.contains(input);
+    return area.function && inner::definition::Input::IsArgument(input) &&
+        area.arguments.contains(input);
 }
 
 // The nodes a node names: its inputs and its colocations.
@@ -83,7 +85,7 @@ std::set<std::string> Referred(const Area& area, const NodeDef& node) {
     std::set<std::string> names;
     for (const std::string& input : node.input()) {
         if (!IsArgumentOf(area, input)) {
-            names.insert(InputNode(input));
+            names.insert(inner::definition::Input::Node(input));
         }
     }
     const auto it = node.attr().find("_class");
@@ -105,7 +107,7 @@ std::set<std::string> Returned(const Area& area) {
     }
     for (const auto& [key, value] : area.function->ret()) {
         if (!IsArgumentOf(area, value)) {
-            names.insert(InputNode(value));
+            names.insert(inner::definition::Input::Node(value));
         }
     }
     for (const auto& [key, value] : area.function->control_ret()) {
@@ -137,7 +139,7 @@ void Apply(Area& area, const Renaming& rename) {
             if (IsArgumentOf(area, input)) {
                 continue;
             }
-            const std::string target = rename(InputNode(input));
+            const std::string target = rename(inner::definition::Input::Node(input));
             if (!target.empty()) {
                 input = RenamedInput(input, target);
             }
@@ -159,7 +161,7 @@ void Apply(Area& area, const Renaming& rename) {
     }
     for (auto& [key, value] : *area.function->mutable_ret()) {
         if (!IsArgumentOf(area, value)) {
-            const std::string target = rename(InputNode(value));
+            const std::string target = rename(inner::definition::Input::Node(value));
             if (!target.empty()) {
                 value = RenamedInput(value, target);
             }

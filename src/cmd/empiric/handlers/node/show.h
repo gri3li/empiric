@@ -49,6 +49,7 @@
 #include "cmd/empiric/inner/client/locator.h"
 #include "cmd/empiric/inner/client/path_formatter.h"
 #include "cmd/empiric/inner/client/reader.h"
+#include "inner/definition/text_parser.h"
 #include "inner/op/registry.h"
 #include "inner/text/color_mode.h"
 #include "inner/text/colorizer.h"
@@ -103,6 +104,7 @@ inline CLI::App* Show(CLI::App& node, const ::empiric::inner::text::ColorMode& c
     const FieldOption::Selection fields =
         field_option.AddTo(command, "a line per node of the parts given or the node");
     command->callback([files, level, levels, recursive, parts, inputs, fields, &color_mode] {
+        const ::empiric::inner::definition::TextParser text_parser;
         // Not CLI11's excludes(), which --help would print.
         if (*recursive && levels->count() > 0) {
             throw CLI::ValidationError("-L and -R: one or the other");
@@ -117,7 +119,7 @@ inline CLI::App* Show(CLI::App& node, const ::empiric::inner::text::ColorMode& c
         const AreaExtractor areas;
         const OutputFormatter outputs(registry);
         const inner::client::Locator locator;
-        const inner::client::Reader mount_reader;
+        const inner::client::Reader mount_reader(text_parser);
         const inner::client::PathFormatter paths;
         Reader reader(areas, outputs, locator, mount_reader, paths);
         const EdgeBuilder edges;
