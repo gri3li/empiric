@@ -7,8 +7,9 @@
 #include <utility>
 #include <vector>
 
-#include "definition/edit.h"
 #include "inner/definition/input.h"
+#include "inner/definition/node_editor.h"
+#include "inner/definition/validator.h"
 #include "inner/layout/location.h"
 #include "inner/tf/status.h"
 #include "tensorflow/core/framework/op_def.pb.h"
@@ -451,7 +452,9 @@ tensorflow::NodeDef CheckPut(
     const std::string& function
 ) {
     tensorflow::GraphDef next = def;
-    Put(next, node, function); // the structure first: names, inputs of nodes that exist
+    const inner::definition::Validator validator;
+    const inner::definition::NodeEditor editor(validator);
+    editor.Put(next, node, function); // the structure first: names, inputs of nodes that exist
     if (!function.empty()) {
         const Checked checked(next);
         CheckFunction(next, function);
@@ -461,7 +464,7 @@ tensorflow::NodeDef CheckPut(
     if (!checked.Has(node.name())) {
         return checked.Extend(node);
     }
-    Put(next, checked.Complete(node));
+    editor.Put(next, checked.Complete(node));
     return Checked(next).Canonical(node.name());
 }
 

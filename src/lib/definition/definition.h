@@ -62,7 +62,7 @@ void Save(const tensorflow::GraphDef& def, const std::string& path);
 
 // `def` without its temporary nodes, those of nodes/tmp/
 // (layout::IsTemporary()): the graph as it is saved, and as TensorBoard
-// shows it. No other node takes them (edit.h).
+// shows it. No other node takes them (inner::definition::Validator).
 tensorflow::GraphDef Persistent(const tensorflow::GraphDef& def);
 
 // Whether `name` is a scope of `nodes`: some node is in it, such as

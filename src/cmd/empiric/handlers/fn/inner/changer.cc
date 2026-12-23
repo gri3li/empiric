@@ -4,7 +4,7 @@
 #include <algorithm>
 #include <cstdio>
 
-#include "definition/edit.h"
+#include "inner/definition/function_editor.h"
 #include "tensorflow/core/framework/function.pb.h"
 #include "tensorflow/core/framework/graph.pb.h"
 
@@ -32,7 +32,7 @@ void Changer::Change(const std::string& name, const Settings& settings) const {
     editor_.SetRet(changed, def, settings.ret);
     changed.clear_node_def();
     editor_.Checked(def, function, [&](tensorflow::GraphDef& next) {
-        definition::PutFunction(next, changed);
+        function_editor_.Put(next, changed);
     });
     if (settings.dry_run) {
         std::fputs(writer_.Text(changed).c_str(), stdout);

@@ -1,9 +1,9 @@
-#include "cmd/empiricd/inner/graph/node_editor.h"
+#include "inner/definition/node_editor.h"
 
 #include <cerrno>
 
 #include "cmd/empiricd/inner/graph/change_error.h"
-#include "definition/edit.h"
+#include "cmd/empiricd/inner/graph/node_editor.h"
 #include "definition/times.h"
 #include "inner/definition/times.h"
 
@@ -18,7 +18,7 @@ void NodeEditor::Put(const tensorflow::NodeDef& node, const std::string& functio
     // checked anew, and the function by a call.
     committer_.Commit(
         [&](tensorflow::GraphDef& def) {
-            definition::Put(def, node, function);
+            node_editor_.Put(def, node, function);
             keeps_.Remove(def, node.name(), function);
         },
         function
@@ -27,7 +27,7 @@ void NodeEditor::Put(const tensorflow::NodeDef& node, const std::string& functio
 
 void NodeEditor::Remove(const std::string& name, const std::string& function) const {
     committer_.Commit(
-        [&](tensorflow::GraphDef& def) { definition::Remove(def, name, function); },
+        [&](tensorflow::GraphDef& def) { node_editor_.Remove(def, name, function); },
         function
     );
 }
@@ -39,7 +39,7 @@ void NodeEditor::Rename(
 ) const {
     committer_.Commit(
         [&](tensorflow::GraphDef& def) {
-            definition::Rename(def, from, to, function);
+            node_editor_.Rename(def, from, to, function);
             keeps_.Remove(def, to, function);
         },
         function

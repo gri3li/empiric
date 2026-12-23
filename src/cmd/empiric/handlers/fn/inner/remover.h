@@ -15,6 +15,7 @@
 #include "cmd/empiric/inner/client/reader.h"
 #include "cmd/empiric/inner/node/removal_order_builder.h"
 #include "cmd/empiric/inner/node/remover.h"
+#include "inner/definition/function_editor.h"
 
 namespace empiric::cmd::empiric::handlers::fn {
 
@@ -33,7 +34,8 @@ public:
         const inner::node::Remover& nodes,
         const inner::client::Locator& locator,
         const inner::client::Reader& mount_reader,
-        const inner::client::PathFormatter& paths
+        const inner::client::PathFormatter& paths,
+        const ::empiric::inner::definition::FunctionEditor& function_editor
     )
         : reader_(reader)
         , writer_(writer)
@@ -41,7 +43,8 @@ public:
         , nodes_(nodes)
         , locator_(locator)
         , mount_reader_(mount_reader)
-        , paths_(paths) {}
+        , paths_(paths)
+        , function_editor_(function_editor) {}
 
     // Removes the function `name`, its name in the mount of the current
     // directory or its path, library/<f>. Throws std::runtime_error when it is
@@ -70,6 +73,7 @@ private:
     const inner::client::Locator& locator_;
     const inner::client::Reader& mount_reader_;
     const inner::client::PathFormatter& paths_;
+    const ::empiric::inner::definition::FunctionEditor& function_editor_;
 };
 
 } // namespace empiric::cmd::empiric::handlers::fn

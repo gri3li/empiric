@@ -8,8 +8,9 @@
 #include <vector>
 
 #include "definition/check.h"
-#include "definition/edit.h"
 #include "definition/loop.h"
+#include "inner/definition/function_editor.h"
+#include "inner/definition/validator.h"
 #include "inner/layout/location.h"
 #include "tensorflow/core/framework/function.pb.h"
 #include "tensorflow/core/framework/graph.pb.h"
@@ -88,7 +89,7 @@ Extraction LoopExtractor::Extract(
                 ours += name;
             }
         }
-        if (!definition::IsValidFunctionName(ours)) {
+        if (!validator_.IsValidFunctionName(ours)) {
             throw std::runtime_error(ours + ": not a name of a function");
         }
         const std::string other = name == cond_name ? "; --cond names another" : "";
@@ -217,7 +218,7 @@ Extraction LoopExtractor::Extract(
     // The functions TensorFlow made take our names, and what calls them, the
     // While and the nodes of the bodies, follows.
     for (const auto& [theirs, ours] : functions) {
-        definition::RenameFunction(out.def, theirs, ours);
+        function_editor_.Rename(out.def, theirs, ours);
     }
 
     for (const tensorflow::FunctionDef& f : out.def.library().function()) {

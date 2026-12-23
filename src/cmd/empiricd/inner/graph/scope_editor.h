@@ -8,22 +8,25 @@
 #include "cmd/empiricd/inner/graph/keep_remover.h"
 #include "cmd/empiricd/inner/graph/node_editor.h"
 #include "cmd/empiricd/inner/graph/store.h"
+#include "inner/definition/node_editor.h"
 
 namespace empiric::cmd::empiricd::inner::graph {
 
 class ScopeEditor {
 public:
-    // What it takes must outlive the editor.
+    // What it takes must outlive it.
     ScopeEditor(
         const Store& store,
         Committer& committer,
         const NodeEditor& nodes,
-        const KeepRemover& keeps
+        const KeepRemover& keeps,
+        const ::empiric::inner::definition::NodeEditor& node_editor
     )
         : store_(store)
         , committer_(committer)
         , nodes_(nodes)
-        , keeps_(keeps) {}
+        , keeps_(keeps)
+        , node_editor_(node_editor) {}
 
     void
     Rename(const std::string& from, const std::string& to, const std::string& function = "") const;
@@ -47,6 +50,7 @@ private:
     Committer& committer_;
     const NodeEditor& nodes_;
     const KeepRemover& keeps_;
+    const ::empiric::inner::definition::NodeEditor& node_editor_;
 };
 
 } // namespace empiric::cmd::empiricd::inner::graph

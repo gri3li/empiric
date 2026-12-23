@@ -4,7 +4,7 @@
 #include <cstdio>
 #include <filesystem>
 
-#include "definition/edit.h"
+#include "inner/definition/function_editor.h"
 #include "inner/layout/location.h"
 #include "tensorflow/core/framework/graph.pb.h"
 
@@ -35,7 +35,7 @@ void DetailsPrinter::Print(const std::string& name) const {
     }
     text += Part("ret", Columns(ret));
     std::vector<std::string> calls;
-    for (const std::string& caller : definition::Callers(def, function)) {
+    for (const std::string& caller : function_editor_.Callers(def, function)) {
         const std::string path = reader_.CallerFile(located.root, caller, relative);
         calls.push_back(path.empty() ? caller : path);
     }

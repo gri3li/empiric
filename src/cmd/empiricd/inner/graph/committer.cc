@@ -6,7 +6,10 @@
 
 #include "cmd/empiricd/inner/graph/change_error.h"
 #include "definition/times.h"
+#include "inner/definition/edit_error.h"
+#include "inner/definition/node_editor.h"
 #include "inner/definition/text_formatter.h"
+#include "inner/definition/validator.h"
 #include "inner/tf/status.h"
 
 namespace empiric::cmd::empiricd::inner::graph {
@@ -16,12 +19,16 @@ Committer::Committer(
     const KeepRemover& keeps,
     std::string path,
     const ::empiric::inner::definition::TextFormatter& text_formatter,
+    const ::empiric::inner::definition::NodeEditor& node_editor,
+    const ::empiric::inner::definition::Validator& validator,
     Saved saved
 )
     : store_(store)
     , keeps_(keeps)
     , path_(std::move(path))
     , text_formatter_(text_formatter)
+    , node_editor_(node_editor)
+    , validator_(validator)
     , saved_(std::move(saved)) {
     try {
         checked_ = std::make_unique<definition::Checked>(store_.graph().def);
@@ -51,7 +58,7 @@ void Committer::PutNode(const tensorflow::NodeDef& node) {
     const std::lock_guard writer(writer_);
     RequireChecked();
     tensorflow::GraphDef def = store_.graph().def;
-    Structural([&] { definition::Put(def, node); });
+    Structural([&] { node_editor_.Put(def, node); });
     const bool removed = keeps_.Remove(def, node.name());
 
     std::unique_ptr<definition::Checked> next;
@@ -71,20 +78,20 @@ void Committer::PutNode(const tensorflow::NodeDef& node) {
         // which Extend() cannot remove: TensorFlow fills its attributes as for
         // a new one, then checks the whole graph in a new checked graph.
         try {
-            Structural([&] { definition::Put(def, checked_->Complete(node)); });
+            Structural([&] { node_editor_.Put(def, checked_->Complete(node)); });
             next = std::make_unique<definition::Checked>(def);
             canonical = next->Canonical(node.name());
         } catch (const ::empiric::inner::tf::Error& error) {
             throw ChangeError(EINVAL, error.what());
         }
     }
-    definition::Put(def, canonical);
+    node_editor_.Put(def, canonical);
     Finish(def, std::move(next));
 }
 
 void Committer::PutGraph(const tensorflow::GraphDef& def) {
     Commit([&](tensorflow::GraphDef& current) {
-        definition::Check(def);
+        validator_.Check(def);
         current = def;
     });
 }
@@ -133,22 +140,22 @@ void Committer::RequireChecked() const {
 void Committer::Structural(const std::function<void()>& edit) {
     try {
         edit();
-    } catch (const definition::EditError& error) {
+    } catch (const ::empiric::inner::definition::EditError& error) {
         throw ChangeError(Code(error.fault), error.what());
     }
 }
 
-int Committer::Code(definition::Fault fault) {
+int Committer::Code(::empiric::inner::definition::Fault fault) {
     switch (fault) {
-        case definition::Fault::kNotFound:
+        case ::empiric::inner::definition::Fault::kNotFound:
             return ENOENT;
-        case definition::Fault::kExists:
+        case ::empiric::inner::definition::Fault::kExists:
             return EEXIST;
-        case definition::Fault::kInUse:
+        case ::empiric::inner::definition::Fault::kInUse:
             return EBUSY;
-        case definition::Fault::kNotEmpty:
+        case ::empiric::inner::definition::Fault::kNotEmpty:
             return ENOTEMPTY;
-        case definition::Fault::kInvalid:
+        case ::empiric::inner::definition::Fault::kInvalid:
             break;
     }
     return EINVAL;

@@ -1,5 +1,5 @@
 // The changes of nodes. A change is in an area: the graph, or with `function`
-// the body of that function, as in definition/edit.h. TensorFlow checks a body
+// the body of that function, as in inner::definition::NodeEditor. TensorFlow checks a body
 // only where a node calls it, so a change of a body has the function checked by
 // a call of its own too (CheckFunction()).
 
@@ -10,15 +10,21 @@
 
 #include "cmd/empiricd/inner/graph/committer.h"
 #include "cmd/empiricd/inner/graph/keep_remover.h"
+#include "inner/definition/node_editor.h"
 
 namespace empiric::cmd::empiricd::inner::graph {
 
 class NodeEditor {
 public:
-    // `committer` and `keeps` must outlive the editor.
-    NodeEditor(Committer& committer, const KeepRemover& keeps)
+    // What it takes must outlive it.
+    NodeEditor(
+        Committer& committer,
+        const KeepRemover& keeps,
+        const ::empiric::inner::definition::NodeEditor& node_editor
+    )
         : committer_(committer)
-        , keeps_(keeps) {}
+        , keeps_(keeps)
+        , node_editor_(node_editor) {}
 
     // Adds a node, or replaces the node of its name. It removes the NoOps
     // .keep of the scopes above it, unless it is a .keep: it keeps them.
@@ -36,6 +42,7 @@ public:
 private:
     Committer& committer_;
     const KeepRemover& keeps_;
+    const ::empiric::inner::definition::NodeEditor& node_editor_;
 };
 
 } // namespace empiric::cmd::empiricd::inner::graph

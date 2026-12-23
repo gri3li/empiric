@@ -12,8 +12,10 @@
 #include "cmd/empiricd/inner/graph/keep_remover.h"
 #include "cmd/empiricd/inner/graph/store.h"
 #include "definition/check.h"
-#include "definition/edit.h"
+#include "inner/definition/edit_error.h"
+#include "inner/definition/node_editor.h"
 #include "inner/definition/text_formatter.h"
+#include "inner/definition/validator.h"
 
 namespace empiric::cmd::empiricd::inner::graph {
 
@@ -26,12 +28,15 @@ public:
     using Edit = std::function<void(tensorflow::GraphDef&)>;
 
     // Has TensorFlow check the graph of `store`; every change is saved to
-    // `path`. `store`, `keeps` and `text_formatter` must outlive the committer.
+    // `path`. `store`, `keeps` and `text_formatter`,
+    // `node_editor` and `validator` must outlive the committer.
     Committer(
         Store& store,
         const KeepRemover& keeps,
         std::string path,
         const ::empiric::inner::definition::TextFormatter& text_formatter,
+        const ::empiric::inner::definition::NodeEditor& node_editor,
+        const ::empiric::inner::definition::Validator& validator,
         Saved saved = {}
     );
 
@@ -60,7 +65,7 @@ private:
     void RequireChecked() const;
     // Runs a structural edit; its refusal becomes a ChangeError.
     static void Structural(const std::function<void()>& edit);
-    static int Code(definition::Fault fault);
+    static int Code(::empiric::inner::definition::Fault fault);
     // The persistent part of a graph as it is saved: two alike save the same.
     std::string SavedText(const tensorflow::GraphDef& def) const;
 
@@ -68,6 +73,8 @@ private:
     const KeepRemover& keeps_;
     const std::string path_;
     const ::empiric::inner::definition::TextFormatter& text_formatter_;
+    const ::empiric::inner::definition::NodeEditor& node_editor_;
+    const ::empiric::inner::definition::Validator& validator_;
     const Saved saved_;
     std::string read_only_; // why there is no checked graph
 

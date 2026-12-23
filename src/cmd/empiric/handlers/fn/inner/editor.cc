@@ -5,7 +5,7 @@
 #include <stdexcept>
 
 #include "definition/check.h"
-#include "definition/edit.h"
+#include "inner/definition/edit_error.h"
 #include "tensorflow/core/framework/types.h"
 
 namespace empiric::cmd::empiric::handlers::fn {
@@ -65,7 +65,7 @@ tensorflow::GraphDef Editor::Checked(
     tensorflow::GraphDef next = def;
     try {
         edit(next);
-    } catch (const definition::EditError& error) {
+    } catch (const ::empiric::inner::definition::EditError& error) {
         throw std::runtime_error(error.what());
     }
     const definition::Checked checked(next);

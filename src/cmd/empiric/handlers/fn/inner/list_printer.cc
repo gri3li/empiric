@@ -5,7 +5,7 @@
 #include <string>
 #include <vector>
 
-#include "definition/edit.h"
+#include "inner/definition/function_editor.h"
 #include "tensorflow/core/framework/function.pb.h"
 #include "tensorflow/core/framework/graph.pb.h"
 
@@ -28,7 +28,7 @@ void ListPrinter::Print() const {
             "%s\t%s\t%zu\n",
             name.c_str(),
             formatter_.Signature(function->signature()).c_str(),
-            definition::Callers(def, name).size()
+            function_editor_.Callers(def, name).size()
         );
     }
 }

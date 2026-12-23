@@ -35,6 +35,7 @@
 #include "cmd/empiric/inner/client/node_file.h"
 #include "cmd/empiric/inner/client/path_formatter.h"
 #include "cmd/empiric/inner/client/reader.h"
+#include "inner/definition/function_editor.h"
 #include "inner/op/signature_formatter.h"
 #include "inner/text/colorizer.h"
 #include "tensorflow/core/framework/op_def.pb.h"
@@ -50,14 +51,16 @@ public:
         const ::empiric::inner::text::Colorizer& colorizer,
         const inner::client::Locator& locator,
         const inner::client::Reader& mount_reader,
-        const inner::client::PathFormatter& paths
+        const inner::client::PathFormatter& paths,
+        const ::empiric::inner::definition::FunctionEditor& function_editor
     )
         : reader_(reader)
         , formatter_(formatter)
         , colorizer_(colorizer)
         , locator_(locator)
         , mount_reader_(mount_reader)
-        , paths_(paths) {}
+        , paths_(paths)
+        , function_editor_(function_editor) {}
 
     // Prints the function `name`, its name in the mount of the current
     // directory or its path, library/<f>. Throws std::runtime_error when there
@@ -83,6 +86,7 @@ private:
     const inner::client::Locator& locator_;
     const inner::client::Reader& mount_reader_;
     const inner::client::PathFormatter& paths_;
+    const ::empiric::inner::definition::FunctionEditor& function_editor_;
 };
 
 } // namespace empiric::cmd::empiric::handlers::fn

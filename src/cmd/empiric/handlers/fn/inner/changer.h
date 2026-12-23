@@ -13,6 +13,7 @@
 #include "cmd/empiric/inner/client/locator.h"
 #include "cmd/empiric/inner/client/node_file.h"
 #include "cmd/empiric/inner/client/reader.h"
+#include "inner/definition/function_editor.h"
 
 namespace empiric::cmd::empiric::handlers::fn {
 
@@ -35,13 +36,15 @@ public:
         const Writer& writer,
         const Editor& editor,
         const inner::client::Locator& locator,
-        const inner::client::Reader& mount_reader
+        const inner::client::Reader& mount_reader,
+        const ::empiric::inner::definition::FunctionEditor& function_editor
     )
         : reader_(reader)
         , writer_(writer)
         , editor_(editor)
         , locator_(locator)
-        , mount_reader_(mount_reader) {}
+        , mount_reader_(mount_reader)
+        , function_editor_(function_editor) {}
 
     // Changes the function `name`, its name in the mount of the current
     // directory or its path, library/<f>. Throws CLI::ValidationError for a
@@ -60,6 +63,7 @@ private:
     const Editor& editor_;
     const inner::client::Locator& locator_;
     const inner::client::Reader& mount_reader_;
+    const ::empiric::inner::definition::FunctionEditor& function_editor_;
 };
 
 } // namespace empiric::cmd::empiric::handlers::fn

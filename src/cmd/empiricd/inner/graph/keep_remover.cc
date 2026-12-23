@@ -1,6 +1,7 @@
 #include "cmd/empiricd/inner/graph/keep_remover.h"
 
-#include "definition/edit.h"
+#include "inner/definition/edit_error.h"
+#include "inner/definition/node_editor.h"
 #include "inner/layout/location.h"
 
 namespace empiric::cmd::empiricd::inner::graph {
@@ -21,12 +22,12 @@ bool KeepRemover::Remove(
         const std::string keep =
             name.substr(0, slash + 1) + ::empiric::inner::layout::Location::kKeep;
         try {
-            definition::Remove(def, keep, function);
+            node_editor_.Remove(def, keep, function);
             removed = true;
-        } catch (const definition::EditError& error) {
+        } catch (const ::empiric::inner::definition::EditError& error) {
             // Not there, or an input of another node: it stays.
-            if (error.fault != definition::Fault::kNotFound &&
-                error.fault != definition::Fault::kInUse) {
+            if (error.fault != ::empiric::inner::definition::Fault::kNotFound &&
+                error.fault != ::empiric::inner::definition::Fault::kInUse) {
                 throw;
             }
         }

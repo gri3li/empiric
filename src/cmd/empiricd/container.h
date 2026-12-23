@@ -26,8 +26,11 @@
 #include "cmd/empiricd/inner/graph/store.h"
 #include "cmd/empiricd/inner/resources/reader.h"
 #include "cmd/empiricd/inner/resources/remover.h"
+#include "inner/definition/function_editor.h"
+#include "inner/definition/node_editor.h"
 #include "inner/definition/text_formatter.h"
 #include "inner/definition/text_parser.h"
+#include "inner/definition/validator.h"
 #include "inner/events/reader.h"
 #include "inner/log/logger.h"
 #include "inner/tensor/formatter.h"
@@ -51,11 +54,13 @@ public:
               keeps_,
               graph,
               text_formatter_,
+              node_editor_,
+              validator_,
               [this](const tensorflow::GraphDef& def) { publisher_.Publish(def); }
           )
-        , nodes_(graph_committer_, keeps_)
-        , scopes_(store_, graph_committer_, nodes_, keeps_)
-        , functions_(graph_committer_)
+        , nodes_(graph_committer_, keeps_, node_editor_)
+        , scopes_(store_, graph_committer_, nodes_, keeps_, node_editor_)
+        , functions_(graph_committer_, function_editor_)
         , runner_(logger)
         , tree_(info_, text_formatter_)
         , reader_(store_, tree_)
@@ -99,11 +104,14 @@ public:
 private:
     const inner::files::Info info_;
     ::empiric::inner::definition::TextFormatter text_formatter_;
+    ::empiric::inner::definition::Validator validator_;
+    ::empiric::inner::definition::NodeEditor node_editor_{validator_};
+    ::empiric::inner::definition::FunctionEditor function_editor_{validator_};
     ::empiric::inner::definition::TextParser text_parser_;
     ::empiric::inner::events::Reader events_;
     inner::daemon::GraphPublisher publisher_;
     inner::graph::Store store_;
-    inner::graph::KeepRemover keeps_;
+    inner::graph::KeepRemover keeps_{node_editor_};
     inner::graph::Committer graph_committer_;
     inner::graph::NodeEditor nodes_;
     inner::graph::ScopeEditor scopes_;

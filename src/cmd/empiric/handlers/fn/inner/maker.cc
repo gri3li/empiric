@@ -7,7 +7,7 @@
 #include <system_error>
 
 #include "definition/check.h"
-#include "definition/edit.h"
+#include "inner/definition/function_editor.h"
 #include "inner/definition/text_formatter.h"
 #include "inner/layout/location.h"
 
@@ -101,8 +101,8 @@ void Maker::Make(const std::string& name, const Settings& settings) const {
         }
     }
     editor_.Checked(def, function, [&](tensorflow::GraphDef& next) {
-        definition::MakeFunction(next, function);
-        definition::PutFunction(next, made);
+        function_editor_.Make(next, function);
+        function_editor_.Put(next, made);
     });
     if (settings.dry_run) {
         std::fputs(writer_.Text(made).c_str(), stdout);

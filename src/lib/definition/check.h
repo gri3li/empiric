@@ -65,11 +65,11 @@ bool IsOp(const std::string& name);
 void CheckFunction(const tensorflow::GraphDef& def, const std::string& name);
 
 // `node` put into `def`, as empiricd puts a written node: the structure of
-// the graph (edit.h, Put()), then TensorFlow, which checks a new node alone and
+// the graph (inner::definition::NodeEditor::Put()), then TensorFlow, which checks a new node alone and
 // a node in place of another with the whole graph. Returns the node as
 // TensorFlow completes it, with its default and inferred attributes, so a
 // client tells why a node is refused before it writes the file. Throws
-// EditError or tf::Error; `def` stays as it is.
+// inner::definition::EditError or tf::Error; `def` stays as it is.
 //
 // With `function`, a node of its body, as empiricd puts one: the whole graph
 // checked, and the function by CheckFunction(). Returned as it is: TensorFlow

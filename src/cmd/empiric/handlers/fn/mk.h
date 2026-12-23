@@ -37,8 +37,10 @@
 #include "cmd/empiric/inner/client/path_formatter.h"
 #include "cmd/empiric/inner/client/reader.h"
 #include "cmd/empiric/inner/client/writer.h"
+#include "inner/definition/function_editor.h"
 #include "inner/definition/text_formatter.h"
 #include "inner/definition/text_parser.h"
+#include "inner/definition/validator.h"
 #include "inner/op/registry.h"
 
 namespace empiric::cmd::empiric::handlers::fn {
@@ -98,6 +100,8 @@ inline CLI::App* Mk(CLI::App& group) {
     command
         ->add_flag("-n,--dry-run", *dry_run, "Check the function and print its file, make nothing");
     command->callback([=] {
+        const ::empiric::inner::definition::Validator validator;
+        const ::empiric::inner::definition::FunctionEditor function_editor(validator);
         const ::empiric::inner::definition::TextFormatter text_formatter;
         const ::empiric::inner::definition::TextParser text_parser;
         const inner::client::Locator locator;
@@ -111,7 +115,7 @@ inline CLI::App* Mk(CLI::App& group) {
         const inner::attr::BodyBuilder bodies(op_defs);
         const Editor editor(bodies);
         const ScopeExtractor scopes(bodies);
-        const LoopExtractor loops(scopes);
+        const LoopExtractor loops(scopes, validator, function_editor);
         const Maker maker(
             reader,
             writer,
@@ -121,7 +125,8 @@ inline CLI::App* Mk(CLI::App& group) {
             locator,
             mount_reader,
             mount_writer,
-            text_formatter
+            text_formatter,
+            function_editor
         );
 
         maker.Make(

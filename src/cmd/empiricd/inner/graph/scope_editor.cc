@@ -3,7 +3,7 @@
 #include <cerrno>
 
 #include "cmd/empiricd/inner/graph/change_error.h"
-#include "definition/edit.h"
+#include "inner/definition/node_editor.h"
 #include "inner/layout/location.h"
 
 namespace empiric::cmd::empiricd::inner::graph {
@@ -18,7 +18,7 @@ void ScopeEditor::Rename(
     }
     committer_.Commit(
         [&](tensorflow::GraphDef& def) {
-            definition::RenameScope(def, from, to, function);
+            node_editor_.RenameScope(def, from, to, function);
             keeps_.Remove(def, to, function);
         },
         function
@@ -69,7 +69,7 @@ void ScopeEditor::Remove(const std::string& scope, const std::string& function) 
             if (!found) {
                 throw ChangeError(ENOENT, "no scope " + scope);
             }
-            definition::Remove(def, keep, function);
+            node_editor_.Remove(def, keep, function);
         },
         function
     );

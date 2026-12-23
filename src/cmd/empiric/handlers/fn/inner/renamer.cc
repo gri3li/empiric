@@ -6,7 +6,7 @@
 #include <stdexcept>
 
 #include "definition/check.h"
-#include "definition/edit.h"
+#include "inner/definition/function_editor.h"
 #include "inner/layout/location.h"
 #include "tensorflow/core/framework/graph.pb.h"
 
@@ -21,7 +21,7 @@ void Renamer::Rename(const std::string& name, const std::string& to) const {
         throw std::runtime_error(to + ": an op of TensorFlow, which no function is named as");
     }
     editor_.Checked(def, to, [&](tensorflow::GraphDef& next) {
-        definition::RenameFunction(next, function, to);
+        function_editor_.Rename(next, function, to);
     });
     const std::string a =
         (located.root / ::empiric::inner::layout::Location::FunctionPath(function)).string();

@@ -9,7 +9,7 @@
 #include <unistd.h>
 #include <vector>
 
-#include "definition/edit.h"
+#include "inner/definition/function_editor.h"
 #include "inner/layout/location.h"
 #include "tensorflow/core/framework/graph.pb.h"
 
@@ -34,7 +34,7 @@ void Remover::Remove(
     // What calls it, by area: "" for nodes/.
     std::map<std::string, std::vector<std::string>> callers;
     std::string files;
-    for (const std::string& caller : definition::Callers(def, function)) {
+    for (const std::string& caller : function_editor_.Callers(def, function)) {
         if (caller.starts_with("gradient of ")) {
             std::string message = given;
             message += ": the " + caller;

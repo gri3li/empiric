@@ -22,8 +22,10 @@
 #include "cmd/empiric/inner/client/writer.h"
 #include "cmd/empiric/inner/node/removal_order_builder.h"
 #include "cmd/empiric/inner/node/remover.h"
+#include "inner/definition/function_editor.h"
 #include "inner/definition/text_formatter.h"
 #include "inner/definition/text_parser.h"
+#include "inner/definition/validator.h"
 
 namespace empiric::cmd::empiric::handlers::fn {
 
@@ -42,6 +44,8 @@ inline CLI::App* Rm(CLI::App& group) {
         ->type_name("<function>")
         ->required();
     command->callback([names, recursive, dry_run] {
+        const ::empiric::inner::definition::Validator validator;
+        const ::empiric::inner::definition::FunctionEditor function_editor(validator);
         const ::empiric::inner::definition::TextFormatter text_formatter;
         const ::empiric::inner::definition::TextParser text_parser;
         const inner::client::Locator locator;
@@ -52,7 +56,8 @@ inline CLI::App* Rm(CLI::App& group) {
         const Writer writer(mount_writer, text_formatter);
         const inner::node::RemovalOrderBuilder builder;
         const inner::node::Remover nodes(builder, locator, mount_reader, paths);
-        const Remover remover(reader, writer, builder, nodes, locator, mount_reader, paths);
+        const Remover
+            remover(reader, writer, builder, nodes, locator, mount_reader, paths, function_editor);
 
         for (const std::string& name : *names) {
             remover.Remove(name, {.recursive = *recursive, .dry_run = *dry_run});

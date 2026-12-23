@@ -8,14 +8,19 @@
 #include <string>
 
 #include "cmd/empiricd/inner/graph/committer.h"
+#include "inner/definition/function_editor.h"
 
 namespace empiric::cmd::empiricd::inner::graph {
 
 class FunctionEditor {
 public:
-    // `committer` must outlive the editor.
-    explicit FunctionEditor(Committer& committer)
-        : committer_(committer) {}
+    // What it takes must outlive it.
+    FunctionEditor(
+        Committer& committer,
+        const ::empiric::inner::definition::FunctionEditor& function_editor
+    )
+        : committer_(committer)
+        , function_editor_(function_editor) {}
 
     void Make(const std::string& name) const;
     void Put(const tensorflow::FunctionDef& function) const;
@@ -30,6 +35,7 @@ private:
     static void NotAnOp(const std::string& name);
 
     Committer& committer_;
+    const ::empiric::inner::definition::FunctionEditor& function_editor_;
 };
 
 } // namespace empiric::cmd::empiricd::inner::graph
