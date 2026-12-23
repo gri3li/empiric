@@ -7,10 +7,10 @@ TensorFlow's C API for the commands: its errors as exceptions, and a server.
 ## Rules
 
 - Only this module, the check in [definition/](../definition/README.md)
-  (`check.h`), [resources/](../resources/README.md),
+  (`check.h`), [resources/](../../cmd/empiricd/inner/resources/action.h) of empiricd,
   [tensor/](../tensor/README.md), [version/](../version/README.md) and
   `OpRegistry` of [src/inner/](../../inner/README.md) call the C API. This one covers what is not about a graph (errors, the server);
-  `definition` covers the graph, `resources` the actions on the server,
+  `definition` covers the graph, `resources` of empiricd the actions on the server,
   `tensor` the text form of a tensor, and `version` the TensorFlow version.
   Other code uses the types through their headers. A command that uses them
   links `libtensorflow_cc` and `libtensorflow_framework`.

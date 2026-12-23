@@ -9,7 +9,7 @@
 
 #include "cmd/empiricd/container.h"
 #include "cmd/empiricd/inner/graph/change_error.h"
-#include "resources/resources.h"
+#include "cmd/empiricd/inner/resources/remover.h"
 
 namespace empiric::cmd::empiricd::handlers {
 
@@ -38,7 +38,7 @@ inline int Unlink(const char* path) {
             return -ENOENT;
         }
         return Container::Current().runner().Run("rm", path, [&] {
-            resources::Destroy(container.info().server, location->name, *declaration);
+            container.remover().Remove(container.info().server, location->name, *declaration);
         });
     }
     if (!location || location->kind != layout::Kind::kNode) {

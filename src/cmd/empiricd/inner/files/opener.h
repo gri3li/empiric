@@ -8,16 +8,23 @@
 #include "cmd/empiricd/inner/files/fuse_api.h"
 #include "cmd/empiricd/inner/files/info.h"
 #include "cmd/empiricd/inner/files/tree_reader.h"
+#include "cmd/empiricd/inner/resources/reader.h"
 #include "layout/layout.h"
 
 namespace empiric::cmd::empiricd::inner::files {
 
 class Opener {
 public:
-    // `reader`, `runner` and `info` must outlive the opener.
-    Opener(const TreeReader& reader, const ChangeRunner& runner, const Info& info)
+    // What it takes must outlive the opener.
+    Opener(
+        const TreeReader& reader,
+        const ChangeRunner& runner,
+        const resources::Reader& resources,
+        const Info& info
+    )
         : reader_(reader)
         , runner_(runner)
+        , resources_(resources)
         , info_(info) {}
 
     // A handle open for reading `text`. The file is read with direct_io: the
@@ -39,6 +46,7 @@ public:
 private:
     const TreeReader& reader_;
     const ChangeRunner& runner_;
+    const resources::Reader& resources_;
     const Info& info_;
 };
 

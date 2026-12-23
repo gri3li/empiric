@@ -24,6 +24,8 @@
 #include "cmd/empiricd/inner/graph/node_editor.h"
 #include "cmd/empiricd/inner/graph/scope_editor.h"
 #include "cmd/empiricd/inner/graph/store.h"
+#include "cmd/empiricd/inner/resources/reader.h"
+#include "cmd/empiricd/inner/resources/remover.h"
 
 namespace empiric::cmd::empiricd {
 
@@ -46,7 +48,7 @@ public:
         , tree_(info_)
         , reader_(store_, tree_)
         , committer_(graph_committer_, nodes_, functions_, runner_)
-        , opener_(reader_, runner_, info_) {}
+        , opener_(reader_, runner_, resources_, info_) {}
 
     // The container of the request of FUSE that the thread serves.
     static Container& Current() {
@@ -77,6 +79,8 @@ public:
 
     const inner::files::Committer& committer() const { return committer_; }
 
+    const inner::resources::Remover& remover() const { return remover_; }
+
     const inner::files::Opener& opener() const { return opener_; }
 
 private:
@@ -93,6 +97,8 @@ private:
     inner::files::TreeReader reader_;
     inner::files::CreatingRegistry creating_;
     inner::files::Committer committer_;
+    inner::resources::Reader resources_;
+    inner::resources::Remover remover_;
     inner::files::Opener opener_;
 };
 

@@ -5,7 +5,6 @@
 #include <utility>
 
 #include "cmd/empiricd/inner/files/handle.h"
-#include "resources/resources.h"
 
 namespace empiric::cmd::empiricd::inner::files {
 
@@ -36,7 +35,7 @@ int Opener::OpenResource(
     }
     std::optional<std::string> value;
     const int code = runner_.Run("read", path, [&] {
-        value = resources::Read(info_.server, location.name, *declaration);
+        value = resources_.Read(info_.server, location.name, *declaration);
     });
     if (code != 0) {
         return code;

@@ -21,8 +21,6 @@ starts there.
   stderr, and `-v`.
 - [mounts](mounts/README.md) — the empiricd mounts on this machine, read from
   `/proc`: their graph, directory and process.
-- [resources](resources/README.md) — the server's resources, read and
-  destroyed on the server.
 - [probe](probe/README.md) — ops added after an output of a run that
   summarize its tensor on the server: DebugNumericSummaryV2 and its modes.
 - [style](style/README.md) — the colors of command output, by role, and
