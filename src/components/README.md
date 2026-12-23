@@ -28,7 +28,8 @@ code starts here.
   puts a value together from others, a *writer* writes files, an *editor*
   changes a value it is given, a *maker* makes a new one of what a command line
   says, a *changer* changes one that is there, a *remover*
-  removes it, an *extractor* takes a part out of a value. A value
+  removes it, an *extractor* takes a part out of a value, a
+  *renamer* gives something another name. A value
   is named by what it is: `Status`. A new role is added here, so that one
   role has one word.
 - A class is a *service*, which does something and may need other services, or
