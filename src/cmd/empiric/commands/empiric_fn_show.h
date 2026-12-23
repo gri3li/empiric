@@ -11,7 +11,6 @@
 #include "cmd/empiric/components/function_reader.h"
 #include "cmd/empiric/components/op_signature_formatter.h"
 #include "components/text_colorizer.h"
-#include "empiric_fn.h"
 #include "style/style.h"
 
 namespace empiric {

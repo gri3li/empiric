@@ -31,7 +31,6 @@
 #include "cmd/empiric/components/function_reader.h"
 #include "cmd/empiric/components/function_scope_extractor.h"
 #include "cmd/empiric/components/function_writer.h"
-#include "empiric_fn.h"
 
 namespace empiric {
 

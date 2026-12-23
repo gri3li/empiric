@@ -17,7 +17,6 @@
 #include "cmd/empiric/components/function_editor.h"
 #include "cmd/empiric/components/function_reader.h"
 #include "cmd/empiric/components/function_writer.h"
-#include "empiric_fn.h"
 
 namespace empiric {
 

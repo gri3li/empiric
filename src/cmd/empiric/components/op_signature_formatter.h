@@ -1,5 +1,5 @@
 // The text of the signature of an op, or of a function, which is one too, as
-// empiric op show and fn show print it.
+// empiric op show, fn show and fn ls print it.
 
 #pragma once
 
@@ -19,6 +19,10 @@ public:
     // The type of an argument, not painted: T, float, N * T, a list Tlist,
     // ref T.
     std::string ArgType(const tensorflow::OpDef::ArgDef& arg) const;
+
+    // The signature without the name, not painted: (x: float, k: int32) ->
+    // y: float.
+    std::string Signature(const tensorflow::OpDef& signature) const;
 
     // The line of the signature, `name(a: T, b: T) -> c: T`, then the summary
     // and the description, if it has them, each after an empty line. The name

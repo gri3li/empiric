@@ -18,7 +18,6 @@
 #include "cmd/empiric/components/function_writer.h"
 #include "cmd/empiric/components/node_order_builder.h"
 #include "cmd/empiric/components/node_remover.h"
-#include "empiric_fn.h"
 
 namespace empiric {
 

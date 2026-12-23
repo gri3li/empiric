@@ -39,6 +39,17 @@ std::string OpSignatureFormatter::ArgType(const tensorflow::OpDef::ArgDef& arg) 
     return arg.is_ref() ? "ref " + type : type;
 }
 
+std::string OpSignatureFormatter::Signature(const tensorflow::OpDef& signature) const {
+    const auto args = [this](const auto& list) {
+        std::string text;
+        for (const auto& arg : list) {
+            text += (text.empty() ? "" : ", ") + arg.name() + ": " + ArgType(arg);
+        }
+        return text;
+    };
+    return "(" + args(signature.input_arg()) + ") -> " + args(signature.output_arg());
+}
+
 std::string OpSignatureFormatter::Args(
     const google::protobuf::RepeatedPtrField<tensorflow::OpDef::ArgDef>& args
 ) const {

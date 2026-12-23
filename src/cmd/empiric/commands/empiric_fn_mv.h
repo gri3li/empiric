@@ -12,7 +12,6 @@
 #include "cmd/empiric/components/function_editor.h"
 #include "cmd/empiric/components/function_reader.h"
 #include "cmd/empiric/components/function_renamer.h"
-#include "empiric_fn.h"
 
 namespace empiric {
 
