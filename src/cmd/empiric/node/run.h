@@ -105,7 +105,7 @@ inline CLI::App* Run(CLI::App& node) {
             }
         });
     command->callback([file, inputs, outputs, mode, summed] {
-        const text::Colorizer colorizer(style::On(style::Stream::kOut));
+        const inner::text::Colorizer colorizer(style::On(style::Stream::kOut));
         const RunSignalWatcher signals;
         const RunOutputParser output_parser;
         const RunInputReader input_reader;

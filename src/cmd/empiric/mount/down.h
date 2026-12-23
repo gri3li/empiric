@@ -31,7 +31,7 @@ inline CLI::App* Down(CLI::App& mount) {
     command
         ->add_flag("--lazy", *lazy, "Stop it even if busy: its users keep a directory of no mount");
     command->callback([dir, lazy] {
-        const text::Colorizer colorizer(style::On(style::Stream::kOut));
+        const inner::text::Colorizer colorizer(style::On(style::Stream::kOut));
         const Stopper stopper(colorizer);
 
         stopper.Stop(*dir, *lazy);

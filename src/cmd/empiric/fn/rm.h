@@ -38,8 +38,8 @@ inline CLI::App* Rm(CLI::App& group) {
     command->callback([names, recursive, dry_run] {
         const Reader reader;
         const Writer writer;
-        const ::empiric::node::RemovalOrderBuilder builder;
-        const ::empiric::node::Remover nodes(builder);
+        const inner::node::RemovalOrderBuilder builder;
+        const inner::node::Remover nodes(builder);
         const Remover remover(reader, writer, builder, nodes);
 
         for (const std::string& name : *names) {

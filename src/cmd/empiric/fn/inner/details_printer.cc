@@ -25,7 +25,7 @@ void DetailsPrinter::Print(const std::string& name) const {
         relative
     );
     text += "\n" + colorizer_.Label("file", 6) +
-        colorizer_.Colorize(text::Colorizer::Role::kValue, file) + "\n";
+        colorizer_.Colorize(inner::text::Colorizer::Role::kValue, file) + "\n";
     text += Part("inputs", ArgLines(signature.input_arg()));
     text += Part("outputs", ArgLines(signature.output_arg()));
     std::vector<std::pair<std::string, std::string>> ret;
@@ -59,7 +59,7 @@ DetailsPrinter::Part(const std::string& heading, const std::vector<std::string>&
         text += "  " + line + "\n";
     }
     if (lines.empty()) {
-        text += colorizer_.Colorize(text::Colorizer::Role::kNone, "-") + "\n";
+        text += colorizer_.Colorize(inner::text::Colorizer::Role::kNone, "-") + "\n";
     }
     return text;
 }
@@ -77,7 +77,7 @@ std::vector<std::string> DetailsPrinter::ArgLines(
     for (const tensorflow::OpDef::ArgDef& arg : args) {
         const std::string type = formatter_.ArgType(arg);
         std::string line = colorizer_.Label(arg.name(), name_width + 2) +
-            colorizer_.Colorize(text::Colorizer::Role::kValue, type);
+            colorizer_.Colorize(inner::text::Colorizer::Role::kValue, type);
         bool first = true;
         size_t start = 0;
         const std::string& description = arg.description();
@@ -111,7 +111,7 @@ DetailsPrinter::Columns(const std::vector<std::pair<std::string, std::string>>& 
     for (const auto& [first, second] : pairs) {
         lines.push_back(
             colorizer_.Label(first, width + 2) +
-            colorizer_.Colorize(text::Colorizer::Role::kValue, second)
+            colorizer_.Colorize(inner::text::Colorizer::Role::kValue, second)
         );
     }
     return lines;

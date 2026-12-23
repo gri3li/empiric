@@ -72,8 +72,8 @@ inline CLI::App* Inspect(CLI::App& board) {
         ->allow_extra_args(false);
     command->callback([dir, fields, runs, tags] {
         const TagReader reader;
-        const text::Colorizer colorizer(style::On(style::Stream::kOut));
-        const text::TablePrinter table(colorizer);
+        const inner::text::Colorizer colorizer(style::On(style::Stream::kOut));
+        const inner::text::TablePrinter table(colorizer);
         const TagPrinter printer(table);
 
         printer.Print(reader.Read(*dir, {.runs = *runs, .tags = *tags}), {.fields = *fields});

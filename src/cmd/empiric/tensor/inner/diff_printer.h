@@ -35,7 +35,7 @@ public:
     };
 
     // Both must outlive the printer.
-    DiffPrinter(const text::Colorizer& colorizer, const text::TablePrinter& table)
+    DiffPrinter(const inner::text::Colorizer& colorizer, const inner::text::TablePrinter& table)
         : colorizer_(colorizer)
         , table_(table) {}
 
@@ -51,7 +51,7 @@ private:
 
     // The role of a value of `field` in the table: a value, but a count of values
     // that differ, red, and -, faint.
-    static text::Colorizer::Role RoleOf(const std::string& field, const std::string& value);
+    static inner::text::Colorizer::Role RoleOf(const std::string& field, const std::string& value);
 
     // A type as TensorFlow names it: float, int32.
     static std::string TypeName(TF_DataType type);
@@ -59,8 +59,8 @@ private:
     // The lines above the table.
     std::string Head(const ::empiric::tensor::Diff& diff, const Options& options) const;
 
-    const text::Colorizer& colorizer_;
-    const text::TablePrinter& table_;
+    const inner::text::Colorizer& colorizer_;
+    const inner::text::TablePrinter& table_;
 };
 
 } // namespace empiric::cmd::empiric::tensor

@@ -17,16 +17,16 @@ of `src/`, the `inner/` of a group of commands by that group. A class that one
 group alone needs stays there (see
 [src/cmd/empiric/](../cmd/empiric/README.md)), under the same rules; once a
 second group or program needs it, it comes here. A class here may know about
-the command line when all its users do, as `process::StatusFieldOption` does.
+the command line when all its users do, as `inner::process::StatusFieldOption` does.
 
 The code of [src/lib/](../lib/README.md) moves here a class at a time; new
 code starts here.
 
 ## Rules
 
-- One class per file: `op::Registry` is `op/registry.h` and `op/registry.cc`. A
-  small type without logic of its own, such as a struct of options, an enum or
-  an error, stays with the class it belongs to.
+- One class per file: `inner::op::Registry` is `op/registry.h` and
+  `op/registry.cc`. A small type without logic of its own, such as a struct of
+  options, an enum or an error, stays with the class it belongs to.
 - The comment at the top of the header says what the class is for: there is no
   `README.md` per class.
 - A package is classes only, with no free functions and no unnamed
@@ -38,20 +38,21 @@ code starts here.
 - A package is named by a subject, not by a role: `process`, not `printers`.
   It has no subpackages.
 - A name is the part of the subject, then the role, the subject left to the
-  package or the group: `process::StatusPrinter`, `op::SignatureFormatter`. The
-  part is left out when the class is about the whole subject: `op::Registry`. A
-  *registry* tells what there is, a *printer* prints to stdout, a *formatter*
-  returns text, a *colorizer* colors it, a *reader* reads from files, a
-  *launcher* starts a process, a *starter* brings something up, unless it is up
-  already, a *stopper* takes it down and tells so, an *option* adds an option
-  to a command, a *builder* puts a value together from others, a *writer*
-  writes files, an *editor* changes a value it is given, a *maker* makes a new
-  one of what a command line says, a *changer* changes one that is there, a
-  *remover* removes it, an *extractor* takes a part out of a value, a *renamer*
-  gives something another name, a *parser* reads a command line into values, a
-  *runner* runs it, a *debugger* adds what inspects a run, a *watcher* waits
-  for something to happen. A value is named by what it is: `process::Status`. A
-  new role is added here, so that one role has one word.
+  package or the group: `inner::process::StatusPrinter`,
+  `inner::op::SignatureFormatter`. The part is left out when the class is about
+  the whole subject: `inner::op::Registry`. A *registry* tells what there is, a
+  *printer* prints to stdout, a *formatter* returns text, a *colorizer* colors
+  it, a *reader* reads from files, a *launcher* starts a process, a *starter*
+  brings something up, unless it is up already, a *stopper* takes it down and
+  tells so, an *option* adds an option to a command, a *builder* puts a value
+  together from others, a *writer* writes files, an *editor* changes a value it
+  is given, a *maker* makes a new one of what a command line says, a *changer*
+  changes one that is there, a *remover* removes it, an *extractor* takes a
+  part out of a value, a *renamer* gives something another name, a *parser*
+  reads a command line into values, a *runner* runs it, a *debugger* adds what
+  inspects a run, a *watcher* waits for something to happen. A value is named
+  by what it is: `inner::process::Status`. A new role is added here, so that
+  one role has one word.
 - A class is a *service*, which does something and may need other services, or
   a *value*, which holds data and the methods on it.
 - The constructor of a service takes what it depends on, by reference; its
@@ -66,10 +67,10 @@ code starts here.
   `src/inner/`. Packages depend on each other without cycles. A class here may
   use `src/lib/` until that code moves here, and the code of `src/lib/` may use
   a class here, without cycles.
-- The namespace of a package is `empiric::<package>`, `inner` left out. A name
-  is unique within its package. In `empiric`, the groups `op` and `node` hide
-  the packages of the same names: there they are `::empiric::op` and
-  `::empiric::node`.
+- The namespace of a package follows its path: `empiric::inner::<package>`,
+  as `empiric::inner::op`. A name is unique within its package. From outside
+  `src/inner/` a class is written with `inner::`: `inner::op::Registry`; a
+  package writes another one without it: `text::Colorizer`.
 - A header is included by its path from `src/`:
   `#include "inner/op/registry.h"`,
   `#include "cmd/empiric/op/inner/list_printer.h"`.

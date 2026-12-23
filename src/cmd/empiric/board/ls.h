@@ -22,13 +22,13 @@ namespace empiric::cmd::empiric::board {
 
 inline CLI::App* Ls(CLI::App& board) {
     CLI::App* command = board.add_subcommand("ls", "List the boards of this machine, a line each");
-    const process::StatusFieldOption field_option;
-    const process::StatusFieldOption::Selection fields =
-        field_option.AddTo(command, process::Status::Kind::kBoard);
+    const inner::process::StatusFieldOption field_option;
+    const inner::process::StatusFieldOption::Selection fields =
+        field_option.AddTo(command, inner::process::Status::Kind::kBoard);
     command->callback([fields] {
         const StatusReader reader;
-        const text::Colorizer colorizer(style::On(style::Stream::kOut));
-        const process::StatusPrinter printer(colorizer);
+        const inner::text::Colorizer colorizer(style::On(style::Stream::kOut));
+        const inner::process::StatusPrinter printer(colorizer);
 
         printer.PrintList(reader.ReadAll(), *fields);
     });

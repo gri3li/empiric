@@ -12,7 +12,7 @@
 #include "layout/layout.h"
 #include "tensorflow/core/framework/graph.pb.h"
 
-namespace empiric::node {
+namespace empiric::inner::node {
 
 void Remover::Remove(const std::vector<std::string>& files, const Settings& settings) const {
     namespace fs = std::filesystem;
@@ -117,4 +117,4 @@ void Remover::Remove(
     }
 }
 
-} // namespace empiric::node
+} // namespace empiric::inner::node

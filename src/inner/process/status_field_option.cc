@@ -4,7 +4,7 @@
 #include <string>
 #include <vector>
 
-namespace empiric::process {
+namespace empiric::inner::process {
 
 StatusFieldOption::Selection StatusFieldOption::AddTo(CLI::App* command, Status::Kind kind) const {
     const std::vector<std::string>& all = Status::Fields(kind);
@@ -28,4 +28,4 @@ StatusFieldOption::Selection StatusFieldOption::AddTo(CLI::App* command, Status:
     return fields;
 }
 
-} // namespace empiric::process
+} // namespace empiric::inner::process

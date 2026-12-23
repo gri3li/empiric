@@ -13,7 +13,7 @@ namespace empiric::cmd::empiric::board {
 class Stopper {
 public:
     // `colorizer` must outlive the stopper.
-    explicit Stopper(const text::Colorizer& colorizer)
+    explicit Stopper(const inner::text::Colorizer& colorizer)
         : colorizer_(colorizer) {}
 
     // Stops the boards on the logdir of the graph `name`, the target of a
@@ -26,7 +26,7 @@ private:
     // How long TensorBoard has to end after SIGTERM.
     static constexpr std::chrono::seconds kWait{10};
 
-    const text::Colorizer& colorizer_;
+    const inner::text::Colorizer& colorizer_;
 };
 
 } // namespace empiric::cmd::empiric::board

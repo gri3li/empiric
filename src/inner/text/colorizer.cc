@@ -3,7 +3,7 @@
 #include <string>
 #include <string_view>
 
-namespace empiric::text {
+namespace empiric::inner::text {
 
 std::string Colorizer::Colorize(Role role, std::string_view text) const {
     if (!colors_ || text.empty()) {
@@ -52,4 +52,4 @@ std::string_view Colorizer::Code(Role role) {
     return "0";
 }
 
-} // namespace empiric::text
+} // namespace empiric::inner::text

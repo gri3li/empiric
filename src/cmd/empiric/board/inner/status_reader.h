@@ -14,14 +14,14 @@ namespace empiric::cmd::empiric::board {
 
 class StatusReader {
 public:
-    process::Status Read(const boards::Board& board) const;
+    inner::process::Status Read(const boards::Board& board) const;
 
     // The boards on the logdir of the graph `name`, the target of a mount or
     // its source. Throws std::runtime_error when there is none.
-    std::vector<process::Status> Read(const std::string& name) const;
+    std::vector<inner::process::Status> Read(const std::string& name) const;
 
     // All the boards of this machine.
-    std::vector<process::Status> ReadAll() const;
+    std::vector<inner::process::Status> ReadAll() const;
 
 private:
     static std::string Or(const std::string& value);

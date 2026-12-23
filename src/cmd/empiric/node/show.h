@@ -107,7 +107,7 @@ inline CLI::App* Show(CLI::App& node) {
         }
         Reader reader;
         const TreeBuilder builder;
-        const text::Colorizer colorizer(style::On(style::Stream::kOut));
+        const inner::text::Colorizer colorizer(style::On(style::Stream::kOut));
         DetailsPrinter printer(
             builder,
             colorizer,

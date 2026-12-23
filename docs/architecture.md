@@ -260,9 +260,9 @@ flowchart TB
     end
 
     subgraph inner["inner"]
-        op_registry["op::Registry<br/>the ops of TensorFlow,<br/>their kernels"]
-        text_colorizer["text::Colorizer<br/>roles, their colors"]
-        process_launcher["process::Launcher<br/>a program in the background,<br/>waited for"]
+        op_registry["inner::op::Registry<br/>the ops of TensorFlow,<br/>their kernels"]
+        text_colorizer["inner::text::Colorizer<br/>roles, their colors"]
+        process_launcher["inner::process::Launcher<br/>a program in the background,<br/>waited for"]
     end
 
     subgraph lib["lib"]
@@ -379,7 +379,7 @@ them, through the names the definition declares.
 
 | | Now | Target |
 |---|---|---|
-| shared code | `src/lib/`, modules of functions; `op::Registry`, `text::Colorizer`, `process::Launcher` and more in `src/inner/` | classes that are given what they depend on, by the [rules of classes](../src/inner/README.md); no `src/lib/` |
+| shared code | `src/lib/`, modules of functions; `inner::op::Registry`, `inner::text::Colorizer`, `inner::process::Launcher` and more in `src/inner/` | classes that are given what they depend on, by the [rules of classes](../src/inner/README.md); no `src/lib/` |
 | definition | done: `lib/definition`, `cmd/empiricd/definition.cc` | |
 | check | done: `definition::Checked`, a `TF_Graph`, no session | |
 | resources | done: variables, tables and iterators in `lib/resources` and `resources/`; no `resources.cc` in empiricd, which keeps only the server address | queues, if needed |

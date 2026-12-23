@@ -28,8 +28,8 @@ inline CLI::App* Show(CLI::App& group) {
     command->callback([name] {
         const Reader reader;
 
-        const text::Colorizer colorizer(style::On(style::Stream::kOut));
-        const ::empiric::op::SignatureFormatter formatter(colorizer);
+        const inner::text::Colorizer colorizer(style::On(style::Stream::kOut));
+        const inner::op::SignatureFormatter formatter(colorizer);
 
         const DetailsPrinter printer(reader, formatter, colorizer);
 

@@ -24,9 +24,9 @@ public:
 
     // All of them must outlive the printer.
     DetailsPrinter(
-        const ::empiric::op::Registry& registry,
-        const ::empiric::op::SignatureFormatter& formatter,
-        const text::Colorizer& colorizer,
+        const inner::op::Registry& registry,
+        const inner::op::SignatureFormatter& formatter,
+        const inner::text::Colorizer& colorizer,
         const AttrFormatter& attrs,
         const ExampleBuilder& examples
     )
@@ -43,9 +43,9 @@ public:
 private:
     std::string Text(const tensorflow::OpDef& def) const;
 
-    const ::empiric::op::Registry& registry_;
-    const ::empiric::op::SignatureFormatter& formatter_;
-    const text::Colorizer& colorizer_;
+    const inner::op::Registry& registry_;
+    const inner::op::SignatureFormatter& formatter_;
+    const inner::text::Colorizer& colorizer_;
     const AttrFormatter& attrs_;
     const ExampleBuilder& examples_;
 };

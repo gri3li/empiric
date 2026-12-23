@@ -533,7 +533,7 @@ void InferInBody(
 }
 
 tensorflow::OpDef OpDefOf(const std::string& op) {
-    return op::Registry().Get(op);
+    return inner::op::Registry().Get(op);
 }
 
 tensorflow::DataType

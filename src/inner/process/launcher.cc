@@ -11,7 +11,7 @@
 
 #include "spawn/spawn.h"
 
-namespace empiric::process {
+namespace empiric::inner::process {
 
 pid_t Launcher::Launch(const Program& program, const std::function<bool()>& ready) const {
     const std::string log = program.log.string();
@@ -52,4 +52,4 @@ pid_t Launcher::Launch(const Program& program, const std::function<bool()>& read
     return pid;
 }
 
-} // namespace empiric::process
+} // namespace empiric::inner::process

@@ -12,7 +12,7 @@
 #include "tensorflow/core/framework/kernel_def.pb.h"
 #include "tf/status.h"
 
-namespace empiric::op {
+namespace empiric::inner::op {
 
 tensorflow::OpList Registry::All() const {
     const std::unique_ptr<TF_Buffer, decltype(&TF_DeleteBuffer)> buffer(
@@ -128,4 +128,4 @@ size_t Registry::Distance(const std::string& a, const std::string& b) {
     return row[b.size()];
 }
 
-} // namespace empiric::op
+} // namespace empiric::inner::op

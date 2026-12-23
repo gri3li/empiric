@@ -14,7 +14,7 @@
 #include "inner/process/status.h"
 #include "inner/text/colorizer.h"
 
-namespace empiric::process {
+namespace empiric::inner::process {
 
 class StatusPrinter {
 public:
@@ -42,4 +42,4 @@ private:
     const text::Colorizer& colorizer_;
 };
 
-} // namespace empiric::process
+} // namespace empiric::inner::process

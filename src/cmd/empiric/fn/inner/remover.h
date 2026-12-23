@@ -25,8 +25,8 @@ public:
     Remover(
         const Reader& reader,
         const Writer& writer,
-        const ::empiric::node::RemovalOrderBuilder& builder,
-        const ::empiric::node::Remover& nodes
+        const inner::node::RemovalOrderBuilder& builder,
+        const inner::node::Remover& nodes
     )
         : reader_(reader)
         , writer_(writer)
@@ -55,8 +55,8 @@ private:
 
     const Reader& reader_;
     const Writer& writer_;
-    const ::empiric::node::RemovalOrderBuilder& builder_;
-    const ::empiric::node::Remover& nodes_;
+    const inner::node::RemovalOrderBuilder& builder_;
+    const inner::node::Remover& nodes_;
 };
 
 } // namespace empiric::cmd::empiric::fn

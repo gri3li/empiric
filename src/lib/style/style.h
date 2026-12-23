@@ -33,9 +33,9 @@ When WhenOf(const std::string& name);
 // Where a text goes.
 enum class Stream { kOut, kErr };
 
-// What a piece of text is: the roles of text::Colorizer, for the code that does not
+// What a piece of text is: the roles of inner::text::Colorizer, for the code that does not
 // take a colorizer yet.
-using Role = text::Colorizer::Role;
+using Role = inner::text::Colorizer::Role;
 
 // Decides for stdout and stderr each, once the command line is parsed.
 void Setup(When when);

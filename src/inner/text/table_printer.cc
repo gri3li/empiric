@@ -6,7 +6,7 @@
 #include <string>
 #include <vector>
 
-namespace empiric::text {
+namespace empiric::inner::text {
 
 void TablePrinter::Print(
     const std::vector<std::vector<std::string>>& rows,
@@ -35,4 +35,4 @@ void TablePrinter::Print(
     }
 }
 
-} // namespace empiric::text
+} // namespace empiric::inner::text

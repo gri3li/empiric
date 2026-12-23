@@ -11,7 +11,7 @@
 
 #include "inner/node/removal_order_builder.h"
 
-namespace empiric::node {
+namespace empiric::inner::node {
 
 class Remover {
 public:
@@ -45,4 +45,4 @@ private:
     const RemovalOrderBuilder& builder_;
 };
 
-} // namespace empiric::node
+} // namespace empiric::inner::node

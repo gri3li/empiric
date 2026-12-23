@@ -3,7 +3,7 @@
 #include <string>
 #include <vector>
 
-namespace empiric::process {
+namespace empiric::inner::process {
 
 const std::vector<std::string>& Status::Fields(Kind kind) {
     static const std::vector<std::string> mount =
@@ -16,4 +16,4 @@ const std::vector<std::string>& Status::Fields(Kind kind) {
     return kind == Kind::kMount ? mount : board;
 }
 
-} // namespace empiric::process
+} // namespace empiric::inner::process

@@ -4,7 +4,7 @@
 
 #include "definition/definition.h"
 
-namespace empiric::node {
+namespace empiric::inner::node {
 
 std::vector<std::string> RemovalOrderBuilder::Build(
     const Nodes& nodes,
@@ -106,4 +106,4 @@ std::map<std::string, std::vector<std::string>> RemovalOrderBuilder::Users(
     return users;
 }
 
-} // namespace empiric::node
+} // namespace empiric::inner::node

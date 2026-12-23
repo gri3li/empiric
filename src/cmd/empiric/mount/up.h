@@ -81,15 +81,15 @@ inline CLI::App* Up(CLI::App& mount) {
     // As mount --mkdir of util-linux: only when asked, so that a typo in the
     // target is an error, not a new directory.
     command->add_flag("-m,--mkdir", *mkdir, "Create the target directory if it is missing");
-    const process::StatusFieldOption field_option;
-    const process::StatusFieldOption::Selection fields =
-        field_option.AddTo(command, process::Status::Kind::kMount);
+    const inner::process::StatusFieldOption field_option;
+    const inner::process::StatusFieldOption::Selection fields =
+        field_option.AddTo(command, inner::process::Status::Kind::kMount);
     command->callback([graph, dir, listen, log, level, mkdir, fields] {
         const StatusReader reader;
-        const text::Colorizer colorizer(style::On(style::Stream::kOut));
-        const process::StatusPrinter printer(colorizer);
+        const inner::text::Colorizer colorizer(style::On(style::Stream::kOut));
+        const inner::process::StatusPrinter printer(colorizer);
 
-        const process::Launcher process_launcher;
+        const inner::process::Launcher process_launcher;
         const EmpiricdLauncher launcher(process_launcher);
         const Starter starter(launcher);
 

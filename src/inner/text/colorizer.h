@@ -9,7 +9,7 @@
 #include <string>
 #include <string_view>
 
-namespace empiric::text {
+namespace empiric::inner::text {
 
 class Colorizer {
 public:
@@ -53,4 +53,4 @@ private:
     bool colors_;
 };
 
-} // namespace empiric::text
+} // namespace empiric::inner::text

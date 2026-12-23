@@ -16,14 +16,14 @@ public:
     };
 
     // `registry` must outlive the printer.
-    explicit ListPrinter(const ::empiric::op::Registry& registry)
+    explicit ListPrinter(const inner::op::Registry& registry)
         : registry_(registry) {}
 
     // Prints the ops of `options` to stdout.
     void Print(const Options& options) const;
 
 private:
-    const ::empiric::op::Registry& registry_;
+    const inner::op::Registry& registry_;
 };
 
 } // namespace empiric::cmd::empiric::op

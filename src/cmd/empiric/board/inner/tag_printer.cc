@@ -85,14 +85,15 @@ std::string TagPrinter::Value(const events::Tag& tag, const std::string& field) 
     return Number(value, tag.single);
 }
 
-text::Colorizer::Role TagPrinter::RoleOf(const std::string& field, const std::string& value) {
+inner::text::Colorizer::Role
+TagPrinter::RoleOf(const std::string& field, const std::string& value) {
     if (value == "-") {
-        return text::Colorizer::Role::kNone;
+        return inner::text::Colorizer::Role::kNone;
     }
     if (field == "disorder" && value != "0") {
-        return text::Colorizer::Role::kBad;
+        return inner::text::Colorizer::Role::kBad;
     }
-    return text::Colorizer::Role::kValue;
+    return inner::text::Colorizer::Role::kValue;
 }
 
 } // namespace empiric::cmd::empiric::board

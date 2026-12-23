@@ -9,7 +9,7 @@
 
 #include "inner/process/status.h"
 
-namespace empiric::process {
+namespace empiric::inner::process {
 
 class StatusFieldOption {
 public:
@@ -21,4 +21,4 @@ public:
     Selection AddTo(CLI::App* command, Status::Kind kind) const;
 };
 
-} // namespace empiric::process
+} // namespace empiric::inner::process

@@ -10,7 +10,7 @@ namespace empiric::cmd::empiric::node {
 
 DetailsPrinter::DetailsPrinter(
     const TreeBuilder& builder,
-    const text::Colorizer& colorizer,
+    const inner::text::Colorizer& colorizer,
     Options options
 )
     : builder_(builder)

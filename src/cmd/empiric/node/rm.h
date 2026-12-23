@@ -38,8 +38,8 @@ inline CLI::App* Rm(CLI::App& node) {
         ->type_name("<node>")
         ->required();
     command->callback([files, recursive, dry_run] {
-        const ::empiric::node::RemovalOrderBuilder builder;
-        const ::empiric::node::Remover remover(builder);
+        const inner::node::RemovalOrderBuilder builder;
+        const inner::node::Remover remover(builder);
 
         remover.Remove(*files, {.recursive = *recursive, .dry_run = *dry_run});
     });

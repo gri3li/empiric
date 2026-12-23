@@ -26,7 +26,7 @@ public:
     static const std::vector<probe::Mode>& Modes();
 
     // `colorizer` must outlive the formatter.
-    explicit RunStatFormatter(const text::Colorizer& colorizer)
+    explicit RunStatFormatter(const inner::text::Colorizer& colorizer)
         : colorizer_(colorizer) {}
 
     // The line of the output `name` from the fields of its sum.
@@ -39,7 +39,7 @@ public:
 private:
     std::string Value(const std::string& value) const;
 
-    const text::Colorizer& colorizer_;
+    const inner::text::Colorizer& colorizer_;
 };
 
 } // namespace empiric::cmd::empiric::node

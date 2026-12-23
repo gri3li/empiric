@@ -6,7 +6,7 @@
 #include <string>
 #include <vector>
 
-namespace empiric::process {
+namespace empiric::inner::process {
 
 std::string StatusPrinter::BlockLine(const std::string& name, const std::string& value) const {
     // The label as is, the value painted, the state as a state, - faint.
@@ -61,4 +61,4 @@ std::string StatusPrinter::Line(const Status& one, const std::vector<std::string
     return line;
 }
 
-} // namespace empiric::process
+} // namespace empiric::inner::process

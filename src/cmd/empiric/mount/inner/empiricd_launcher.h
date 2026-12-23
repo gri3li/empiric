@@ -14,7 +14,7 @@ namespace empiric::cmd::empiric::mount {
 class EmpiricdLauncher {
 public:
     // `launcher` must outlive this one.
-    explicit EmpiricdLauncher(const process::Launcher& launcher)
+    explicit EmpiricdLauncher(const inner::process::Launcher& launcher)
         : launcher_(launcher) {}
 
     // What empiricd is started with.
@@ -42,7 +42,7 @@ private:
     // The empiricd next to this empiric.
     static std::filesystem::path Daemon();
 
-    const process::Launcher& launcher_;
+    const inner::process::Launcher& launcher_;
 };
 
 } // namespace empiric::cmd::empiric::mount

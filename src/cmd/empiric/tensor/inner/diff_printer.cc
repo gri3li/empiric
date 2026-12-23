@@ -67,11 +67,13 @@ std::string DiffPrinter::Head(const ::empiric::tensor::Diff& diff, const Options
         std::to_string(diff.columns.size()) + " columns, " + std::to_string(diff.differ) + " of " +
         std::to_string(diff.values) + " values";
     return colorizer_.Label("shape", 8) +
-        colorizer_.Colorize(text::Colorizer::Role::kValue, shape) + "\n" +
-        colorizer_.Label("type", 8) + colorizer_.Colorize(text::Colorizer::Role::kValue, type) +
-        "\n" + colorizer_.Label("differ", 8) +
+        colorizer_.Colorize(inner::text::Colorizer::Role::kValue, shape) + "\n" +
+        colorizer_.Label("type", 8) +
+        colorizer_.Colorize(inner::text::Colorizer::Role::kValue, type) + "\n" +
+        colorizer_.Label("differ", 8) +
         colorizer_.Colorize(
-            diff.differ > 0 ? text::Colorizer::Role::kBad : text::Colorizer::Role::kGood,
+            diff.differ > 0 ? inner::text::Colorizer::Role::kBad
+                            : inner::text::Colorizer::Role::kGood,
             counts
         ) +
         "; atol " + Number(options.atol) + ", rtol " + Number(options.rtol) + "\n";
@@ -118,14 +120,15 @@ std::string DiffPrinter::Value(const ::empiric::tensor::Column& column, const st
     return std::to_string(column.nan);
 }
 
-text::Colorizer::Role DiffPrinter::RoleOf(const std::string& field, const std::string& value) {
+inner::text::Colorizer::Role
+DiffPrinter::RoleOf(const std::string& field, const std::string& value) {
     if (value == "-") {
-        return text::Colorizer::Role::kNone;
+        return inner::text::Colorizer::Role::kNone;
     }
     if ((field == "differ" || field == "nan") && value != "0") {
-        return text::Colorizer::Role::kBad;
+        return inner::text::Colorizer::Role::kBad;
     }
-    return text::Colorizer::Role::kValue;
+    return inner::text::Colorizer::Role::kValue;
 }
 
 std::string DiffPrinter::TypeName(TF_DataType type) {

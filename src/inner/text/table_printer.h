@@ -10,7 +10,7 @@
 
 #include "inner/text/colorizer.h"
 
-namespace empiric::text {
+namespace empiric::inner::text {
 
 class TablePrinter {
 public:
@@ -30,4 +30,4 @@ private:
     const Colorizer& colorizer_;
 };
 
-} // namespace empiric::text
+} // namespace empiric::inner::text

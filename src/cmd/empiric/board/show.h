@@ -29,13 +29,13 @@ inline CLI::App* Show(CLI::App& board) {
     command->add_option("graph", *dir, "The target of a mount, or its source: a graph")
         ->type_name("<target|source>")
         ->required();
-    const process::StatusFieldOption field_option;
-    const process::StatusFieldOption::Selection fields =
-        field_option.AddTo(command, process::Status::Kind::kBoard);
+    const inner::process::StatusFieldOption field_option;
+    const inner::process::StatusFieldOption::Selection fields =
+        field_option.AddTo(command, inner::process::Status::Kind::kBoard);
     command->callback([dir, fields] {
         const StatusReader reader;
-        const text::Colorizer colorizer(style::On(style::Stream::kOut));
-        const process::StatusPrinter printer(colorizer);
+        const inner::text::Colorizer colorizer(style::On(style::Stream::kOut));
+        const inner::process::StatusPrinter printer(colorizer);
 
         printer.Print(reader.Read(*dir), *fields);
     });

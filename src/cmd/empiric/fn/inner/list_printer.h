@@ -16,14 +16,14 @@ namespace empiric::cmd::empiric::fn {
 class ListPrinter {
 public:
     // `formatter` must outlive the printer.
-    explicit ListPrinter(const ::empiric::op::SignatureFormatter& formatter)
+    explicit ListPrinter(const inner::op::SignatureFormatter& formatter)
         : formatter_(formatter) {}
 
     // Prints them. Throws std::runtime_error out of a mount.
     void Print() const;
 
 private:
-    const ::empiric::op::SignatureFormatter& formatter_;
+    const inner::op::SignatureFormatter& formatter_;
 };
 
 } // namespace empiric::cmd::empiric::fn

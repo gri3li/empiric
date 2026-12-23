@@ -26,7 +26,7 @@ public:
     };
 
     // `table` must outlive the printer.
-    explicit TagPrinter(const text::TablePrinter& table)
+    explicit TagPrinter(const inner::text::TablePrinter& table)
         : table_(table) {}
 
     // Prints `tags` to stdout.
@@ -42,9 +42,9 @@ private:
 
     // The role of a value of `field` in the table: a value, but a disorder, red,
     // and -, faint.
-    static text::Colorizer::Role RoleOf(const std::string& field, const std::string& value);
+    static inner::text::Colorizer::Role RoleOf(const std::string& field, const std::string& value);
 
-    const text::TablePrinter& table_;
+    const inner::text::TablePrinter& table_;
 };
 
 } // namespace empiric::cmd::empiric::board

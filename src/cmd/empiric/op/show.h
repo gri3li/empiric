@@ -50,9 +50,9 @@ inline CLI::App* Show(CLI::App& group) {
         ->required();
     command->add_flag("--raw", *raw, "Print its OpDef in the text format of protobuf instead");
     command->callback([op, raw] {
-        const ::empiric::op::Registry registry;
-        const text::Colorizer colorizer(style::On(style::Stream::kOut));
-        const ::empiric::op::SignatureFormatter formatter(colorizer);
+        const inner::op::Registry registry;
+        const inner::text::Colorizer colorizer(style::On(style::Stream::kOut));
+        const inner::op::SignatureFormatter formatter(colorizer);
         const AttrFormatter attrs;
         const ExampleBuilder examples;
         const DetailsPrinter printer(registry, formatter, colorizer, attrs, examples);

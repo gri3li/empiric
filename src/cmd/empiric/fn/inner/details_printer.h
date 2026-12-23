@@ -42,8 +42,8 @@ public:
     // The dependencies must outlive the printer.
     DetailsPrinter(
         const Reader& reader,
-        const ::empiric::op::SignatureFormatter& formatter,
-        const text::Colorizer& colorizer
+        const inner::op::SignatureFormatter& formatter,
+        const inner::text::Colorizer& colorizer
     )
         : reader_(reader)
         , formatter_(formatter)
@@ -68,8 +68,8 @@ private:
     Columns(const std::vector<std::pair<std::string, std::string>>& pairs) const;
 
     const Reader& reader_;
-    const ::empiric::op::SignatureFormatter& formatter_;
-    const text::Colorizer& colorizer_;
+    const inner::op::SignatureFormatter& formatter_;
+    const inner::text::Colorizer& colorizer_;
 };
 
 } // namespace empiric::cmd::empiric::fn

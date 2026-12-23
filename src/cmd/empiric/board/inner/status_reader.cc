@@ -8,7 +8,7 @@
 
 namespace empiric::cmd::empiric::board {
 
-process::Status StatusReader::Read(const boards::Board& board) const {
+inner::process::Status StatusReader::Read(const boards::Board& board) const {
     const std::string graph = board.logdir.empty() ? "" : boards::GraphOfLogdir(board.logdir);
     std::string mount;
     for (const mounts::Mount& one : mounts::List()) {
@@ -17,7 +17,7 @@ process::Status StatusReader::Read(const boards::Board& board) const {
         }
     }
     return {
-        .kind = process::Status::Kind::kBoard,
+        .kind = inner::process::Status::Kind::kBoard,
         .values = {
             "up",
             std::to_string(board.pid),
@@ -34,9 +34,9 @@ process::Status StatusReader::Read(const boards::Board& board) const {
     };
 }
 
-std::vector<process::Status> StatusReader::Read(const std::string& name) const {
+std::vector<inner::process::Status> StatusReader::Read(const std::string& name) const {
     const std::string logdir = boards::LogdirOf(name);
-    std::vector<process::Status> statuses;
+    std::vector<inner::process::Status> statuses;
     for (const boards::Board& one : boards::List()) {
         if (one.logdir == logdir) {
             statuses.push_back(Read(one));
@@ -48,8 +48,8 @@ std::vector<process::Status> StatusReader::Read(const std::string& name) const {
     return statuses;
 }
 
-std::vector<process::Status> StatusReader::ReadAll() const {
-    std::vector<process::Status> all;
+std::vector<inner::process::Status> StatusReader::ReadAll() const {
+    std::vector<inner::process::Status> all;
     for (const boards::Board& one : boards::List()) {
         all.push_back(Read(one));
     }

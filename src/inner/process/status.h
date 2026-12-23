@@ -24,7 +24,7 @@
 #include <string>
 #include <vector>
 
-namespace empiric::process {
+namespace empiric::inner::process {
 
 struct Status {
     // What a status is of.
@@ -37,4 +37,4 @@ struct Status {
     std::vector<std::string> values; // a value per field, "-" for none
 };
 
-} // namespace empiric::process
+} // namespace empiric::inner::process

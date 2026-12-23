@@ -18,8 +18,8 @@ inline CLI::App* Ls(CLI::App& group) {
         "List the functions of the graph, one per line: name<TAB>signature<TAB>calls"
     );
     command->callback([] {
-        const text::Colorizer colorizer(style::On(style::Stream::kOut));
-        const ::empiric::op::SignatureFormatter formatter(colorizer);
+        const inner::text::Colorizer colorizer(style::On(style::Stream::kOut));
+        const inner::op::SignatureFormatter formatter(colorizer);
         const ListPrinter printer(formatter);
 
         printer.Print();

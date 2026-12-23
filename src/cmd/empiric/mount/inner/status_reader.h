@@ -14,14 +14,14 @@ namespace empiric::cmd::empiric::mount {
 
 class StatusReader {
 public:
-    process::Status Read(const mounts::Mount& mount) const;
+    inner::process::Status Read(const mounts::Mount& mount) const;
 
     // The status of the mount that `name` names, its target or its source.
     // Throws std::runtime_error when there is none.
-    process::Status Read(const std::string& name) const;
+    inner::process::Status Read(const std::string& name) const;
 
     // All the mounts of this machine.
-    std::vector<process::Status> ReadAll() const;
+    std::vector<inner::process::Status> ReadAll() const;
 
 private:
     static std::string Or(const std::string& value);

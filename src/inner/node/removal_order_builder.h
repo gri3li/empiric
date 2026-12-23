@@ -12,7 +12,7 @@
 
 #include "tensorflow/core/framework/graph.pb.h"
 
-namespace empiric::node {
+namespace empiric::inner::node {
 
 class RemovalOrderBuilder {
 public:
@@ -41,4 +41,4 @@ private:
     Users(const RemovalOrderBuilder::Nodes& nodes, const std::set<std::string>& arguments);
 };
 
-} // namespace empiric::node
+} // namespace empiric::inner::node

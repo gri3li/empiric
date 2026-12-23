@@ -22,13 +22,13 @@ namespace empiric::cmd::empiric::mount {
 inline CLI::App* Ls(CLI::App& mount) {
     CLI::App* command =
         mount.add_subcommand("ls", "List the mounts of empiricd on this machine, a line each");
-    const process::StatusFieldOption field_option;
-    const process::StatusFieldOption::Selection fields =
-        field_option.AddTo(command, process::Status::Kind::kMount);
+    const inner::process::StatusFieldOption field_option;
+    const inner::process::StatusFieldOption::Selection fields =
+        field_option.AddTo(command, inner::process::Status::Kind::kMount);
     command->callback([fields] {
         const StatusReader reader;
-        const text::Colorizer colorizer(style::On(style::Stream::kOut));
-        const process::StatusPrinter printer(colorizer);
+        const inner::text::Colorizer colorizer(style::On(style::Stream::kOut));
+        const inner::process::StatusPrinter printer(colorizer);
 
         printer.PrintList(reader.ReadAll(), *fields);
     });

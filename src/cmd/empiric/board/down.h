@@ -25,7 +25,7 @@ inline CLI::App* Down(CLI::App& board) {
         ->type_name("<target|source>")
         ->required();
     command->callback([what] {
-        const text::Colorizer colorizer(style::On(style::Stream::kOut));
+        const inner::text::Colorizer colorizer(style::On(style::Stream::kOut));
         const Stopper stopper(colorizer);
 
         stopper.Stop(*what);

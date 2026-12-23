@@ -10,7 +10,7 @@
 
 namespace empiric::cmd::empiric::mount {
 
-process::Status StatusReader::Read(const mounts::Mount& mount) const {
+inner::process::Status StatusReader::Read(const mounts::Mount& mount) const {
     const std::optional<pid_t> pid = mounts::Daemon(mount.dir);
     std::string listen;
     std::string logdir = mounts::Logdir(mount.graph);
@@ -32,7 +32,7 @@ process::Status StatusReader::Read(const mounts::Mount& mount) const {
         );
     }
     return {
-        .kind = process::Status::Kind::kMount,
+        .kind = inner::process::Status::Kind::kMount,
         .values = {
             pid ? "up" : "dead",
             pid ? std::to_string(*pid) : "-",
@@ -45,7 +45,7 @@ process::Status StatusReader::Read(const mounts::Mount& mount) const {
     };
 }
 
-process::Status StatusReader::Read(const std::string& name) const {
+inner::process::Status StatusReader::Read(const std::string& name) const {
     const std::optional<mounts::Mount> mount = mounts::Resolve(name);
     if (!mount) {
         throw std::runtime_error(mounts::Path(name) + ": no mount of empiricd");
@@ -53,8 +53,8 @@ process::Status StatusReader::Read(const std::string& name) const {
     return Read(*mount);
 }
 
-std::vector<process::Status> StatusReader::ReadAll() const {
-    std::vector<process::Status> all;
+std::vector<inner::process::Status> StatusReader::ReadAll() const {
+    std::vector<inner::process::Status> all;
     for (const mounts::Mount& one : mounts::List()) {
         all.push_back(Read(one));
     }

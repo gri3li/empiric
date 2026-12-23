@@ -109,8 +109,8 @@ inline CLI::App* Diff(CLI::App& group) {
             log::Error(error.what());
             throw CLI::RuntimeError(2);
         }
-        const text::Colorizer colorizer(style::On(style::Stream::kOut));
-        const text::TablePrinter table(colorizer);
+        const inner::text::Colorizer colorizer(style::On(style::Stream::kOut));
+        const inner::text::TablePrinter table(colorizer);
         const DiffPrinter printer(colorizer, table);
 
         printer.Print(diff, {.atol = *atol, .rtol = *rtol, .all = *all, .fields = *fields});

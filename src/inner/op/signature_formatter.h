@@ -8,7 +8,7 @@
 #include "inner/text/colorizer.h"
 #include "tensorflow/core/framework/op_def.pb.h"
 
-namespace empiric::op {
+namespace empiric::inner::op {
 
 class SignatureFormatter {
 public:
@@ -41,4 +41,4 @@ private:
     const text::Colorizer& colorizer_;
 };
 
-} // namespace empiric::op
+} // namespace empiric::inner::op

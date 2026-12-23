@@ -6,7 +6,7 @@
 
 #include "tensorflow/core/framework/types.h"
 
-namespace empiric::op {
+namespace empiric::inner::op {
 
 std::string SignatureFormatter::ArgType(const tensorflow::OpDef::ArgDef& arg) const {
     std::string type;
@@ -77,4 +77,4 @@ std::string SignatureFormatter::Indented(const std::string& text, const std::str
     return out;
 }
 
-} // namespace empiric::op
+} // namespace empiric::inner::op

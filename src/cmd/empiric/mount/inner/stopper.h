@@ -16,7 +16,7 @@ namespace empiric::cmd::empiric::mount {
 class Stopper {
 public:
     // `colorizer` must outlive the stopper.
-    explicit Stopper(const text::Colorizer& colorizer)
+    explicit Stopper(const inner::text::Colorizer& colorizer)
         : colorizer_(colorizer) {}
 
     // Stops the mount that `name` names, its target or its source, and prints
@@ -36,7 +36,7 @@ private:
     // if `lazy`.
     static void Unmount(const std::string& dir, bool lazy);
 
-    const text::Colorizer& colorizer_;
+    const inner::text::Colorizer& colorizer_;
 };
 
 } // namespace empiric::cmd::empiric::mount

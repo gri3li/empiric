@@ -9,7 +9,7 @@
 
 #include "tensorflow/core/framework/op_def.pb.h"
 
-namespace empiric::op {
+namespace empiric::inner::op {
 
 class Registry {
 public:
@@ -41,4 +41,4 @@ private:
     std::vector<std::string> Similar(const std::string& name) const;
 };
 
-} // namespace empiric::op
+} // namespace empiric::inner::op

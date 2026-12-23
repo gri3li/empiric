@@ -83,9 +83,9 @@ inline CLI::App* Up(CLI::App& board) {
         ->type_name("<level>")
         ->check(CLI::IsMember(spawn::kLevels).description(""))
         ->capture_default_str();
-    const process::StatusFieldOption field_option;
-    const process::StatusFieldOption::Selection fields =
-        field_option.AddTo(command, process::Status::Kind::kBoard);
+    const inner::process::StatusFieldOption field_option;
+    const inner::process::StatusFieldOption::Selection fields =
+        field_option.AddTo(command, inner::process::Status::Kind::kBoard);
     // The options of TensorBoard, rarely given: no short names. With its
     // defaults but the title.
     command
@@ -142,7 +142,7 @@ inline CLI::App* Up(CLI::App& board) {
             throw CLI::ValidationError("--listen", error.what());
         }
 
-        const process::Launcher process_launcher;
+        const inner::process::Launcher process_launcher;
         const TensorBoardLauncher launcher(process_launcher);
         const Starter starter(launcher);
 
@@ -158,8 +158,8 @@ inline CLI::App* Up(CLI::App& board) {
         );
 
         const StatusReader reader;
-        const text::Colorizer colorizer(style::On(style::Stream::kOut));
-        const process::StatusPrinter printer(colorizer);
+        const inner::text::Colorizer colorizer(style::On(style::Stream::kOut));
+        const inner::process::StatusPrinter printer(colorizer);
 
         printer.Print({reader.Read(shown)}, *fields);
     });
