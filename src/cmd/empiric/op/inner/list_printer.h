@@ -5,9 +5,9 @@
 
 #include "components/op_registry.h"
 
-namespace empiric {
+namespace empiric::cmd::empiric::op {
 
-class OpListPrinter {
+class ListPrinter {
 public:
     // Which ops to print.
     struct Options {
@@ -16,7 +16,7 @@ public:
     };
 
     // `registry` must outlive the printer.
-    explicit OpListPrinter(const OpRegistry& registry)
+    explicit ListPrinter(const OpRegistry& registry)
         : registry_(registry) {}
 
     // Prints the ops of `options` to stdout.
@@ -26,4 +26,4 @@ private:
     const OpRegistry& registry_;
 };
 
-} // namespace empiric
+} // namespace empiric::cmd::empiric::op

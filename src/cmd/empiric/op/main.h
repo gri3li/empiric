@@ -6,10 +6,10 @@
 #include <CLI/CLI.hpp>
 #include <iostream>
 
-namespace empiric {
+namespace empiric::cmd::empiric::op {
 
 // The group: main() adds its commands to what it returns.
-inline CLI::App& EmpiricOp(CLI::App& empiric) {
+inline CLI::App& Main(CLI::App& empiric) {
     CLI::App* group = empiric.add_subcommand(
         "op",
         "Show the ops of TensorFlow, their inputs and attributes; no mount needed"
@@ -22,4 +22,4 @@ inline CLI::App& EmpiricOp(CLI::App& empiric) {
     return *group;
 }
 
-} // namespace empiric
+} // namespace empiric::cmd::empiric::op

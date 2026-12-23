@@ -41,6 +41,9 @@
 #include "cmd/empiric/tensor/main.h"
 #include "log/log.h"
 
+// The commands, by their path: cli::op::Ls() is op/ls.h.
+namespace cli = empiric::cmd::empiric;
+
 int main(int argc, char* argv[]) {
     CLI::App app("The client of a mount of empiricd", "empiric");
     // Before the commands, which take it from their parent.
@@ -84,9 +87,9 @@ int main(int argc, char* argv[]) {
     empiric::EmpiricBoardLs(board);
     empiric::EmpiricBoardInspect(board);
     // The groups of no mount, last: the ops of TensorFlow, then files of tensors.
-    CLI::App& op = empiric::EmpiricOp(app);
-    empiric::EmpiricOpLs(op);
-    empiric::EmpiricOpShow(op);
+    CLI::App& op = cli::op::Main(app);
+    cli::op::Ls(op);
+    cli::op::Show(op);
     CLI::App& tensor = empiric::EmpiricTensor(app);
     empiric::EmpiricTensorDiff(tensor);
     // After their commands: CLI11 gives a new command the group of its

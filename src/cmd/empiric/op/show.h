@@ -26,15 +26,15 @@
 #include <memory>
 #include <string>
 
-#include "cmd/empiric/op/inner/op_details_printer.h"
+#include "cmd/empiric/op/inner/details_printer.h"
 #include "components/op_registry.h"
 #include "components/op_signature_formatter.h"
 #include "components/text_colorizer.h"
 #include "style/style.h"
 
-namespace empiric {
+namespace empiric::cmd::empiric::op {
 
-inline CLI::App* EmpiricOpShow(CLI::App& group) {
+inline CLI::App* Show(CLI::App& group) {
     CLI::App* command = group.add_subcommand(
         "show",
         "Print one op of TensorFlow: its inputs, outputs, attributes, kernels and an example of "
@@ -51,11 +51,11 @@ inline CLI::App* EmpiricOpShow(CLI::App& group) {
         const OpRegistry registry;
         const TextColorizer colorizer(style::On(style::Stream::kOut));
         const OpSignatureFormatter formatter(colorizer);
-        const OpDetailsPrinter printer(registry, formatter, colorizer);
+        const DetailsPrinter printer(registry, formatter, colorizer);
 
         printer.Print(*op, {.raw = *raw});
     });
     return command;
 }
 
-} // namespace empiric
+} // namespace empiric::cmd::empiric::op

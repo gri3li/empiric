@@ -22,7 +22,7 @@ code starts here.
 - A component gives out classes only. A free function stays inside a `.cc`, in
   an anonymous namespace.
 - A name is the subject of the class, then the part of it, then the role:
-  `OpListPrinter`, `OpDetailsPrinter`, `OpSignatureFormatter`. The part is
+  `NodeRemover`, `ProcessStatusPrinter`, `OpSignatureFormatter`. The part is
   left out only when the class is about the whole subject: `OpRegistry`. A
   *registry* tells what there is, a *printer* prints to stdout, a *formatter*
   returns text, a *colorizer* colors it, a *reader* reads from files, a *launcher* starts a process, a *starter* brings
@@ -51,6 +51,8 @@ code starts here.
   and the code of `src/lib/` may use a component, without cycles.
 - The namespace is `empiric`, and the name of a class is unique in the whole
   project, so it says what it is about: `OpRegistry`, not `Registry`.
+  A group of commands with its own namespace leaves the subject to it:
+  `op::ListPrinter`.
 - A header is included by its path from `src/`:
   `#include "components/op_registry.h"`,
   `#include "cmd/empiric/op/inner/op_list_printer.h"`.

@@ -14,12 +14,12 @@
 #include <CLI/CLI.hpp>
 #include <memory>
 
-#include "cmd/empiric/op/inner/op_list_printer.h"
+#include "cmd/empiric/op/inner/list_printer.h"
 #include "components/op_registry.h"
 
-namespace empiric {
+namespace empiric::cmd::empiric::op {
 
-inline CLI::App* EmpiricOpLs(CLI::App& group) {
+inline CLI::App* Ls(CLI::App& group) {
     CLI::App* command =
         group.add_subcommand("ls", "List the ops of TensorFlow, one per line: name<TAB>summary");
     // The values live as long as the command: its callback holds them.
@@ -33,11 +33,11 @@ inline CLI::App* EmpiricOpLs(CLI::App& group) {
     );
     command->callback([all, kernel] {
         const OpRegistry registry;
-        const OpListPrinter printer(registry);
+        const ListPrinter printer(registry);
 
         printer.Print({.internal = *all, .kernel_only = *kernel});
     });
     return command;
 }
 
-} // namespace empiric
+} // namespace empiric::cmd::empiric::op

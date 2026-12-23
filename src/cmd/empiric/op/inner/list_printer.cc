@@ -1,4 +1,4 @@
-#include "cmd/empiric/op/inner/op_list_printer.h"
+#include "cmd/empiric/op/inner/list_printer.h"
 
 #include <algorithm>
 #include <cstdio>
@@ -7,7 +7,7 @@
 
 #include "tensorflow/core/framework/op_def.pb.h"
 
-namespace empiric {
+namespace empiric::cmd::empiric::op {
 namespace {
 
 // A text on one line: its line breaks as spaces.
@@ -18,7 +18,7 @@ std::string OneLine(std::string text) {
 
 } // namespace
 
-void OpListPrinter::Print(const Options& options) const {
+void ListPrinter::Print(const Options& options) const {
     const tensorflow::OpList list = registry_.All();
     std::vector<const tensorflow::OpDef*> ops;
     for (const tensorflow::OpDef& op : list.op()) {
@@ -36,4 +36,4 @@ void OpListPrinter::Print(const Options& options) const {
     }
 }
 
-} // namespace empiric
+} // namespace empiric::cmd::empiric::op

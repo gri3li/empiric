@@ -32,6 +32,10 @@ The classes several groups use are in
 - `<group>/<command>.h` has one function, `Empiric<Group><Command>()`, which
   adds the command to its parent and returns it. `<group>/main.h` has
   `Empiric<Group>()`, which adds the group.
+- `op/` is the pilot of the namespaces that follow the path, which the other
+  groups do not have yet: its code is in `empiric::cmd::empiric::op`, `inner`
+  left out, and its names leave the group out: `op::Ls()`, `op::ListPrinter`.
+  `main.cc` calls the namespace `empiric::cmd::empiric` `cli`.
 - A command header is an endpoint: options and a callback, with no namespaces,
   functions or types of its own. All other logic is a class, by the rules of
   [src/components/](../../components/README.md).

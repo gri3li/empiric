@@ -12,16 +12,16 @@
 #include "tensorflow/core/framework/attr_value.pb.h"
 #include "tensorflow/core/framework/op_def.pb.h"
 
-namespace empiric {
+namespace empiric::cmd::empiric::op {
 
-class OpDetailsPrinter {
+class DetailsPrinter {
 public:
     struct Options {
         bool raw = false; // the OpDef in the text format of protobuf instead
     };
 
     // All three must outlive the printer.
-    OpDetailsPrinter(
+    DetailsPrinter(
         const OpRegistry& registry,
         const OpSignatureFormatter& formatter,
         const TextColorizer& colorizer
@@ -42,4 +42,4 @@ private:
     const TextColorizer& colorizer_;
 };
 
-} // namespace empiric
+} // namespace empiric::cmd::empiric::op

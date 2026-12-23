@@ -1,4 +1,4 @@
-#include "cmd/empiric/op/inner/op_details_printer.h"
+#include "cmd/empiric/op/inner/details_printer.h"
 
 #include <algorithm>
 #include <cctype>
@@ -12,7 +12,7 @@
 #include "definition/text.h"
 #include "tensorflow/core/framework/types.h"
 
-namespace empiric {
+namespace empiric::cmd::empiric::op {
 namespace {
 
 // A text on one line: its line breaks as spaces.
@@ -126,13 +126,13 @@ std::string Example(const tensorflow::OpDef& def) {
 
 } // namespace
 
-void OpDetailsPrinter::Print(const std::string& name, const Options& options) const {
+void DetailsPrinter::Print(const std::string& name, const Options& options) const {
     const tensorflow::OpDef def = registry_.Get(name);
     const std::string text = options.raw ? definition::MessageText(def) : Text(def);
     std::fputs(text.c_str(), stdout);
 }
 
-std::string OpDetailsPrinter::Text(const tensorflow::OpDef& def) const {
+std::string DetailsPrinter::Text(const tensorflow::OpDef& def) const {
     std::string text = formatter_.Head(def.name(), def);
     // Its fields, as the block of node show: a label, as it is, in a column
     // as wide as the longest and a space, and a value.
@@ -165,4 +165,4 @@ std::string OpDetailsPrinter::Text(const tensorflow::OpDef& def) const {
     return text;
 }
 
-} // namespace empiric
+} // namespace empiric::cmd::empiric::op
