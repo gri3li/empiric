@@ -75,7 +75,7 @@ there.
   has its columns two spaces apart, like `docker ps`.
 - A status is the same for `mount show`, `mount up`, `board show` and
   `board up` (`Status` of `components/`). The fields of a node and their `--field` are in
-  `nodes.h`; the line of `node run --stat` is in `stat.h`.
+  `components/node_area.h`; the line of `node run --stat` is in `stat.h`.
 - `--field <field>` prints only values, tab-separated, one line per object, for
   scripts: a single command instead of a `cut` of a column. Several fields are
   `--field a,b` or `--field a --field b`. An unknown field is a command-line
@@ -162,7 +162,7 @@ there.
     such as `OpListPrinter`.
 
   The older code of both kinds is still in [src/lib/](../../lib/README.md) and
-  next to `main.cc` (`nodes.h`, `stat.h`), and moves there a class
+  next to `main.cc` (`stat.h`), and moves there a class
   at a time.
 - A callback first puts its objects together, giving each what it depends on,
   then does the work, as in `empiric_op_ls.h`.

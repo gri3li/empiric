@@ -1,5 +1,5 @@
-// A node of a mount as empiric node show prints it: its fields, and --field,
-// which prints their values for a script.
+// The nodes of an area of a mount, the graph or the body of a function: their
+// fields, and how their files are printed.
 //
 //   name    y              the name of the node in its area
 //   op      Mul
@@ -13,33 +13,35 @@
 
 #pragma once
 
-#include <CLI/CLI.hpp>
 #include <filesystem>
 #include <map>
-#include <memory>
 #include <string>
 #include <vector>
 
 #include "tensorflow/core/framework/graph.pb.h"
 
-namespace empiric::nodes {
+namespace empiric {
 
-// The fields of a node, in the order of its block.
-extern const std::vector<std::string> kFields;
-
-// The fields of --field, as given: the command checks them.
-using Selection = std::shared_ptr<std::vector<std::string>>;
-
-// Adds -o, --field to `command`, whose lines are `lines`: "a line per node".
-Selection AddField(CLI::App* command, const std::string& lines);
-
-// The nodes of an area of a mount, the graph or the body of a function, and
-// how their files are printed.
-class Area {
+class NodeArea {
 public:
+    // The fields of a node, in the order of its block.
+    static const std::vector<std::string> kFields;
+
     // `def` is the area, as of walk::Area(); `relative` prints paths relative to
     // the current directory, as client::Display().
-    Area(tensorflow::GraphDef def, std::filesystem::path root, std::string function, bool relative);
+    NodeArea(
+        tensorflow::GraphDef def,
+        std::filesystem::path root,
+        std::string function,
+        bool relative
+    );
+
+    // Not copied: it points into its own graph.
+    NodeArea(const NodeArea&) = delete;
+    NodeArea(NodeArea&&) = default;
+    NodeArea& operator=(const NodeArea&) = delete;
+    NodeArea& operator=(NodeArea&&) = default;
+    ~NodeArea() = default;
 
     const tensorflow::GraphDef& Def() const { return def_; }
 
@@ -50,10 +52,6 @@ public:
     // The file of the node `name`: nodes/y.pbtxt.
     std::string File(const std::string& name) const;
 
-    // The directory of the scope `scope`, "" for the area, with a / at its end:
-    // nodes/layer/.
-    std::string Directory(const std::string& scope) const;
-
     // The value of `field` of the node `name`, "-" for none. A comment may
     // have many lines.
     std::string Value(const std::string& name, const std::string& field) const;
@@ -61,10 +59,6 @@ public:
     // The values of `fields` of the node `name`, apart by a tab, as --field prints
     // them: a line, with the first line of a comment.
     std::string Values(const std::string& name, const std::vector<std::string>& fields) const;
-
-    // The op, type and shape of the node `name`, those it has, apart by a space:
-    // "Placeholder float [? 3]".
-    std::string Summary(const std::string& name) const;
 
 private:
     tensorflow::GraphDef def_;
@@ -74,4 +68,4 @@ private:
     std::map<std::string, const tensorflow::NodeDef*> nodes_;
 };
 
-} // namespace empiric::nodes
+} // namespace empiric
