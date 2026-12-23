@@ -9,39 +9,17 @@
 #pragma once
 
 #include <CLI/CLI.hpp>
-#include <algorithm>
-#include <cstdio>
-#include <filesystem>
 #include <memory>
-#include <stdexcept>
 #include <string>
 #include <vector>
 
-#include "client/client.h"
+#include "cmd/empiric/components/function_changer.h"
 #include "cmd/empiric/components/function_editor.h"
 #include "cmd/empiric/components/function_reader.h"
 #include "cmd/empiric/components/function_writer.h"
-#include "definition/edit.h"
 #include "empiric_fn.h"
 
 namespace empiric {
-
-// What only empiric fn ch uses.
-namespace fn_ch {
-
-// Removes the argument `name` of `args`; CLI::ValidationError of `option` if
-// there is none.
-template <class Args>
-void RemoveArg(Args& args, const std::string& option, const std::string& name) {
-    const auto it =
-        std::find_if(args.begin(), args.end(), [&](const auto& arg) { return arg.name() == name; });
-    if (it == args.end()) {
-        throw CLI::ValidationError(option, name + ": the function has none");
-    }
-    args.erase(it);
-}
-
-} // namespace fn_ch
 
 inline CLI::App* EmpiricFnCh(CLI::App& group) {
     CLI::App* command = group.add_subcommand(
@@ -73,35 +51,17 @@ inline CLI::App* EmpiricFnCh(CLI::App& group) {
         const FunctionReader reader;
         const FunctionWriter writer;
         const FunctionEditor editor;
+        const FunctionChanger changer(reader, writer, editor);
 
-        const client::NodeFile located = client::LocateFunction(*name);
-        const std::string& function = located.location.function;
-        const tensorflow::GraphDef def = client::ReadGraph(located.root);
-        tensorflow::FunctionDef changed = reader.Get(def, function, *name);
-        tensorflow::OpDef& signature = *changed.mutable_signature();
-        for (const std::string& input : *rm_inputs) {
-            fn_ch::RemoveArg(*signature.mutable_input_arg(), "--rm-input", input);
-        }
-        for (const std::string& output : *rm_outputs) {
-            fn_ch::RemoveArg(*signature.mutable_output_arg(), "--rm-output", output);
-            changed.mutable_ret()->erase(output);
-        }
-        for (const std::string& input : *inputs) {
-            *signature.add_input_arg() = editor.ParseArg("--input", input);
-        }
-        for (const std::string& output : *outputs) {
-            *signature.add_output_arg() = editor.ParseArg("--output", output);
-        }
-        editor.SetRet(changed, def, *ret);
-        changed.clear_node_def();
-        editor.Checked(def, function, [&](tensorflow::GraphDef& next) {
-            definition::PutFunction(next, changed);
-        });
-        if (*dry_run) {
-            std::fputs(writer.Text(changed).c_str(), stdout);
-            return;
-        }
-        writer.Write(located.root, changed);
+        changer.Change(
+            *name,
+            {.inputs = *inputs,
+             .removed_inputs = *rm_inputs,
+             .outputs = *outputs,
+             .removed_outputs = *rm_outputs,
+             .ret = *ret,
+             .dry_run = *dry_run}
+        );
     });
     return command;
 }
