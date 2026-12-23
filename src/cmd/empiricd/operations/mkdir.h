@@ -9,7 +9,7 @@
 #include <sys/stat.h>
 
 #include "cmd/empiricd/container.h"
-#include "cmd/empiricd/inner/graph/definition.h"
+#include "cmd/empiricd/inner/graph/change_error.h"
 
 namespace empiric::cmd::empiricd::operations {
 
@@ -17,14 +17,14 @@ inline int MkDir(const char* path, mode_t) {
     const std::optional<layout::Location> location = layout::Parse(path);
     if (location && location->kind == layout::Kind::kFunctionDir) {
         return Container::Current().runner().Run("mkdir", path, [&] {
-            Container::Current().definition().MakeFunction(location->function);
+            Container::Current().functions().Make(location->function);
         });
     }
     if (!location || location->kind != layout::Kind::kScope || location->name.empty()) {
         return -EPERM;
     }
     return Container::Current().runner().Run("mkdir", path, [&] {
-        Container::Current().definition().MakeScope(location->name, location->function);
+        Container::Current().scopes().Make(location->name, location->function);
     });
 }
 
@@ -35,7 +35,7 @@ inline int RmDir(const char* path) {
     const std::optional<layout::Location> location = layout::Parse(path);
     if (location && location->kind == layout::Kind::kFunctionDir) {
         return Container::Current().runner().Run("rmdir", path, [&] {
-            Container::Current().definition().RemoveFunction(location->function);
+            Container::Current().functions().Remove(location->function);
         });
     }
     if (location && location->kind == layout::Kind::kScope && location->name.empty() &&
@@ -51,7 +51,7 @@ inline int RmDir(const char* path) {
         return -EPERM;
     }
     return Container::Current().runner().Run("rmdir", path, [&] {
-        Container::Current().definition().RemoveScope(location->name, location->function);
+        Container::Current().scopes().Remove(location->name, location->function);
     });
 }
 

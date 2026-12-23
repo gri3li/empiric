@@ -380,7 +380,7 @@ them, through the names the definition declares.
 | | Now | Target |
 |---|---|---|
 | shared code | `src/lib/`, modules of functions; `inner::op::Registry`, `inner::text::Colorizer`, `inner::process::Launcher` and more in `src/inner/` | classes that are given what they depend on, by the [rules of classes](../src/inner/README.md); no `src/lib/` |
-| definition | done: `lib/definition`, `cmd/empiricd/inner/graph/definition.cc` | |
+| definition | done: `lib/definition`, `cmd/empiricd/inner/graph/` | |
 | check | done: `definition::Checked`, a `TF_Graph`, no session | |
 | resources | done: variables, tables and iterators in `lib/resources` and `resources/`; no `resources.cc` in empiricd, which keeps only the server address | queues, if needed |
 | tensor as text | done, in both directions: `lib/tensor` | |

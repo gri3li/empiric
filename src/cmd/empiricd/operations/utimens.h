@@ -34,7 +34,7 @@ inline int UTimeNs(const char* path, const timespec times[2], fuse_file_info*) {
         ? definition::Now()
         : static_cast<int64_t>(modify.tv_sec) * 1'000'000'000 + modify.tv_nsec;
     return container.runner().Run("touch", path, [&] {
-        container.definition().Touch(location->name, time, location->function);
+        container.nodes().Touch(location->name, time, location->function);
     });
 }
 

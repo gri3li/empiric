@@ -4,20 +4,28 @@
 
 #include "cmd/empiricd/inner/files/change_runner.h"
 #include "cmd/empiricd/inner/files/handle.h"
-#include "cmd/empiricd/inner/graph/definition.h"
+#include "cmd/empiricd/inner/graph/committer.h"
+#include "cmd/empiricd/inner/graph/function_editor.h"
+#include "cmd/empiricd/inner/graph/node_editor.h"
 
 namespace empiric::cmd::empiricd::inner::files {
 
 class Committer {
 public:
-    // `definition` and `runner` must outlive the committer.
-    Committer(graph::Definition& definition, const ChangeRunner& runner)
-        : definition_(definition)
+    // What it takes must outlive the committer.
+    Committer(
+        graph::Committer& graph,
+        const graph::NodeEditor& nodes,
+        const graph::FunctionEditor& functions,
+        const ChangeRunner& runner
+    )
+        : graph_(graph)
+        , nodes_(nodes)
+        , functions_(functions)
         , runner_(runner) {}
 
-    // Commits the text of `handle` if it changed: Put() of the node named by
-    // the path, PutFunction() for the file of a function, or PutGraph() for
-    // graph.pbtxt. With `written_only`, only if it was written to. Returns 0
+    // Commits the text of `handle` if it changed: the node named by the path,
+    // the function for the file of a function, or the graph for graph.pbtxt. With `written_only`, only if it was written to. Returns 0
     // or -errno.
     int Commit(Handle& handle, bool written_only = false) const;
 
@@ -27,7 +35,9 @@ private:
     template <class Parse>
     static auto Parsed(const Parse& parse);
 
-    graph::Definition& definition_;
+    graph::Committer& graph_;
+    const graph::NodeEditor& nodes_;
+    const graph::FunctionEditor& functions_;
     const ChangeRunner& runner_;
 };
 

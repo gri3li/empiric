@@ -3,7 +3,7 @@
 #include <cerrno>
 #include <exception>
 
-#include "cmd/empiricd/inner/graph/definition.h"
+#include "cmd/empiricd/inner/graph/change_error.h"
 #include "log/log.h"
 #include "resources/resources.h"
 

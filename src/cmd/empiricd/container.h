@@ -16,20 +16,34 @@
 #include "cmd/empiricd/inner/files/fuse_api.h"
 #include "cmd/empiricd/inner/files/opener.h"
 #include "cmd/empiricd/inner/files/tree_reader.h"
-#include "cmd/empiricd/inner/graph/definition.h"
+#include "cmd/empiricd/inner/graph/committer.h"
+#include "cmd/empiricd/inner/graph/function_editor.h"
+#include "cmd/empiricd/inner/graph/keep_remover.h"
+#include "cmd/empiricd/inner/graph/node_editor.h"
+#include "cmd/empiricd/inner/graph/scope_editor.h"
+#include "cmd/empiricd/inner/graph/store.h"
 #include "tree/tree.h"
 
 namespace empiric::cmd::empiricd {
 
 class Container {
 public:
-    // Reads the graph in `graph`, as graph::Definition does, and throws as it.
+    // Reads the graph in `graph`, as graph::Store does, and throws as it.
     Container(const std::string& graph, tree::Info info)
         : info_(std::move(info))
         , publisher_(std::filesystem::path(info_.logdir))
-        , definition_(graph, [this](const tensorflow::GraphDef& def) { publisher_.Publish(def); })
-        , reader_(definition_, info_)
-        , committer_(definition_, runner_)
+        , store_(graph)
+        , graph_committer_(
+              store_,
+              keeps_,
+              graph,
+              [this](const tensorflow::GraphDef& def) { publisher_.Publish(def); }
+          )
+        , nodes_(graph_committer_, keeps_)
+        , scopes_(store_, graph_committer_, nodes_, keeps_)
+        , functions_(graph_committer_)
+        , reader_(store_, info_)
+        , committer_(graph_committer_, nodes_, functions_, runner_)
         , opener_(reader_, runner_, info_) {}
 
     // The container of the request of FUSE that the thread serves.
@@ -43,7 +57,15 @@ public:
 
     inner::daemon::GraphPublisher& publisher() { return publisher_; }
 
-    inner::graph::Definition& definition() { return definition_; }
+    const inner::graph::Store& store() const { return store_; }
+
+    const inner::graph::Committer& graph_committer() const { return graph_committer_; }
+
+    const inner::graph::NodeEditor& nodes() const { return nodes_; }
+
+    const inner::graph::ScopeEditor& scopes() const { return scopes_; }
+
+    const inner::graph::FunctionEditor& functions() const { return functions_; }
 
     const inner::files::ChangeRunner& runner() const { return runner_; }
 
@@ -58,7 +80,12 @@ public:
 private:
     const tree::Info info_;
     inner::daemon::GraphPublisher publisher_;
-    inner::graph::Definition definition_;
+    inner::graph::Store store_;
+    inner::graph::KeepRemover keeps_;
+    inner::graph::Committer graph_committer_;
+    inner::graph::NodeEditor nodes_;
+    inner::graph::ScopeEditor scopes_;
+    inner::graph::FunctionEditor functions_;
     inner::files::ChangeRunner runner_;
     inner::files::TreeReader reader_;
     inner::files::CreatingRegistry creating_;

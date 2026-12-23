@@ -7,9 +7,9 @@
 // SIGINT, SIGTERM, SIGHUP or fusermount3 -u <dir> end the loop.
 //
 // The GraphDef is the truth of the definition (docs/architecture.md): it is in
-// the Definition (inner/graph/definition.h); the operations of FUSE, in
+// graph::Store (inner/graph/store.h); the operations of FUSE, in
 // operations/, get it in the Container (container.h) and make the tree from it
-// on demand. Every change goes through the Definition, which has TensorFlow check
+// on demand. Every change goes through graph::Committer, which has TensorFlow check
 // it and saves the graph to its file.
 
 #include "cmd/empiricd/operations/main.h"
@@ -127,12 +127,12 @@ int main(int argc, char* argv[]) {
         empiric::log::Error(error.what());
         return 1;
     }
-    const empiric::cmd::empiricd::inner::graph::Definition& definition = container->definition();
+    const std::string& read_only = container->graph_committer().ReadOnly();
     empiric::log::Info("loaded " + graph);
-    if (!definition.ReadOnly().empty()) {
-        empiric::log::Warning("the graph is read-only: " + definition.ReadOnly());
+    if (!read_only.empty()) {
+        empiric::log::Warning("the graph is read-only: " + read_only);
     }
-    definition.Read([&container](const empiric::definition::Graph& loaded) {
+    container->store().Read([&container](const empiric::definition::Graph& loaded) {
         // As saved: no tmp/.
         container->publisher().Publish(empiric::definition::Persistent(loaded.def));
     });

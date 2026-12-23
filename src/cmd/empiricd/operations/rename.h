@@ -7,7 +7,7 @@
 #include <optional>
 
 #include "cmd/empiricd/container.h"
-#include "cmd/empiricd/inner/graph/definition.h"
+#include "cmd/empiricd/inner/graph/change_error.h"
 
 namespace empiric::cmd::empiricd::operations {
 
@@ -23,10 +23,10 @@ inline int Rename(const char* from, const char* to, unsigned int flags) {
     if (!a || !b || a->kind != b->kind) {
         return -EPERM;
     }
-    inner::graph::Definition& definition = Container::Current().definition();
+    const Container& container = Container::Current();
     if (a->kind == layout::Kind::kFunctionDir) {
         return Container::Current().runner().Run("mv", from, [&] {
-            definition.RenameFunction(a->function, b->function);
+            container.functions().Rename(a->function, b->function);
         });
     }
     if (a->name.empty() || b->name.empty()) {
@@ -44,12 +44,12 @@ inline int Rename(const char* from, const char* to, unsigned int flags) {
     }
     if (a->kind == layout::Kind::kNode) {
         return Container::Current().runner().Run("mv", from, [&] {
-            definition.Rename(a->name, b->name, a->function);
+            container.nodes().Rename(a->name, b->name, a->function);
         });
     }
     if (a->kind == layout::Kind::kScope) {
         return Container::Current().runner().Run("mv", from, [&] {
-            definition.RenameScope(a->name, b->name, a->function);
+            container.scopes().Rename(a->name, b->name, a->function);
         });
     }
     return -EPERM;

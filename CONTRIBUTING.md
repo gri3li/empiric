@@ -160,9 +160,9 @@ The two programs are organized differently:
 - [empiric](src/cmd/empiric/README.md) is put together by includes. Each
   command is a header with one function, `main.cc` includes them all and builds
   the command tree, and the callback of a command creates the objects it needs.
-- [empiricd](src/cmd/empiricd/README.md) is one long-running process. It is
-  planned to move to a shared dependency container, which will create its
-  objects once; it does not have one yet.
+- [empiricd](src/cmd/empiricd/README.md) is one long-running process. Its
+  objects are created once by a shared dependency container, which gives each
+  class what it depends on.
 
 Write an option by its long name in the docs, scripts, comments, messages and
 tests: `--mkdir`, not `-m`; `docker build --tag`, not `-t`. The exceptions are

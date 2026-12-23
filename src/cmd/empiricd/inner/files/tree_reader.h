@@ -5,16 +5,16 @@
 #include <optional>
 #include <string>
 
-#include "cmd/empiricd/inner/graph/definition.h"
+#include "cmd/empiricd/inner/graph/store.h"
 #include "tree/tree.h"
 
 namespace empiric::cmd::empiricd::inner::files {
 
 class TreeReader {
 public:
-    // `definition` and `info`, the files of .empiric/, must outlive the reader.
-    TreeReader(const graph::Definition& definition, const tree::Info& info)
-        : definition_(definition)
+    // `store` and `info`, the files of .empiric/, must outlive the reader.
+    TreeReader(const graph::Store& store, const tree::Info& info)
+        : store_(store)
         , info_(info) {}
 
     // The entry of the tree at `path`.
@@ -26,7 +26,7 @@ public:
     std::optional<tensorflow::NodeDef> Declaration(const std::string& name) const;
 
 private:
-    const graph::Definition& definition_;
+    const graph::Store& store_;
     const tree::Info& info_;
 };
 

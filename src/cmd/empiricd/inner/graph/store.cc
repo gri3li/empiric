@@ -1,0 +1,29 @@
+#include "cmd/empiricd/inner/graph/store.h"
+
+#include <mutex>
+#include <stdexcept>
+
+#include "layout/layout.h"
+
+namespace empiric::cmd::empiricd::inner::graph {
+
+Store::Store(const std::string& path) {
+    definition::Load(graph_, path);
+    for (const tensorflow::NodeDef& node : graph_.def.node()) {
+        if (layout::IsTemporary(node.name())) {
+            throw std::runtime_error(
+                path + ": a node " + node.name() + " of the scope " + layout::kTemporary +
+                ", which is of the temporary nodes, never saved; rename the scope"
+            );
+        }
+    }
+}
+
+void Store::Swap(tensorflow::GraphDef& def, int64_t now) {
+    const std::unique_lock lock(mutex_);
+    graph_.def.Swap(&def);
+    definition::Reindex(graph_);
+    graph_.changed = now;
+}
+
+} // namespace empiric::cmd::empiricd::inner::graph

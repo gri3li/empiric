@@ -4,6 +4,7 @@
 #include <mutex>
 #include <stdexcept>
 
+#include "cmd/empiricd/inner/graph/change_error.h"
 #include "definition/text.h"
 
 namespace empiric::cmd::empiricd::inner::files {
@@ -27,7 +28,7 @@ int Committer::Commit(Handle& handle, bool written_only) const {
     handle.written = false;
     return runner_.Run("write", handle.path, [&] {
         if (handle.location.kind == layout::Kind::kGraph) {
-            definition_.PutGraph(Parsed([&] { return definition::ParseGraph(handle.text); }));
+            graph_.PutGraph(Parsed([&] { return definition::ParseGraph(handle.text); }));
             return;
         }
         // The path is the name: a name in the text, if any, is not.
@@ -35,12 +36,12 @@ int Committer::Commit(Handle& handle, bool written_only) const {
             tensorflow::FunctionDef function =
                 Parsed([&] { return definition::ParseFunction(handle.text); });
             function.mutable_signature()->set_name(handle.location.function);
-            definition_.PutFunction(function);
+            functions_.Put(function);
             return;
         }
         tensorflow::NodeDef node = Parsed([&] { return definition::ParseNode(handle.text); });
         node.set_name(handle.location.name);
-        definition_.Put(node, handle.location.function);
+        nodes_.Put(node, handle.location.function);
     });
 }
 

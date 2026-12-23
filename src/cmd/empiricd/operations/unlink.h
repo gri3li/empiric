@@ -8,7 +8,7 @@
 #include <sys/stat.h>
 
 #include "cmd/empiricd/container.h"
-#include "cmd/empiricd/inner/graph/definition.h"
+#include "cmd/empiricd/inner/graph/change_error.h"
 #include "resources/resources.h"
 
 namespace empiric::cmd::empiricd::operations {
@@ -45,7 +45,7 @@ inline int Unlink(const char* path) {
         return -EPERM;
     }
     return Container::Current().runner().Run("rm", path, [&] {
-        Container::Current().definition().Remove(location->name, location->function);
+        Container::Current().nodes().Remove(location->name, location->function);
     });
 }
 

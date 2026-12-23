@@ -94,20 +94,22 @@ inner/daemon/   what the process needs to start and serve
   server reaches itself through it, and an address it does not listen on
   would make every run fail.
 - The `GraphDef` is the truth of the definition, one of the two sources of
-  truth in [Architecture](../../../docs/architecture.md). It lives in the
-  `Definition`, with name indexes and a copy checked by TensorFlow (a
-  `definition::Checked`, a `TF_Graph` without a session: empiricd runs no
-  graphs); `fuse_new()` passes the `Container` to the operations as
+  truth in [Architecture](../../../docs/architecture.md). It lives in
+  `graph::Store`, with name indexes; `graph::Committer` keeps a copy checked by
+  TensorFlow (a `definition::Checked`, a `TF_Graph` without a session: empiricd
+  runs no graphs); `fuse_new()` passes the `Container` to the operations as
   `private_data`.
 - A graph TensorFlow does not accept, for example one with an unknown op, is
   served read-only: empiricd says why at startup, and any change fails with
   `EROFS`.
-- Every change goes through a single `Commit()`: a structural edit of a copy of
-  the `GraphDef` ([definition/edit.h](../../lib/definition/edit.h)), the
-  TensorFlow check in a checked graph, saving to the graph file (`source`),
-  and then, under the lock, swapping in the new graph and then the new checked
-  graph. A failure at any step changes nothing: a `ChangeError` with `ENOENT`,
-  `EEXIST`, `EBUSY`, `EINVAL` (TensorFlow refused) or `EIO` (save failed).
+- Every change goes through `graph::Committer`, from `NodeEditor`,
+  `ScopeEditor` and `FunctionEditor`; most of them through its `Commit()`: a
+  structural edit of a copy of the `GraphDef`
+  ([definition/edit.h](../../lib/definition/edit.h)), the TensorFlow check in a
+  checked graph, saving to the graph file (`source`), and then, under the lock,
+  swapping in the new graph and then the new checked graph. A failure at any
+  step changes nothing: a `ChangeError` with `ENOENT`, `EEXIST`, `EBUSY`,
+  `EINVAL` (TensorFlow refused) or `EIO` (save failed).
 - A new node is added to the existing checked graph (`Extend()`) without
   building a new one. Changing, removing or renaming a node builds a new
   checked graph, since a `TF_Graph` can only grow.
@@ -125,14 +127,14 @@ inner/daemon/   what the process needs to start and serve
   into it fails with `EBUSY` while a node outside uses the moved node. A graph
   file that contains a node in `tmp/` is not mounted: its nodes would be
   dropped at the next save.
-- Changes are applied one at a time, under `Definition::writer_`; readers do
-  not wait for the TensorFlow check, only for the moment the change is swapped
-  in.
+- Changes are applied one at a time, under `graph::Committer::writer_`; readers
+  do not wait for the TensorFlow check, only for the moment the change is
+  swapped in.
 - The tree comes from [src/lib/tree/](../../lib/tree/README.md), and the
   meaning of paths from [src/lib/layout/](../../lib/layout/README.md). It is
   not cached: `tree::Resolve()` builds the entry for a path from the graph on
   every request.
-- An operation reads the graph through `Definition::Read()`, under a shared
+- An operation reads the graph through `graph::Store::Read()`, under a shared
   lock.
 - `.empiric/` at the root describes the mount, one value per file, for the
   mount's clients: `server` holds `grpc://<host>:<port>`, for
@@ -149,9 +151,9 @@ inner/daemon/   what the process needs to start and serve
   directory, is only a warning: such a graph cannot be saved either.
 - empiricd writes the graph there for TensorBoard, to the `graph` run
   (`<logdir>/graph/`, [src/lib/events/](../../lib/events/README.md)): on load
-  and after each save, through `Definition::Saved`, in save order. It is not
-  the source of truth, the graph file is: an error writing it is a warning in
-  the log, and the change stays in place.
+  and after each save, through `graph::Committer::Saved`, in save order. It is
+  not the source of truth, the graph file is: an error writing it is a warning
+  in the log, and the change stays in place.
 - Runs of `empiric node run --debug` write Debugger V2 dumps to the root of the
   logdir, through debug ops on this server. TensorFlow buffers them, so
   empiricd flushes them to disk every second and on exit (`tfdbg::Flusher`,
@@ -198,13 +200,13 @@ inner/daemon/   what the process needs to start and serve
   [src/lib/tree/](../../lib/tree/README.md): each node has its own, stored in
   the graph file as its `_btime`, `_mtime` and `_ctime` attributes, which no
   file in the mount shows. Every change sets them, through
-  `definition::Stamp()` in `Definition::Finish()`, so `ls -lt`, `find -newer`
-  and `make` see what changed; a node rewritten with the same text keeps them.
-  The access time equals the mtime: no access time is kept.
-- `utimens` (`touch`, `cp -p`) sets the `_mtime` of a node, of `nodes/` or of
-  a body, and sets its `_ctime` to now, through `Definition::Touch()`, which
-  TensorFlow does not re-check; elsewhere it succeeds and changes nothing. A
-  birth time is kept, but FUSE's `stat` has no field for it.
+  `definition::Stamp()` in `graph::Committer::Finish()`, so `ls -lt`, `find
+  -newer` and `make` see what changed; a node rewritten with the same text
+  keeps them. The access time equals the mtime: no access time is kept.
+- `utimens` (`touch`, `cp -p`) sets the `_mtime` of a node, of `nodes/` or of a
+  body, and sets its `_ctime` to now, through `graph::NodeEditor::Touch()`,
+  which TensorFlow does not re-check; elsewhere it succeeds and changes
+  nothing. A birth time is kept, but FUSE's `stat` has no field for it.
 - Refused text is logged with its first error, such as
   `write /nodes/e.pbtxt: 1:5: Message type "tensorflow.NodeDef" has no field
   named "not".`
@@ -227,9 +229,9 @@ inner/daemon/   what the process needs to start and serve
   next open sees the change. The file is read with `direct_io`, up to the end
   of that text rather than up to the size from `getattr`, which reflects the
   graph as it is now.
-- The kernel caches no data, attributes or names (`operations/init.h`): a node may read
-  back differently from how it was written, and the graph changes under the
-  files.
+- The kernel caches no data, attributes or names (`operations/init.h`): a node
+  may read back differently from how it was written, and the graph changes
+  under the files.
 - Tools that write a temporary file and rename it over the original
   (`sed -i`, JetBrains "safe write") do not work: the temporary file is
   refused. Neovim works with its defaults; Vim needs
