@@ -1,0 +1,45 @@
+// Node files written to a mount: the node checked as empiricd checks it,
+// against one version of graph.pbtxt, then written as cp would.
+
+#pragma once
+
+#include <filesystem>
+#include <string>
+#include <vector>
+
+#include "client/client.h"
+#include "tensorflow/core/framework/graph.pb.h"
+#include "tensorflow/core/framework/node_def.pb.h"
+
+namespace empiric {
+
+class NodeWriter {
+public:
+    // The text of `node` checked against `graph`: as TensorFlow completes it,
+    // as the file reads after (tree/), so --dry-run prints what cat will: with
+    // the shebang and an empty line in nodes/, as it is in a body. Throws for a
+    // node that is refused.
+    std::string Text(
+        const client::NodeFile& located,
+        const tensorflow::GraphDef& graph,
+        const tensorflow::NodeDef& node
+    ) const;
+
+    // Writes the checked `text` to `path`, a new file when `create`.
+    void Write(const std::filesystem::path& path, const std::string& text, bool create) const;
+
+    // The directories above `path` that are not there, the deepest first, up
+    // to nodes/ of the graph or of a body, which has to be there.
+    std::vector<std::filesystem::path> MissingScopes(const std::filesystem::path& path) const;
+
+    // Makes `scopes`, as MissingScopes() gives them, and writes `text` to the
+    // new file `path`. empiricd removes the NoOps .keep that mkdir made in
+    // them: the node keeps the scopes. If the write fails, the scopes go again.
+    void WriteInScopes(
+        const std::vector<std::filesystem::path>& scopes,
+        const std::filesystem::path& path,
+        const std::string& text
+    ) const;
+};
+
+} // namespace empiric

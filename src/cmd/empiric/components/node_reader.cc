@@ -29,6 +29,24 @@ NodeReader::Node NodeReader::Read(const std::string& file) {
     return node;
 }
 
+client::NodeFile
+NodeReader::Locate(const std::string& file, const tensorflow::GraphDef& graph) const {
+    client::NodeFile located = client::Locate(file);
+    const std::string& function = located.location.function;
+    if (!function.empty()) {
+        bool found = false;
+        for (const tensorflow::FunctionDef& f : graph.library().function()) {
+            found = found || f.signature().name() == function;
+        }
+        if (!found) {
+            throw std::runtime_error(
+                file + ": no function " + function + "; mkdir library/" + function + " makes it"
+            );
+        }
+    }
+    return located;
+}
+
 std::set<std::string>
 NodeReader::Fed(const NodeArea& area, const std::vector<std::string>& inputs) const {
     std::set<std::string> fed;

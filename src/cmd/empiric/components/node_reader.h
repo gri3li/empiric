@@ -9,6 +9,7 @@
 #include <string>
 #include <vector>
 
+#include "client/client.h"
 #include "cmd/empiric/components/node_area.h"
 #include "tensorflow/core/framework/graph.pb.h"
 
@@ -24,6 +25,11 @@ public:
     // The node of the file `file`, its paths printed as `file` is given,
     // relative or absolute. Throws std::runtime_error when there is none.
     Node Read(const std::string& file);
+
+    // The node file `file`, there or not, of nodes/ or of the body of a
+    // function of `graph`. Throws std::runtime_error for a file that is not
+    // one, or of a function the graph has not.
+    client::NodeFile Locate(const std::string& file, const tensorflow::GraphDef& graph) const;
 
     // The nodes of `area` that the values of --input name, x, x:0 or x=3: a
     // node whose output has a value; x:1 counts as x. Throws

@@ -11,6 +11,7 @@
 #include <CLI/CLI.hpp>
 #include <algorithm>
 #include <charconv>
+#include <cstdio>
 #include <filesystem>
 #include <memory>
 #include <set>
@@ -20,8 +21,11 @@
 
 #include "attr/attr.h"
 #include "client/client.h"
+#include "cmd/empiric/components/node_comment_option.h"
+#include "cmd/empiric/components/node_editor.h"
+#include "cmd/empiric/components/node_reader.h"
+#include "cmd/empiric/components/node_writer.h"
 #include "definition/text.h"
-#include "empiric_node_mk.h"
 #include "tensorflow/core/framework/node_def.pb.h"
 
 namespace empiric {
@@ -144,11 +148,16 @@ inline CLI::App* EmpiricNodeCh(CLI::App& node) {
     CLI::Option* device_option =
         command->add_option("-d,--device", *device, "The device of the node, '' for none")
             ->type_name("<device>");
-    mk::AddComment(command, *comment, "in place of the one of the node");
+    const NodeCommentOption comment_option;
+    comment_option.AddTo(command, *comment, "in place of the one of the node");
     command->add_flag("--rm-comment", *uncomment, "Remove the comment of the node");
     command
         ->add_flag("-n,--dry-run", *dry_run, "Check the change and print the node, write nothing");
     command->callback([=] {
+        const NodeReader reader;
+        const NodeEditor editor;
+        const NodeWriter writer;
+
         namespace fs = std::filesystem;
         // Here, not by excludes(), which --help would print.
         if (!comment->empty() && *uncomment) {
@@ -156,7 +165,7 @@ inline CLI::App* EmpiricNodeCh(CLI::App& node) {
         }
         const fs::path path = fs::absolute(*file).lexically_normal();
         const tensorflow::GraphDef graph = client::ReadGraph(client::Locate(*file).root);
-        const client::NodeFile located = mk::NodeOf(*file, graph);
+        const client::NodeFile located = reader.Locate(*file, graph);
         if (!fs::exists(path)) {
             throw std::runtime_error(*file + ": no node; empiric node mk makes it");
         }
@@ -165,7 +174,7 @@ inline CLI::App* EmpiricNodeCh(CLI::App& node) {
         def.set_name(located.location.name); // the path is the name
         const tensorflow::OpDef op_def = attr::OpDefOf(def.op(), graph);
         ch::Change(def, op_def, *replaced, *added, *removed, *attrs, *dropped);
-        mk::BodyInputs(def, located, graph);
+        editor.ResolveBodyInputs(def, located, graph);
         if (!located.location.function.empty()) {
             attr::InferInBody(def, op_def, graph, located.location.function);
         }
@@ -173,13 +182,18 @@ inline CLI::App* EmpiricNodeCh(CLI::App& node) {
             def.set_device(*device);
         }
         if (!comment->empty()) {
-            mk::SetComment(def, *comment);
+            editor.SetComment(def, *comment);
         } else if (*uncomment) {
             if (def.mutable_attr()->erase(definition::kComment) == 0) {
                 throw CLI::ValidationError("--rm-comment", def.name() + " has no comment");
             }
         }
-        mk::Finish(located, graph, path, def, false, *dry_run);
+        const std::string text = writer.Text(located, graph, def);
+        if (*dry_run) {
+            std::fputs(text.c_str(), stdout);
+        } else {
+            writer.Write(path, text, false);
+        }
     });
     return command;
 }
