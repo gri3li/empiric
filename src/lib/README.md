@@ -27,7 +27,6 @@ starts there.
   `--color`.
 - [tensor](tensor/README.md) — a tensor as text, in both directions, and in a
   `.npy` or `.pb` file.
-- [tf](tf/README.md) — the TensorFlow C API: its errors, a server.
 - [tfdbg](tfdbg/README.md) — TensorBoard Debugger V2 dumps for
   `empiric node run --debug`: the debug ops, the graphs, the server flush.
 - [version](version/README.md) — the versions of empiric and TensorFlow, for

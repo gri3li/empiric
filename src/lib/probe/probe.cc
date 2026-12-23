@@ -12,8 +12,8 @@
 #include <utility>
 #include <vector>
 
+#include "inner/tf/status.h"
 #include "tensorflow/core/framework/types.h"
-#include "tf/status.h"
 
 namespace empiric::probe {
 namespace {
@@ -67,7 +67,7 @@ bool ControlFlow(const std::string& op) {
 }
 
 TF_Operation* Finish(TF_OperationDescription* description, const std::string& name) {
-    tf::Status status;
+    inner::tf::Status status;
     TF_Operation* op = TF_FinishOperation(description, status.get());
     status.Check(name);
     return op;
@@ -123,7 +123,7 @@ public:
             TF_AllocateTensor(type, dims.data(), static_cast<int>(dims.size()), sizeof(T));
         *static_cast<T*>(TF_TensorData(tensor)) = value;
         return Op("Const", name, {}, [tensor, type](TF_OperationDescription* description) {
-            tf::Status status;
+            inner::tf::Status status;
             TF_SetAttrTensor(description, "value", tensor, status.get());
             TF_DeleteTensor(tensor);
             status.Check("Const");

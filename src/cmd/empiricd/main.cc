@@ -27,10 +27,10 @@
 #include "cmd/empiricd/inner/daemon/graph_locker.h"
 #include "cmd/empiricd/inner/daemon/listen_binder.h"
 #include "cmd/empiricd/inner/daemon/signal_gate.h"
+#include "cmd/empiricd/inner/daemon/tf_server.h"
 #include "endpoint/endpoint.h"
 #include "log/log.h"
 #include "mounts/mounts.h"
-#include "tf/server.h"
 #include "tfdbg/tfdbg.h"
 #include "version/version.h"
 
@@ -118,11 +118,12 @@ int main(int argc, char* argv[]) {
         .server = "grpc://" + address,
         .logdir = events.string(),
     };
-    // Lives until the unmount. The server is never freed: see tf/server.h.
+    // Lives until the unmount. The server is never freed: see inner/daemon/tf_server.h.
     std::unique_ptr<empiric::cmd::empiricd::Container> container;
     try {
         container = std::make_unique<empiric::cmd::empiricd::Container>(graph, info);
-        empiric::tf::StartServer(address);
+        const startup::TfServer tf_server;
+        tf_server.Start(address);
     } catch (const std::exception& error) {
         empiric::log::Error(error.what());
         return 1;

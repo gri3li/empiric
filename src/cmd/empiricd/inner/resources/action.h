@@ -11,10 +11,10 @@
 #include <vector>
 
 #include "cmd/empiricd/inner/resources/refused.h"
+#include "inner/tf/status.h"
 #include "tensorflow/c/c_api.h"
 #include "tensorflow/core/framework/attr_value.pb.h"
 #include "tensorflow/core/framework/node_def.pb.h"
-#include "tf/status.h"
 
 namespace empiric::cmd::empiricd::inner::resources {
 
@@ -30,8 +30,8 @@ public:
 
     // A run that TensorFlow refused for the state of a resource, such as a
     // table not initialized: it has no value yet.
-    struct NotReady : tf::Error {
-        using tf::Error::Error;
+    struct NotReady : ::empiric::inner::tf::Error {
+        using ::empiric::inner::tf::Error::Error;
     };
 
     using Tensor = std::unique_ptr<TF_Tensor, decltype(&TF_DeleteTensor)>;

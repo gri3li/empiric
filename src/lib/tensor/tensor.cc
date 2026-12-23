@@ -10,9 +10,9 @@
 #include <utility>
 #include <vector>
 
+#include "inner/tf/status.h"
 #include "tensorflow/c/tf_tstring.h"
 #include "tensorflow/core/framework/types.h"
-#include "tf/status.h"
 
 namespace empiric::tensor {
 namespace {
@@ -92,7 +92,7 @@ Element ElementOf(const TF_Tensor* tensor) {
             break;
     }
     const auto type = static_cast<tensorflow::DataType>(TF_TensorType(tensor));
-    throw tf::Error("cannot show a tensor of " + tensorflow::DataTypeString(type));
+    throw inner::tf::Error("cannot show a tensor of " + tensorflow::DataTypeString(type));
 }
 
 // Appends the elements from `first` of the dimension `d` and those under it,

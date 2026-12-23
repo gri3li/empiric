@@ -18,12 +18,12 @@
 #include <utility>
 
 #include "definition/definition.h"
+#include "inner/tf/status.h"
 #include "probe/probe.h"
 #include "tensorflow/core/lib/io/record_writer.h"
 #include "tensorflow/core/platform/env.h"
 #include "tensorflow/core/protobuf/debug_event.pb.h"
 #include "tensorflow/core/util/debug_events_writer.h"
-#include "tf/status.h"
 
 namespace empiric::tfdbg {
 
@@ -42,7 +42,7 @@ std::string Hash(const std::string& text) {
 }
 
 TF_Operation* Finish(TF_OperationDescription* description, const std::string& name) {
-    tf::Status status;
+    inner::tf::Status status;
     TF_Operation* op = TF_FinishOperation(description, status.get());
     status.Check(name);
     return op;

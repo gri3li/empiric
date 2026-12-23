@@ -9,7 +9,7 @@ Action::Action(const tensorflow::NodeDef& declaration)
 
 Action::~Action() {
     if (session_) {
-        tf::Status status;
+        ::empiric::inner::tf::Status status;
         TF_CloseSession(session_, status.get());
         TF_DeleteSession(session_, status.get());
     }
@@ -41,7 +41,7 @@ Action::Add(const std::string& op, const std::vector<TF_Output>& inputs, const A
     for (const TF_Output& input : inputs) {
         TF_AddInput(description, input);
     }
-    tf::Status status;
+    ::empiric::inner::tf::Status status;
     for (const auto& [key, value] : attrs) {
         const std::string bytes = value.SerializeAsString();
         TF_SetAttrValueProto(description, key.c_str(), bytes.data(), bytes.size(), status.get());
@@ -62,7 +62,7 @@ std::vector<Action::Tensor> Action::Run(
     const std::vector<TF_Output>& fetches,
     const std::vector<TF_Operation*>& targets
 ) {
-    tf::Status status;
+    ::empiric::inner::tf::Status status;
     if (!session_) {
         const std::unique_ptr<TF_SessionOptions, decltype(&TF_DeleteSessionOptions)> options(
             TF_NewSessionOptions(),

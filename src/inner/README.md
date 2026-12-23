@@ -7,6 +7,7 @@ packages, a directory a subject:
 
 ```
 op/        the ops of TensorFlow
+tf/        the errors of the C API of TensorFlow
 text/      text on a terminal: colors, tables
 ```
 

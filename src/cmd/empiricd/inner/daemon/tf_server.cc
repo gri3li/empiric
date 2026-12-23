@@ -1,13 +1,13 @@
-#include "tf/server.h"
+#include "cmd/empiricd/inner/daemon/tf_server.h"
 
 #include <string>
 
+#include "inner/tf/status.h"
 #include "tensorflow/core/protobuf/tensorflow_server.pb.h"
-#include "tf/status.h"
 
-namespace empiric::tf {
+namespace empiric::cmd::empiricd::inner::daemon {
 
-TF_Server* StartServer(const std::string& address) {
+TF_Server* TfServer::Start(const std::string& address) const {
     // The job "localhost" of one task, as tf.distribute.Server makes it.
     tensorflow::ServerDef def;
     def.set_job_name("localhost");
@@ -18,7 +18,7 @@ TF_Server* StartServer(const std::string& address) {
     (*job->mutable_tasks())[0] = address;
     const std::string bytes = def.SerializeAsString();
 
-    Status status;
+    ::empiric::inner::tf::Status status;
     TF_Server* server = TF_NewServer(bytes.data(), bytes.size(), status.get());
     status.Check("server");
     TF_ServerStart(server, status.get());
@@ -26,4 +26,4 @@ TF_Server* StartServer(const std::string& address) {
     return server;
 }
 
-} // namespace empiric::tf
+} // namespace empiric::cmd::empiricd::inner::daemon

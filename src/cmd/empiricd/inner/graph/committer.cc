@@ -7,7 +7,7 @@
 #include "cmd/empiricd/inner/graph/change_error.h"
 #include "definition/text.h"
 #include "definition/times.h"
-#include "tf/status.h"
+#include "inner/tf/status.h"
 
 namespace empiric::cmd::empiricd::inner::graph {
 
@@ -18,7 +18,7 @@ Committer::Committer(Store& store, const KeepRemover& keeps, std::string path, S
     , saved_(std::move(saved)) {
     try {
         checked_ = std::make_unique<definition::Checked>(store_.graph().def);
-    } catch (const tf::Error& error) {
+    } catch (const ::empiric::inner::tf::Error& error) {
         read_only_ = error.what();
     }
 }
@@ -34,7 +34,7 @@ void Committer::Commit(const Edit& edit, const std::string& function) {
         if (!function.empty()) {
             definition::CheckFunction(def, function);
         }
-    } catch (const tf::Error& error) {
+    } catch (const ::empiric::inner::tf::Error& error) {
         throw ChangeError(EINVAL, error.what());
     }
     Finish(def, std::move(next));
@@ -53,7 +53,7 @@ void Committer::PutNode(const tensorflow::NodeDef& node) {
         // A new node goes into the checked graph as it is: no new one is made.
         try {
             canonical = checked_->Extend(node);
-        } catch (const tf::Error& error) {
+        } catch (const ::empiric::inner::tf::Error& error) {
             if (checked_->Has(node.name())) {
                 checked_ = std::make_unique<definition::Checked>(store_.graph().def);
             }
@@ -67,7 +67,7 @@ void Committer::PutNode(const tensorflow::NodeDef& node) {
             Structural([&] { definition::Put(def, checked_->Complete(node)); });
             next = std::make_unique<definition::Checked>(def);
             canonical = next->Canonical(node.name());
-        } catch (const tf::Error& error) {
+        } catch (const ::empiric::inner::tf::Error& error) {
             throw ChangeError(EINVAL, error.what());
         }
     }

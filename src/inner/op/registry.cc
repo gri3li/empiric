@@ -8,9 +8,9 @@
 #include <stdexcept>
 #include <utility>
 
+#include "inner/tf/status.h"
 #include "tensorflow/c/c_api.h"
 #include "tensorflow/core/framework/kernel_def.pb.h"
-#include "tf/status.h"
 
 namespace empiric::inner::op {
 

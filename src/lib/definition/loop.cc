@@ -5,12 +5,12 @@
 #include <set>
 #include <string>
 
+#include "inner/tf/status.h"
 #include "tensorflow/compiler/tf2xla/functionalize_control_flow.h"
 #include "tensorflow/core/common_runtime/graph_constructor.h"
 #include "tensorflow/core/framework/function.h"
 #include "tensorflow/core/framework/op.h"
 #include "tensorflow/core/graph/graph.h"
-#include "tf/status.h"
 
 namespace empiric::definition {
 
@@ -71,14 +71,18 @@ tensorflow::GraphDef Functionalize(const tensorflow::GraphDef& def, const std::s
     absl::Status status =
         tensorflow::ConvertGraphDefToGraph(options, EntersInOrder(def, prefix), &graph);
     if (!status.ok()) {
-        throw tf::Error("the graph: " + tf::Clean(std::string(status.message())));
+        throw inner::tf::Error(
+            "the graph: " + inner::tf::Status::Clean(std::string(status.message()))
+        );
     }
     status =
         tensorflow::FunctionalizeControlFlow(&graph, &library, [&](const tensorflow::Node* node) {
             return node->name().starts_with(prefix);
         });
     if (!status.ok()) {
-        throw tf::Error("the loop of " + scope + ": " + tf::Clean(std::string(status.message())));
+        throw inner::tf::Error(
+            "the loop of " + scope + ": " + inner::tf::Status::Clean(std::string(status.message()))
+        );
     }
     tensorflow::GraphDef out;
     graph.ToGraphDef(&out);

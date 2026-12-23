@@ -1,62 +1,13 @@
-#include "tf/status.h"
+#include "inner/tf/status.h"
 
 #include <cctype>
 #include <cstddef>
 #include <sstream>
 #include <vector>
 
-namespace empiric::tf {
-namespace {
+namespace empiric::inner::tf {
 
-// `text` without its blank lines and spaces at both ends.
-std::string Trimmed(const std::string& text) {
-    const size_t first = text.find_first_not_of(" \t\n");
-    if (first == std::string::npos) {
-        return "";
-    }
-    const size_t last = text.find_last_not_of(" \t\n");
-    return text.substr(first, last - first + 1);
-}
-
-// The first of "N root error(s) found.\n  (0) CODE: ...\n  (1) ...": its
-// text after "(0) ", up to the next error or the count of what went well.
-std::string FirstRoot(const std::string& message) {
-    const size_t found = message.find("root error(s) found.");
-    if (found == std::string::npos) {
-        return message;
-    }
-    const size_t zero = message.find("(0) ", found);
-    if (zero == std::string::npos) {
-        return message;
-    }
-    const size_t start = zero + 4;
-    size_t end = message.find("\n  (1) ", start);
-    const size_t successful = message.find("\n0 successful operations.", start);
-    const size_t operations = message.find(" successful operations.", start);
-    for (const size_t stop : {successful, operations}) {
-        if (stop != std::string::npos && stop < end) {
-            // The start of the line of the count.
-            const size_t line = message.rfind('\n', stop);
-            end = line != std::string::npos && line >= start ? line : stop;
-        }
-    }
-    return message.substr(start, end == std::string::npos ? std::string::npos : end - start);
-}
-
-// "[[{{node y}}]]" as "(node y)", or "" for a node of TensorFlow: _send_v_0.
-std::string NodeLine(const std::string& line) {
-    const size_t open = line.find("{{node ");
-    const size_t close = line.find("}}", open);
-    if (open == std::string::npos || close == std::string::npos) {
-        return line;
-    }
-    const std::string name = line.substr(open + 7, close - open - 7);
-    return name.starts_with('_') ? "" : "(node " + name + ")";
-}
-
-} // namespace
-
-std::string Clean(const std::string& message) {
+std::string Status::Clean(const std::string& message) {
     std::string text = message;
     const size_t recent = text.find("Recent warning and error logs:");
     if (recent != std::string::npos) {
@@ -129,4 +80,46 @@ void Status::Check(const std::string& what) const {
     }
 }
 
-} // namespace empiric::tf
+std::string Status::Trimmed(const std::string& text) {
+    const size_t first = text.find_first_not_of(" \t\n");
+    if (first == std::string::npos) {
+        return "";
+    }
+    const size_t last = text.find_last_not_of(" \t\n");
+    return text.substr(first, last - first + 1);
+}
+
+std::string Status::FirstRoot(const std::string& message) {
+    const size_t found = message.find("root error(s) found.");
+    if (found == std::string::npos) {
+        return message;
+    }
+    const size_t zero = message.find("(0) ", found);
+    if (zero == std::string::npos) {
+        return message;
+    }
+    const size_t start = zero + 4;
+    size_t end = message.find("\n  (1) ", start);
+    const size_t successful = message.find("\n0 successful operations.", start);
+    const size_t operations = message.find(" successful operations.", start);
+    for (const size_t stop : {successful, operations}) {
+        if (stop != std::string::npos && stop < end) {
+            // The start of the line of the count.
+            const size_t line = message.rfind('\n', stop);
+            end = line != std::string::npos && line >= start ? line : stop;
+        }
+    }
+    return message.substr(start, end == std::string::npos ? std::string::npos : end - start);
+}
+
+std::string Status::NodeLine(const std::string& line) {
+    const size_t open = line.find("{{node ");
+    const size_t close = line.find("}}", open);
+    if (open == std::string::npos || close == std::string::npos) {
+        return line;
+    }
+    const std::string name = line.substr(open + 7, close - open - 7);
+    return name.starts_with('_') ? "" : "(node " + name + ")";
+}
+
+} // namespace empiric::inner::tf

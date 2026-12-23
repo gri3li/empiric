@@ -4,11 +4,11 @@
 #include <stdexcept>
 
 #include "definition/definition.h"
+#include "inner/tf/status.h"
 #include "log/log.h"
 #include "tensor/tensor.h"
 #include "tensorflow/c/c_api.h"
 #include "tensorflow/core/framework/graph.pb.h"
-#include "tf/status.h"
 
 namespace empiric::cmd::empiric::handlers::node {
 
@@ -40,7 +40,7 @@ void Runner::Run(const std::string& file, const Settings& settings) const {
     std::vector<::empiric::tensor::Tensor> results;
     try {
         results = session.Run(inputs.fed, raw, fetches.asked, outputs.targets);
-    } catch (const tf::Error& error) {
+    } catch (const ::empiric::inner::tf::Error& error) {
         std::vector<std::string> starts = {node.location.name};
         for (const std::string& output : settings.outputs) {
             const std::string name = outputs_.Split(output).first;
@@ -54,7 +54,7 @@ void Runner::Run(const std::string& file, const Settings& settings) const {
         if (hint.empty()) {
             throw;
         }
-        throw tf::Error(std::string(error.what()) + "\n" + hint);
+        throw ::empiric::inner::tf::Error(std::string(error.what()) + "\n" + hint);
     }
     printer_.Print(outputs, fetches, results, settings.stat);
 }

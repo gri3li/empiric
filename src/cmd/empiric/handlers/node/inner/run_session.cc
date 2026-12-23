@@ -3,20 +3,20 @@
 #include <CLI/CLI.hpp>
 #include <charconv>
 
-#include "tf/status.h"
+#include "inner/tf/status.h"
 
 namespace empiric::cmd::empiric::handlers::node {
 
 RunSession::Handle::~Handle() {
     const std::lock_guard lock(mutex_);
     Close();
-    tf::Status status;
+    ::empiric::inner::tf::Status status;
     TF_DeleteSession(session_, status.get());
 }
 
 void RunSession::Handle::Close() {
     if (!closed_) {
-        tf::Status status;
+        ::empiric::inner::tf::Status status;
         TF_CloseSession(session_, status.get());
         closed_ = true;
     }
@@ -31,7 +31,7 @@ RunSession::RunSession(const tensorflow::GraphDef& def, const std::string& serve
     );
     const std::unique_ptr<TF_ImportGraphDefOptions, decltype(&TF_DeleteImportGraphDefOptions)>
         options(TF_NewImportGraphDefOptions(), TF_DeleteImportGraphDefOptions);
-    tf::Status status;
+    ::empiric::inner::tf::Status status;
     TF_GraphImportGraphDef(graph_, buffer.get(), options.get(), status.get());
     status.Check("graph.pbtxt");
     const std::unique_ptr<TF_SessionOptions, decltype(&TF_DeleteSessionOptions)> session(
@@ -98,7 +98,7 @@ std::vector<::empiric::tensor::Tensor> RunSession::Run(
     const std::vector<TF_Operation*>& targets
 ) const {
     std::vector<TF_Tensor*> results(outputs.size(), nullptr);
-    tf::Status status;
+    ::empiric::inner::tf::Status status;
     TF_SessionRun(
         handle_->get(),
         nullptr,

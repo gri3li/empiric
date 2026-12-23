@@ -8,10 +8,10 @@
 #include <vector>
 
 #include "definition/edit.h"
+#include "inner/tf/status.h"
 #include "layout/layout.h"
 #include "tensorflow/core/framework/op_def.pb.h"
 #include "tensorflow/core/framework/types.h"
-#include "tf/status.h"
 
 namespace empiric::definition {
 namespace {
@@ -31,7 +31,7 @@ std::string InputNode(const std::string& input) {
 TF_Output Output(TF_Graph* graph, const std::string& node_name, const std::string& input) {
     TF_Operation* op = TF_GraphOperationByName(graph, InputNode(input).c_str());
     if (!op) {
-        throw tf::Error(node_name + ": no node " + InputNode(input));
+        throw inner::tf::Error(node_name + ": no node " + InputNode(input));
     }
     const size_t colon = input.find(':');
     if (colon == std::string::npos) {
@@ -41,7 +41,7 @@ TF_Output Output(TF_Graph* graph, const std::string& node_name, const std::strin
     const char* end = input.data() + input.size();
     const auto [rest, error] = std::from_chars(input.data() + colon + 1, end, index);
     if (error != std::errc() || rest != end || index < 0) {
-        throw tf::Error(node_name + ": a bad input " + input);
+        throw inner::tf::Error(node_name + ": a bad input " + input);
     }
     return {op, index};
 }
@@ -70,7 +70,9 @@ ArgumentSizes(const tensorflow::OpDef& def, const tensorflow::NodeDef& node, int
         } else if (unknown < 0) {
             unknown = i;
         } else {
-            throw tf::Error(node.name() + ": two lists of inputs without their sizes: set " + attr);
+            throw inner::tf::Error(
+                node.name() + ": two lists of inputs without their sizes: set " + attr
+            );
         }
     }
     if (unknown >= 0) {
@@ -78,7 +80,7 @@ ArgumentSizes(const tensorflow::OpDef& def, const tensorflow::NodeDef& node, int
         known = inputs;
     }
     if (known != inputs || (unknown >= 0 && sizes[unknown] < 0)) {
-        throw tf::Error(
+        throw inner::tf::Error(
             node.name() + ": " + node.op() + " takes " + std::to_string(known) +
             " inputs, the node has " + std::to_string(inputs)
         );
@@ -89,9 +91,9 @@ ArgumentSizes(const tensorflow::OpDef& def, const tensorflow::NodeDef& node, int
 tensorflow::NodeDef CanonicalOf(TF_Graph* graph, const std::string& name) {
     TF_Operation* op = TF_GraphOperationByName(graph, name.c_str());
     if (!op) {
-        throw tf::Error("no node " + name);
+        throw inner::tf::Error("no node " + name);
     }
-    tf::Status status;
+    inner::tf::Status status;
     Buffer buffer = NewBuffer();
     TF_OperationToNodeDef(op, buffer.get(), status.get());
     status.Check(name);
@@ -120,7 +122,7 @@ std::string TypeName(TF_DataType type) {
 std::string TypeHint(TF_Operation* op, TF_DataType want) {
     const std::string name = TF_OperationName(op);
     const std::string type = TypeName(want);
-    tf::Status status;
+    inner::tf::Status status;
     const TF_AttrMetadata dtype = TF_OperationGetAttrMetadata(op, "dtype", status.get());
     if (TF_GetCode(status.get()) == TF_OK && dtype.type == TF_ATTR_TYPE && dtype.is_list == 0) {
         return "hint: empiric node ch " + layout::NodePath("", name) + " --attr dtype=" + type;
@@ -158,7 +160,7 @@ void CheckTypes(
             if (arg.type() != tensorflow::DT_INVALID) {
                 const auto want = static_cast<TF_DataType>(arg.type());
                 if (type != want) {
-                    throw tf::Error(
+                    throw inner::tf::Error(
                         node.name() + ": " + node.op() + " takes " + TypeName(want) + " as " +
                         arg.name() + ", " + input + " is " + TypeName(type) + "\n" +
                         TypeHint(op, want)
@@ -191,7 +193,7 @@ void CheckTypes(
             message += ", " + input;
             message += " is " + TypeName(type);
             message += "\n" + (first_const ? TypeHint(by, type) : TypeHint(op, want));
-            throw tf::Error(message);
+            throw inner::tf::Error(message);
         }
     }
 }
@@ -201,7 +203,7 @@ void CheckTypes(
 tensorflow::NodeDef Add(TF_Graph* graph, const tensorflow::NodeDef& node, const Real& real = {}) {
     // Every check of ours comes before TF_NewOperation: a description is freed
     // only by TF_FinishOperation, which may add the node.
-    tf::Status status;
+    inner::tf::Status status;
     Buffer buffer = NewBuffer();
     TF_GraphGetOpDef(graph, node.op().c_str(), buffer.get(), status.get());
     status.Check(node.name());
@@ -214,7 +216,7 @@ tensorflow::NodeDef Add(TF_Graph* graph, const tensorflow::NodeDef& node, const 
             known = known || attr.name() == name;
         }
         if (!known) {
-            throw tf::Error(node.name() + ": " + node.op() + " has no attribute " + name);
+            throw inner::tf::Error(node.name() + ": " + node.op() + " has no attribute " + name);
         }
     }
     std::vector<std::string> data;
@@ -223,7 +225,7 @@ tensorflow::NodeDef Add(TF_Graph* graph, const tensorflow::NodeDef& node, const 
         if (input.starts_with('^')) {
             TF_Operation* op = TF_GraphOperationByName(graph, input.c_str() + 1);
             if (!op) {
-                throw tf::Error(node.name() + ": no node " + input.substr(1));
+                throw inner::tf::Error(node.name() + ": no node " + input.substr(1));
             }
             control.push_back(op);
         } else {
@@ -277,7 +279,7 @@ tensorflow::NodeDef Add(TF_Graph* graph, const tensorflow::NodeDef& node, const 
     status.Check(node.name());
     if (!attr_error.empty()) {
         // TensorFlow may have taken the node without the attribute: Has() tells.
-        throw tf::Error(node.name() + ": " + attr_error);
+        throw inner::tf::Error(node.name() + ": " + attr_error);
     }
     return CanonicalOf(graph, node.name());
 }
@@ -291,7 +293,7 @@ Checked::Checked(const tensorflow::GraphDef& def)
         const Buffer buffer(TF_NewBufferFromString(bytes.data(), bytes.size()), TF_DeleteBuffer);
         const std::unique_ptr<TF_ImportGraphDefOptions, decltype(&TF_DeleteImportGraphDefOptions)>
             options(TF_NewImportGraphDefOptions(), TF_DeleteImportGraphDefOptions);
-        tf::Status status;
+        inner::tf::Status status;
         TF_GraphImportGraphDef(graph_, buffer.get(), options.get(), status.get());
         status.Check("graph");
     } catch (...) {
@@ -313,7 +315,7 @@ tensorflow::NodeDef Checked::Complete(const tensorflow::NodeDef& node) const {
         TF_NewGraph(),
         TF_DeleteGraph
     );
-    tf::Status status;
+    inner::tf::Status status;
     // The functions of the graph too: a node that calls one has it as its op,
     // which the scratch graph would not know otherwise.
     const int count = TF_GraphNumFunctions(graph_);
@@ -392,7 +394,7 @@ std::vector<tensorflow::DataType> Checked::OutputTypes(const std::string& name) 
 
 bool IsOp(const std::string& name) {
     TF_Graph* graph = TF_NewGraph();
-    tf::Status status;
+    inner::tf::Status status;
     const Buffer buffer(TF_NewBuffer(), TF_DeleteBuffer);
     TF_GraphGetOpDef(graph, name.c_str(), buffer.get(), status.get());
     TF_DeleteGraph(graph);
@@ -438,8 +440,8 @@ void CheckFunction(const tensorflow::GraphDef& def, const std::string& name) {
     *scratch.add_node() = call;
     try {
         const Checked checked(scratch);
-    } catch (const tf::Error& error) {
-        throw tf::Error("function " + name + ": " + error.what());
+    } catch (const inner::tf::Error& error) {
+        throw inner::tf::Error("function " + name + ": " + error.what());
     }
 }
 
