@@ -26,7 +26,9 @@
 #include <memory>
 #include <string>
 
+#include "cmd/empiric/op/inner/attr_formatter.h"
 #include "cmd/empiric/op/inner/details_printer.h"
+#include "cmd/empiric/op/inner/example_builder.h"
 #include "components/op_registry.h"
 #include "components/op_signature_formatter.h"
 #include "components/text_colorizer.h"
@@ -51,7 +53,9 @@ inline CLI::App* Show(CLI::App& group) {
         const OpRegistry registry;
         const TextColorizer colorizer(style::On(style::Stream::kOut));
         const OpSignatureFormatter formatter(colorizer);
-        const DetailsPrinter printer(registry, formatter, colorizer);
+        const AttrFormatter attrs;
+        const ExampleBuilder examples;
+        const DetailsPrinter printer(registry, formatter, colorizer, attrs, examples);
 
         printer.Print(*op, {.raw = *raw});
     });

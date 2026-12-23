@@ -19,8 +19,12 @@ code starts here.
   struct of options, an enum or an error, stays with the class it belongs to.
 - The comment at the top of the header says what the class is for: there is no
   `README.md` per class.
-- A component gives out classes only. A free function stays inside a `.cc`, in
-  an anonymous namespace.
+- A component is classes only, with no free functions and no unnamed
+  namespace. A short helper used once is written where it is used; another one
+  is a private method, `static` if it uses no field. A constant is a
+  `static constexpr` of the class or a local of the method, a type only the
+  class needs is nested in it. Helpers with a subject of their own are a class:
+  `op::AttrFormatter`. Older classes follow as they are touched.
 - A name is the subject of the class, then the part of it, then the role:
   `NodeRemover`, `ProcessStatusPrinter`, `OpSignatureFormatter`. The part is
   left out only when the class is about the whole subject: `OpRegistry`. A

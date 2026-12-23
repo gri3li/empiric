@@ -149,8 +149,10 @@ It builds with warnings as errors (`WERROR=1`), then runs
 
 Follow the existing code: C++20 without modules, 4-space indentation,
 `PascalCase` for functions and types, `kName` for constants, `g_name` for
-globals. Modules live in `namespace empiric`; code private to a file goes in
-an unnamed namespace. A header starts with `#pragma once` right after its
+globals. Code lives in `namespace empiric`. In a class, private code is a
+private member, with no unnamed namespace
+([rules](src/components/README.md#rules)); in the older
+[src/lib/](src/lib/README.md) it goes in an unnamed namespace. A header starts with `#pragma once` right after its
 leading comment, with no include guard. The build must produce no warnings.
 
 The two programs are organized differently:

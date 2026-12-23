@@ -8,15 +8,6 @@
 #include "tensorflow/core/framework/op_def.pb.h"
 
 namespace empiric::cmd::empiric::op {
-namespace {
-
-// A text on one line: its line breaks as spaces.
-std::string OneLine(std::string text) {
-    std::replace(text.begin(), text.end(), '\n', ' ');
-    return text;
-}
-
-} // namespace
 
 void ListPrinter::Print(const Options& options) const {
     const tensorflow::OpList list = registry_.All();
@@ -31,7 +22,8 @@ void ListPrinter::Print(const Options& options) const {
         return a->name() < b->name();
     });
     for (const tensorflow::OpDef* op : ops) {
-        const std::string summary = OneLine(op->summary());
+        std::string summary = op->summary();
+        std::replace(summary.begin(), summary.end(), '\n', ' '); // on one line
         std::printf("%s%s%s\n", op->name().c_str(), summary.empty() ? "" : "\t", summary.c_str());
     }
 }
