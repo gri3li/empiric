@@ -7,9 +7,9 @@
 #include <memory>
 #include <string>
 
-#include "cmd/empiric/components/op_signature_formatter.h"
 #include "cmd/empiric/fn/inner/function_details_printer.h"
 #include "cmd/empiric/fn/inner/function_reader.h"
+#include "components/op_signature_formatter.h"
 #include "components/text_colorizer.h"
 #include "style/style.h"
 

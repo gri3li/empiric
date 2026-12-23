@@ -26,9 +26,9 @@
 #include <memory>
 #include <string>
 
-#include "cmd/empiric/components/op_signature_formatter.h"
 #include "cmd/empiric/op/inner/op_details_printer.h"
 #include "components/op_registry.h"
+#include "components/op_signature_formatter.h"
 #include "components/text_colorizer.h"
 #include "style/style.h"
 

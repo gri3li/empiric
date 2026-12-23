@@ -9,7 +9,7 @@
 #include <string>
 #include <vector>
 
-#include "cmd/empiric/components/table_printer.h"
+#include "components/table_printer.h"
 #include "events/read.h"
 
 namespace empiric {

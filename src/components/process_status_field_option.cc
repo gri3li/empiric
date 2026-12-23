@@ -1,4 +1,4 @@
-#include "cmd/empiric/components/status_field_option.h"
+#include "components/process_status_field_option.h"
 
 #include <memory>
 #include <string>
@@ -6,8 +6,9 @@
 
 namespace empiric {
 
-StatusFieldOption::Selection StatusFieldOption::AddTo(CLI::App* command, Status::Kind kind) const {
-    const std::vector<std::string>& all = Status::Fields(kind);
+ProcessStatusFieldOption::Selection
+ProcessStatusFieldOption::AddTo(CLI::App* command, ProcessStatus::Kind kind) const {
+    const std::vector<std::string>& all = ProcessStatus::Fields(kind);
     auto fields = std::make_shared<std::vector<std::string>>();
     std::string names;
     for (const std::string& field : all) {

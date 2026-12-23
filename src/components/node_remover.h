@@ -9,7 +9,7 @@
 #include <string>
 #include <vector>
 
-#include "cmd/empiric/components/node_order_builder.h"
+#include "components/node_removal_order_builder.h"
 
 namespace empiric {
 
@@ -21,7 +21,7 @@ public:
     };
 
     // `builder` must outlive the remover.
-    explicit NodeRemover(const NodeOrderBuilder& builder)
+    explicit NodeRemover(const NodeRemovalOrderBuilder& builder)
         : builder_(builder) {}
 
     // Removes the node files `files`. Throws std::runtime_error when they are
@@ -42,7 +42,7 @@ public:
     ) const;
 
 private:
-    const NodeOrderBuilder& builder_;
+    const NodeRemovalOrderBuilder& builder_;
 };
 
 } // namespace empiric

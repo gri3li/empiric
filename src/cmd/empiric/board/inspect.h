@@ -25,7 +25,7 @@
 
 #include "cmd/empiric/board/inner/board_tag_printer.h"
 #include "cmd/empiric/board/inner/board_tag_reader.h"
-#include "cmd/empiric/components/table_printer.h"
+#include "components/table_printer.h"
 #include "components/text_colorizer.h"
 #include "style/style.h"
 

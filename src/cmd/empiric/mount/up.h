@@ -3,7 +3,7 @@
 // session of its own, with its output in a log, and returns once the graph
 // is mounted. If empiricd exits first, it prints what empiricd wrote and
 // exits 1. It prints the mount as empiric mount show does, --field too
-// (components/status.h). As docker compose up, it is up once: the same
+// (components/process_status.h). As docker compose up, it is up once: the same
 // graph at the same target, mounted already, is left as it is, whatever the
 // options, and printed as by a start, with a note on stderr.
 //
@@ -24,13 +24,13 @@
 #include <stdexcept>
 #include <string>
 
-#include "cmd/empiric/components/status.h"
-#include "cmd/empiric/components/status_field_option.h"
-#include "cmd/empiric/components/status_printer.h"
 #include "cmd/empiric/mount/inner/empiricd_launcher.h"
 #include "cmd/empiric/mount/inner/mount_starter.h"
 #include "cmd/empiric/mount/inner/mount_status_reader.h"
 #include "components/process_launcher.h"
+#include "components/process_status.h"
+#include "components/process_status_field_option.h"
+#include "components/process_status_printer.h"
 #include "components/text_colorizer.h"
 #include "endpoint/endpoint.h"
 #include "mounts/mounts.h"
@@ -81,12 +81,13 @@ inline CLI::App* EmpiricMountUp(CLI::App& mount) {
     // As mount --mkdir of util-linux: only when asked, so that a typo in the
     // target is an error, not a new directory.
     command->add_flag("-m,--mkdir", *mkdir, "Create the target directory if it is missing");
-    const StatusFieldOption field_option;
-    const StatusFieldOption::Selection fields = field_option.AddTo(command, Status::Kind::kMount);
+    const ProcessStatusFieldOption field_option;
+    const ProcessStatusFieldOption::Selection fields =
+        field_option.AddTo(command, ProcessStatus::Kind::kMount);
     command->callback([graph, dir, listen, log, level, mkdir, fields] {
         const MountStatusReader reader;
         const TextColorizer colorizer(style::On(style::Stream::kOut));
-        const StatusPrinter printer(colorizer);
+        const ProcessStatusPrinter printer(colorizer);
 
         const ProcessLauncher process_launcher;
         const EmpiricdLauncher launcher(process_launcher);

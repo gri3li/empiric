@@ -2,7 +2,7 @@
 // [--purge <bool>] [--reload seconds] [--title title] target|source: starts
 // TensorBoard in the background on a logdir, in a session of its own, with its
 // output in a log, and returns once it answers. It prints the board as
-// empiric board show does, --field too (components/status.h); its address
+// empiric board show does, --field too (components/process_status.h); its address
 // alone, for a pipe:
 // `xdg-open "$(empiric board up --field listen /mnt/g)"`.
 //
@@ -30,10 +30,10 @@
 #include "cmd/empiric/board/inner/board_starter.h"
 #include "cmd/empiric/board/inner/board_status_reader.h"
 #include "cmd/empiric/board/inner/tensorboard_launcher.h"
-#include "cmd/empiric/components/status.h"
-#include "cmd/empiric/components/status_field_option.h"
-#include "cmd/empiric/components/status_printer.h"
 #include "components/process_launcher.h"
+#include "components/process_status.h"
+#include "components/process_status_field_option.h"
+#include "components/process_status_printer.h"
 #include "components/text_colorizer.h"
 #include "endpoint/endpoint.h"
 #include "spawn/spawn.h"
@@ -83,8 +83,9 @@ inline CLI::App* EmpiricBoardUp(CLI::App& board) {
         ->type_name("<level>")
         ->check(CLI::IsMember(spawn::kLevels).description(""))
         ->capture_default_str();
-    const StatusFieldOption field_option;
-    const StatusFieldOption::Selection fields = field_option.AddTo(command, Status::Kind::kBoard);
+    const ProcessStatusFieldOption field_option;
+    const ProcessStatusFieldOption::Selection fields =
+        field_option.AddTo(command, ProcessStatus::Kind::kBoard);
     // The options of TensorBoard, rarely given: no short names. With its
     // defaults but the title.
     command
@@ -158,7 +159,7 @@ inline CLI::App* EmpiricBoardUp(CLI::App& board) {
 
         const BoardStatusReader reader;
         const TextColorizer colorizer(style::On(style::Stream::kOut));
-        const StatusPrinter printer(colorizer);
+        const ProcessStatusPrinter printer(colorizer);
 
         printer.Print({reader.Read(shown)}, *fields);
     });

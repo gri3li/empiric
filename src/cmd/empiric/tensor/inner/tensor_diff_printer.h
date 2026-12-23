@@ -14,7 +14,7 @@
 #include <string>
 #include <vector>
 
-#include "cmd/empiric/components/table_printer.h"
+#include "components/table_printer.h"
 #include "components/text_colorizer.h"
 #include "tensor/diff.h"
 

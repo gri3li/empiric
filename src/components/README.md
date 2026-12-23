@@ -2,9 +2,12 @@
 
 ## Purpose
 
-The classes shared by the commands, one class per file. A class that only one
-command needs stays with that command, in the `components/` and `*/inner/` of
-[src/cmd/empiric/](../cmd/empiric/README.md), under the same rules.
+The classes shared by the groups of commands and by the programs, one class per
+file. A class that one group of commands alone needs stays in the `inner/` of
+that group (see [src/cmd/empiric/](../cmd/empiric/README.md)), under the same
+rules. Once a second group or program needs it, it comes here. A class here may
+know about the command line when all its users do, as
+`ProcessStatusFieldOption` does.
 
 The code of [src/lib/](../lib/README.md) moves here a class at a time; new
 code starts here.
@@ -31,7 +34,7 @@ code starts here.
   *renamer* gives something another name, a *parser* reads a command line into
   values, a *runner* runs it, a *debugger* adds what inspects a run, a
   *watcher* waits for something to happen. A value
-  is named by what it is: `Status`. A new role is added here, so that one
+  is named by what it is: `ProcessStatus`. A new role is added here, so that one
   role has one word.
 - A class is a *service*, which does something and may need other services, or
   a *value*, which holds data and the methods on it.

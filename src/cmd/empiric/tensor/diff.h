@@ -29,8 +29,8 @@
 #include <string>
 #include <vector>
 
-#include "cmd/empiric/components/table_printer.h"
 #include "cmd/empiric/tensor/inner/tensor_diff_printer.h"
+#include "components/table_printer.h"
 #include "components/text_colorizer.h"
 #include "log/log.h"
 #include "style/style.h"

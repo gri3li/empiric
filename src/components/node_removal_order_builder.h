@@ -14,7 +14,7 @@
 
 namespace empiric {
 
-class NodeOrderBuilder {
+class NodeRemovalOrderBuilder {
 public:
     using Nodes = google::protobuf::RepeatedPtrField<tensorflow::NodeDef>;
 

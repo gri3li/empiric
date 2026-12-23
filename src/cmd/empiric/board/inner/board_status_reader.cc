@@ -15,7 +15,7 @@ std::string Or(const std::string& value) {
 
 } // namespace
 
-Status BoardStatusReader::Read(const boards::Board& board) const {
+ProcessStatus BoardStatusReader::Read(const boards::Board& board) const {
     const std::string graph = board.logdir.empty() ? "" : boards::GraphOfLogdir(board.logdir);
     std::string mount;
     for (const mounts::Mount& one : mounts::List()) {
@@ -24,7 +24,7 @@ Status BoardStatusReader::Read(const boards::Board& board) const {
         }
     }
     return {
-        .kind = Status::Kind::kBoard,
+        .kind = ProcessStatus::Kind::kBoard,
         .values = {
             "up",
             std::to_string(board.pid),
@@ -41,9 +41,9 @@ Status BoardStatusReader::Read(const boards::Board& board) const {
     };
 }
 
-std::vector<Status> BoardStatusReader::Read(const std::string& name) const {
+std::vector<ProcessStatus> BoardStatusReader::Read(const std::string& name) const {
     const std::string logdir = boards::LogdirOf(name);
-    std::vector<Status> statuses;
+    std::vector<ProcessStatus> statuses;
     for (const boards::Board& one : boards::List()) {
         if (one.logdir == logdir) {
             statuses.push_back(Read(one));
@@ -55,8 +55,8 @@ std::vector<Status> BoardStatusReader::Read(const std::string& name) const {
     return statuses;
 }
 
-std::vector<Status> BoardStatusReader::ReadAll() const {
-    std::vector<Status> all;
+std::vector<ProcessStatus> BoardStatusReader::ReadAll() const {
+    std::vector<ProcessStatus> all;
     for (const boards::Board& one : boards::List()) {
         all.push_back(Read(one));
     }

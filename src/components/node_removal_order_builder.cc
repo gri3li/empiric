@@ -1,4 +1,4 @@
-#include "cmd/empiric/components/node_order_builder.h"
+#include "components/node_removal_order_builder.h"
 
 #include <stdexcept>
 
@@ -11,7 +11,7 @@ namespace {
 // counts them for a removal: an input, a control input, a colocation. In the
 // order of the area, each once. An input of `arguments`, in a body, is none.
 std::map<std::string, std::vector<std::string>>
-Users(const NodeOrderBuilder::Nodes& nodes, const std::set<std::string>& arguments = {}) {
+Users(const NodeRemovalOrderBuilder::Nodes& nodes, const std::set<std::string>& arguments = {}) {
     std::map<std::string, std::vector<std::string>> users;
     for (const tensorflow::NodeDef& node : nodes) {
         users[node.name()];
@@ -46,7 +46,7 @@ Users(const NodeOrderBuilder::Nodes& nodes, const std::set<std::string>& argumen
 
 } // namespace
 
-std::vector<std::string> NodeOrderBuilder::Build(
+std::vector<std::string> NodeRemovalOrderBuilder::Build(
     const Nodes& nodes,
     const std::set<std::string>& arguments,
     const std::vector<std::string>& names,

@@ -15,8 +15,8 @@ The project's commands, one directory per command.
 
 - `make` builds `<name>/` into `build/bin/<name>`.
 - A command has a `main.cc`: this is how `make` finds commands. The other `.cc`
-  files in the directory, in its `components/` and in its `*/inner/` are linked
-  in too; `make` does not look into other subfolders.
+  files in the directory and in its `*/inner/` are linked in too; `make`
+  does not look into other subfolders.
 - The files of empiric include each other by their path from `src/`, those of
   empiricd by relative path.
 - A command parses its arguments and wires the modules together. Anything a

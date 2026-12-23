@@ -26,7 +26,7 @@
 
 namespace empiric {
 
-struct Status {
+struct ProcessStatus {
     // What a status is of.
     enum class Kind { kMount, kBoard };
 

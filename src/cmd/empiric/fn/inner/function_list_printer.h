@@ -9,7 +9,7 @@
 
 #pragma once
 
-#include "cmd/empiric/components/op_signature_formatter.h"
+#include "components/op_signature_formatter.h"
 
 namespace empiric {
 

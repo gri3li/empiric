@@ -13,8 +13,8 @@
 #include <string>
 #include <vector>
 
-#include "cmd/empiric/components/node_order_builder.h"
-#include "cmd/empiric/components/node_remover.h"
+#include "components/node_removal_order_builder.h"
+#include "components/node_remover.h"
 
 namespace empiric {
 
@@ -38,7 +38,7 @@ inline CLI::App* EmpiricNodeRm(CLI::App& node) {
         ->type_name("<node>")
         ->required();
     command->callback([files, recursive, dry_run] {
-        const NodeOrderBuilder builder;
+        const NodeRemovalOrderBuilder builder;
         const NodeRemover remover(builder);
 
         remover.Remove(*files, {.recursive = *recursive, .dry_run = *dry_run});

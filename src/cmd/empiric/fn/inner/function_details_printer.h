@@ -30,8 +30,8 @@
 #include <utility>
 #include <vector>
 
-#include "cmd/empiric/components/op_signature_formatter.h"
 #include "cmd/empiric/fn/inner/function_reader.h"
+#include "components/op_signature_formatter.h"
 #include "components/text_colorizer.h"
 #include "tensorflow/core/framework/op_def.pb.h"
 

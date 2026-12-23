@@ -16,8 +16,10 @@ main/         empiric itself
 node/         main.h: the group; show.h, mk.h, ...: its commands
   inner/      the classes only this group uses
 fn/ mount/ board/ op/ tensor/    the same
-components/   the classes several groups use
 ```
+
+The classes several groups use are in
+[src/components/](../../components/README.md).
 
 ## Rules
 
@@ -34,10 +36,9 @@ components/   the classes several groups use
   functions or types of its own. All other logic is a class, by the rules of
   [src/components/](../../components/README.md).
 - A class goes to the `inner/` of its group. No other group includes it: once
-  a second one needs it, it moves to `components/`. A class of `components/`
-  includes nothing from an `inner/`. A class about TensorFlow, the graph, a
-  process or the system that another program could use goes to
-  [src/components/](../../components/README.md).
+  a second group or program needs it, it moves to
+  [src/components/](../../components/README.md). A class there includes nothing
+  from an `inner/`.
 - A callback first puts its objects together, then does the work. The values of
   options live in `std::shared_ptr`s held by the callback.
 - A command throws on error; it never prints to stderr itself.

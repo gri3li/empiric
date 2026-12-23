@@ -7,10 +7,10 @@
 #include <filesystem>
 #include <string>
 
-#include "cmd/empiric/components/node_order_builder.h"
-#include "cmd/empiric/components/node_remover.h"
 #include "cmd/empiric/fn/inner/function_reader.h"
 #include "cmd/empiric/fn/inner/function_writer.h"
+#include "components/node_removal_order_builder.h"
+#include "components/node_remover.h"
 
 namespace empiric {
 
@@ -25,7 +25,7 @@ public:
     FunctionRemover(
         const FunctionReader& reader,
         const FunctionWriter& writer,
-        const NodeOrderBuilder& builder,
+        const NodeRemovalOrderBuilder& builder,
         const NodeRemover& nodes
     )
         : reader_(reader)
@@ -52,7 +52,7 @@ private:
 
     const FunctionReader& reader_;
     const FunctionWriter& writer_;
-    const NodeOrderBuilder& builder_;
+    const NodeRemovalOrderBuilder& builder_;
     const NodeRemover& nodes_;
 };
 

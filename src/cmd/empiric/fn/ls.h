@@ -5,8 +5,8 @@
 
 #include <CLI/CLI.hpp>
 
-#include "cmd/empiric/components/op_signature_formatter.h"
 #include "cmd/empiric/fn/inner/function_list_printer.h"
+#include "components/op_signature_formatter.h"
 #include "components/text_colorizer.h"
 #include "style/style.h"
 

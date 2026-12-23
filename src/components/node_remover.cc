@@ -1,4 +1,4 @@
-#include "cmd/empiric/components/node_remover.h"
+#include "components/node_remover.h"
 
 #include <cerrno>
 #include <cstdio>
@@ -48,7 +48,7 @@ void NodeRemover::Remove(
 ) const {
     namespace fs = std::filesystem;
     const tensorflow::GraphDef def = client::ReadGraph(root);
-    const NodeOrderBuilder::Nodes* nodes = &def.node();
+    const NodeRemovalOrderBuilder::Nodes* nodes = &def.node();
     const tensorflow::FunctionDef* body = nullptr;
     std::set<std::string> arguments;
     if (!function.empty()) {

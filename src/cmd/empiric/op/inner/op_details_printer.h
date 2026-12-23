@@ -6,8 +6,8 @@
 
 #include <string>
 
-#include "cmd/empiric/components/op_signature_formatter.h"
 #include "components/op_registry.h"
+#include "components/op_signature_formatter.h"
 #include "components/text_colorizer.h"
 #include "tensorflow/core/framework/attr_value.pb.h"
 #include "tensorflow/core/framework/op_def.pb.h"

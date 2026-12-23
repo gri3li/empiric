@@ -11,23 +11,24 @@
 #include <string>
 #include <vector>
 
-#include "cmd/empiric/components/status.h"
+#include "components/process_status.h"
 #include "components/text_colorizer.h"
 
 namespace empiric {
 
-class StatusPrinter {
+class ProcessStatusPrinter {
 public:
     // `colorizer` must outlive the printer.
-    explicit StatusPrinter(const TextColorizer& colorizer)
+    explicit ProcessStatusPrinter(const TextColorizer& colorizer)
         : colorizer_(colorizer) {}
 
     // Prints `all` as show does: blocks, or with `fields` their values only.
-    void Print(const std::vector<Status>& all, const std::vector<std::string>& fields) const;
+    void Print(const std::vector<ProcessStatus>& all, const std::vector<std::string>& fields) const;
 
     // Prints `all` as ls does: a line each, its graph, which names it to show,
     // or with `fields` their values.
-    void PrintList(const std::vector<Status>& all, const std::vector<std::string>& fields) const;
+    void
+    PrintList(const std::vector<ProcessStatus>& all, const std::vector<std::string>& fields) const;
 
 private:
     // A line of a block, "state   up".

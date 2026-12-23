@@ -1,11 +1,11 @@
-#include "cmd/empiric/components/status.h"
+#include "components/process_status.h"
 
 #include <string>
 #include <vector>
 
 namespace empiric {
 
-const std::vector<std::string>& Status::Fields(Kind kind) {
+const std::vector<std::string>& ProcessStatus::Fields(Kind kind) {
     static const std::vector<std::string> mount =
         {"state", "pid", "listen", "graph", "mount", "logdir", "log"};
     static const std::vector<std::string> board = [] {

@@ -7,18 +7,18 @@
 #include <string>
 #include <vector>
 
-#include "cmd/empiric/components/status.h"
+#include "components/process_status.h"
 
 namespace empiric {
 
-class StatusFieldOption {
+class ProcessStatusFieldOption {
 public:
     // The fields given, filled when the command line is parsed.
     using Selection = std::shared_ptr<std::vector<std::string>>;
 
     // Adds -o, --field of the fields of `kind` to `command`, and returns what
     // it gets.
-    Selection AddTo(CLI::App* command, Status::Kind kind) const;
+    Selection AddTo(CLI::App* command, ProcessStatus::Kind kind) const;
 };
 
 } // namespace empiric

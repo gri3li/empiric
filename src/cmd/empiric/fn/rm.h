@@ -13,11 +13,11 @@
 #include <string>
 #include <vector>
 
-#include "cmd/empiric/components/node_order_builder.h"
-#include "cmd/empiric/components/node_remover.h"
 #include "cmd/empiric/fn/inner/function_reader.h"
 #include "cmd/empiric/fn/inner/function_remover.h"
 #include "cmd/empiric/fn/inner/function_writer.h"
+#include "components/node_removal_order_builder.h"
+#include "components/node_remover.h"
 
 namespace empiric {
 
@@ -38,7 +38,7 @@ inline CLI::App* EmpiricFnRm(CLI::App& group) {
     command->callback([names, recursive, dry_run] {
         const FunctionReader reader;
         const FunctionWriter writer;
-        const NodeOrderBuilder builder;
+        const NodeRemovalOrderBuilder builder;
         const NodeRemover nodes(builder);
         const FunctionRemover remover(reader, writer, builder, nodes);
 
