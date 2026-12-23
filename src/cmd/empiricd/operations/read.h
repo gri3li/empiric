@@ -9,14 +9,14 @@
 #include <string>
 
 #include "cmd/empiricd/container.h"
-#include "cmd/empiricd/inner/files/mount.h"
+#include "cmd/empiricd/inner/files/handle.h"
 
 namespace empiric::cmd::empiricd::operations {
 
 // Each open file has a handle (open.h): a file open for reading reads the
 // text it had at open(), one open for writing what was written to it.
 inline int Read(const char*, char* buffer, size_t size, off_t offset, fuse_file_info* info) {
-    const inner::files::Handle* handle = inner::files::GetHandle(info);
+    const inner::files::Handle* handle = inner::files::Handle::Of(info);
     if (!handle) {
         return -EBADF;
     }

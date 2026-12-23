@@ -9,22 +9,22 @@
 #include <sys/stat.h>
 
 #include "cmd/empiricd/container.h"
-#include "cmd/empiricd/inner/files/mount.h"
+#include "cmd/empiricd/inner/graph/definition.h"
 
 namespace empiric::cmd::empiricd::operations {
 
 inline int MkDir(const char* path, mode_t) {
     const std::optional<layout::Location> location = layout::Parse(path);
     if (location && location->kind == layout::Kind::kFunctionDir) {
-        return inner::files::Change("mkdir", path, [&] {
-            Container::Current().mount().definition.MakeFunction(location->function);
+        return Container::Current().runner().Run("mkdir", path, [&] {
+            Container::Current().definition().MakeFunction(location->function);
         });
     }
     if (!location || location->kind != layout::Kind::kScope || location->name.empty()) {
         return -EPERM;
     }
-    return inner::files::Change("mkdir", path, [&] {
-        Container::Current().mount().definition.MakeScope(location->name, location->function);
+    return Container::Current().runner().Run("mkdir", path, [&] {
+        Container::Current().definition().MakeScope(location->name, location->function);
     });
 }
 
@@ -34,13 +34,13 @@ inline int MkDir(const char* path, mode_t) {
 inline int RmDir(const char* path) {
     const std::optional<layout::Location> location = layout::Parse(path);
     if (location && location->kind == layout::Kind::kFunctionDir) {
-        return inner::files::Change("rmdir", path, [&] {
-            Container::Current().mount().definition.RemoveFunction(location->function);
+        return Container::Current().runner().Run("rmdir", path, [&] {
+            Container::Current().definition().RemoveFunction(location->function);
         });
     }
     if (location && location->kind == layout::Kind::kScope && location->name.empty() &&
         !location->function.empty()) {
-        return inner::files::Change("rmdir", path, [&] {
+        return Container::Current().runner().Run("rmdir", path, [&] {
             throw inner::graph::ChangeError(
                 EPERM,
                 "the body of a function goes with it: rmdir library/" + location->function
@@ -50,8 +50,8 @@ inline int RmDir(const char* path) {
     if (!location || location->kind != layout::Kind::kScope || location->name.empty()) {
         return -EPERM;
     }
-    return inner::files::Change("rmdir", path, [&] {
-        Container::Current().mount().definition.RemoveScope(location->name, location->function);
+    return Container::Current().runner().Run("rmdir", path, [&] {
+        Container::Current().definition().RemoveScope(location->name, location->function);
     });
 }
 

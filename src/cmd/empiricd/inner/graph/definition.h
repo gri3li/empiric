@@ -1,7 +1,7 @@
 // The definition of a mount: the GraphDef, the truth of what to compute
 // (docs/architecture.md), and a copy of it that TensorFlow checked. Every
 // change goes through one Commit(), which keeps the two and the file of the
-// graph alike. The mount (mount.h) gives it to the operations of FUSE.
+// graph alike. The operations of FUSE get it in the Container.
 
 #pragma once
 

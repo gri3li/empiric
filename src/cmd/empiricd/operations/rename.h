@@ -7,7 +7,7 @@
 #include <optional>
 
 #include "cmd/empiricd/container.h"
-#include "cmd/empiricd/inner/files/mount.h"
+#include "cmd/empiricd/inner/graph/definition.h"
 
 namespace empiric::cmd::empiricd::operations {
 
@@ -23,9 +23,9 @@ inline int Rename(const char* from, const char* to, unsigned int flags) {
     if (!a || !b || a->kind != b->kind) {
         return -EPERM;
     }
-    inner::graph::Definition& definition = Container::Current().mount().definition;
+    inner::graph::Definition& definition = Container::Current().definition();
     if (a->kind == layout::Kind::kFunctionDir) {
-        return inner::files::Change("mv", from, [&] {
+        return Container::Current().runner().Run("mv", from, [&] {
             definition.RenameFunction(a->function, b->function);
         });
     }
@@ -35,7 +35,7 @@ inline int Rename(const char* from, const char* to, unsigned int flags) {
     // Not EXDEV: mv would copy the files then, and an input of a body is not
     // one of the graph.
     if (a->function != b->function) {
-        return inner::files::Change("mv", from, [&] {
+        return Container::Current().runner().Run("mv", from, [&] {
             throw inner::graph::ChangeError(
                 EPERM,
                 "a node moves within the graph or within one body only"
@@ -43,12 +43,12 @@ inline int Rename(const char* from, const char* to, unsigned int flags) {
         });
     }
     if (a->kind == layout::Kind::kNode) {
-        return inner::files::Change("mv", from, [&] {
+        return Container::Current().runner().Run("mv", from, [&] {
             definition.Rename(a->name, b->name, a->function);
         });
     }
     if (a->kind == layout::Kind::kScope) {
-        return inner::files::Change("mv", from, [&] {
+        return Container::Current().runner().Run("mv", from, [&] {
             definition.RenameScope(a->name, b->name, a->function);
         });
     }

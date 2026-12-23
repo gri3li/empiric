@@ -3,7 +3,7 @@
 #pragma once
 
 #include "cmd/empiricd/container.h"
-#include "cmd/empiricd/inner/files/mount.h"
+#include "cmd/empiricd/inner/files/handle.h"
 
 namespace empiric::cmd::empiricd::operations {
 
@@ -11,7 +11,7 @@ namespace empiric::cmd::empiricd::operations {
 // emptied by O_TRUNC, is committed here, with no one to tell of an error but
 // the log.
 inline int Release(const char*, fuse_file_info* info) {
-    inner::files::Handle* handle = inner::files::GetHandle(info);
+    inner::files::Handle* handle = inner::files::Handle::Of(info);
     if (!handle) {
         return 0;
     }
@@ -19,9 +19,9 @@ inline int Release(const char*, fuse_file_info* info) {
         delete handle;
         return 0;
     }
-    inner::files::Mount& mount = Container::Current().mount();
-    inner::files::Commit(mount, *handle);
-    mount.Created(handle->path);
+    Container& container = Container::Current();
+    container.committer().Commit(*handle);
+    container.creating().Remove(handle->path);
     delete handle;
     return 0;
 }

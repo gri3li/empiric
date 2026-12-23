@@ -3,12 +3,11 @@
 #pragma once
 
 #include <cerrno>
-#include <cstdint>
 #include <optional>
 #include <sys/stat.h>
 
 #include "cmd/empiricd/container.h"
-#include "cmd/empiricd/inner/files/mount.h"
+#include "cmd/empiricd/inner/files/handle.h"
 
 namespace empiric::cmd::empiricd::operations {
 
@@ -23,8 +22,8 @@ inline int Create(const char* path, mode_t, fuse_file_info* info) {
     handle->path = path;
     handle->location = *location;
     handle->dirty = true;
-    Container::Current().mount().Creating(path, handle);
-    info->fh = reinterpret_cast<uint64_t>(handle);
+    Container::Current().creating().Add(path, handle);
+    handle->Keep(info);
     return 0;
 }
 

@@ -7,12 +7,12 @@
 #include <mutex>
 
 #include "cmd/empiricd/container.h"
-#include "cmd/empiricd/inner/files/mount.h"
+#include "cmd/empiricd/inner/files/handle.h"
 
 namespace empiric::cmd::empiricd::operations {
 
 inline int Write(const char*, const char* data, size_t size, off_t offset, fuse_file_info* info) {
-    inner::files::Handle* handle = inner::files::GetHandle(info);
+    inner::files::Handle* handle = inner::files::Handle::Of(info);
     if (!handle) {
         return -EBADF;
     }

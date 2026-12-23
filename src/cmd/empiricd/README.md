@@ -12,7 +12,7 @@ main.cc         the command line, then the start and the loop of FUSE
 container.h     the objects of the process
 operations/     the FUSE operations, one header per operation
 inner/graph/    the definition and its changes
-inner/files/    the mount and its open files
+inner/files/    the open files and what reads and commits them
 inner/daemon/   what the process needs to start and serve
 ```
 

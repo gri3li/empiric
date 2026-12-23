@@ -8,7 +8,7 @@
 #include <sys/stat.h>
 
 #include "cmd/empiricd/container.h"
-#include "cmd/empiricd/inner/files/mount.h"
+#include "cmd/empiricd/inner/graph/definition.h"
 #include "resources/resources.h"
 
 namespace empiric::cmd::empiricd::operations {
@@ -19,7 +19,7 @@ namespace empiric::cmd::empiricd::operations {
 inline int Unlink(const char* path) {
     const std::optional<layout::Location> location = layout::Parse(path);
     if (location && location->kind == layout::Kind::kFunction) {
-        return inner::files::Change("rm", path, [&] {
+        return Container::Current().runner().Run("rm", path, [&] {
             throw inner::graph::ChangeError(
                 EPERM,
                 "the file of a function goes with it: rmdir library/" + location->function
@@ -27,25 +27,25 @@ inline int Unlink(const char* path) {
         });
     }
     if (location && location->kind == layout::Kind::kResources) {
-        inner::files::Mount& mount = Container::Current().mount();
-        const std::optional<tree::Entry> entry = inner::files::Find(mount, path);
+        Container& container = Container::Current();
+        const std::optional<tree::Entry> entry = container.reader().Find(path);
         if (entry && S_ISDIR(entry->mode)) {
             return -EISDIR;
         }
         const std::optional<tensorflow::NodeDef> declaration =
-            inner::files::Declaration(mount, location->name);
+            container.reader().Declaration(location->name);
         if (!entry || !declaration) {
             return -ENOENT;
         }
-        return inner::files::Change("rm", path, [&] {
-            resources::Destroy(mount.info.server, location->name, *declaration);
+        return Container::Current().runner().Run("rm", path, [&] {
+            resources::Destroy(container.info().server, location->name, *declaration);
         });
     }
     if (!location || location->kind != layout::Kind::kNode) {
         return -EPERM;
     }
-    return inner::files::Change("rm", path, [&] {
-        Container::Current().mount().definition.Remove(location->name, location->function);
+    return Container::Current().runner().Run("rm", path, [&] {
+        Container::Current().definition().Remove(location->name, location->function);
     });
 }
 

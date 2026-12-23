@@ -54,7 +54,8 @@ code starts here.
   by what it is: `inner::process::Status`. A *router* sends messages of one
   kind elsewhere, a *gate* blocks and lets through, a *binder* binds an
   address, a *locker* takes a lock, a *publisher* writes a copy for others to
-  read, a *server* serves until it is stopped. A new role is added here, so
+  read, a *server* serves until it is stopped, a *committer* puts what was
+  written in place, an *opener* opens a file. A new role is added here, so
   that one role has one word.
 - A class is a *service*, which does something and may need other services, or
   a *value*, which holds data and the methods on it.

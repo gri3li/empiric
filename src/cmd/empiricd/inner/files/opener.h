@@ -1,0 +1,45 @@
+// The handle of a file open for reading.
+
+#pragma once
+
+#include <string>
+
+#include "cmd/empiricd/inner/files/change_runner.h"
+#include "cmd/empiricd/inner/files/fuse_api.h"
+#include "cmd/empiricd/inner/files/tree_reader.h"
+#include "layout/layout.h"
+#include "tree/tree.h"
+
+namespace empiric::cmd::empiricd::inner::files {
+
+class Opener {
+public:
+    // `reader`, `runner` and `info` must outlive the opener.
+    Opener(const TreeReader& reader, const ChangeRunner& runner, const tree::Info& info)
+        : reader_(reader)
+        , runner_(runner)
+        , info_(info) {}
+
+    // A handle open for reading `text`. The file is read with direct_io: the
+    // kernel reads to the end of the text and not to the size of getattr,
+    // which is of the graph as it is now, or 0 for a resource, as in /proc.
+    // Returns 0.
+    int Open(
+        const char* path,
+        const layout::Location& location,
+        std::string text,
+        fuse_file_info* info
+    ) const;
+
+    // The value of the resource of `location`, read from the server once, for
+    // this open. Returns 0 or -errno: ENODATA when the server has no value.
+    int
+    OpenResource(const char* path, const layout::Location& location, fuse_file_info* info) const;
+
+private:
+    const TreeReader& reader_;
+    const ChangeRunner& runner_;
+    const tree::Info& info_;
+};
+
+} // namespace empiric::cmd::empiricd::inner::files

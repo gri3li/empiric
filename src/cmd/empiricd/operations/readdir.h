@@ -8,7 +8,6 @@
 #include <sys/stat.h>
 
 #include "cmd/empiricd/container.h"
-#include "cmd/empiricd/inner/files/mount.h"
 
 namespace empiric::cmd::empiricd::operations {
 
@@ -20,8 +19,7 @@ inline int ReadDir(
     fuse_file_info*,
     fuse_readdir_flags
 ) {
-    const std::optional<tree::Entry> dir =
-        inner::files::Find(Container::Current().mount(), path, true);
+    const std::optional<tree::Entry> dir = Container::Current().reader().Find(path, true);
     if (!dir || !S_ISDIR(dir->mode)) {
         return -ENOENT;
     }

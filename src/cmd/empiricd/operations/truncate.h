@@ -7,12 +7,12 @@
 #include <optional>
 
 #include "cmd/empiricd/container.h"
-#include "cmd/empiricd/inner/files/mount.h"
+#include "cmd/empiricd/inner/files/handle.h"
 
 namespace empiric::cmd::empiricd::operations {
 
 inline int Truncate(const char* path, off_t size, fuse_file_info* info) {
-    if (inner::files::Handle* handle = info ? inner::files::GetHandle(info) : nullptr) {
+    if (inner::files::Handle* handle = info ? inner::files::Handle::Of(info) : nullptr) {
         const std::lock_guard lock(handle->mutex);
         handle->text.resize(static_cast<size_t>(size));
         handle->dirty = true;
@@ -20,13 +20,13 @@ inline int Truncate(const char* path, off_t size, fuse_file_info* info) {
         return 0;
     }
     // A file not open, as with `truncate -s`: its text, cut, is committed.
-    inner::files::Mount& mount = Container::Current().mount();
-    const std::optional<tree::Entry> entry = inner::files::Find(mount, path);
+    const Container& container = Container::Current();
+    const std::optional<tree::Entry> entry = container.reader().Find(path);
     const std::optional<layout::Location> location = layout::Parse(path);
     if (!entry || !location) {
         return -ENOENT;
     }
-    if (!inner::files::IsWritable(*location)) {
+    if (!inner::files::Handle::IsWritable(*location)) {
         return -EROFS;
     }
     inner::files::Handle handle;
@@ -35,7 +35,7 @@ inline int Truncate(const char* path, off_t size, fuse_file_info* info) {
     handle.text = entry->content;
     handle.text.resize(static_cast<size_t>(size));
     handle.dirty = true;
-    return inner::files::Commit(mount, handle);
+    return container.committer().Commit(handle);
 }
 
 } // namespace empiric::cmd::empiricd::operations

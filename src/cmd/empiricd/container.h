@@ -10,8 +10,12 @@
 #include <utility>
 
 #include "cmd/empiricd/inner/daemon/graph_publisher.h"
+#include "cmd/empiricd/inner/files/change_runner.h"
+#include "cmd/empiricd/inner/files/committer.h"
+#include "cmd/empiricd/inner/files/creating_registry.h"
 #include "cmd/empiricd/inner/files/fuse_api.h"
-#include "cmd/empiricd/inner/files/mount.h"
+#include "cmd/empiricd/inner/files/opener.h"
+#include "cmd/empiricd/inner/files/tree_reader.h"
 #include "cmd/empiricd/inner/graph/definition.h"
 #include "tree/tree.h"
 
@@ -21,25 +25,45 @@ class Container {
 public:
     // Reads the graph in `graph`, as graph::Definition does, and throws as it.
     Container(const std::string& graph, tree::Info info)
-        : publisher_(std::filesystem::path(info.logdir))
+        : info_(std::move(info))
+        , publisher_(std::filesystem::path(info_.logdir))
         , definition_(graph, [this](const tensorflow::GraphDef& def) { publisher_.Publish(def); })
-        , mount_(definition_, std::move(info)) {}
+        , reader_(definition_, info_)
+        , committer_(definition_, runner_)
+        , opener_(reader_, runner_, info_) {}
 
     // The container of the request of FUSE that the thread serves.
     static Container& Current() {
         return *static_cast<Container*>(fuse_get_context()->private_data);
     }
 
+    // The files of .empiric/: info().server is the server of the resources,
+    // "grpc://localhost:<port>".
+    const tree::Info& info() const { return info_; }
+
     inner::daemon::GraphPublisher& publisher() { return publisher_; }
 
     inner::graph::Definition& definition() { return definition_; }
 
-    inner::files::Mount& mount() { return mount_; }
+    const inner::files::ChangeRunner& runner() const { return runner_; }
+
+    const inner::files::TreeReader& reader() const { return reader_; }
+
+    inner::files::CreatingRegistry& creating() { return creating_; }
+
+    const inner::files::Committer& committer() const { return committer_; }
+
+    const inner::files::Opener& opener() const { return opener_; }
 
 private:
+    const tree::Info info_;
     inner::daemon::GraphPublisher publisher_;
     inner::graph::Definition definition_;
-    inner::files::Mount mount_;
+    inner::files::ChangeRunner runner_;
+    inner::files::TreeReader reader_;
+    inner::files::CreatingRegistry creating_;
+    inner::files::Committer committer_;
+    inner::files::Opener opener_;
 };
 
 } // namespace empiric::cmd::empiricd
