@@ -6,6 +6,7 @@ The classes shared by both programs and by [src/lib/](../lib/README.md), in
 packages, a directory a subject:
 
 ```
+cli11/     CLI11, compiled once, and the layout of --help
 op/        the ops of TensorFlow
 tf/        the errors of the C API of TensorFlow
 version/   the versions for --version

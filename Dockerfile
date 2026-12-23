@@ -5,7 +5,7 @@
 # --target dev.
 FROM python:3.14-trixie AS dev
 
-# CLI11 2.5 or newer, for the layout of --help (src/lib/cli11/formatter.h):
+# CLI11 2.5 or newer, for the layout of --help (src/inner/cli11/formatter.h):
 # trixie has 2.4.1, so libcli11-dev comes from forky, the next release. It is
 # headers only, so it does not mix libraries of two releases. The pin keeps
 # every other package on trixie. When trixie, or the base image, has CLI11

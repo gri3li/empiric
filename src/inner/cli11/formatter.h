@@ -15,22 +15,7 @@
 #error "the Formatter needs CLI11 2.5 or newer, for long_option_alignment_ratio()"
 #endif
 
-namespace empiric::cli11 {
-
-/**
- * @brief Group of options that work but are not listed in help. CLI11's own
- * way, an empty group, also drops the name of the option from its errors.
- */
-inline constexpr char kHiddenGroup[] = "Hidden";
-
-/**
- * @brief The groups of commands of the root, as docker's: the commands used
- * most, then the groups of commands. A command of kCommon is one of a group
- * too, added to the root a second time by the same function: `empiric run`
- * is `empiric node run`. Commands of no group are under "Commands:".
- */
-inline constexpr char kCommon[] = "Common Commands";
-inline constexpr char kManagement[] = "Management Commands";
+namespace empiric::inner::cli11 {
 
 /**
  * @brief --help of every command: "Usage: ..." first, then the description,
@@ -42,11 +27,32 @@ inline constexpr char kManagement[] = "Management Commands";
  * Set it on the root before adding commands, so that they inherit it:
  *
  * @code
- * app.formatter(std::make_shared<empiric::cli11::Formatter>());
+ * app.formatter(std::make_shared<empiric::inner::cli11::Formatter>());
  * @endcode
+ *
+ * A description of a command, an option or a positional is one sentence, as in
+ * docker: capitalized, on one line, with no final period
+ * (tests/cli-help-descriptions.test.sh checks them).
  */
 class Formatter : public CLI::Formatter {
 public:
+    /**
+     * @brief Group of options that work but are not listed in help. CLI11's own
+     * way, an empty group, also drops the name of the option from its errors.
+     */
+    static constexpr char kHiddenGroup[] = "Hidden";
+
+    /**
+     * @brief The groups of commands of the root, as docker's: the commands used
+     * most, then the groups of commands. A command of kCommon is one of a group
+     * too, added to the root a second time by the same function: `empiric run`
+     * is `empiric node run`. Commands of no group are under "Commands:". CLI11
+     * gives a new command its parent's group, so the group of a command is set
+     * after its subcommands are added.
+     */
+    static constexpr char kCommon[] = "Common Commands";
+    static constexpr char kManagement[] = "Management Commands";
+
     // Short aliases are one letter, so long names start right after "  -x, "
     // (column 6, the indent included). The left column fits a name with its
     // type; descriptions are not wrapped (CLI11 wraps at 65), like docker.
@@ -310,4 +316,4 @@ private:
     }
 };
 
-} // namespace empiric::cli11
+} // namespace empiric::inner::cli11

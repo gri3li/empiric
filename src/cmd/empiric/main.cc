@@ -10,7 +10,6 @@
 #include <memory>
 #include <vector>
 
-#include "cli11/formatter.h"
 #include "cmd/empiric/handlers/board/down.h"
 #include "cmd/empiric/handlers/board/inspect.h"
 #include "cmd/empiric/handlers/board/ls.h"
@@ -40,6 +39,7 @@
 #include "cmd/empiric/handlers/op/show.h"
 #include "cmd/empiric/handlers/tensor/diff.h"
 #include "cmd/empiric/handlers/tensor/main.h"
+#include "inner/cli11/formatter.h"
 #include "inner/text/color_mode.h"
 #include "log/log.h"
 
@@ -51,7 +51,7 @@ int main(int argc, char* argv[]) {
     empiric::inner::text::ColorMode color_mode;
     CLI::App app("The client of a mount of empiricd", "empiric");
     // Before the commands, which take it from their parent.
-    app.formatter(std::make_shared<empiric::cli11::Formatter>());
+    app.formatter(std::make_shared<empiric::inner::cli11::Formatter>());
     cli::main::Main(app, color_mode);
     CLI::App& node = cli::node::Main(app);
     // run is of node only: a node file runs itself, by its shebang
@@ -71,7 +71,7 @@ int main(int argc, char* argv[]) {
     };
     add(node);
     for (CLI::App* command : add(app)) {
-        command->group(empiric::cli11::kCommon);
+        command->group(empiric::inner::cli11::Formatter::kCommon);
     }
     // The functions, after the nodes: a body is of nodes too.
     CLI::App& fn = cli::fn::Main(app);
@@ -101,7 +101,7 @@ int main(int argc, char* argv[]) {
     // After their commands: CLI11 gives a new command the group of its
     // parent, and the commands of a group are under "Commands:".
     for (CLI::App* group : {&node, &fn, &mount, &board, &op, &tensor}) {
-        group->group(empiric::cli11::kManagement);
+        group->group(empiric::inner::cli11::Formatter::kManagement);
     }
 
     try {

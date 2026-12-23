@@ -20,7 +20,6 @@
 #include <stdexcept>
 #include <string>
 
-#include "cli11/formatter.h"
 #include "cmd/empiricd/container.h"
 #include "cmd/empiricd/inner/daemon/fuse_log_router.h"
 #include "cmd/empiricd/inner/daemon/fuse_server.h"
@@ -29,6 +28,7 @@
 #include "cmd/empiricd/inner/daemon/signal_gate.h"
 #include "cmd/empiricd/inner/daemon/tf_server.h"
 #include "endpoint/endpoint.h"
+#include "inner/cli11/formatter.h"
 #include "inner/version/formatter.h"
 #include "log/log.h"
 #include "mounts/mounts.h"
@@ -49,7 +49,7 @@ int main(int argc, char* argv[]) {
         "Run a runtime of TensorFlow in the foreground and expose it as a file system",
         "empiricd"
     );
-    app.formatter(std::make_shared<empiric::cli11::Formatter>());
+    app.formatter(std::make_shared<empiric::inner::cli11::Formatter>());
     // A flag says what it does; an option names its value. Both start with a
     // small letter and have no period, as in mount -h.
     app.set_help_flag("-h,--help", "Print this help and exit");

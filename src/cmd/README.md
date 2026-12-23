@@ -35,7 +35,7 @@ The project's commands, one directory per command.
 
 - The command line is the only input. `main()` parses all of it with
   [CLI11](https://github.com/CLIUtils/CLI11); `--help`, laid out by
-  [src/lib/cli11/](../lib/cli11/README.md), and `--version` exit with 0, an
+  [Formatter](../inner/cli11/formatter.h), and `--version` exit with 0, an
   invalid command line with 2 and an ERROR on stderr. A value is checked by a
   CLI11 `check()` or after parsing.
 - Option descriptions are written as in `mount -h`: lowercase, with no final

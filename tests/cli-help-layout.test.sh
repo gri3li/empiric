@@ -1,4 +1,4 @@
-# --help is laid out by src/lib/cli11/formatter.h: "Usage:" first, long names
+# --help is laid out by src/inner/cli11/formatter.h: "Usage:" first, long names
 # in one column after "-x, ", the notes of an option in its description, no
 # spaces at the ends of lines; the commands of the root in "Common Commands:"
 # first, then "Management Commands:", and those of a group in "Commands:".

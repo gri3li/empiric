@@ -1,4 +1,5 @@
-// The implementation of CLI11, compiled once. compile_flags.txt defines
+// The implementation of CLI11, compiled once, so that a file that includes it
+// builds fast: a new CLI11 with a new impl/ file needs a new line here. compile_flags.txt defines
 // CLI11_COMPILE, so <CLI/CLI.hpp> gives only declarations elsewhere; the
 // definitions are here, in the order of Precompile.cpp of CLI11.
 #include <CLI/impl/App_inl.hpp>
