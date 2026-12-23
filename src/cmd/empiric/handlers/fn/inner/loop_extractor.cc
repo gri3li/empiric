@@ -7,11 +7,11 @@
 #include <string>
 #include <vector>
 
-#include "definition/check.h"
 #include "definition/loop.h"
 #include "inner/definition/function_editor.h"
 #include "inner/definition/validator.h"
 #include "inner/layout/location.h"
+#include "inner/op/registry.h"
 #include "tensorflow/core/framework/function.pb.h"
 #include "tensorflow/core/framework/graph.pb.h"
 
@@ -100,7 +100,7 @@ Extraction LoopExtractor::Extract(
             message += other;
             throw std::runtime_error(message);
         }
-        if (definition::IsOp(ours)) {
+        if (registry_.Has(ours)) {
             std::string message = ours;
             message += " is an op of TensorFlow" + other;
             throw std::runtime_error(message);

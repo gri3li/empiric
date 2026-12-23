@@ -24,6 +24,7 @@
 #include "cmd/empiric/handlers/fn/inner/scope_extractor.h"
 #include "inner/definition/function_editor.h"
 #include "inner/definition/validator.h"
+#include "inner/op/registry.h"
 #include "tensorflow/core/framework/graph.pb.h"
 
 namespace empiric::cmd::empiric::handlers::fn {
@@ -34,11 +35,13 @@ public:
     LoopExtractor(
         const ScopeExtractor& names,
         const ::empiric::inner::definition::Validator& validator,
-        const ::empiric::inner::definition::FunctionEditor& function_editor
+        const ::empiric::inner::definition::FunctionEditor& function_editor,
+        const ::empiric::inner::op::Registry& registry
     )
         : names_(names)
         , validator_(validator)
-        , function_editor_(function_editor) {}
+        , function_editor_(function_editor)
+        , registry_(registry) {}
 
     // The loop of `scope` of `def` made into a While named `call`, with the body
     // `function` and the condition `cond`. Throws std::runtime_error with why it
@@ -69,6 +72,7 @@ private:
     const ScopeExtractor& names_;
     const ::empiric::inner::definition::Validator& validator_;
     const ::empiric::inner::definition::FunctionEditor& function_editor_;
+    const ::empiric::inner::op::Registry& registry_;
 };
 
 } // namespace empiric::cmd::empiric::handlers::fn

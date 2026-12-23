@@ -17,6 +17,7 @@
 #include "cmd/empiric/inner/client/locator.h"
 #include "cmd/empiric/inner/client/path_formatter.h"
 #include "cmd/empiric/inner/client/reader.h"
+#include "inner/definition/function_checker.h"
 #include "inner/definition/function_editor.h"
 #include "inner/definition/text_parser.h"
 #include "inner/definition/validator.h"
@@ -33,18 +34,19 @@ inline CLI::App* Mv(CLI::App& group) {
         ->required();
     command->add_option("name", *to, "Its new name")->type_name("<name>")->required();
     command->callback([from, to] {
+        const ::empiric::inner::definition::FunctionChecker function_checker;
         const ::empiric::inner::definition::Validator validator;
         const ::empiric::inner::definition::FunctionEditor function_editor(validator);
         const ::empiric::inner::definition::TextParser text_parser;
         const ::empiric::inner::op::Registry registry;
         const inner::attr::OpDefReader op_defs(registry);
         const inner::attr::BodyBuilder bodies(op_defs);
-        const Editor editor(bodies);
+        const Editor editor(bodies, function_checker);
         const inner::client::Locator locator;
         const inner::client::Reader mount_reader(text_parser);
         const inner::client::PathFormatter paths;
         const Reader reader(paths);
-        const Renamer renamer(reader, editor, locator, mount_reader, function_editor);
+        const Renamer renamer(reader, editor, locator, mount_reader, function_editor, registry);
 
         renamer.Rename(*from, *to);
     });

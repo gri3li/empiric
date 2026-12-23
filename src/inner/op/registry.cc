@@ -49,6 +49,17 @@ tensorflow::OpDef Registry::Get(const std::string& name) const {
     return def;
 }
 
+bool Registry::Has(const std::string& name) const {
+    const std::unique_ptr<TF_Graph, decltype(&TF_DeleteGraph)> graph(TF_NewGraph(), TF_DeleteGraph);
+    const std::unique_ptr<TF_Buffer, decltype(&TF_DeleteBuffer)> buffer(
+        TF_NewBuffer(),
+        TF_DeleteBuffer
+    );
+    tf::Status status;
+    TF_GraphGetOpDef(graph.get(), name.c_str(), buffer.get(), status.get());
+    return TF_GetCode(status.get()) == TF_OK;
+}
+
 std::vector<std::string> Registry::Devices(const std::string& name) const {
     tf::Status status;
     const std::unique_ptr<TF_Buffer, decltype(&TF_DeleteBuffer)> buffer(

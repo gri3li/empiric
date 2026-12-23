@@ -6,7 +6,9 @@
 
 #include "cmd/empiricd/inner/graph/change_error.h"
 #include "definition/times.h"
+#include "inner/definition/checked.h"
 #include "inner/definition/edit_error.h"
+#include "inner/definition/function_checker.h"
 #include "inner/definition/node_editor.h"
 #include "inner/definition/text_formatter.h"
 #include "inner/definition/validator.h"
@@ -21,6 +23,7 @@ Committer::Committer(
     const ::empiric::inner::definition::TextFormatter& text_formatter,
     const ::empiric::inner::definition::NodeEditor& node_editor,
     const ::empiric::inner::definition::Validator& validator,
+    const ::empiric::inner::definition::FunctionChecker& function_checker,
     Saved saved
 )
     : store_(store)
@@ -29,9 +32,10 @@ Committer::Committer(
     , text_formatter_(text_formatter)
     , node_editor_(node_editor)
     , validator_(validator)
+    , function_checker_(function_checker)
     , saved_(std::move(saved)) {
     try {
-        checked_ = std::make_unique<definition::Checked>(store_.graph().def);
+        checked_ = std::make_unique<::empiric::inner::definition::Checked>(store_.graph().def);
     } catch (const ::empiric::inner::tf::Error& error) {
         read_only_ = error.what();
     }
@@ -42,11 +46,11 @@ void Committer::Commit(const Edit& edit, const std::string& function) {
     RequireChecked();
     tensorflow::GraphDef def = store_.graph().def;
     Structural([&] { edit(def); });
-    std::unique_ptr<definition::Checked> next;
+    std::unique_ptr<::empiric::inner::definition::Checked> next;
     try {
-        next = std::make_unique<definition::Checked>(def);
+        next = std::make_unique<::empiric::inner::definition::Checked>(def);
         if (!function.empty()) {
-            definition::CheckFunction(def, function);
+            function_checker_.Check(def, function);
         }
     } catch (const ::empiric::inner::tf::Error& error) {
         throw ChangeError(EINVAL, error.what());
@@ -61,7 +65,7 @@ void Committer::PutNode(const tensorflow::NodeDef& node) {
     Structural([&] { node_editor_.Put(def, node); });
     const bool removed = keeps_.Remove(def, node.name());
 
-    std::unique_ptr<definition::Checked> next;
+    std::unique_ptr<::empiric::inner::definition::Checked> next;
     tensorflow::NodeDef canonical;
     if (!store_.graph().nodes.contains(node.name()) && !removed) {
         // A new node goes into the checked graph as it is: no new one is made.
@@ -69,7 +73,8 @@ void Committer::PutNode(const tensorflow::NodeDef& node) {
             canonical = checked_->Extend(node);
         } catch (const ::empiric::inner::tf::Error& error) {
             if (checked_->Has(node.name())) {
-                checked_ = std::make_unique<definition::Checked>(store_.graph().def);
+                checked_ =
+                    std::make_unique<::empiric::inner::definition::Checked>(store_.graph().def);
             }
             throw ChangeError(EINVAL, error.what());
         }
@@ -79,7 +84,7 @@ void Committer::PutNode(const tensorflow::NodeDef& node) {
         // a new one, then checks the whole graph in a new checked graph.
         try {
             Structural([&] { node_editor_.Put(def, checked_->Complete(node)); });
-            next = std::make_unique<definition::Checked>(def);
+            next = std::make_unique<::empiric::inner::definition::Checked>(def);
             canonical = next->Canonical(node.name());
         } catch (const ::empiric::inner::tf::Error& error) {
             throw ChangeError(EINVAL, error.what());
@@ -104,7 +109,10 @@ void Committer::CommitUnchecked(const Edit& edit) {
     Finish(def, nullptr);
 }
 
-void Committer::Finish(tensorflow::GraphDef& def, std::unique_ptr<definition::Checked> next) {
+void Committer::Finish(
+    tensorflow::GraphDef& def,
+    std::unique_ptr<::empiric::inner::definition::Checked> next
+) {
     const int64_t now = definition::Now();
     definition::Stamp(def, store_.graph().def, now);
     // The file and TensorBoard get the graph without nodes/tmp/: a change of
@@ -117,7 +125,7 @@ void Committer::Finish(tensorflow::GraphDef& def, std::unique_ptr<definition::Ch
     } catch (const std::exception& error) {
         if (!next) {
             // Extend() put a node into the checked graph: make it as saved.
-            checked_ = std::make_unique<definition::Checked>(store_.graph().def);
+            checked_ = std::make_unique<::empiric::inner::definition::Checked>(store_.graph().def);
         }
         throw ChangeError(EIO, std::string("save: ") + error.what());
     }

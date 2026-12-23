@@ -9,6 +9,7 @@
 
 #include "cmd/empiricd/inner/graph/committer.h"
 #include "inner/definition/function_editor.h"
+#include "inner/op/registry.h"
 
 namespace empiric::cmd::empiricd::inner::graph {
 
@@ -17,10 +18,12 @@ public:
     // What it takes must outlive it.
     FunctionEditor(
         Committer& committer,
-        const ::empiric::inner::definition::FunctionEditor& function_editor
+        const ::empiric::inner::definition::FunctionEditor& function_editor,
+        const ::empiric::inner::op::Registry& registry
     )
         : committer_(committer)
-        , function_editor_(function_editor) {}
+        , function_editor_(function_editor)
+        , registry_(registry) {}
 
     void Make(const std::string& name) const;
     void Put(const tensorflow::FunctionDef& function) const;
@@ -32,10 +35,11 @@ public:
 private:
     // A function cannot take the name of an op: TensorFlow would refuse the
     // graph, and the name is taken, as by a function.
-    static void NotAnOp(const std::string& name);
+    void NotAnOp(const std::string& name) const;
 
     Committer& committer_;
     const ::empiric::inner::definition::FunctionEditor& function_editor_;
+    const ::empiric::inner::op::Registry& registry_;
 };
 
 } // namespace empiric::cmd::empiricd::inner::graph

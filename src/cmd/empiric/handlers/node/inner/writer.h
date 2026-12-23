@@ -7,6 +7,7 @@
 #include <string>
 #include <vector>
 
+#include "cmd/empiric/handlers/node/inner/put_checker.h"
 #include "cmd/empiric/inner/client/node_file.h"
 #include "cmd/empiric/inner/client/writer.h"
 #include "inner/definition/text_formatter.h"
@@ -20,10 +21,12 @@ public:
     // What it takes must outlive it.
     Writer(
         const inner::client::Writer& mount_writer,
-        const ::empiric::inner::definition::TextFormatter& text_formatter
+        const ::empiric::inner::definition::TextFormatter& text_formatter,
+        const PutChecker& put_checker
     )
         : mount_writer_(mount_writer)
-        , text_formatter_(text_formatter) {}
+        , text_formatter_(text_formatter)
+        , put_checker_(put_checker) {}
 
     // The text of `node` checked against `graph`: as TensorFlow completes it,
     // as the file reads after (tree/), so --dry-run prints what cat will: with
@@ -54,6 +57,7 @@ public:
 private:
     const inner::client::Writer& mount_writer_;
     const ::empiric::inner::definition::TextFormatter& text_formatter_;
+    const PutChecker& put_checker_;
 };
 
 } // namespace empiric::cmd::empiric::handlers::node

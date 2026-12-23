@@ -4,6 +4,7 @@
 
 #include "cmd/empiricd/inner/graph/change_error.h"
 #include "cmd/empiricd/inner/graph/function_editor.h"
+#include "inner/op/registry.h"
 
 namespace empiric::cmd::empiricd::inner::graph {
 
@@ -32,8 +33,8 @@ void FunctionEditor::Rename(const std::string& from, const std::string& to) cons
     );
 }
 
-void FunctionEditor::NotAnOp(const std::string& name) {
-    if (definition::IsOp(name)) {
+void FunctionEditor::NotAnOp(const std::string& name) const {
+    if (registry_.Has(name)) {
         throw ChangeError(EEXIST, name + " is an op of TensorFlow");
     }
 }

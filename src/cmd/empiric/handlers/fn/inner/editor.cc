@@ -4,8 +4,9 @@
 #include <cctype>
 #include <stdexcept>
 
-#include "definition/check.h"
+#include "inner/definition/checked.h"
 #include "inner/definition/edit_error.h"
+#include "inner/definition/function_checker.h"
 #include "tensorflow/core/framework/types.h"
 
 namespace empiric::cmd::empiric::handlers::fn {
@@ -68,8 +69,8 @@ tensorflow::GraphDef Editor::Checked(
     } catch (const ::empiric::inner::definition::EditError& error) {
         throw std::runtime_error(error.what());
     }
-    const definition::Checked checked(next);
-    definition::CheckFunction(next, name);
+    const ::empiric::inner::definition::Checked checked(next);
+    function_checker_.Check(next, name);
     return next;
 }
 

@@ -7,7 +7,7 @@ packages, a directory a subject:
 
 ```
 cli11/      CLI11, compiled once, and the layout of --help
-definition/ the inputs, times, resources, text and edits of a graph
+definition/ the text, edits and TensorFlow check of a graph
 endpoint/   an address to listen at, of --listen
 events/     the events of TensorBoard in a logdir, read
 layout/     the paths of the tree of a mount
@@ -62,7 +62,7 @@ of the project.
 | option | adds an option to a command |
 | locator | tells where a thing is |
 | comparer | compares two values |
-| validator | checks a value against rules |
+| validator, checker | checks a value against rules |
 | router, gate, binder, locker | sends messages elsewhere; blocks and lets through; binds an address; takes a lock |
 | publisher, committer, opener, flusher | writes a copy for others; puts what was written in place; opens a file; writes what is buffered |
 

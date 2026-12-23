@@ -19,6 +19,7 @@
 #include "cmd/empiric/handlers/node/inner/comment_option.h"
 #include "cmd/empiric/handlers/node/inner/editor.h"
 #include "cmd/empiric/handlers/node/inner/output_formatter.h"
+#include "cmd/empiric/handlers/node/inner/put_checker.h"
 #include "cmd/empiric/handlers/node/inner/reader.h"
 #include "cmd/empiric/handlers/node/inner/writer.h"
 #include "cmd/empiric/inner/attr/body_builder.h"
@@ -30,8 +31,11 @@
 #include "cmd/empiric/inner/client/path_formatter.h"
 #include "cmd/empiric/inner/client/reader.h"
 #include "cmd/empiric/inner/client/writer.h"
+#include "inner/definition/function_checker.h"
+#include "inner/definition/node_editor.h"
 #include "inner/definition/text_formatter.h"
 #include "inner/definition/text_parser.h"
+#include "inner/definition/validator.h"
 #include "inner/op/registry.h"
 #include "inner/tensor/parser.h"
 
@@ -80,6 +84,10 @@ inline CLI::App* Ch(CLI::App& node) {
     command
         ->add_flag("-n,--dry-run", *dry_run, "Check the change and print the node, write nothing");
     command->callback([=] {
+        const ::empiric::inner::definition::Validator validator;
+        const ::empiric::inner::definition::NodeEditor node_editor(validator);
+        const ::empiric::inner::definition::FunctionChecker function_checker;
+        const PutChecker put_checker(node_editor, function_checker);
         const ::empiric::inner::definition::TextFormatter text_formatter;
         const ::empiric::inner::definition::TextParser text_parser;
         const ::empiric::inner::tensor::Parser tensor_parser;
@@ -101,7 +109,7 @@ inline CLI::App* Ch(CLI::App& node) {
         const inner::attr::Converter converter;
         const inner::attr::Editor attr_editor(parser, converter);
         const Editor editor(bodies);
-        const Writer writer(mount_writer, text_formatter);
+        const Writer writer(mount_writer, text_formatter, put_checker);
         const Changer changer(
             reader,
             editor,

@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "cmd/empiric/inner/attr/body_builder.h"
+#include "inner/definition/function_checker.h"
 #include "tensorflow/core/framework/function.pb.h"
 #include "tensorflow/core/framework/graph.pb.h"
 #include "tensorflow/core/framework/op_def.pb.h"
@@ -16,9 +17,13 @@ namespace empiric::cmd::empiric::handlers::fn {
 
 class Editor {
 public:
-    // `bodies` must outlive it.
-    explicit Editor(const inner::attr::BodyBuilder& bodies)
-        : bodies_(bodies) {}
+    // What it takes must outlive it.
+    Editor(
+        const inner::attr::BodyBuilder& bodies,
+        const ::empiric::inner::definition::FunctionChecker& function_checker
+    )
+        : bodies_(bodies)
+        , function_checker_(function_checker) {}
 
     // An argument of the command line, name:type, as x:float or x:DT_FLOAT.
     // Throws CLI::ValidationError of `option`.
@@ -44,6 +49,7 @@ public:
 
 private:
     const inner::attr::BodyBuilder& bodies_;
+    const ::empiric::inner::definition::FunctionChecker& function_checker_;
 };
 
 } // namespace empiric::cmd::empiric::handlers::fn

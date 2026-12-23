@@ -5,9 +5,9 @@
 #include <cstring>
 #include <stdexcept>
 
-#include "definition/check.h"
 #include "inner/definition/function_editor.h"
 #include "inner/layout/location.h"
+#include "inner/op/registry.h"
 #include "tensorflow/core/framework/graph.pb.h"
 
 namespace empiric::cmd::empiric::handlers::fn {
@@ -17,7 +17,7 @@ void Renamer::Rename(const std::string& name, const std::string& to) const {
     const std::string& function = located.location.function;
     const tensorflow::GraphDef def = mount_reader_.ReadGraph(located.root);
     reader_.Get(def, function, name);
-    if (definition::IsOp(to)) {
+    if (registry_.Has(to)) {
         throw std::runtime_error(to + ": an op of TensorFlow, which no function is named as");
     }
     editor_.Checked(def, to, [&](tensorflow::GraphDef& next) {

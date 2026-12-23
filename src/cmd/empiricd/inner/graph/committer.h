@@ -11,8 +11,9 @@
 
 #include "cmd/empiricd/inner/graph/keep_remover.h"
 #include "cmd/empiricd/inner/graph/store.h"
-#include "definition/check.h"
+#include "inner/definition/checked.h"
 #include "inner/definition/edit_error.h"
+#include "inner/definition/function_checker.h"
 #include "inner/definition/node_editor.h"
 #include "inner/definition/text_formatter.h"
 #include "inner/definition/validator.h"
@@ -29,7 +30,7 @@ public:
 
     // Has TensorFlow check the graph of `store`; every change is saved to
     // `path`. `store`, `keeps` and `text_formatter`,
-    // `node_editor` and `validator` must outlive the committer.
+    // `node_editor`, `validator` and `function_checker` must outlive the committer.
     Committer(
         Store& store,
         const KeepRemover& keeps,
@@ -37,6 +38,7 @@ public:
         const ::empiric::inner::definition::TextFormatter& text_formatter,
         const ::empiric::inner::definition::NodeEditor& node_editor,
         const ::empiric::inner::definition::Validator& validator,
+        const ::empiric::inner::definition::FunctionChecker& function_checker,
         Saved saved = {}
     );
 
@@ -61,7 +63,8 @@ private:
     // Sets the times of the nodes of `def` (inner::definition::Times), saves it,
     // then puts it and `next` in place. No `next`: checked_ took the change
     // itself, by Extend().
-    void Finish(tensorflow::GraphDef& def, std::unique_ptr<definition::Checked> next);
+    void
+    Finish(tensorflow::GraphDef& def, std::unique_ptr<::empiric::inner::definition::Checked> next);
     void RequireChecked() const;
     // Runs a structural edit; its refusal becomes a ChangeError.
     static void Structural(const std::function<void()>& edit);
@@ -75,6 +78,7 @@ private:
     const ::empiric::inner::definition::TextFormatter& text_formatter_;
     const ::empiric::inner::definition::NodeEditor& node_editor_;
     const ::empiric::inner::definition::Validator& validator_;
+    const ::empiric::inner::definition::FunctionChecker& function_checker_;
     const Saved saved_;
     std::string read_only_; // why there is no checked graph
 
@@ -83,7 +87,7 @@ private:
     std::mutex writer_;
     // The graph as TensorFlow checked it; none for a read-only definition. Only
     // used under writer_.
-    std::unique_ptr<definition::Checked> checked_;
+    std::unique_ptr<::empiric::inner::definition::Checked> checked_;
 };
 
 } // namespace empiric::cmd::empiricd::inner::graph

@@ -26,6 +26,7 @@
 #include "cmd/empiricd/inner/graph/store.h"
 #include "cmd/empiricd/inner/resources/reader.h"
 #include "cmd/empiricd/inner/resources/remover.h"
+#include "inner/definition/function_checker.h"
 #include "inner/definition/function_editor.h"
 #include "inner/definition/node_editor.h"
 #include "inner/definition/text_formatter.h"
@@ -33,6 +34,7 @@
 #include "inner/definition/validator.h"
 #include "inner/events/reader.h"
 #include "inner/log/logger.h"
+#include "inner/op/registry.h"
 #include "inner/tensor/formatter.h"
 
 namespace empiric::cmd::empiricd {
@@ -56,11 +58,12 @@ public:
               text_formatter_,
               node_editor_,
               validator_,
+              function_checker_,
               [this](const tensorflow::GraphDef& def) { publisher_.Publish(def); }
           )
         , nodes_(graph_committer_, keeps_, node_editor_)
         , scopes_(store_, graph_committer_, nodes_, keeps_, node_editor_)
-        , functions_(graph_committer_, function_editor_)
+        , functions_(graph_committer_, function_editor_, op_registry_)
         , runner_(logger)
         , tree_(info_, text_formatter_)
         , reader_(store_, tree_)
@@ -108,6 +111,8 @@ private:
     ::empiric::inner::definition::NodeEditor node_editor_{validator_};
     ::empiric::inner::definition::FunctionEditor function_editor_{validator_};
     ::empiric::inner::definition::TextParser text_parser_;
+    ::empiric::inner::definition::FunctionChecker function_checker_;
+    ::empiric::inner::op::Registry op_registry_;
     ::empiric::inner::events::Reader events_;
     inner::daemon::GraphPublisher publisher_;
     inner::graph::Store store_;

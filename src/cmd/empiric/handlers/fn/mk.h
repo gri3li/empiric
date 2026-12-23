@@ -37,6 +37,7 @@
 #include "cmd/empiric/inner/client/path_formatter.h"
 #include "cmd/empiric/inner/client/reader.h"
 #include "cmd/empiric/inner/client/writer.h"
+#include "inner/definition/function_checker.h"
 #include "inner/definition/function_editor.h"
 #include "inner/definition/text_formatter.h"
 #include "inner/definition/text_parser.h"
@@ -100,6 +101,7 @@ inline CLI::App* Mk(CLI::App& group) {
     command
         ->add_flag("-n,--dry-run", *dry_run, "Check the function and print its file, make nothing");
     command->callback([=] {
+        const ::empiric::inner::definition::FunctionChecker function_checker;
         const ::empiric::inner::definition::Validator validator;
         const ::empiric::inner::definition::FunctionEditor function_editor(validator);
         const ::empiric::inner::definition::TextFormatter text_formatter;
@@ -113,9 +115,9 @@ inline CLI::App* Mk(CLI::App& group) {
         const ::empiric::inner::op::Registry registry;
         const inner::attr::OpDefReader op_defs(registry);
         const inner::attr::BodyBuilder bodies(op_defs);
-        const Editor editor(bodies);
+        const Editor editor(bodies, function_checker);
         const ScopeExtractor scopes(bodies);
-        const LoopExtractor loops(scopes, validator, function_editor);
+        const LoopExtractor loops(scopes, validator, function_editor, registry);
         const Maker maker(
             reader,
             writer,
@@ -126,7 +128,9 @@ inline CLI::App* Mk(CLI::App& group) {
             mount_reader,
             mount_writer,
             text_formatter,
-            function_editor
+            function_editor,
+            function_checker,
+            registry
         );
 
         maker.Make(

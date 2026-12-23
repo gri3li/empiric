@@ -23,6 +23,7 @@
 #include "cmd/empiric/inner/client/path_formatter.h"
 #include "cmd/empiric/inner/client/reader.h"
 #include "cmd/empiric/inner/client/writer.h"
+#include "inner/definition/function_checker.h"
 #include "inner/definition/function_editor.h"
 #include "inner/definition/text_formatter.h"
 #include "inner/definition/text_parser.h"
@@ -58,6 +59,7 @@ inline CLI::App* Ch(CLI::App& group) {
     command
         ->add_flag("-n,--dry-run", *dry_run, "Check the change and print the file, write nothing");
     command->callback([=] {
+        const ::empiric::inner::definition::FunctionChecker function_checker;
         const ::empiric::inner::definition::Validator validator;
         const ::empiric::inner::definition::FunctionEditor function_editor(validator);
         const ::empiric::inner::definition::TextFormatter text_formatter;
@@ -71,7 +73,7 @@ inline CLI::App* Ch(CLI::App& group) {
         const ::empiric::inner::op::Registry registry;
         const inner::attr::OpDefReader op_defs(registry);
         const inner::attr::BodyBuilder bodies(op_defs);
-        const Editor editor(bodies);
+        const Editor editor(bodies, function_checker);
         const Changer changer(reader, writer, editor, locator, mount_reader, function_editor);
 
         changer.Change(

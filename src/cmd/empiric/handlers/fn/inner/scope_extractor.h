@@ -20,7 +20,7 @@
 
 #include "cmd/empiric/handlers/fn/inner/extraction.h"
 #include "cmd/empiric/inner/attr/body_builder.h"
-#include "definition/check.h"
+#include "inner/definition/checked.h"
 #include "tensorflow/core/framework/graph.pb.h"
 
 namespace empiric::cmd::empiric::handlers::fn {
@@ -60,7 +60,8 @@ private:
     static std::string InputOf(const std::string& node, int index);
 
     // Whether `node` stays in the graph: a function cannot hold it.
-    static bool StaysOut(const tensorflow::NodeDef& node, const definition::Checked& checked);
+    static bool
+    StaysOut(const tensorflow::NodeDef& node, const ::empiric::inner::definition::Checked& checked);
 
     const inner::attr::BodyBuilder& bodies_;
 };

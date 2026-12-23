@@ -6,10 +6,12 @@
 #include <stdexcept>
 #include <system_error>
 
-#include "definition/check.h"
+#include "inner/definition/checked.h"
+#include "inner/definition/function_checker.h"
 #include "inner/definition/function_editor.h"
 #include "inner/definition/text_formatter.h"
 #include "inner/layout/location.h"
+#include "inner/op/registry.h"
 
 namespace empiric::cmd::empiric::handlers::fn {
 
@@ -21,7 +23,7 @@ void Maker::Make(const std::string& name, const Settings& settings) const {
     if (reader_.Find(def, function)) {
         throw std::runtime_error(name + ": the function exists; empiric fn ch changes it");
     }
-    if (definition::IsOp(function)) {
+    if (registry_.Has(function)) {
         throw std::runtime_error(name + ": " + function + " is an op of TensorFlow");
     }
     if (!settings.from.empty() && !settings.from_loop.empty()) {
@@ -57,10 +59,10 @@ void Maker::Make(const std::string& name, const Settings& settings) const {
         const Extraction extracted = settings.from.empty()
             ? loops_.Extract(def, scope.location.name, function, condition, caller)
             : scopes_.Extract(def, scope.location.name, function, caller);
-        const definition::Checked checked(extracted.def);
+        const ::empiric::inner::definition::Checked checked(extracted.def);
         for (const tensorflow::FunctionDef& made : extracted.def.library().function()) {
             if (!reader_.Find(def, made.signature().name())) {
-                definition::CheckFunction(extracted.def, made.signature().name());
+                function_checker_.Check(extracted.def, made.signature().name());
             }
         }
         if (settings.dry_run) {

@@ -7,8 +7,8 @@
 #include <stdexcept>
 #include <vector>
 
-#include "definition/check.h"
 #include "definition/definition.h"
+#include "inner/definition/checked.h"
 #include "inner/definition/resource.h"
 #include "inner/layout/location.h"
 #include "tensorflow/core/framework/function.pb.h"
@@ -39,7 +39,7 @@ Extraction ScopeExtractor::Extract(
     const std::string& function,
     const std::string& call
 ) const {
-    const definition::Checked checked(def);
+    const ::empiric::inner::definition::Checked checked(def);
     const std::string prefix = scope.empty() ? "" : scope + "/";
     std::set<std::string> members;
     std::vector<std::string> stayed;
@@ -312,7 +312,10 @@ std::string ScopeExtractor::InputOf(const std::string& node, int index) {
     return index == 0 ? node : node + ":" + std::to_string(index);
 }
 
-bool ScopeExtractor::StaysOut(const tensorflow::NodeDef& node, const definition::Checked& checked) {
+bool ScopeExtractor::StaysOut(
+    const tensorflow::NodeDef& node,
+    const ::empiric::inner::definition::Checked& checked
+) {
     static const std::set<std::string> kPlaceholders = {
         "Placeholder",
         "PlaceholderV2",

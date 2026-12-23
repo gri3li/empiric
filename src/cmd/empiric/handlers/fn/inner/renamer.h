@@ -12,6 +12,7 @@
 #include "cmd/empiric/inner/client/node_file.h"
 #include "cmd/empiric/inner/client/reader.h"
 #include "inner/definition/function_editor.h"
+#include "inner/op/registry.h"
 
 namespace empiric::cmd::empiric::handlers::fn {
 
@@ -23,13 +24,15 @@ public:
         const Editor& editor,
         const inner::client::Locator& locator,
         const inner::client::Reader& mount_reader,
-        const ::empiric::inner::definition::FunctionEditor& function_editor
+        const ::empiric::inner::definition::FunctionEditor& function_editor,
+        const ::empiric::inner::op::Registry& registry
     )
         : reader_(reader)
         , editor_(editor)
         , locator_(locator)
         , mount_reader_(mount_reader)
-        , function_editor_(function_editor) {}
+        , function_editor_(function_editor)
+        , registry_(registry) {}
 
     // Renames the function `name`, its name in the mount of the current
     // directory or its path, library/<f>, to `to`. Throws std::runtime_error
@@ -43,6 +46,7 @@ private:
     const inner::client::Locator& locator_;
     const inner::client::Reader& mount_reader_;
     const ::empiric::inner::definition::FunctionEditor& function_editor_;
+    const ::empiric::inner::op::Registry& registry_;
 };
 
 } // namespace empiric::cmd::empiric::handlers::fn
