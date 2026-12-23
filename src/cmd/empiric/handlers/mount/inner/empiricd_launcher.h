@@ -6,7 +6,7 @@
 #include <string>
 
 #include "cmd/empiric/inner/process/launcher.h"
-#include "endpoint/endpoint.h"
+#include "inner/endpoint/endpoint.h"
 #include "mounts/mounts.h"
 
 namespace empiric::cmd::empiric::handlers::mount {
@@ -30,7 +30,7 @@ public:
     mounts::Mount Launch(
         const std::string& source,
         const std::string& target,
-        const endpoint::Endpoint& at,
+        const ::empiric::inner::endpoint::Endpoint& at,
         const Settings& settings
     ) const;
 

@@ -13,11 +13,14 @@
 
 namespace empiric::cmd::empiric::handlers::board {
 
-Board TensorBoardLauncher::Launch(const endpoint::Endpoint& at, const Settings& settings) const {
+Board TensorBoardLauncher::Launch(
+    const ::empiric::inner::endpoint::Endpoint& at,
+    const Settings& settings
+) const {
     const std::filesystem::path program = Program();
     // Here: TensorBoard would only exit, and another process answer.
-    if (!endpoint::Free(at)) {
-        throw std::runtime_error(endpoint::InUse(at));
+    if (!at.Free()) {
+        throw std::runtime_error(at.InUse());
     }
 
     const std::filesystem::path log =
@@ -54,7 +57,7 @@ Board TensorBoardLauncher::Launch(const endpoint::Endpoint& at, const Settings& 
     setenv("TF_CPP_MIN_LOG_LEVEL", min_log, 1);
     const pid_t pid =
         launcher_.Launch({.name = "tensorboard", .argv = argv, .log = log, .wait = kWait}, [&at] {
-            return endpoint::Answers(at);
+            return at.Answers();
         });
     return {
         .pid = pid,

@@ -9,7 +9,7 @@
 #include "cmd/empiric/handlers/board/inner/graph_reader.h"
 #include "cmd/empiric/handlers/board/inner/registry.h"
 #include "cmd/empiric/handlers/board/inner/tensorboard_launcher.h"
-#include "endpoint/endpoint.h"
+#include "inner/endpoint/endpoint.h"
 #include "inner/log/logger.h"
 
 namespace empiric::cmd::empiric::handlers::board {
@@ -36,7 +36,7 @@ public:
     // std::runtime_error when there is no such graph, or as Launch().
     Board Start(
         const std::string& name,
-        const endpoint::Endpoint& at,
+        const ::empiric::inner::endpoint::Endpoint& at,
         TensorBoardLauncher::Settings settings
     ) const;
 

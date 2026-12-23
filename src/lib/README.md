@@ -10,8 +10,6 @@ starts there.
 
 - [definition](definition/README.md) — the definition: a `GraphDef` with name
   indexes, the input syntax, edits, the text form, and the TensorFlow check.
-- [endpoint](endpoint/README.md) — an address to listen on, as given by
-  `--listen`: parsed, checked to be free, and who holds it if not.
 - [events](events/README.md) — TensorBoard events: those empiric writes (the
   graph of a mount) and those it reads (the tags in a logdir).
 - [mounts](mounts/README.md) — the empiricd mounts on this machine, read from

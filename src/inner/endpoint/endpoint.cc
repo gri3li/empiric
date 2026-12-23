@@ -1,4 +1,4 @@
-#include "endpoint/endpoint.h"
+#include "inner/endpoint/endpoint.h"
 
 #include <arpa/inet.h>
 #include <cerrno>
@@ -15,88 +15,9 @@
 #include <unistd.h>
 #include <vector>
 
-namespace empiric::endpoint {
-namespace {
+namespace empiric::inner::endpoint {
 
-namespace fs = std::filesystem;
-
-// The ports tried after one in use.
-constexpr int kTries = 100;
-
-bool IsV4(const std::string& host) {
-    in_addr address{};
-    return inet_pton(AF_INET, host.c_str(), &address) == 1;
-}
-
-bool IsV6(const std::string& host) {
-    in6_addr address{};
-    return inet_pton(AF_INET6, host.c_str(), &address) == 1;
-}
-
-int PortOf(const std::string& text, const std::string& port) {
-    int value = 0;
-    const char* end = port.data() + port.size();
-    const auto [rest, error] = std::from_chars(port.data(), end, value);
-    if (port.empty() || error != std::errc() || rest != end || value < 1 || value > 65535) {
-        throw std::invalid_argument(text + ": the port is not in 1..65535");
-    }
-    return value;
-}
-
-// The inodes of the sockets that listen at `port`, from a table of
-// /proc/net: its lines have local_address as HEX:PORT and st 0A, LISTEN.
-std::set<std::string> Listening(const std::string& table, int port) {
-    std::set<std::string> inodes;
-    std::ifstream in(table);
-    std::string line;
-    std::getline(in, line); // the header
-    while (std::getline(in, line)) {
-        std::istringstream fields(line);
-        std::string slot, local, remote, state, queues, timer, retransmits, uid, timeout, inode;
-        fields >> slot >> local >> remote >> state >> queues >> timer >> retransmits >> uid >>
-            timeout >> inode;
-        const size_t colon = local.rfind(':');
-        if (state != "0A" || colon == std::string::npos) {
-            continue;
-        }
-        if (std::stoi(local.substr(colon + 1), nullptr, 16) == port) {
-            inodes.insert(inode);
-        }
-    }
-    return inodes;
-}
-
-// The name of a process: its program, or the script after an interpreter,
-// as tensorboard after python3.
-std::string NameOf(const fs::path& process) {
-    std::ifstream in(process / "cmdline", std::ios::binary);
-    // A process that ends while it is read fails the read with ESRCH, which
-    // libstdc++ throws from the stream buffer: it has no name, as if gone.
-    std::string text;
-    try {
-        text.assign(std::istreambuf_iterator<char>(in), {});
-    } catch (const std::ios_base::failure&) {
-        text.clear();
-    }
-    std::vector<std::string> args;
-    for (size_t start = 0; start < text.size();) {
-        const size_t end = text.find('\0', start);
-        args.push_back(text.substr(start, end - start));
-        start = end == std::string::npos ? text.size() : end + 1;
-    }
-    if (args.empty()) {
-        return "a process";
-    }
-    std::string name = fs::path(args[0]).filename();
-    if (name.starts_with("python") && args.size() > 1) {
-        name = fs::path(args[1]).filename();
-    }
-    return name;
-}
-
-} // namespace
-
-Endpoint Parse(const std::string& text, const Endpoint& defaults) {
+Endpoint Endpoint::Parse(const std::string& text, const Endpoint& defaults) {
     Endpoint endpoint = defaults;
     std::string host;
     std::string port;
@@ -144,13 +65,13 @@ Endpoint Parse(const std::string& text, const Endpoint& defaults) {
     return endpoint;
 }
 
-std::string Text(const Endpoint& endpoint) {
-    const std::string host = IsV6(endpoint.host) ? "[" + endpoint.host + "]" : endpoint.host;
-    return host + ":" + std::to_string(endpoint.port);
+std::string Endpoint::Text() const {
+    const std::string address = IsV6(host) ? "[" + host + "]" : host;
+    return address + ":" + std::to_string(port);
 }
 
-bool Free(const Endpoint& endpoint) {
-    const bool v6 = IsV6(endpoint.host);
+bool Endpoint::Free() const {
+    const bool v6 = IsV6(host);
     const int fd = socket(v6 ? AF_INET6 : AF_INET, SOCK_STREAM | SOCK_CLOEXEC, 0);
     if (fd < 0) {
         return false;
@@ -161,15 +82,15 @@ bool Free(const Endpoint& endpoint) {
     if (v6) {
         sockaddr_in6 address{};
         address.sin6_family = AF_INET6;
-        address.sin6_port = htons(static_cast<uint16_t>(endpoint.port));
-        inet_pton(AF_INET6, endpoint.host.c_str(), &address.sin6_addr);
+        address.sin6_port = htons(static_cast<uint16_t>(port));
+        inet_pton(AF_INET6, host.c_str(), &address.sin6_addr);
         // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): the API of sockets
         result = bind(fd, reinterpret_cast<const sockaddr*>(&address), sizeof(address));
     } else {
         sockaddr_in address{};
         address.sin_family = AF_INET;
-        address.sin_port = htons(static_cast<uint16_t>(endpoint.port));
-        inet_pton(AF_INET, endpoint.host.c_str(), &address.sin_addr);
+        address.sin_port = htons(static_cast<uint16_t>(port));
+        inet_pton(AF_INET, host.c_str(), &address.sin_addr);
         // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): the API of sockets
         result = bind(fd, reinterpret_cast<const sockaddr*>(&address), sizeof(address));
     }
@@ -180,31 +101,32 @@ bool Free(const Endpoint& endpoint) {
     return result == 0 || failure != EADDRINUSE;
 }
 
-std::optional<int> NextFree(const Endpoint& endpoint) {
-    for (int port = endpoint.port + 1; port <= endpoint.port + kTries && port <= 65535; ++port) {
-        if (Free({.host = endpoint.host, .port = port})) {
-            return port;
+std::optional<int> Endpoint::NextFree() const {
+    for (int next = port + 1; next <= port + kTries && next <= 65535; ++next) {
+        if (Endpoint{.host = host, .port = next}.Free()) {
+            return next;
         }
     }
     return std::nullopt;
 }
 
-std::optional<std::string> Holder(int port) {
+std::optional<std::string> Endpoint::Holder() const {
     std::set<std::string> inodes = Listening("/proc/net/tcp", port);
     inodes.merge(Listening("/proc/net/tcp6", port));
     if (inodes.empty()) {
         return std::nullopt;
     }
     std::error_code error;
-    for (const fs::directory_entry& process : fs::directory_iterator("/proc", error)) {
+    for (const std::filesystem::directory_entry& process :
+         std::filesystem::directory_iterator("/proc", error)) {
         const std::string pid = process.path().filename();
         if (pid.find_first_not_of("0123456789") != std::string::npos) {
             continue;
         }
         std::error_code denied;
-        for (const fs::directory_entry& fd :
-             fs::directory_iterator(process.path() / "fd", denied)) {
-            const std::string target = fs::read_symlink(fd.path(), denied).string();
+        for (const std::filesystem::directory_entry& fd :
+             std::filesystem::directory_iterator(process.path() / "fd", denied)) {
+            const std::string target = std::filesystem::read_symlink(fd.path(), denied).string();
             // socket:[12345]
             if (target.starts_with("socket:[") &&
                 inodes.contains(target.substr(8, target.size() - 9))) {
@@ -215,19 +137,19 @@ std::optional<std::string> Holder(int port) {
     return std::nullopt;
 }
 
-std::string InUse(const Endpoint& endpoint) {
-    std::string text = Text(endpoint) + " is in use";
-    if (const std::optional<std::string> holder = Holder(endpoint.port)) {
+std::string Endpoint::InUse() const {
+    std::string text = Text() + " is in use";
+    if (const std::optional<std::string> holder = Holder()) {
         text += " by " + *holder;
     }
-    if (const std::optional<int> port = NextFree(endpoint)) {
-        text += "\nhint: --listen " + Text({.host = endpoint.host, .port = *port}) + " is free";
+    if (const std::optional<int> next = NextFree()) {
+        text += "\nhint: --listen " + Endpoint{.host = host, .port = *next}.Text() + " is free";
     }
     return text;
 }
 
-bool Answers(const Endpoint& endpoint) {
-    Endpoint to = endpoint;
+bool Endpoint::Answers() const {
+    Endpoint to = *this;
     if (to.host == "0.0.0.0") {
         to.host = "127.0.0.1";
     } else if (to.host == "::") {
@@ -258,4 +180,71 @@ bool Answers(const Endpoint& endpoint) {
     return result == 0;
 }
 
-} // namespace empiric::endpoint
+bool Endpoint::IsV4(const std::string& host) {
+    in_addr address{};
+    return inet_pton(AF_INET, host.c_str(), &address) == 1;
+}
+
+bool Endpoint::IsV6(const std::string& host) {
+    in6_addr address{};
+    return inet_pton(AF_INET6, host.c_str(), &address) == 1;
+}
+
+int Endpoint::PortOf(const std::string& text, const std::string& port) {
+    int value = 0;
+    const char* end = port.data() + port.size();
+    const auto [rest, error] = std::from_chars(port.data(), end, value);
+    if (port.empty() || error != std::errc() || rest != end || value < 1 || value > 65535) {
+        throw std::invalid_argument(text + ": the port is not in 1..65535");
+    }
+    return value;
+}
+
+std::set<std::string> Endpoint::Listening(const std::string& table, int port) {
+    std::set<std::string> inodes;
+    std::ifstream in(table);
+    std::string line;
+    std::getline(in, line); // the header
+    while (std::getline(in, line)) {
+        std::istringstream fields(line);
+        std::string slot, local, remote, state, queues, timer, retransmits, uid, timeout, inode;
+        fields >> slot >> local >> remote >> state >> queues >> timer >> retransmits >> uid >>
+            timeout >> inode;
+        const size_t colon = local.rfind(':');
+        if (state != "0A" || colon == std::string::npos) {
+            continue;
+        }
+        if (std::stoi(local.substr(colon + 1), nullptr, 16) == port) {
+            inodes.insert(inode);
+        }
+    }
+    return inodes;
+}
+
+std::string Endpoint::NameOf(const std::filesystem::path& process) {
+    std::ifstream in(process / "cmdline", std::ios::binary);
+    // A process that ends while it is read fails the read with ESRCH, which
+    // libstdc++ throws from the stream buffer: it has no name, as if gone.
+    std::string text;
+    try {
+        text.assign(std::istreambuf_iterator<char>(in), {});
+    } catch (const std::ios_base::failure&) {
+        text.clear();
+    }
+    std::vector<std::string> args;
+    for (size_t start = 0; start < text.size();) {
+        const size_t end = text.find('\0', start);
+        args.push_back(text.substr(start, end - start));
+        start = end == std::string::npos ? text.size() : end + 1;
+    }
+    if (args.empty()) {
+        return "a process";
+    }
+    std::string name = std::filesystem::path(args[0]).filename();
+    if (name.starts_with("python") && args.size() > 1) {
+        name = std::filesystem::path(args[1]).filename();
+    }
+    return name;
+}
+
+} // namespace empiric::inner::endpoint

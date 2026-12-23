@@ -27,8 +27,8 @@
 #include "cmd/empiricd/inner/daemon/listen_binder.h"
 #include "cmd/empiricd/inner/daemon/signal_gate.h"
 #include "cmd/empiricd/inner/daemon/tf_server.h"
-#include "endpoint/endpoint.h"
 #include "inner/cli11/formatter.h"
+#include "inner/endpoint/endpoint.h"
 #include "inner/log/logger.h"
 #include "inner/log/tensorflow_sink.h"
 #include "inner/version/formatter.h"
@@ -101,18 +101,21 @@ int main(int argc, char* argv[]) {
     const startup::FuseLogRouter router(logger);
     router.Install();
     std::string address;
-    empiric::endpoint::Endpoint endpoint;
+    ::empiric::inner::endpoint::Endpoint endpoint;
     try {
-        endpoint = empiric::endpoint::Parse(listen, {.host = "127.0.0.1", .port = 1561});
+        endpoint = ::empiric::inner::endpoint::Endpoint::Parse(
+            listen,
+            {.host = "127.0.0.1", .port = 1561}
+        );
         const startup::ListenBinder binder;
-        address = binder.At(empiric::endpoint::Text(endpoint));
+        address = binder.At(endpoint.Text());
     } catch (const std::invalid_argument& error) {
         logger.Error(std::string("--listen: ") + error.what());
         return 2;
     }
     // Here, not by gRPC, whose error says neither who holds it nor what is free.
-    if (!empiric::endpoint::Free(endpoint)) {
-        logger.Error("--listen: " + empiric::endpoint::InUse(endpoint));
+    if (!endpoint.Free()) {
+        logger.Error("--listen: " + endpoint.InUse());
         return 1;
     }
 

@@ -32,7 +32,7 @@
 #include "cmd/empiric/inner/process/status.h"
 #include "cmd/empiric/inner/process/status_field_option.h"
 #include "cmd/empiric/inner/process/status_printer.h"
-#include "endpoint/endpoint.h"
+#include "inner/endpoint/endpoint.h"
 #include "inner/log/logger.h"
 #include "inner/text/color_mode.h"
 #include "inner/text/colorizer.h"
@@ -103,9 +103,12 @@ Up(CLI::App& mount,
             return;
         }
         // Here, as empiricd checks it, so that its error is not in the log only.
-        endpoint::Endpoint at;
+        ::empiric::inner::endpoint::Endpoint at;
         try {
-            at = endpoint::Parse(*listen, {.host = "127.0.0.1", .port = 1561});
+            at = ::empiric::inner::endpoint::Endpoint::Parse(
+                *listen,
+                {.host = "127.0.0.1", .port = 1561}
+            );
         } catch (const std::invalid_argument& error) {
             throw CLI::ValidationError("--listen", error.what());
         }

@@ -7,7 +7,7 @@
 #include <string>
 
 #include "cmd/empiric/handlers/mount/inner/empiricd_launcher.h"
-#include "endpoint/endpoint.h"
+#include "inner/endpoint/endpoint.h"
 #include "inner/log/logger.h"
 #include "mounts/mounts.h"
 
@@ -31,7 +31,7 @@ public:
     mounts::Mount Start(
         const std::string& graph,
         const std::string& dir,
-        const endpoint::Endpoint& at,
+        const ::empiric::inner::endpoint::Endpoint& at,
         const EmpiricdLauncher::Settings& settings,
         bool mkdir
     ) const;

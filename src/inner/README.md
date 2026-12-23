@@ -7,6 +7,7 @@ packages, a directory a subject:
 
 ```
 cli11/     CLI11, compiled once, and the layout of --help
+endpoint/  an address to listen at, of --listen
 layout/    the paths of the tree of a mount
 log/       the messages on stderr
 op/        the ops of TensorFlow

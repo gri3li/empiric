@@ -12,7 +12,7 @@ namespace empiric::cmd::empiric::handlers::mount {
 mounts::Mount EmpiricdLauncher::Launch(
     const std::string& source,
     const std::string& target,
-    const endpoint::Endpoint& at,
+    const ::empiric::inner::endpoint::Endpoint& at,
     const Settings& settings
 ) const {
     const std::filesystem::path log = launcher_.LogFile(settings.log, source, "empiricd");
@@ -21,7 +21,7 @@ mounts::Mount EmpiricdLauncher::Launch(
         source,
         target,
         "--listen",
-        endpoint::Text(at),
+        at.Text(),
     };
     if (const std::string verbose = Verbose(settings.level); !verbose.empty()) {
         argv.push_back(verbose);

@@ -13,7 +13,7 @@
 // go to TensorBoard as samples_per_plugin, purge_orphaned_data,
 // reload_interval and window_title, with its defaults, but the title: the
 // file of the graph, graph.pbtxt, so a tab tells which graph it shows.
-// --listen is as that of empiric mount up (src/lib/endpoint), at
+// --listen is as that of empiric mount up (inner::endpoint::Endpoint), at
 // 127.0.0.1:6006 by default; a port in use is an error with a free one in its
 // hint. If TensorBoard exits first, it prints what TensorBoard wrote and exits
 // 1.
@@ -36,7 +36,7 @@
 #include "cmd/empiric/inner/process/status.h"
 #include "cmd/empiric/inner/process/status_field_option.h"
 #include "cmd/empiric/inner/process/status_printer.h"
-#include "endpoint/endpoint.h"
+#include "inner/endpoint/endpoint.h"
 #include "inner/log/logger.h"
 #include "inner/text/color_mode.h"
 #include "inner/text/colorizer.h"
@@ -142,9 +142,12 @@ Up(CLI::App& board,
                 }
                 samples_per_plugin += (samples_per_plugin.empty() ? "" : ",") + sample;
             }
-            endpoint::Endpoint at;
+            ::empiric::inner::endpoint::Endpoint at;
             try {
-                at = endpoint::Parse(*listen, {.host = "127.0.0.1", .port = Board::kPort});
+                at = ::empiric::inner::endpoint::Endpoint::Parse(
+                    *listen,
+                    {.host = "127.0.0.1", .port = Board::kPort}
+                );
             } catch (const std::invalid_argument& error) {
                 throw CLI::ValidationError("--listen", error.what());
             }

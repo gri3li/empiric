@@ -11,7 +11,7 @@ namespace empiric::cmd::empiric::handlers::board {
 
 Board Starter::Start(
     const std::string& name,
-    const endpoint::Endpoint& at,
+    const ::empiric::inner::endpoint::Endpoint& at,
     TensorBoardLauncher::Settings settings
 ) const {
     namespace fs = std::filesystem;

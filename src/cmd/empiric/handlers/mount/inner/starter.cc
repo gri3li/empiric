@@ -30,7 +30,7 @@ Starter::AlreadyUp(const std::string& graph, const std::string& dir) const {
 mounts::Mount Starter::Start(
     const std::string& graph,
     const std::string& dir,
-    const endpoint::Endpoint& at,
+    const ::empiric::inner::endpoint::Endpoint& at,
     const EmpiricdLauncher::Settings& settings,
     bool mkdir
 ) const {
@@ -44,8 +44,8 @@ mounts::Mount Starter::Start(
             throw std::runtime_error(mounts::MountedAlready(mount));
         }
     }
-    if (!endpoint::Free(at)) {
-        throw std::runtime_error(endpoint::InUse(at));
+    if (!at.Free()) {
+        throw std::runtime_error(at.InUse());
     }
     // Here, before empiricd starts: its error would come through the log.
     std::error_code error;
