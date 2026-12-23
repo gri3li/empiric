@@ -9,7 +9,7 @@
 #include <string>
 
 #include "cmd/empiric/board/inner/stopper.h"
-#include "components/text_colorizer.h"
+#include "inner/text/colorizer.h"
 #include "style/style.h"
 
 namespace empiric::cmd::empiric::board {
@@ -25,7 +25,7 @@ inline CLI::App* Down(CLI::App& board) {
         ->type_name("<target|source>")
         ->required();
     command->callback([what] {
-        const TextColorizer colorizer(style::On(style::Stream::kOut));
+        const text::Colorizer colorizer(style::On(style::Stream::kOut));
         const Stopper stopper(colorizer);
 
         stopper.Stop(*what);

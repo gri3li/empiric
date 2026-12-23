@@ -1,4 +1,4 @@
-#include "components/table_printer.h"
+#include "inner/text/table_printer.h"
 
 #include <algorithm>
 #include <cstddef>
@@ -6,7 +6,7 @@
 #include <string>
 #include <vector>
 
-namespace empiric {
+namespace empiric::text {
 
 void TablePrinter::Print(
     const std::vector<std::vector<std::string>>& rows,
@@ -35,4 +35,4 @@ void TablePrinter::Print(
     }
 }
 
-} // namespace empiric
+} // namespace empiric::text

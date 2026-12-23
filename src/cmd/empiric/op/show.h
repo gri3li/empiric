@@ -29,9 +29,9 @@
 #include "cmd/empiric/op/inner/attr_formatter.h"
 #include "cmd/empiric/op/inner/details_printer.h"
 #include "cmd/empiric/op/inner/example_builder.h"
-#include "components/op_registry.h"
-#include "components/op_signature_formatter.h"
-#include "components/text_colorizer.h"
+#include "inner/op/registry.h"
+#include "inner/op/signature_formatter.h"
+#include "inner/text/colorizer.h"
 #include "style/style.h"
 
 namespace empiric::cmd::empiric::op {
@@ -50,9 +50,9 @@ inline CLI::App* Show(CLI::App& group) {
         ->required();
     command->add_flag("--raw", *raw, "Print its OpDef in the text format of protobuf instead");
     command->callback([op, raw] {
-        const OpRegistry registry;
-        const TextColorizer colorizer(style::On(style::Stream::kOut));
-        const OpSignatureFormatter formatter(colorizer);
+        const ::empiric::op::Registry registry;
+        const text::Colorizer colorizer(style::On(style::Stream::kOut));
+        const ::empiric::op::SignatureFormatter formatter(colorizer);
         const AttrFormatter attrs;
         const ExampleBuilder examples;
         const DetailsPrinter printer(registry, formatter, colorizer, attrs, examples);

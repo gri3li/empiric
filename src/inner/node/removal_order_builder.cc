@@ -1,12 +1,12 @@
-#include "components/node_removal_order_builder.h"
+#include "inner/node/removal_order_builder.h"
 
 #include <stdexcept>
 
 #include "definition/definition.h"
 
-namespace empiric {
+namespace empiric::node {
 
-std::vector<std::string> NodeRemovalOrderBuilder::Build(
+std::vector<std::string> RemovalOrderBuilder::Build(
     const Nodes& nodes,
     const std::set<std::string>& arguments,
     const std::vector<std::string>& names,
@@ -70,8 +70,8 @@ std::vector<std::string> NodeRemovalOrderBuilder::Build(
     return order;
 }
 
-std::map<std::string, std::vector<std::string>> NodeRemovalOrderBuilder::Users(
-    const NodeRemovalOrderBuilder::Nodes& nodes,
+std::map<std::string, std::vector<std::string>> RemovalOrderBuilder::Users(
+    const RemovalOrderBuilder::Nodes& nodes,
     const std::set<std::string>& arguments
 ) {
     std::map<std::string, std::vector<std::string>> users;
@@ -106,4 +106,4 @@ std::map<std::string, std::vector<std::string>> NodeRemovalOrderBuilder::Users(
     return users;
 }
 
-} // namespace empiric
+} // namespace empiric::node

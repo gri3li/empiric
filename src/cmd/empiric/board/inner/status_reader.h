@@ -8,20 +8,20 @@
 #include <vector>
 
 #include "boards/boards.h"
-#include "components/process_status.h"
+#include "inner/process/status.h"
 
 namespace empiric::cmd::empiric::board {
 
 class StatusReader {
 public:
-    ProcessStatus Read(const boards::Board& board) const;
+    process::Status Read(const boards::Board& board) const;
 
     // The boards on the logdir of the graph `name`, the target of a mount or
     // its source. Throws std::runtime_error when there is none.
-    std::vector<ProcessStatus> Read(const std::string& name) const;
+    std::vector<process::Status> Read(const std::string& name) const;
 
     // All the boards of this machine.
-    std::vector<ProcessStatus> ReadAll() const;
+    std::vector<process::Status> ReadAll() const;
 
 private:
     static std::string Or(const std::string& value);

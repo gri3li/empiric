@@ -28,7 +28,7 @@
 #include "cmd/empiric/node/inner/run_stat_builder.h"
 #include "cmd/empiric/node/inner/run_stat_formatter.h"
 #include "cmd/empiric/node/inner/runner.h"
-#include "components/text_colorizer.h"
+#include "inner/text/colorizer.h"
 #include "probe/probe.h"
 #include "style/style.h"
 #include "tfdbg/tfdbg.h"
@@ -105,7 +105,7 @@ inline CLI::App* Run(CLI::App& node) {
             }
         });
     command->callback([file, inputs, outputs, mode, summed] {
-        const TextColorizer colorizer(style::On(style::Stream::kOut));
+        const text::Colorizer colorizer(style::On(style::Stream::kOut));
         const RunSignalWatcher signals;
         const RunOutputParser output_parser;
         const RunInputReader input_reader;

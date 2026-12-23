@@ -1,14 +1,13 @@
-#include "components/process_status_field_option.h"
+#include "inner/process/status_field_option.h"
 
 #include <memory>
 #include <string>
 #include <vector>
 
-namespace empiric {
+namespace empiric::process {
 
-ProcessStatusFieldOption::Selection
-ProcessStatusFieldOption::AddTo(CLI::App* command, ProcessStatus::Kind kind) const {
-    const std::vector<std::string>& all = ProcessStatus::Fields(kind);
+StatusFieldOption::Selection StatusFieldOption::AddTo(CLI::App* command, Status::Kind kind) const {
+    const std::vector<std::string>& all = Status::Fields(kind);
     auto fields = std::make_shared<std::vector<std::string>>();
     std::string names;
     for (const std::string& field : all) {
@@ -29,4 +28,4 @@ ProcessStatusFieldOption::AddTo(CLI::App* command, ProcessStatus::Kind kind) con
     return fields;
 }
 
-} // namespace empiric
+} // namespace empiric::process

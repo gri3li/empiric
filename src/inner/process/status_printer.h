@@ -11,28 +11,27 @@
 #include <string>
 #include <vector>
 
-#include "components/process_status.h"
-#include "components/text_colorizer.h"
+#include "inner/process/status.h"
+#include "inner/text/colorizer.h"
 
-namespace empiric {
+namespace empiric::process {
 
-class ProcessStatusPrinter {
+class StatusPrinter {
 public:
     // `colorizer` must outlive the printer.
-    explicit ProcessStatusPrinter(const TextColorizer& colorizer)
+    explicit StatusPrinter(const text::Colorizer& colorizer)
         : colorizer_(colorizer) {}
 
     // Prints `all` as show does: blocks, or with `fields` their values only.
-    void Print(const std::vector<ProcessStatus>& all, const std::vector<std::string>& fields) const;
+    void Print(const std::vector<Status>& all, const std::vector<std::string>& fields) const;
 
     // Prints `all` as ls does: a line each, its graph, which names it to show,
     // or with `fields` their values.
-    void
-    PrintList(const std::vector<ProcessStatus>& all, const std::vector<std::string>& fields) const;
+    void PrintList(const std::vector<Status>& all, const std::vector<std::string>& fields) const;
 
 private:
     // The values of `fields` of `one`, apart by a tab.
-    static std::string Line(const ProcessStatus& one, const std::vector<std::string>& fields);
+    static std::string Line(const Status& one, const std::vector<std::string>& fields);
 
     // The width of the names of a block: the longest, samples, and a space.
     static constexpr size_t kNameWidth = 8;
@@ -40,7 +39,7 @@ private:
     // A line of a block, "state   up".
     std::string BlockLine(const std::string& name, const std::string& value) const;
 
-    const TextColorizer& colorizer_;
+    const text::Colorizer& colorizer_;
 };
 
-} // namespace empiric
+} // namespace empiric::process

@@ -9,11 +9,11 @@
 #include <string>
 #include <vector>
 
-#include "components/node_removal_order_builder.h"
+#include "inner/node/removal_order_builder.h"
 
-namespace empiric {
+namespace empiric::node {
 
-class NodeRemover {
+class Remover {
 public:
     struct Settings {
         bool recursive = false; // those that refer to them too
@@ -21,7 +21,7 @@ public:
     };
 
     // `builder` must outlive the remover.
-    explicit NodeRemover(const NodeRemovalOrderBuilder& builder)
+    explicit Remover(const RemovalOrderBuilder& builder)
         : builder_(builder) {}
 
     // Removes the node files `files`. Throws std::runtime_error when they are
@@ -42,7 +42,7 @@ public:
     ) const;
 
 private:
-    const NodeRemovalOrderBuilder& builder_;
+    const RemovalOrderBuilder& builder_;
 };
 
-} // namespace empiric
+} // namespace empiric::node

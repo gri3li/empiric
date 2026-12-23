@@ -2,7 +2,7 @@
 // [--purge <bool>] [--reload seconds] [--title title] target|source: starts
 // TensorBoard in the background on a logdir, in a session of its own, with its
 // output in a log, and returns once it answers. It prints the board as
-// empiric board show does, --field too (components/process_status.h); its address
+// empiric board show does, --field too (inner/process/status.h); its address
 // alone, for a pipe:
 // `xdg-open "$(empiric board up --field listen /mnt/g)"`.
 //
@@ -30,12 +30,12 @@
 #include "cmd/empiric/board/inner/starter.h"
 #include "cmd/empiric/board/inner/status_reader.h"
 #include "cmd/empiric/board/inner/tensorboard_launcher.h"
-#include "components/process_launcher.h"
-#include "components/process_status.h"
-#include "components/process_status_field_option.h"
-#include "components/process_status_printer.h"
-#include "components/text_colorizer.h"
 #include "endpoint/endpoint.h"
+#include "inner/process/launcher.h"
+#include "inner/process/status.h"
+#include "inner/process/status_field_option.h"
+#include "inner/process/status_printer.h"
+#include "inner/text/colorizer.h"
 #include "spawn/spawn.h"
 #include "style/style.h"
 
@@ -83,9 +83,9 @@ inline CLI::App* Up(CLI::App& board) {
         ->type_name("<level>")
         ->check(CLI::IsMember(spawn::kLevels).description(""))
         ->capture_default_str();
-    const ProcessStatusFieldOption field_option;
-    const ProcessStatusFieldOption::Selection fields =
-        field_option.AddTo(command, ProcessStatus::Kind::kBoard);
+    const process::StatusFieldOption field_option;
+    const process::StatusFieldOption::Selection fields =
+        field_option.AddTo(command, process::Status::Kind::kBoard);
     // The options of TensorBoard, rarely given: no short names. With its
     // defaults but the title.
     command
@@ -142,7 +142,7 @@ inline CLI::App* Up(CLI::App& board) {
             throw CLI::ValidationError("--listen", error.what());
         }
 
-        const ProcessLauncher process_launcher;
+        const process::Launcher process_launcher;
         const TensorBoardLauncher launcher(process_launcher);
         const Starter starter(launcher);
 
@@ -158,8 +158,8 @@ inline CLI::App* Up(CLI::App& board) {
         );
 
         const StatusReader reader;
-        const TextColorizer colorizer(style::On(style::Stream::kOut));
-        const ProcessStatusPrinter printer(colorizer);
+        const text::Colorizer colorizer(style::On(style::Stream::kOut));
+        const process::StatusPrinter printer(colorizer);
 
         printer.Print({reader.Read(shown)}, *fields);
     });

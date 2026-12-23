@@ -1,4 +1,4 @@
-#include "components/op_signature_formatter.h"
+#include "inner/op/signature_formatter.h"
 
 #include <algorithm>
 #include <cstddef>
@@ -6,9 +6,9 @@
 
 #include "tensorflow/core/framework/types.h"
 
-namespace empiric {
+namespace empiric::op {
 
-std::string OpSignatureFormatter::ArgType(const tensorflow::OpDef::ArgDef& arg) const {
+std::string SignatureFormatter::ArgType(const tensorflow::OpDef::ArgDef& arg) const {
     std::string type;
     if (!arg.type_list_attr().empty()) {
         type = arg.type_list_attr();
@@ -23,7 +23,7 @@ std::string OpSignatureFormatter::ArgType(const tensorflow::OpDef::ArgDef& arg) 
     return arg.is_ref() ? "ref " + type : type;
 }
 
-std::string OpSignatureFormatter::Signature(const tensorflow::OpDef& signature) const {
+std::string SignatureFormatter::Signature(const tensorflow::OpDef& signature) const {
     const auto args = [this](const auto& list) {
         std::string text;
         for (const auto& arg : list) {
@@ -34,28 +34,28 @@ std::string OpSignatureFormatter::Signature(const tensorflow::OpDef& signature) 
     return "(" + args(signature.input_arg()) + ") -> " + args(signature.output_arg());
 }
 
-std::string OpSignatureFormatter::Args(
+std::string SignatureFormatter::Args(
     const google::protobuf::RepeatedPtrField<tensorflow::OpDef::ArgDef>& args
 ) const {
     std::string text;
     for (int i = 0; i < args.size(); ++i) {
         if (i > 0) {
-            text += colorizer_.Colorize(TextColorizer::Role::kNone, ",") + " ";
+            text += colorizer_.Colorize(text::Colorizer::Role::kNone, ",") + " ";
         }
         text += args[i].name();
         text += ": ";
-        text += colorizer_.Colorize(TextColorizer::Role::kValue, ArgType(args[i]));
+        text += colorizer_.Colorize(text::Colorizer::Role::kValue, ArgType(args[i]));
     }
     return text;
 }
 
 std::string
-OpSignatureFormatter::Head(const std::string& name, const tensorflow::OpDef& signature) const {
-    std::string text = colorizer_.Colorize(TextColorizer::Role::kTitle, name) +
-        colorizer_.Colorize(TextColorizer::Role::kNone, "(") + Args(signature.input_arg()) +
-        colorizer_.Colorize(TextColorizer::Role::kNone, ")") + " " +
-        colorizer_.Colorize(TextColorizer::Role::kNone, "->") + " " + Args(signature.output_arg()) +
-        "\n";
+SignatureFormatter::Head(const std::string& name, const tensorflow::OpDef& signature) const {
+    std::string text = colorizer_.Colorize(text::Colorizer::Role::kTitle, name) +
+        colorizer_.Colorize(text::Colorizer::Role::kNone, "(") + Args(signature.input_arg()) +
+        colorizer_.Colorize(text::Colorizer::Role::kNone, ")") + " " +
+        colorizer_.Colorize(text::Colorizer::Role::kNone, "->") + " " +
+        Args(signature.output_arg()) + "\n";
     if (!signature.summary().empty()) {
         text += "\n" + Indented(signature.summary(), "  ");
     }
@@ -65,7 +65,7 @@ OpSignatureFormatter::Head(const std::string& name, const tensorflow::OpDef& sig
     return text;
 }
 
-std::string OpSignatureFormatter::Indented(const std::string& text, const std::string& indent) {
+std::string SignatureFormatter::Indented(const std::string& text, const std::string& indent) {
     std::string out;
     size_t start = 0;
     while (start <= text.size()) {
@@ -77,4 +77,4 @@ std::string OpSignatureFormatter::Indented(const std::string& text, const std::s
     return out;
 }
 
-} // namespace empiric
+} // namespace empiric::op

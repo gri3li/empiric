@@ -1,4 +1,4 @@
-#include "components/process_status_printer.h"
+#include "inner/process/status_printer.h"
 
 #include <algorithm>
 #include <cstddef>
@@ -6,23 +6,22 @@
 #include <string>
 #include <vector>
 
-namespace empiric {
+namespace empiric::process {
 
-std::string
-ProcessStatusPrinter::BlockLine(const std::string& name, const std::string& value) const {
+std::string StatusPrinter::BlockLine(const std::string& name, const std::string& value) const {
     // The label as is, the value painted, the state as a state, - faint.
     // Values are data: --field prints them, never painted (Line).
-    TextColorizer::Role role = TextColorizer::Role::kValue;
+    text::Colorizer::Role role = text::Colorizer::Role::kValue;
     if (value == "-") {
-        role = TextColorizer::Role::kNone;
+        role = text::Colorizer::Role::kNone;
     } else if (name == "state") {
-        role = value == "up" ? TextColorizer::Role::kGood : TextColorizer::Role::kBad;
+        role = value == "up" ? text::Colorizer::Role::kGood : text::Colorizer::Role::kBad;
     }
     return colorizer_.Label(name, kNameWidth) + colorizer_.Colorize(role, value);
 }
 
-void ProcessStatusPrinter::Print(
-    const std::vector<ProcessStatus>& all,
+void StatusPrinter::Print(
+    const std::vector<Status>& all,
     const std::vector<std::string>& fields
 ) const {
     for (size_t i = 0; i < all.size(); ++i) {
@@ -33,18 +32,18 @@ void ProcessStatusPrinter::Print(
         if (i > 0) {
             std::printf("\n");
         }
-        const std::vector<std::string>& names = ProcessStatus::Fields(all[i].kind);
+        const std::vector<std::string>& names = Status::Fields(all[i].kind);
         for (size_t f = 0; f < names.size(); ++f) {
             std::printf("%s\n", BlockLine(names[f], all[i].values[f]).c_str());
         }
     }
 }
 
-void ProcessStatusPrinter::PrintList(
-    const std::vector<ProcessStatus>& all,
+void StatusPrinter::PrintList(
+    const std::vector<Status>& all,
     const std::vector<std::string>& fields
 ) const {
-    for (const ProcessStatus& one : all) {
+    for (const Status& one : all) {
         std::printf(
             "%s\n",
             Line(one, fields.empty() ? std::vector<std::string>{"graph"} : fields).c_str()
@@ -52,15 +51,14 @@ void ProcessStatusPrinter::PrintList(
     }
 }
 
-std::string
-ProcessStatusPrinter::Line(const ProcessStatus& one, const std::vector<std::string>& fields) {
+std::string StatusPrinter::Line(const Status& one, const std::vector<std::string>& fields) {
     std::string line;
     for (const std::string& field : fields) {
-        const std::vector<std::string>& all = ProcessStatus::Fields(one.kind);
+        const std::vector<std::string>& all = Status::Fields(one.kind);
         const size_t at = std::find(all.begin(), all.end(), field) - all.begin();
         line += (line.empty() ? "" : "\t") + one.values[at];
     }
     return line;
 }
 
-} // namespace empiric
+} // namespace empiric::process

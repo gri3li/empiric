@@ -9,21 +9,21 @@
 
 #pragma once
 
-#include "components/op_signature_formatter.h"
+#include "inner/op/signature_formatter.h"
 
 namespace empiric::cmd::empiric::fn {
 
 class ListPrinter {
 public:
     // `formatter` must outlive the printer.
-    explicit ListPrinter(const OpSignatureFormatter& formatter)
+    explicit ListPrinter(const ::empiric::op::SignatureFormatter& formatter)
         : formatter_(formatter) {}
 
     // Prints them. Throws std::runtime_error out of a mount.
     void Print() const;
 
 private:
-    const OpSignatureFormatter& formatter_;
+    const ::empiric::op::SignatureFormatter& formatter_;
 };
 
 } // namespace empiric::cmd::empiric::fn

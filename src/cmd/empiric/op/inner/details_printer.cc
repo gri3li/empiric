@@ -25,10 +25,10 @@ std::string DetailsPrinter::Text(const tensorflow::OpDef& def) const {
     }
     text += "\n" + colorizer_.Label("kernels", 8) +
         (devices.empty() ? colorizer_.Colorize(
-                               TextColorizer::Role::kBad,
+                               text::Colorizer::Role::kBad,
                                "none: a server of empiricd does not run it"
                            )
-                         : colorizer_.Colorize(TextColorizer::Role::kValue, devices)) +
+                         : colorizer_.Colorize(text::Colorizer::Role::kValue, devices)) +
         "\n";
     // Then its parts, as those of node show: a heading on a line of its own,
     // - for none. The example is a command to copy, as is.
@@ -39,10 +39,10 @@ std::string DetailsPrinter::Text(const tensorflow::OpDef& def) const {
     }
     for (const tensorflow::OpDef::AttrDef& attr : def.attr()) {
         text += "  " + colorizer_.Label(attr.name(), width + 1) +
-            colorizer_.Colorize(TextColorizer::Role::kValue, attrs_.Definition(attr)) + "\n";
+            colorizer_.Colorize(text::Colorizer::Role::kValue, attrs_.Definition(attr)) + "\n";
     }
     if (def.attr_size() == 0) {
-        text += colorizer_.Colorize(TextColorizer::Role::kNone, "-") + "\n";
+        text += colorizer_.Colorize(text::Colorizer::Role::kNone, "-") + "\n";
     }
     text += "\nexample\n  " + examples_.Build(def) + "\n";
     return text;

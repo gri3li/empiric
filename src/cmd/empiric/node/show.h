@@ -42,7 +42,7 @@
 #include "cmd/empiric/node/inner/field_option.h"
 #include "cmd/empiric/node/inner/reader.h"
 #include "cmd/empiric/node/inner/tree_builder.h"
-#include "components/text_colorizer.h"
+#include "inner/text/colorizer.h"
 #include "style/style.h"
 
 namespace empiric::cmd::empiric::node {
@@ -107,7 +107,7 @@ inline CLI::App* Show(CLI::App& node) {
         }
         Reader reader;
         const TreeBuilder builder;
-        const TextColorizer colorizer(style::On(style::Stream::kOut));
+        const text::Colorizer colorizer(style::On(style::Stream::kOut));
         DetailsPrinter printer(
             builder,
             colorizer,

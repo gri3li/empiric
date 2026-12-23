@@ -43,8 +43,8 @@ std::string RunStatFormatter::Untaken(
 }
 
 std::string RunStatFormatter::Value(const std::string& value) const {
-    const TextColorizer::Role role =
-        value == "-" ? TextColorizer::Role::kNone : TextColorizer::Role::kValue;
+    const text::Colorizer::Role role =
+        value == "-" ? text::Colorizer::Role::kNone : text::Colorizer::Role::kValue;
     return colorizer_.Colorize(role, value);
 }
 

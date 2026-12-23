@@ -14,8 +14,8 @@
 
 namespace empiric::attr {
 
-// The OpDef of `op`, as OpRegistry::Get(), for the code that does not take an
-// OpRegistry yet.
+// The OpDef of `op`, as op::Registry::Get(), for the code that does not take an
+// op::Registry yet.
 tensorflow::OpDef OpDefOf(const std::string& op);
 
 // The OpDef of `op` in a graph: the signature of its function of that name,

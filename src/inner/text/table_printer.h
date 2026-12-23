@@ -8,18 +8,18 @@
 #include <string>
 #include <vector>
 
-#include "components/text_colorizer.h"
+#include "inner/text/colorizer.h"
 
-namespace empiric {
+namespace empiric::text {
 
 class TablePrinter {
 public:
     // The role of `value` in the column of the header `name`.
     using RoleOf =
-        std::function<TextColorizer::Role(const std::string& name, const std::string& value)>;
+        std::function<Colorizer::Role(const std::string& name, const std::string& value)>;
 
     // `colorizer` must outlive the printer.
-    explicit TablePrinter(const TextColorizer& colorizer)
+    explicit TablePrinter(const Colorizer& colorizer)
         : colorizer_(colorizer) {}
 
     // Prints `rows`, the header first, all of one size. The header is as it is;
@@ -27,7 +27,7 @@ public:
     void Print(const std::vector<std::vector<std::string>>& rows, const RoleOf& role_of) const;
 
 private:
-    const TextColorizer& colorizer_;
+    const Colorizer& colorizer_;
 };
 
-} // namespace empiric
+} // namespace empiric::text

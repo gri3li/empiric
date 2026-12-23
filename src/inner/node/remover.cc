@@ -1,4 +1,4 @@
-#include "components/node_remover.h"
+#include "inner/node/remover.h"
 
 #include <cerrno>
 #include <cstdio>
@@ -12,9 +12,9 @@
 #include "layout/layout.h"
 #include "tensorflow/core/framework/graph.pb.h"
 
-namespace empiric {
+namespace empiric::node {
 
-void NodeRemover::Remove(const std::vector<std::string>& files, const Settings& settings) const {
+void Remover::Remove(const std::vector<std::string>& files, const Settings& settings) const {
     namespace fs = std::filesystem;
     fs::path root;
     std::string function;
@@ -38,7 +38,7 @@ void NodeRemover::Remove(const std::vector<std::string>& files, const Settings& 
     Remove(root, function, names, files, relative, settings);
 }
 
-void NodeRemover::Remove(
+void Remover::Remove(
     const std::filesystem::path& root,
     const std::string& function,
     const std::vector<std::string>& names,
@@ -48,7 +48,7 @@ void NodeRemover::Remove(
 ) const {
     namespace fs = std::filesystem;
     const tensorflow::GraphDef def = client::ReadGraph(root);
-    const NodeRemovalOrderBuilder::Nodes* nodes = &def.node();
+    const RemovalOrderBuilder::Nodes* nodes = &def.node();
     const tensorflow::FunctionDef* body = nullptr;
     std::set<std::string> arguments;
     if (!function.empty()) {
@@ -117,4 +117,4 @@ void NodeRemover::Remove(
     }
 }
 
-} // namespace empiric
+} // namespace empiric::node

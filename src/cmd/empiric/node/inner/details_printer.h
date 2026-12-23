@@ -10,7 +10,7 @@
 
 #include "cmd/empiric/node/inner/area.h"
 #include "cmd/empiric/node/inner/tree_builder.h"
-#include "components/text_colorizer.h"
+#include "inner/text/colorizer.h"
 
 namespace empiric::cmd::empiric::node {
 
@@ -23,13 +23,13 @@ public:
     };
 
     // `builder` and `colorizer` must outlive the printer.
-    DetailsPrinter(const TreeBuilder& builder, const TextColorizer& colorizer, Options options);
+    DetailsPrinter(const TreeBuilder& builder, const text::Colorizer& colorizer, Options options);
 
     // Prints the node `name` of `area`; the nodes of `fed` have a value.
     void Print(const Area& area, const std::string& name, const std::set<std::string>& fed);
 
 private:
-    using Role = TextColorizer::Role;
+    using Role = text::Colorizer::Role;
 
     // A value of many lines, a comment, under the column of the values of the
     // block: each line past the first after 8 spaces, an empty one empty.
@@ -49,7 +49,7 @@ private:
     std::string Summary(const Area& area, const std::string& name) const;
 
     const TreeBuilder& builder_;
-    const TextColorizer& colorizer_;
+    const text::Colorizer& colorizer_;
     Options options_;
     std::set<std::string> printed_; // the lines of --field
     bool first_ = true; // no block yet

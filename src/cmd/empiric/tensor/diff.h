@@ -30,8 +30,8 @@
 #include <vector>
 
 #include "cmd/empiric/tensor/inner/diff_printer.h"
-#include "components/table_printer.h"
-#include "components/text_colorizer.h"
+#include "inner/text/colorizer.h"
+#include "inner/text/table_printer.h"
 #include "log/log.h"
 #include "style/style.h"
 #include "tensor/diff.h"
@@ -109,8 +109,8 @@ inline CLI::App* Diff(CLI::App& group) {
             log::Error(error.what());
             throw CLI::RuntimeError(2);
         }
-        const TextColorizer colorizer(style::On(style::Stream::kOut));
-        const TablePrinter table(colorizer);
+        const text::Colorizer colorizer(style::On(style::Stream::kOut));
+        const text::TablePrinter table(colorizer);
         const DiffPrinter printer(colorizer, table);
 
         printer.Print(diff, {.atol = *atol, .rtol = *rtol, .all = *all, .fields = *fields});

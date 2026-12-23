@@ -60,11 +60,11 @@ bool On(Stream stream) {
 }
 
 std::string Paint(Stream stream, Role role, std::string_view text) {
-    return TextColorizer(On(stream)).Colorize(role, text);
+    return text::Colorizer(On(stream)).Colorize(role, text);
 }
 
 std::string Label(std::string_view text, std::size_t width) {
-    return TextColorizer(false).Label(text, width);
+    return text::Colorizer(false).Label(text, width);
 }
 
 } // namespace empiric::style

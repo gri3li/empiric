@@ -6,8 +6,8 @@
 #include <CLI/CLI.hpp>
 
 #include "cmd/empiric/fn/inner/list_printer.h"
-#include "components/op_signature_formatter.h"
-#include "components/text_colorizer.h"
+#include "inner/op/signature_formatter.h"
+#include "inner/text/colorizer.h"
 #include "style/style.h"
 
 namespace empiric::cmd::empiric::fn {
@@ -18,8 +18,8 @@ inline CLI::App* Ls(CLI::App& group) {
         "List the functions of the graph, one per line: name<TAB>signature<TAB>calls"
     );
     command->callback([] {
-        const TextColorizer colorizer(style::On(style::Stream::kOut));
-        const OpSignatureFormatter formatter(colorizer);
+        const text::Colorizer colorizer(style::On(style::Stream::kOut));
+        const ::empiric::op::SignatureFormatter formatter(colorizer);
         const ListPrinter printer(formatter);
 
         printer.Print();

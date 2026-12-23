@@ -7,21 +7,21 @@
 #include <string>
 #include <vector>
 
-#include "components/process_status.h"
+#include "inner/process/status.h"
 #include "mounts/mounts.h"
 
 namespace empiric::cmd::empiric::mount {
 
 class StatusReader {
 public:
-    ProcessStatus Read(const mounts::Mount& mount) const;
+    process::Status Read(const mounts::Mount& mount) const;
 
     // The status of the mount that `name` names, its target or its source.
     // Throws std::runtime_error when there is none.
-    ProcessStatus Read(const std::string& name) const;
+    process::Status Read(const std::string& name) const;
 
     // All the mounts of this machine.
-    std::vector<ProcessStatus> ReadAll() const;
+    std::vector<process::Status> ReadAll() const;
 
 private:
     static std::string Or(const std::string& value);

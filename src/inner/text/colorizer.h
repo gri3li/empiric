@@ -9,9 +9,9 @@
 #include <string>
 #include <string_view>
 
-namespace empiric {
+namespace empiric::text {
 
-class TextColorizer {
+class Colorizer {
 public:
     // What a piece of text is. A label, the name of a field or a part, has no
     // role: it is not painted. A value is, the same for all.
@@ -32,7 +32,7 @@ public:
         kType,
     };
 
-    explicit TextColorizer(bool colors)
+    explicit Colorizer(bool colors)
         : colors_(colors) {}
 
     // `text` in the color of `role` when the colorizer has colors, else as is.
@@ -53,4 +53,4 @@ private:
     bool colors_;
 };
 
-} // namespace empiric
+} // namespace empiric::text

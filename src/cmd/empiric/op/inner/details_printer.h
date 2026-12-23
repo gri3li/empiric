@@ -8,9 +8,9 @@
 
 #include "cmd/empiric/op/inner/attr_formatter.h"
 #include "cmd/empiric/op/inner/example_builder.h"
-#include "components/op_registry.h"
-#include "components/op_signature_formatter.h"
-#include "components/text_colorizer.h"
+#include "inner/op/registry.h"
+#include "inner/op/signature_formatter.h"
+#include "inner/text/colorizer.h"
 #include "tensorflow/core/framework/attr_value.pb.h"
 #include "tensorflow/core/framework/op_def.pb.h"
 
@@ -24,9 +24,9 @@ public:
 
     // All of them must outlive the printer.
     DetailsPrinter(
-        const OpRegistry& registry,
-        const OpSignatureFormatter& formatter,
-        const TextColorizer& colorizer,
+        const ::empiric::op::Registry& registry,
+        const ::empiric::op::SignatureFormatter& formatter,
+        const text::Colorizer& colorizer,
         const AttrFormatter& attrs,
         const ExampleBuilder& examples
     )
@@ -43,9 +43,9 @@ public:
 private:
     std::string Text(const tensorflow::OpDef& def) const;
 
-    const OpRegistry& registry_;
-    const OpSignatureFormatter& formatter_;
-    const TextColorizer& colorizer_;
+    const ::empiric::op::Registry& registry_;
+    const ::empiric::op::SignatureFormatter& formatter_;
+    const text::Colorizer& colorizer_;
     const AttrFormatter& attrs_;
     const ExampleBuilder& examples_;
 };

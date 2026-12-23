@@ -8,8 +8,8 @@
 #include <stdexcept>
 #include <utility>
 
-#include "components/op_registry.h"
 #include "definition/text.h"
+#include "inner/op/registry.h"
 #include "tensor/tensor.h"
 #include "tensorflow/c/c_api.h"
 #include "tensorflow/c/tf_tstring.h"
@@ -533,7 +533,7 @@ void InferInBody(
 }
 
 tensorflow::OpDef OpDefOf(const std::string& op) {
-    return OpRegistry().Get(op);
+    return op::Registry().Get(op);
 }
 
 tensorflow::DataType

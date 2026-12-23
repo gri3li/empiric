@@ -1,4 +1,4 @@
-# Building the commands of src/cmd/ with the classes of src/components/ and the
+# Building the commands of src/cmd/ with the classes of src/inner/ and the
 # modules of src/lib/, in C++, and the tasks around it: install, test, format,
 # lint, check. Linux only: empiricd needs libfuse3 and its headers, and both
 # commands need TensorFlow; see docs/install.md. The compiler flags are in
@@ -19,14 +19,14 @@ TF := build/tensorflow
 
 # A command per directory of src/cmd/ with a main.cc. The shared code goes into one
 # static library, so a command gets only what it uses.
-# Only these are built, a .cc file deeper down is not: src/components/*.cc and
+# Only these are built, a .cc file deeper down is not: src/inner/<package>/*.cc and
 # src/lib/<module>/*.cc into the library, src/cmd/<command>/*.cc and
 # src/cmd/<command>/*/inner/*.cc into the command.
 CMDS := $(patsubst src/cmd/%/main.cc,%,$(wildcard src/cmd/*/main.cc))
 BINS := $(CMDS:%=build/bin/%)
 LIB := build/libempiric.a
 obj = $(patsubst src/%.cc,build/obj/%.o,$(1))
-LIB_OBJ := $(call obj,$(wildcard src/components/*.cc src/lib/*/*.cc))
+LIB_OBJ := $(call obj,$(wildcard src/inner/*/*.cc src/lib/*/*.cc))
 
 .DEFAULT_GOAL := help
 

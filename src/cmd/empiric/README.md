@@ -19,7 +19,7 @@ fn/ mount/ board/ op/ tensor/    the same
 ```
 
 The classes several groups use are in
-[src/components/](../../components/README.md).
+[src/inner/](../../inner/README.md).
 
 ## Rules
 
@@ -40,10 +40,10 @@ The classes several groups use are in
   `tensor` alone is the group.
 - A command header is an endpoint: options and a callback, with no namespaces,
   functions or types of its own. All other logic is a class, by the rules of
-  [src/components/](../../components/README.md).
+  [src/inner/](../../inner/README.md).
 - A class goes to the `inner/` of its group. No other group includes it: once
   a second group or program needs it, it moves to
-  [src/components/](../../components/README.md). A class there includes nothing
+  [src/inner/](../../inner/README.md). A class there includes nothing
   from an `inner/`.
 - A callback first puts its objects together, then does the work. The values of
   options live in `std::shared_ptr`s held by the callback.

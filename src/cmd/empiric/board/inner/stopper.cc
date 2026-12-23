@@ -53,7 +53,7 @@ void Stopper::Stop(const std::string& name) const {
         const std::string number = std::to_string(one.pid);
         std::printf(
             "tensorboard %s stopped\n",
-            colorizer_.Colorize(TextColorizer::Role::kValue, number).c_str()
+            colorizer_.Colorize(text::Colorizer::Role::kValue, number).c_str()
         );
     }
 }

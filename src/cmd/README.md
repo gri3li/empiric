@@ -21,7 +21,7 @@ The project's commands, one directory per command.
   empiricd by relative path.
 - A command parses its arguments and wires the modules together. Anything a
   second command might need goes in
-  [src/components/](../components/README.md), as a class.
+  [src/inner/](../inner/README.md), as a class.
 - `main()` is the router: the whole command line is parsed there with
   [CLI11](https://github.com/CLIUtils/CLI11), and parse errors become exit
   codes there. `--help` and `--version` exit with 0, an invalid command line

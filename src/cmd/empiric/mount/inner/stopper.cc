@@ -51,14 +51,14 @@ void Stopper::Stop(const std::string& name, bool lazy) const {
         const std::string number = std::to_string(*pid);
         std::printf(
             "empiricd %s stopped\n",
-            colorizer_.Colorize(TextColorizer::Role::kValue, number).c_str()
+            colorizer_.Colorize(text::Colorizer::Role::kValue, number).c_str()
         );
     }
     if (mounts::Find(target)) {
         Unmount(target, lazy);
         std::printf(
             "unmounted %s\n",
-            colorizer_.Colorize(TextColorizer::Role::kValue, target).c_str()
+            colorizer_.Colorize(text::Colorizer::Role::kValue, target).c_str()
         );
     }
 }

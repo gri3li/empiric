@@ -1,5 +1,5 @@
 // empiric board show [-o field] <target|source>: the board on the logdir of
-// a graph, in the format of components/process_status.h, as empiric mount show: its
+// a graph, in the format of inner/process/status.h, as empiric mount show: its
 // state, pid, listen, graph, mount, logdir and log, a line each. None is an
 // error; more, of TensorBoard by hand, are apart by an empty line. All the
 // boards are of empiric board ls.
@@ -11,10 +11,10 @@
 #include <string>
 
 #include "cmd/empiric/board/inner/status_reader.h"
-#include "components/process_status.h"
-#include "components/process_status_field_option.h"
-#include "components/process_status_printer.h"
-#include "components/text_colorizer.h"
+#include "inner/process/status.h"
+#include "inner/process/status_field_option.h"
+#include "inner/process/status_printer.h"
+#include "inner/text/colorizer.h"
 #include "style/style.h"
 
 namespace empiric::cmd::empiric::board {
@@ -29,13 +29,13 @@ inline CLI::App* Show(CLI::App& board) {
     command->add_option("graph", *dir, "The target of a mount, or its source: a graph")
         ->type_name("<target|source>")
         ->required();
-    const ProcessStatusFieldOption field_option;
-    const ProcessStatusFieldOption::Selection fields =
-        field_option.AddTo(command, ProcessStatus::Kind::kBoard);
+    const process::StatusFieldOption field_option;
+    const process::StatusFieldOption::Selection fields =
+        field_option.AddTo(command, process::Status::Kind::kBoard);
     command->callback([dir, fields] {
         const StatusReader reader;
-        const TextColorizer colorizer(style::On(style::Stream::kOut));
-        const ProcessStatusPrinter printer(colorizer);
+        const text::Colorizer colorizer(style::On(style::Stream::kOut));
+        const process::StatusPrinter printer(colorizer);
 
         printer.Print(reader.Read(*dir), *fields);
     });

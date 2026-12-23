@@ -1,5 +1,5 @@
 // empiric mount show [-o field] <target|source>: the mount of a directory
-// or a graph, in the format of components/process_status.h, as empiric board show:
+// or a graph, in the format of inner/process/status.h, as empiric board show:
 // its state, pid, listen, graph, mount, logdir and log, a line each. A
 // mount whose empiricd died shows too, dead, so that it is seen and
 // stopped. All the mounts are of empiric mount ls.
@@ -11,10 +11,10 @@
 #include <string>
 
 #include "cmd/empiric/mount/inner/status_reader.h"
-#include "components/process_status.h"
-#include "components/process_status_field_option.h"
-#include "components/process_status_printer.h"
-#include "components/text_colorizer.h"
+#include "inner/process/status.h"
+#include "inner/process/status_field_option.h"
+#include "inner/process/status_printer.h"
+#include "inner/text/colorizer.h"
 #include "style/style.h"
 
 namespace empiric::cmd::empiric::mount {
@@ -29,13 +29,13 @@ inline CLI::App* Show(CLI::App& mount) {
     command->add_option("graph", *dir, "The target of a mount, or its source: a graph")
         ->type_name("<target|source>")
         ->required();
-    const ProcessStatusFieldOption field_option;
-    const ProcessStatusFieldOption::Selection fields =
-        field_option.AddTo(command, ProcessStatus::Kind::kMount);
+    const process::StatusFieldOption field_option;
+    const process::StatusFieldOption::Selection fields =
+        field_option.AddTo(command, process::Status::Kind::kMount);
     command->callback([dir, fields] {
         const StatusReader reader;
-        const TextColorizer colorizer(style::On(style::Stream::kOut));
-        const ProcessStatusPrinter printer(colorizer);
+        const text::Colorizer colorizer(style::On(style::Stream::kOut));
+        const process::StatusPrinter printer(colorizer);
 
         printer.Print({reader.Read(*dir)}, *fields);
     });

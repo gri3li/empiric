@@ -1,11 +1,11 @@
-#include "components/process_status.h"
+#include "inner/process/status.h"
 
 #include <string>
 #include <vector>
 
-namespace empiric {
+namespace empiric::process {
 
-const std::vector<std::string>& ProcessStatus::Fields(Kind kind) {
+const std::vector<std::string>& Status::Fields(Kind kind) {
     static const std::vector<std::string> mount =
         {"state", "pid", "listen", "graph", "mount", "logdir", "log"};
     static const std::vector<std::string> board = [] {
@@ -16,4 +16,4 @@ const std::vector<std::string>& ProcessStatus::Fields(Kind kind) {
     return kind == Kind::kMount ? mount : board;
 }
 
-} // namespace empiric
+} // namespace empiric::process

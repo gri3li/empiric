@@ -1,4 +1,4 @@
-#include "components/process_launcher.h"
+#include "inner/process/launcher.h"
 
 #include <cerrno>
 #include <cstring>
@@ -11,9 +11,9 @@
 
 #include "spawn/spawn.h"
 
-namespace empiric {
+namespace empiric::process {
 
-pid_t ProcessLauncher::Launch(const Program& program, const std::function<bool()>& ready) const {
+pid_t Launcher::Launch(const Program& program, const std::function<bool()>& ready) const {
     const std::string log = program.log.string();
     const int fd = open(log.c_str(), O_WRONLY | O_CREAT | O_APPEND | O_CLOEXEC, 0644);
     if (fd < 0) {
@@ -52,4 +52,4 @@ pid_t ProcessLauncher::Launch(const Program& program, const std::function<bool()
     return pid;
 }
 
-} // namespace empiric
+} // namespace empiric::process

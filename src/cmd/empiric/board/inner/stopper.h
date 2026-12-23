@@ -6,14 +6,14 @@
 #include <chrono>
 #include <string>
 
-#include "components/text_colorizer.h"
+#include "inner/text/colorizer.h"
 
 namespace empiric::cmd::empiric::board {
 
 class Stopper {
 public:
     // `colorizer` must outlive the stopper.
-    explicit Stopper(const TextColorizer& colorizer)
+    explicit Stopper(const text::Colorizer& colorizer)
         : colorizer_(colorizer) {}
 
     // Stops the boards on the logdir of the graph `name`, the target of a
@@ -26,7 +26,7 @@ private:
     // How long TensorBoard has to end after SIGTERM.
     static constexpr std::chrono::seconds kWait{10};
 
-    const TextColorizer& colorizer_;
+    const text::Colorizer& colorizer_;
 };
 
 } // namespace empiric::cmd::empiric::board

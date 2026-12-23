@@ -17,7 +17,7 @@
 #include <string_view>
 #include <vector>
 
-#include "components/text_colorizer.h"
+#include "inner/text/colorizer.h"
 
 namespace empiric::style {
 
@@ -33,9 +33,9 @@ When WhenOf(const std::string& name);
 // Where a text goes.
 enum class Stream { kOut, kErr };
 
-// What a piece of text is: the roles of TextColorizer, for the code that does not
+// What a piece of text is: the roles of text::Colorizer, for the code that does not
 // take a colorizer yet.
-using Role = TextColorizer::Role;
+using Role = text::Colorizer::Role;
 
 // Decides for stdout and stderr each, once the command line is parsed.
 void Setup(When when);

@@ -9,9 +9,9 @@
 
 #include "tensorflow/core/framework/op_def.pb.h"
 
-namespace empiric {
+namespace empiric::op {
 
-class OpRegistry {
+class Registry {
 public:
     // All the ops, internal ones too, such as _Send, in the order of the
     // registry.
@@ -41,4 +41,4 @@ private:
     std::vector<std::string> Similar(const std::string& name) const;
 };
 
-} // namespace empiric
+} // namespace empiric::op

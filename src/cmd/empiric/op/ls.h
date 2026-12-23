@@ -15,7 +15,7 @@
 #include <memory>
 
 #include "cmd/empiric/op/inner/list_printer.h"
-#include "components/op_registry.h"
+#include "inner/op/registry.h"
 
 namespace empiric::cmd::empiric::op {
 
@@ -32,7 +32,7 @@ inline CLI::App* Ls(CLI::App& group) {
         "List only the ops a server of empiricd runs: those with a kernel for CPU"
     );
     command->callback([all, kernel] {
-        const OpRegistry registry;
+        const ::empiric::op::Registry registry;
         const ListPrinter printer(registry);
 
         printer.Print({.internal = *all, .kernel_only = *kernel});

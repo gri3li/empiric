@@ -7,7 +7,7 @@
 #include <utility>
 #include <vector>
 
-#include "components/text_colorizer.h"
+#include "inner/text/colorizer.h"
 
 namespace empiric::cmd::empiric::board {
 
@@ -85,14 +85,14 @@ std::string TagPrinter::Value(const events::Tag& tag, const std::string& field) 
     return Number(value, tag.single);
 }
 
-TextColorizer::Role TagPrinter::RoleOf(const std::string& field, const std::string& value) {
+text::Colorizer::Role TagPrinter::RoleOf(const std::string& field, const std::string& value) {
     if (value == "-") {
-        return TextColorizer::Role::kNone;
+        return text::Colorizer::Role::kNone;
     }
     if (field == "disorder" && value != "0") {
-        return TextColorizer::Role::kBad;
+        return text::Colorizer::Role::kBad;
     }
-    return TextColorizer::Role::kValue;
+    return text::Colorizer::Role::kValue;
 }
 
 } // namespace empiric::cmd::empiric::board

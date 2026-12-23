@@ -5,8 +5,8 @@
 
 #include <string>
 
-#include "components/process_launcher.h"
 #include "endpoint/endpoint.h"
+#include "inner/process/launcher.h"
 #include "mounts/mounts.h"
 
 namespace empiric::cmd::empiric::mount {
@@ -14,7 +14,7 @@ namespace empiric::cmd::empiric::mount {
 class EmpiricdLauncher {
 public:
     // `launcher` must outlive this one.
-    explicit EmpiricdLauncher(const ProcessLauncher& launcher)
+    explicit EmpiricdLauncher(const process::Launcher& launcher)
         : launcher_(launcher) {}
 
     // What empiricd is started with.
@@ -42,7 +42,7 @@ private:
     // The empiricd next to this empiric.
     static std::filesystem::path Daemon();
 
-    const ProcessLauncher& launcher_;
+    const process::Launcher& launcher_;
 };
 
 } // namespace empiric::cmd::empiric::mount

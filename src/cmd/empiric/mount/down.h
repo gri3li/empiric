@@ -15,7 +15,7 @@
 #include <string>
 
 #include "cmd/empiric/mount/inner/stopper.h"
-#include "components/text_colorizer.h"
+#include "inner/text/colorizer.h"
 #include "style/style.h"
 
 namespace empiric::cmd::empiric::mount {
@@ -31,7 +31,7 @@ inline CLI::App* Down(CLI::App& mount) {
     command
         ->add_flag("--lazy", *lazy, "Stop it even if busy: its users keep a directory of no mount");
     command->callback([dir, lazy] {
-        const TextColorizer colorizer(style::On(style::Stream::kOut));
+        const text::Colorizer colorizer(style::On(style::Stream::kOut));
         const Stopper stopper(colorizer);
 
         stopper.Stop(*dir, *lazy);

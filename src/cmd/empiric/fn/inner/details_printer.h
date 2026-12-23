@@ -31,8 +31,8 @@
 #include <vector>
 
 #include "cmd/empiric/fn/inner/reader.h"
-#include "components/op_signature_formatter.h"
-#include "components/text_colorizer.h"
+#include "inner/op/signature_formatter.h"
+#include "inner/text/colorizer.h"
 #include "tensorflow/core/framework/op_def.pb.h"
 
 namespace empiric::cmd::empiric::fn {
@@ -42,8 +42,8 @@ public:
     // The dependencies must outlive the printer.
     DetailsPrinter(
         const Reader& reader,
-        const OpSignatureFormatter& formatter,
-        const TextColorizer& colorizer
+        const ::empiric::op::SignatureFormatter& formatter,
+        const text::Colorizer& colorizer
     )
         : reader_(reader)
         , formatter_(formatter)
@@ -68,8 +68,8 @@ private:
     Columns(const std::vector<std::pair<std::string, std::string>>& pairs) const;
 
     const Reader& reader_;
-    const OpSignatureFormatter& formatter_;
-    const TextColorizer& colorizer_;
+    const ::empiric::op::SignatureFormatter& formatter_;
+    const text::Colorizer& colorizer_;
 };
 
 } // namespace empiric::cmd::empiric::fn

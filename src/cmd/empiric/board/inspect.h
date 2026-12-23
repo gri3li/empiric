@@ -25,8 +25,8 @@
 
 #include "cmd/empiric/board/inner/tag_printer.h"
 #include "cmd/empiric/board/inner/tag_reader.h"
-#include "components/table_printer.h"
-#include "components/text_colorizer.h"
+#include "inner/text/colorizer.h"
+#include "inner/text/table_printer.h"
 #include "style/style.h"
 
 namespace empiric::cmd::empiric::board {
@@ -72,8 +72,8 @@ inline CLI::App* Inspect(CLI::App& board) {
         ->allow_extra_args(false);
     command->callback([dir, fields, runs, tags] {
         const TagReader reader;
-        const TextColorizer colorizer(style::On(style::Stream::kOut));
-        const TablePrinter table(colorizer);
+        const text::Colorizer colorizer(style::On(style::Stream::kOut));
+        const text::TablePrinter table(colorizer);
         const TagPrinter printer(table);
 
         printer.Print(reader.Read(*dir, {.runs = *runs, .tags = *tags}), {.fields = *fields});

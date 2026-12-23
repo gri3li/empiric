@@ -12,9 +12,9 @@
 #include <sys/types.h>
 #include <vector>
 
-namespace empiric {
+namespace empiric::process {
 
-class ProcessLauncher {
+class Launcher {
 public:
     // What is started.
     struct Program {
@@ -32,4 +32,4 @@ public:
     pid_t Launch(const Program& program, const std::function<bool()>& ready) const;
 };
 
-} // namespace empiric
+} // namespace empiric::process

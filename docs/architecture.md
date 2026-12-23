@@ -259,10 +259,10 @@ flowchart TB
         cli["CLI11"]
     end
 
-    subgraph components["components"]
-        op_registry["OpRegistry<br/>the ops of TensorFlow,<br/>their kernels"]
-        text_colorizer["TextColorizer<br/>roles, their colors"]
-        process_launcher["ProcessLauncher<br/>a program in the background,<br/>waited for"]
+    subgraph inner["inner"]
+        op_registry["op::Registry<br/>the ops of TensorFlow,<br/>their kernels"]
+        text_colorizer["text::Colorizer<br/>roles, their colors"]
+        process_launcher["process::Launcher<br/>a program in the background,<br/>waited for"]
     end
 
     subgraph lib["lib"]
@@ -355,15 +355,15 @@ flowchart TB
 ```
 
 An arrow means "uses". The groups are the directories: `cmd` is `src/cmd/`,
-the programs; `components` is `src/components/`, the shared classes; `lib` is
-`src/lib/`, the older shared modules, which move to `components` a class at a
+the programs; `inner` is `src/inner/`, the shared classes; `lib` is
+`src/lib/`, the older shared modules, which move to `inner` a class at a
 time; `external` is third-party code. A module that calls the C API through
 `tf` has no arrow of its own to TensorFlow. `log` uses absl, not the C API, and
 `definition` uses TensorFlow's C++ API for the one thing the C API lacks: the
 tf2xla pass that turns a control flow v1 loop into a `While`
 (`definition::Functionalize`). The dashed
 arrow is technical debt: `empiric node run` opens its session with the C API
-directly (`node::RunSession`), and that code belongs in `src/components/`.
+directly (`node::RunSession`), and that code belongs in `src/inner/`.
 
 There is no arrow between `definition` and `resources`: the daemon connects
 them, through the names the definition declares.
@@ -379,7 +379,7 @@ them, through the names the definition declares.
 
 | | Now | Target |
 |---|---|---|
-| shared code | `src/lib/`, modules of functions; `OpRegistry`, `TextColorizer` and `ProcessLauncher` in `src/components/` | classes that are given what they depend on, by the [rules of components](../src/components/README.md); no `src/lib/` |
+| shared code | `src/lib/`, modules of functions; `op::Registry`, `text::Colorizer`, `process::Launcher` and more in `src/inner/` | classes that are given what they depend on, by the [rules of classes](../src/inner/README.md); no `src/lib/` |
 | definition | done: `lib/definition`, `cmd/empiricd/definition.cc` | |
 | check | done: `definition::Checked`, a `TF_Graph`, no session | |
 | resources | done: variables, tables and iterators in `lib/resources` and `resources/`; no `resources.cc` in empiricd, which keeps only the server address | queues, if needed |

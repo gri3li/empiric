@@ -9,8 +9,8 @@
 
 #include "cmd/empiric/fn/inner/reader.h"
 #include "cmd/empiric/fn/inner/writer.h"
-#include "components/node_removal_order_builder.h"
-#include "components/node_remover.h"
+#include "inner/node/removal_order_builder.h"
+#include "inner/node/remover.h"
 
 namespace empiric::cmd::empiric::fn {
 
@@ -25,8 +25,8 @@ public:
     Remover(
         const Reader& reader,
         const Writer& writer,
-        const NodeRemovalOrderBuilder& builder,
-        const NodeRemover& nodes
+        const ::empiric::node::RemovalOrderBuilder& builder,
+        const ::empiric::node::Remover& nodes
     )
         : reader_(reader)
         , writer_(writer)
@@ -55,8 +55,8 @@ private:
 
     const Reader& reader_;
     const Writer& writer_;
-    const NodeRemovalOrderBuilder& builder_;
-    const NodeRemover& nodes_;
+    const ::empiric::node::RemovalOrderBuilder& builder_;
+    const ::empiric::node::Remover& nodes_;
 };
 
 } // namespace empiric::cmd::empiric::fn

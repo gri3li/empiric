@@ -9,8 +9,8 @@
 
 #include "cmd/empiric/fn/inner/details_printer.h"
 #include "cmd/empiric/fn/inner/reader.h"
-#include "components/op_signature_formatter.h"
-#include "components/text_colorizer.h"
+#include "inner/op/signature_formatter.h"
+#include "inner/text/colorizer.h"
 #include "style/style.h"
 
 namespace empiric::cmd::empiric::fn {
@@ -28,8 +28,8 @@ inline CLI::App* Show(CLI::App& group) {
     command->callback([name] {
         const Reader reader;
 
-        const TextColorizer colorizer(style::On(style::Stream::kOut));
-        const OpSignatureFormatter formatter(colorizer);
+        const text::Colorizer colorizer(style::On(style::Stream::kOut));
+        const ::empiric::op::SignatureFormatter formatter(colorizer);
 
         const DetailsPrinter printer(reader, formatter, colorizer);
 

@@ -12,9 +12,9 @@
 
 #include "tensorflow/core/framework/graph.pb.h"
 
-namespace empiric {
+namespace empiric::node {
 
-class NodeRemovalOrderBuilder {
+class RemovalOrderBuilder {
 public:
     using Nodes = google::protobuf::RepeatedPtrField<tensorflow::NodeDef>;
 
@@ -38,7 +38,7 @@ private:
     // counts them for a removal: an input, a control input, a colocation. In the
     // order of the area, each once. An input of `arguments`, in a body, is none.
     static std::map<std::string, std::vector<std::string>>
-    Users(const NodeRemovalOrderBuilder::Nodes& nodes, const std::set<std::string>& arguments);
+    Users(const RemovalOrderBuilder::Nodes& nodes, const std::set<std::string>& arguments);
 };
 
-} // namespace empiric
+} // namespace empiric::node

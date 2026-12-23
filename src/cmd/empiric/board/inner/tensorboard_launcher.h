@@ -6,15 +6,15 @@
 #include <string>
 
 #include "boards/boards.h"
-#include "components/process_launcher.h"
 #include "endpoint/endpoint.h"
+#include "inner/process/launcher.h"
 
 namespace empiric::cmd::empiric::board {
 
 class TensorBoardLauncher {
 public:
     // `launcher` must outlive this one.
-    explicit TensorBoardLauncher(const ProcessLauncher& launcher)
+    explicit TensorBoardLauncher(const process::Launcher& launcher)
         : launcher_(launcher) {}
 
     // What TensorBoard is started with.
@@ -45,7 +45,7 @@ private:
     // tensorboard in PATH.
     static std::filesystem::path Program();
 
-    const ProcessLauncher& launcher_;
+    const process::Launcher& launcher_;
 };
 
 } // namespace empiric::cmd::empiric::board

@@ -3,7 +3,7 @@
 
 #pragma once
 
-#include "components/op_registry.h"
+#include "inner/op/registry.h"
 
 namespace empiric::cmd::empiric::op {
 
@@ -16,14 +16,14 @@ public:
     };
 
     // `registry` must outlive the printer.
-    explicit ListPrinter(const OpRegistry& registry)
+    explicit ListPrinter(const ::empiric::op::Registry& registry)
         : registry_(registry) {}
 
     // Prints the ops of `options` to stdout.
     void Print(const Options& options) const;
 
 private:
-    const OpRegistry& registry_;
+    const ::empiric::op::Registry& registry_;
 };
 
 } // namespace empiric::cmd::empiric::op

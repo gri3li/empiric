@@ -10,9 +10,9 @@ the [README](README.md). Each directory has its own rules in its `README.md`.
 - [Security](docs/security.md): the threat model and how to report a
   vulnerability
 - [Commands](src/cmd/README.md): one directory per command
-- [Components](src/components/README.md): the classes shared by the commands,
-  and the rules for a class
-- [Modules](src/lib/README.md): the older shared code, moving to components
+- [Packages](src/inner/README.md): the classes shared by the commands, and the
+  rules for a class
+- [Modules](src/lib/README.md): the older shared code, moving to packages
 - [Tests](tests/README.md): one file per behavior
 - [Scripts](scripts/README.md): tests, formatting, lint
 - [Personal files](local/README.md): your own editors and scripts, not in git
@@ -151,7 +151,7 @@ Follow the existing code: C++20 without modules, 4-space indentation,
 `PascalCase` for functions and types, `kName` for constants, `g_name` for
 globals. Code lives in `namespace empiric`. In a class, private code is a
 private member, with no unnamed namespace
-([rules](src/components/README.md#rules)); in the older
+([rules](src/inner/README.md#rules)); in the older
 [src/lib/](src/lib/README.md) it goes in an unnamed namespace. A header starts with `#pragma once` right after its
 leading comment, with no include guard. The build must produce no warnings.
 

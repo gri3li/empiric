@@ -1,4 +1,4 @@
-#include "components/op_registry.h"
+#include "inner/op/registry.h"
 
 #include <algorithm>
 #include <cctype>
@@ -12,9 +12,9 @@
 #include "tensorflow/core/framework/kernel_def.pb.h"
 #include "tf/status.h"
 
-namespace empiric {
+namespace empiric::op {
 
-tensorflow::OpList OpRegistry::All() const {
+tensorflow::OpList Registry::All() const {
     const std::unique_ptr<TF_Buffer, decltype(&TF_DeleteBuffer)> buffer(
         TF_GetAllOpList(),
         TF_DeleteBuffer
@@ -24,7 +24,7 @@ tensorflow::OpList OpRegistry::All() const {
     return list;
 }
 
-tensorflow::OpDef OpRegistry::Get(const std::string& name) const {
+tensorflow::OpDef Registry::Get(const std::string& name) const {
     const std::unique_ptr<TF_Graph, decltype(&TF_DeleteGraph)> graph(TF_NewGraph(), TF_DeleteGraph);
     const std::unique_ptr<TF_Buffer, decltype(&TF_DeleteBuffer)> buffer(
         TF_NewBuffer(),
@@ -49,7 +49,7 @@ tensorflow::OpDef OpRegistry::Get(const std::string& name) const {
     return def;
 }
 
-std::vector<std::string> OpRegistry::Devices(const std::string& name) const {
+std::vector<std::string> Registry::Devices(const std::string& name) const {
     tf::Status status;
     const std::unique_ptr<TF_Buffer, decltype(&TF_DeleteBuffer)> buffer(
         TF_GetRegisteredKernelsForOp(name.c_str(), status.get()),
@@ -65,12 +65,12 @@ std::vector<std::string> OpRegistry::Devices(const std::string& name) const {
     return {devices.begin(), devices.end()};
 }
 
-bool OpRegistry::RunsOnCpu(const std::string& name) const {
+bool Registry::RunsOnCpu(const std::string& name) const {
     const std::vector<std::string> devices = Devices(name);
     return std::find(devices.begin(), devices.end(), "CPU") != devices.end();
 }
 
-std::vector<std::string> OpRegistry::Similar(const std::string& name) const {
+std::vector<std::string> Registry::Similar(const std::string& name) const {
     const tensorflow::OpList list = All();
     const std::string wanted = Lower(name);
     // By the distance of their lower case, near enough for a typo, the
@@ -103,14 +103,14 @@ std::vector<std::string> OpRegistry::Similar(const std::string& name) const {
     return names;
 }
 
-std::string OpRegistry::Lower(std::string text) {
+std::string Registry::Lower(std::string text) {
     std::transform(text.begin(), text.end(), text.begin(), [](unsigned char c) {
         return static_cast<char>(std::tolower(c));
     });
     return text;
 }
 
-size_t OpRegistry::Distance(const std::string& a, const std::string& b) {
+size_t Registry::Distance(const std::string& a, const std::string& b) {
     std::vector<size_t> row(b.size() + 1);
     for (size_t j = 0; j <= b.size(); ++j) {
         row[j] = j;
@@ -128,4 +128,4 @@ size_t OpRegistry::Distance(const std::string& a, const std::string& b) {
     return row[b.size()];
 }
 
-} // namespace empiric
+} // namespace empiric::op

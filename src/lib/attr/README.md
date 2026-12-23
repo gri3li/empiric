@@ -10,7 +10,7 @@ Node attributes from short text, as given on a command line: `T=float`,
 
 - A value is parsed according to the attribute's type in the op's `OpDef`,
   taken from the TensorFlow registry (`OpDefOf()`, which is
-  `OpRegistry::Get()` of [components/](../../components/README.md)); an attribute the op does
+  `OpRegistry::Get()` of [src/inner/](../../inner/README.md)); an attribute the op does
   not have is an error that lists the attributes it does have.
 - An op unknown to TensorFlow throws `std::runtime_error`, not
   `std::invalid_argument`: it is a refused node (exit code 1), not an invalid

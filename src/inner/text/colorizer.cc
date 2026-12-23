@@ -1,11 +1,11 @@
-#include "components/text_colorizer.h"
+#include "inner/text/colorizer.h"
 
 #include <string>
 #include <string_view>
 
-namespace empiric {
+namespace empiric::text {
 
-std::string TextColorizer::Colorize(Role role, std::string_view text) const {
+std::string Colorizer::Colorize(Role role, std::string_view text) const {
     if (!colors_ || text.empty()) {
         return std::string(text);
     }
@@ -17,13 +17,13 @@ std::string TextColorizer::Colorize(Role role, std::string_view text) const {
     return painted;
 }
 
-std::string TextColorizer::Label(std::string_view text, std::size_t width) const {
+std::string Colorizer::Label(std::string_view text, std::size_t width) const {
     std::string label(text);
     label.append(width > text.size() ? width - text.size() : 1, ' ');
     return label;
 }
 
-std::string_view TextColorizer::Code(Role role) {
+std::string_view Colorizer::Code(Role role) {
     switch (role) {
         case Role::kError:
             return "31"; // red
@@ -52,4 +52,4 @@ std::string_view TextColorizer::Code(Role role) {
     return "0";
 }
 
-} // namespace empiric
+} // namespace empiric::text

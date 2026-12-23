@@ -16,8 +16,8 @@
 #include "cmd/empiric/fn/inner/reader.h"
 #include "cmd/empiric/fn/inner/remover.h"
 #include "cmd/empiric/fn/inner/writer.h"
-#include "components/node_removal_order_builder.h"
-#include "components/node_remover.h"
+#include "inner/node/removal_order_builder.h"
+#include "inner/node/remover.h"
 
 namespace empiric::cmd::empiric::fn {
 
@@ -38,8 +38,8 @@ inline CLI::App* Rm(CLI::App& group) {
     command->callback([names, recursive, dry_run] {
         const Reader reader;
         const Writer writer;
-        const NodeRemovalOrderBuilder builder;
-        const NodeRemover nodes(builder);
+        const ::empiric::node::RemovalOrderBuilder builder;
+        const ::empiric::node::Remover nodes(builder);
         const Remover remover(reader, writer, builder, nodes);
 
         for (const std::string& name : *names) {

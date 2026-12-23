@@ -5,15 +5,15 @@
 
 #include <string>
 
-#include "components/text_colorizer.h"
+#include "inner/text/colorizer.h"
 #include "tensorflow/core/framework/op_def.pb.h"
 
-namespace empiric {
+namespace empiric::op {
 
-class OpSignatureFormatter {
+class SignatureFormatter {
 public:
     // `colorizer` must outlive the formatter.
-    explicit OpSignatureFormatter(const TextColorizer& colorizer)
+    explicit SignatureFormatter(const text::Colorizer& colorizer)
         : colorizer_(colorizer) {}
 
     // The type of an argument, not painted: T, float, N * T, a list Tlist,
@@ -38,7 +38,7 @@ private:
     std::string
     Args(const google::protobuf::RepeatedPtrField<tensorflow::OpDef::ArgDef>& args) const;
 
-    const TextColorizer& colorizer_;
+    const text::Colorizer& colorizer_;
 };
 
-} // namespace empiric
+} // namespace empiric::op

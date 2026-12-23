@@ -8,7 +8,7 @@
 #include <string>
 #include <vector>
 
-#include "components/text_colorizer.h"
+#include "inner/text/colorizer.h"
 #include "mounts/mounts.h"
 
 namespace empiric::cmd::empiric::mount {
@@ -16,7 +16,7 @@ namespace empiric::cmd::empiric::mount {
 class Stopper {
 public:
     // `colorizer` must outlive the stopper.
-    explicit Stopper(const TextColorizer& colorizer)
+    explicit Stopper(const text::Colorizer& colorizer)
         : colorizer_(colorizer) {}
 
     // Stops the mount that `name` names, its target or its source, and prints
@@ -36,7 +36,7 @@ private:
     // if `lazy`.
     static void Unmount(const std::string& dir, bool lazy);
 
-    const TextColorizer& colorizer_;
+    const text::Colorizer& colorizer_;
 };
 
 } // namespace empiric::cmd::empiric::mount

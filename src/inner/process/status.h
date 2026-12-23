@@ -24,9 +24,9 @@
 #include <string>
 #include <vector>
 
-namespace empiric {
+namespace empiric::process {
 
-struct ProcessStatus {
+struct Status {
     // What a status is of.
     enum class Kind { kMount, kBoard };
 
@@ -37,4 +37,4 @@ struct ProcessStatus {
     std::vector<std::string> values; // a value per field, "-" for none
 };
 
-} // namespace empiric
+} // namespace empiric::process
