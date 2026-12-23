@@ -40,18 +40,18 @@ inner/daemon/   what the process needs to start and serve
   [src/cmd/](../README.md) says: `empiricd [--listen <host:port>] [-v...]
   source target`, with no environment variables, and `empiricd --help` is
   generated from them. Their values are plain variables in `main()`, which
-  passes them on: `Serve()` knows nothing about CLI11.
-- FUSE gets no arguments from the user: `Serve()` builds them from the
-  options, such as `-d` for `-vvv`. A new FUSE option means a new option in
+  passes them on: the classes of `inner/` know nothing about CLI11.
+- FUSE gets no arguments from the user: `daemon::FuseServer` builds them from
+  the options, such as `-d` for `-vvv`. A new FUSE option means a new option in
   `main()`.
 - The mount's source is the graph file, by absolute path, and its type is
   `fuse.empiricd` (`-o fsname=<graph>,subtype=empiricd`): `mount` and `df`
   show `/tmp/vfs.pbtxt on /tmp/vfs type fuse.empiricd`, and
   [src/lib/mounts/](../../lib/mounts/README.md) uses this to find empiricd
   mounts for `empiric mount`.
-- FUSE's own messages go to `LogOfFuse()` (`fuse_set_log_func`), under the
-  `FUSE` log scope, following the `-v` levels: DEBUG, the requests that `-d`
-  prints, appear with `-vvv`. It is set before `fuse_new()`.
+- FUSE's own messages go to `daemon::FuseLogRouter` (`fuse_set_log_func`),
+  under the `FUSE` log scope, following the `-v` levels: DEBUG, the requests
+  that `-d` prints, appear with `-vvv`. It is set before `fuse_new()`.
 - With `-vv` it reports what it does, as INFO, one line each: `loaded <graph>`,
   `mounted at <dir>, server grpc://127.0.0.1:<port>, logdir <dir>`, and every
   change, such as `write /nodes/z.pbtxt` or `rm /resources/w`.
@@ -65,12 +65,12 @@ inner/daemon/   what the process needs to start and serve
 - SIGINT, SIGTERM, SIGHUP or `fusermount3 -u` end the loop; empiricd unmounts
   and exits with 0. A signal the parent ignores, such as SIGINT for `cmd &` in
   a shell without job control, stays ignored.
-- `main()` blocks these signals first, so every thread it starts, including
-  the server's threads, keeps them blocked; they are delivered to the main
-  thread, where the loop waits, once the FUSE handlers are set. A signal that
-  arrives while empiricd is starting, such as `empiric mount down` right after
-  `up`, waits until then: empiricd mounts, unmounts at once and exits with 0,
-  and never dies leaving a mount behind.
+- `main()` blocks these signals first (`daemon::SignalGate`), so every thread
+  it starts, including the server's threads, keeps them blocked; they are
+  delivered to the main thread, where the loop waits, once the FUSE handlers
+  are set. A signal that arrives while empiricd is starting, such as `empiric
+  mount down` right after `up`, waits until then: empiricd mounts, unmounts at
+  once and exits with 0, and never dies leaving a mount behind.
 - A mount runs a TensorFlow server (`tf::StartServer()`). Clients reach it at
   the address in `.empiric/server`, `grpc://127.0.0.1:<port>` by default. A
   client can run any op, including reading and writing files, so the server
@@ -82,14 +82,14 @@ inner/daemon/   what the process needs to start and serve
   process.
 - TensorFlow itself listens on all interfaces, whatever its `ServerDef` says:
   `GrpcServer::Init()` binds `0.0.0.0:<port>`. So empiricd defines its own
-  `bind()` (`inner/daemon/listen.cc`), which the dynamic linker resolves for libtensorflow
-  before libc's (`-Wl,--export-dynamic-symbol=bind` in the `Makefile`). For
-  the server's port it replaces the all-interfaces address with the host from
-  `--listen`, then calls libc's `bind()`. gRPC binds a single IPv6 socket for
-  both families, `[::]:<port>`, so an IPv4 address is used in its mapped form,
-  `::ffff:127.0.0.1`. `tests/listen-*.test.sh` check where it actually listens:
-  if a new TensorFlow version binds differently, these tests fail instead of
-  the server silently opening up.
+  `bind()` (`daemon::ListenBinder`), which the dynamic linker resolves for
+  libtensorflow before libc's (`-Wl,--export-dynamic-symbol=bind` in the
+  `Makefile`). For the server's port it replaces the all-interfaces address
+  with the host from `--listen`, then calls libc's `bind()`. gRPC binds a
+  single IPv6 socket for both families, `[::]:<port>`, so an IPv4 address is
+  used in its mapped form, `::ffff:127.0.0.1`. `tests/listen-*.test.sh` check
+  where it actually listens: if a new TensorFlow version binds differently,
+  these tests fail instead of the server silently opening up.
 - The `ServerDef` names the task by the same address, `127.0.0.1:<port>`: the
   server reaches itself through it, and an address it does not listen on
   would make every run fail.

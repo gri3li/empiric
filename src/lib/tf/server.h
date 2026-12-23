@@ -12,7 +12,7 @@ namespace empiric::tf {
 // Makes and starts the server at `address`, "<host>:<port>", by which the
 // server reaches itself too; its threads run until the process ends. gRPC
 // listens on all the interfaces whatever the host: TensorFlow binds
-// 0.0.0.0:<port> (empiricd changes that, see its listen.h). Throws
+// 0.0.0.0:<port> (empiricd changes that, see its listen_binder.h). Throws
 // Error("server: ..."), such as when the port is taken.
 //
 // TensorFlow cannot stop a server (TF_ServerStop: "Clean shutdown is not

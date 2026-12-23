@@ -1,38 +1,18 @@
-#include "cmd/empiricd/inner/daemon/listen.h"
+#include "cmd/empiricd/inner/daemon/listen_binder.h"
 
 #include <arpa/inet.h>
 #include <cerrno>
 #include <charconv>
 #include <cstring>
 #include <dlfcn.h>
-#include <netinet/in.h>
 #include <stdexcept>
-#include <string>
-#include <sys/socket.h>
 #include <system_error>
 
 namespace empiric::cmd::empiricd::inner::daemon {
-namespace {
 
-// What bind() puts in place of "all the interfaces" on the port. Set once by
-// At(), before the server starts and makes threads; only read after.
-struct Place {
-    bool set = false; // false: all the interfaces, as TensorFlow binds them
-    int port = 0;
-    bool v4 = false; // the host is of IPv4: `ipv4`, and `ipv6` mapped
-    in_addr ipv4{};
-    in6_addr ipv6{};
-};
+ListenBinder::Place ListenBinder::place_;
 
-Place place;
-
-bool IsAny(const in6_addr& address) {
-    return std::memcmp(&address, &in6addr_any, sizeof(address)) == 0;
-}
-
-} // namespace
-
-std::string At(const std::string& address) {
+std::string ListenBinder::At(const std::string& address) const {
     std::string host;
     std::string port_text;
     if (address.starts_with('[')) {
@@ -74,24 +54,17 @@ std::string At(const std::string& address) {
         std::memcpy(&next.ipv6.s6_addr[12], &next.ipv4, sizeof(next.ipv4));
         grpc = host;
     } else if (inet_pton(AF_INET6, host.c_str(), &next.ipv6) == 1) {
-        next.set = !IsAny(next.ipv6);
+        next.set = std::memcmp(&next.ipv6, &in6addr_any, sizeof(next.ipv6)) != 0;
         grpc = "[" + host + "]";
     } else {
         throw std::invalid_argument(address + ": the host is not an address of IPv4 or IPv6");
     }
-    place = next;
+    place_ = next;
     // All the interfaces: the server reaches itself at the loopback.
     return (next.set ? grpc : "localhost") + ":" + std::to_string(port);
 }
 
-} // namespace empiric::cmd::empiricd::inner::daemon
-
-using empiric::cmd::empiricd::inner::daemon::place;
-
-// The bind() of the process, before the one of libc (see listen.h). Any other
-// call goes to libc as it is.
-// NOLINTNEXTLINE(readability-inconsistent-declaration-parameter-name): libc names them __fd...
-extern "C" int bind(int socket, const sockaddr* address, socklen_t length) {
+int ListenBinder::Bind(int socket, const sockaddr* address, socklen_t length) {
     using Bind = int (*)(int, const sockaddr*, socklen_t);
     // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): dlsym gives a void*
     static const auto libc = reinterpret_cast<Bind>(dlsym(RTLD_NEXT, "bind"));
@@ -99,30 +72,39 @@ extern "C" int bind(int socket, const sockaddr* address, socklen_t length) {
         errno = ENOSYS;
         return -1;
     }
-    if (!place.set || address == nullptr) {
+    if (!place_.set || address == nullptr) {
         return libc(socket, address, length);
     }
     if (address->sa_family == AF_INET6 && length >= sizeof(sockaddr_in6)) {
         sockaddr_in6 ipv6{};
         std::memcpy(&ipv6, address, sizeof(ipv6));
-        if (ntohs(ipv6.sin6_port) == place.port &&
+        if (ntohs(ipv6.sin6_port) == place_.port &&
             std::memcmp(&ipv6.sin6_addr, &in6addr_any, sizeof(in6_addr)) == 0) {
-            ipv6.sin6_addr = place.ipv6;
+            ipv6.sin6_addr = place_.ipv6;
             // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): the API of sockets
             return libc(socket, reinterpret_cast<const sockaddr*>(&ipv6), sizeof(ipv6));
         }
     } else if (address->sa_family == AF_INET && length >= sizeof(sockaddr_in)) {
         sockaddr_in ipv4{};
         std::memcpy(&ipv4, address, sizeof(ipv4));
-        if (ntohs(ipv4.sin_port) == place.port && ipv4.sin_addr.s_addr == htonl(INADDR_ANY)) {
-            if (!place.v4) {
+        if (ntohs(ipv4.sin_port) == place_.port && ipv4.sin_addr.s_addr == htonl(INADDR_ANY)) {
+            if (!place_.v4) {
                 errno = EADDRNOTAVAIL; // an address of IPv6 on a socket of IPv4
                 return -1;
             }
-            ipv4.sin_addr = place.ipv4;
+            ipv4.sin_addr = place_.ipv4;
             // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): the API of sockets
             return libc(socket, reinterpret_cast<const sockaddr*>(&ipv4), sizeof(ipv4));
         }
     }
     return libc(socket, address, length);
+}
+
+} // namespace empiric::cmd::empiricd::inner::daemon
+
+// The bind() of the process, before the one of libc (see listen_binder.h). Any other
+// call goes to libc as it is.
+// NOLINTNEXTLINE(readability-inconsistent-declaration-parameter-name): libc names them __fd...
+extern "C" int bind(int socket, const sockaddr* address, socklen_t length) {
+    return empiric::cmd::empiricd::inner::daemon::ListenBinder::Bind(socket, address, length);
 }

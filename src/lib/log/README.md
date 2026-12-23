@@ -57,6 +57,6 @@ and from FUSE, all in one format, and how many of them are shown, set by `-v`.
   `fprintf` of its own, so every message on stderr has the same form.
 - `Write()` prints a message if its level is shown: a command's messages go
   through `Error()`, `Note()`, `Warning()`, `Info()`, `Debug()`, and FUSE
-  messages through empiricd's `LogOfFuse()`.
+  messages through empiricd's `daemon::FuseLogRouter`.
 - No lock: each message is a single `fwrite`, which does not interleave with
   another.

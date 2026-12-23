@@ -1,0 +1,34 @@
+// The mount of FUSE and its loop, from the mount to the unmount.
+#pragma once
+
+#include <string>
+
+#include "cmd/empiricd/inner/daemon/signal_gate.h"
+#include "cmd/empiricd/inner/files/fuse_api.h"
+#include "tree/tree.h"
+
+namespace empiric::cmd::empiricd::inner::daemon {
+
+class FuseServer {
+public:
+    // `gate` must outlive the server.
+    explicit FuseServer(const SignalGate& gate)
+        : gate_(gate) {}
+
+    // Mounts at `mountpoint` with `operations`, which get `data` as their
+    // private_data, for the graph of the file `graph`, and serves until the
+    // unmount or a signal; with -vvv FUSE logs every request. `info` is for
+    // the log. Returns the exit code.
+    int Serve(
+        const fuse_operations& operations,
+        void* data,
+        const std::string& graph,
+        const tree::Info& info,
+        const std::string& mountpoint
+    ) const;
+
+private:
+    const SignalGate& gate_;
+};
+
+} // namespace empiric::cmd::empiricd::inner::daemon

@@ -51,8 +51,11 @@ code starts here.
   part out of a value, a *renamer* gives something another name, a *parser*
   reads a command line into values, a *runner* runs it, a *debugger* adds what
   inspects a run, a *watcher* waits for something to happen. A value is named
-  by what it is: `inner::process::Status`. A new role is added here, so that
-  one role has one word.
+  by what it is: `inner::process::Status`. A *router* sends messages of one
+  kind elsewhere, a *gate* blocks and lets through, a *binder* binds an
+  address, a *locker* takes a lock, a *publisher* writes a copy for others to
+  read, a *server* serves until it is stopped. A new role is added here, so
+  that one role has one word.
 - A class is a *service*, which does something and may need other services, or
   a *value*, which holds data and the methods on it.
 - The constructor of a service takes what it depends on, by reference; its
