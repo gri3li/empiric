@@ -9,7 +9,6 @@
 #include <unistd.h>
 #include <vector>
 
-#include "client/client.h"
 #include "definition/edit.h"
 #include "layout/layout.h"
 #include "tensorflow/core/framework/graph.pb.h"
@@ -17,7 +16,7 @@
 namespace empiric::cmd::empiric::handlers::fn {
 
 void Remover::Remove(const std::string& name, const Settings& settings) const {
-    const client::NodeFile located = client::LocateFunction(name);
+    const inner::client::NodeFile located = locator_.LocateFunction(name);
     const bool relative = std::filesystem::path(name).is_relative();
     Remove(located.root, name, located.location.function, relative, settings);
 }
@@ -30,7 +29,7 @@ void Remover::Remove(
     const Settings& settings
 ) const {
     namespace fs = std::filesystem;
-    tensorflow::GraphDef def = client::ReadGraph(root);
+    tensorflow::GraphDef def = mount_reader_.ReadGraph(root);
     reader_.Get(def, function, given);
     // What calls it, by area: "" for nodes/.
     std::map<std::string, std::vector<std::string>> callers;
@@ -59,7 +58,7 @@ void Remover::Remove(
     for (const auto& [area, names] : callers) {
         std::vector<std::string> named;
         for (const std::string& name : names) {
-            named.push_back(client::Display(root / layout::NodePath(area, name), relative));
+            named.push_back(paths_.Format(root / layout::NodePath(area, name), relative));
         }
         nodes_.Remove(
             root,
@@ -72,7 +71,7 @@ void Remover::Remove(
     }
     const fs::path dir = root / layout::FunctionPath(function);
     if (!settings.dry_run) {
-        def = client::ReadGraph(root);
+        def = mount_reader_.ReadGraph(root);
     }
     const tensorflow::FunctionDef& body = reader_.Get(def, function, given);
     if (body.node_def_size() > 0) {
@@ -94,7 +93,7 @@ void Remover::Remove(
             names.push_back(node.name());
         }
         const auto display = [&](const std::string& name) {
-            return client::Display(root / layout::NodePath(function, name), relative);
+            return paths_.Format(root / layout::NodePath(function, name), relative);
         };
         for (const std::string& name :
              builder_.Build(body.node_def(), arguments, names, true, display)) {
@@ -107,9 +106,9 @@ void Remover::Remove(
         }
     }
     if (settings.dry_run) {
-        std::printf("%s/\n", client::Display(dir, relative).c_str());
+        std::printf("%s/\n", paths_.Format(dir, relative).c_str());
     } else if (::rmdir(dir.c_str()) != 0) {
-        Changed(client::Display(dir, relative));
+        Changed(paths_.Format(dir, relative));
     }
 }
 

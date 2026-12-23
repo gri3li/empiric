@@ -26,6 +26,10 @@
 #include "cmd/empiric/inner/attr/editor.h"
 #include "cmd/empiric/inner/attr/op_def_reader.h"
 #include "cmd/empiric/inner/attr/parser.h"
+#include "cmd/empiric/inner/client/locator.h"
+#include "cmd/empiric/inner/client/path_formatter.h"
+#include "cmd/empiric/inner/client/reader.h"
+#include "cmd/empiric/inner/client/writer.h"
 #include "inner/op/registry.h"
 
 namespace empiric::cmd::empiric::handlers::node {
@@ -80,15 +84,20 @@ inline CLI::App* Ch(CLI::App& node) {
         const ::empiric::inner::op::Registry registry;
         const AreaExtractor areas;
         const OutputFormatter outputs(registry);
-        const Reader reader(areas, outputs);
+        const inner::client::Locator locator;
+        const inner::client::Reader mount_reader;
+        const inner::client::Writer mount_writer;
+        const inner::client::PathFormatter paths;
+        const Reader reader(areas, outputs, locator, mount_reader, paths);
         const inner::attr::OpDefReader op_defs(registry);
         const inner::attr::BodyBuilder bodies(op_defs);
         const inner::attr::Parser parser;
         const inner::attr::Converter converter;
         const inner::attr::Editor attr_editor(parser, converter);
         const Editor editor(bodies);
-        const Writer writer;
-        const Changer changer(reader, editor, writer, op_defs, attr_editor, bodies);
+        const Writer writer(mount_writer);
+        const Changer
+            changer(reader, editor, writer, op_defs, attr_editor, bodies, locator, mount_reader);
 
         changer.Change(
             *file,

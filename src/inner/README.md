@@ -49,6 +49,7 @@ of the project.
 | launcher, starter, stopper, server | starts a process; brings up what is not up; takes it down; serves until stopped |
 | runner, debugger, watcher | runs; adds what inspects a run; waits for something to happen |
 | option | adds an option to a command |
+| locator | tells where a thing is |
 | router, gate, binder, locker | sends messages elsewhere; blocks and lets through; binds an address; takes a lock |
 | publisher, committer, opener | writes a copy for others; puts what was written in place; opens a file |
 

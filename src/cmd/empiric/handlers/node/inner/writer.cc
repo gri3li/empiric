@@ -11,7 +11,7 @@
 namespace empiric::cmd::empiric::handlers::node {
 
 std::string Writer::Text(
-    const client::NodeFile& located,
+    const inner::client::NodeFile& located,
     const tensorflow::GraphDef& graph,
     const tensorflow::NodeDef& node
 ) const {
@@ -23,7 +23,7 @@ std::string Writer::Text(
 
 void Writer::Write(const std::filesystem::path& path, const std::string& text, bool create) const {
     try {
-        client::WriteNode(path, text, create);
+        mount_writer_.Write(path, text, create);
     } catch (const std::runtime_error& error) {
         // Checked, yet refused: the graph changed in between.
         throw std::runtime_error(

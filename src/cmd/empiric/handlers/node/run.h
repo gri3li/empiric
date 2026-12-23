@@ -30,6 +30,8 @@
 #include "cmd/empiric/handlers/node/inner/run_stat_builder.h"
 #include "cmd/empiric/handlers/node/inner/run_stat_formatter.h"
 #include "cmd/empiric/handlers/node/inner/runner.h"
+#include "cmd/empiric/inner/client/locator.h"
+#include "cmd/empiric/inner/client/reader.h"
 #include "inner/op/registry.h"
 #include "inner/text/colorizer.h"
 #include "probe/probe.h"
@@ -111,8 +113,10 @@ inline CLI::App* Run(CLI::App& node) {
         const ::empiric::inner::text::Colorizer colorizer(style::On(style::Stream::kOut));
         const RunSignalWatcher signals;
         const RunOutputParser output_parser;
-        const RunInputReader input_reader;
-        const RunDebugger debugger;
+        const inner::client::Locator locator;
+        const inner::client::Reader mount_reader;
+        const RunInputReader input_reader(mount_reader);
+        const RunDebugger debugger(mount_reader);
         const RunStatBuilder stats;
         const ::empiric::inner::op::Registry registry;
         const OutputFormatter output_formatter(registry);
@@ -120,7 +124,17 @@ inline CLI::App* Run(CLI::App& node) {
         const RunHintBuilder hints(feeds, output_formatter);
         const RunStatFormatter formatter(colorizer);
         const RunResultPrinter printer(formatter);
-        const Runner runner(signals, output_parser, input_reader, debugger, stats, hints, printer);
+        const Runner runner(
+            signals,
+            output_parser,
+            input_reader,
+            debugger,
+            stats,
+            hints,
+            printer,
+            locator,
+            mount_reader
+        );
 
         runner.Run(
             *file,

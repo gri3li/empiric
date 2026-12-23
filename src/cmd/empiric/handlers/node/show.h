@@ -46,6 +46,9 @@
 #include "cmd/empiric/handlers/node/inner/output_formatter.h"
 #include "cmd/empiric/handlers/node/inner/reader.h"
 #include "cmd/empiric/handlers/node/inner/tree_builder.h"
+#include "cmd/empiric/inner/client/locator.h"
+#include "cmd/empiric/inner/client/path_formatter.h"
+#include "cmd/empiric/inner/client/reader.h"
 #include "inner/op/registry.h"
 #include "inner/text/colorizer.h"
 #include "style/style.h"
@@ -113,7 +116,10 @@ inline CLI::App* Show(CLI::App& node) {
         const ::empiric::inner::op::Registry registry;
         const AreaExtractor areas;
         const OutputFormatter outputs(registry);
-        Reader reader(areas, outputs);
+        const inner::client::Locator locator;
+        const inner::client::Reader mount_reader;
+        const inner::client::PathFormatter paths;
+        Reader reader(areas, outputs, locator, mount_reader, paths);
         const EdgeBuilder edges;
         const FeedBuilder feeds;
         const TreeBuilder builder(edges, feeds);

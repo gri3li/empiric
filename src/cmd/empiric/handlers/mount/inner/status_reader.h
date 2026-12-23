@@ -7,6 +7,7 @@
 #include <string>
 #include <vector>
 
+#include "cmd/empiric/inner/client/reader.h"
 #include "cmd/empiric/inner/process/status.h"
 #include "mounts/mounts.h"
 
@@ -14,6 +15,10 @@ namespace empiric::cmd::empiric::handlers::mount {
 
 class StatusReader {
 public:
+    // What it takes must outlive it.
+    explicit StatusReader(const inner::client::Reader& mount_reader)
+        : mount_reader_(mount_reader) {}
+
     inner::process::Status Read(const mounts::Mount& mount) const;
 
     // The status of the mount that `name` names, its target or its source.
@@ -25,6 +30,7 @@ public:
 
 private:
     static std::string Or(const std::string& value);
+    const inner::client::Reader& mount_reader_;
 };
 
 } // namespace empiric::cmd::empiric::handlers::mount

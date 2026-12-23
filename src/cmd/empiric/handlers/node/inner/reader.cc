@@ -3,15 +3,14 @@
 #include <stdexcept>
 #include <utility>
 
-#include "client/client.h"
 #include "definition/definition.h"
 
 namespace empiric::cmd::empiric::handlers::node {
 
 Reader::Node Reader::Read(const std::string& file) {
-    const client::NodeFile located = client::Locate(file);
+    const inner::client::NodeFile located = locator_.Locate(file);
     if (!graphs_.contains(located.root)) {
-        graphs_[located.root] = client::ReadGraph(located.root);
+        graphs_[located.root] = mount_reader_.ReadGraph(located.root);
     }
     Node node{
         Area(
@@ -19,7 +18,8 @@ Reader::Node Reader::Read(const std::string& file) {
             located.root,
             located.location.function,
             std::filesystem::path(file).is_relative(),
-            outputs_
+            outputs_,
+            paths_
         ),
         located.location.name
     };
@@ -29,8 +29,9 @@ Reader::Node Reader::Read(const std::string& file) {
     return node;
 }
 
-client::NodeFile Reader::Locate(const std::string& file, const tensorflow::GraphDef& graph) const {
-    client::NodeFile located = client::Locate(file);
+inner::client::NodeFile
+Reader::Locate(const std::string& file, const tensorflow::GraphDef& graph) const {
+    inner::client::NodeFile located = locator_.Locate(file);
     const std::string& function = located.location.function;
     if (!function.empty()) {
         bool found = false;

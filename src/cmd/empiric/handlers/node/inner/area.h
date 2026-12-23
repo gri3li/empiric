@@ -19,6 +19,7 @@
 #include <vector>
 
 #include "cmd/empiric/handlers/node/inner/output_formatter.h"
+#include "cmd/empiric/inner/client/path_formatter.h"
 #include "tensorflow/core/framework/graph.pb.h"
 
 namespace empiric::cmd::empiric::handlers::node {
@@ -29,15 +30,16 @@ public:
     static const std::vector<std::string> kFields;
 
     // `def` is the area, as of AreaExtractor::Extract(); `relative` prints paths relative to
-    // the current directory, as client::Display().
+    // the current directory, as inner::client::PathFormatter.
     Area(
         tensorflow::GraphDef def,
         std::filesystem::path root,
         std::string function,
         bool relative,
-        const OutputFormatter& outputs
+        const OutputFormatter& outputs,
+        const inner::client::PathFormatter& paths
     );
-    // `outputs` must outlive the area.
+    // `outputs` and `paths` must outlive the area.
 
     // Not copied: it points into its own graph.
     Area(const Area&) = delete;
@@ -69,6 +71,7 @@ private:
     std::string function_;
     bool relative_;
     const OutputFormatter* outputs_;
+    const inner::client::PathFormatter* paths_;
     std::map<std::string, const tensorflow::NodeDef*> nodes_;
 };
 

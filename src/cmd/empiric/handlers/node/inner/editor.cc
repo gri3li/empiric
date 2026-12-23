@@ -14,7 +14,7 @@ void Editor::SetComment(tensorflow::NodeDef& node, const std::vector<std::string
 
 void Editor::ResolveBodyInputs(
     tensorflow::NodeDef& node,
-    const client::NodeFile& located,
+    const inner::client::NodeFile& located,
     const tensorflow::GraphDef& graph
 ) const {
     if (located.location.function.empty()) {

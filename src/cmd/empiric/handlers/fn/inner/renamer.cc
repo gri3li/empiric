@@ -5,7 +5,6 @@
 #include <cstring>
 #include <stdexcept>
 
-#include "client/client.h"
 #include "definition/check.h"
 #include "definition/edit.h"
 #include "layout/layout.h"
@@ -14,9 +13,9 @@
 namespace empiric::cmd::empiric::handlers::fn {
 
 void Renamer::Rename(const std::string& name, const std::string& to) const {
-    const client::NodeFile located = client::LocateFunction(name);
+    const inner::client::NodeFile located = locator_.LocateFunction(name);
     const std::string& function = located.location.function;
-    const tensorflow::GraphDef def = client::ReadGraph(located.root);
+    const tensorflow::GraphDef def = mount_reader_.ReadGraph(located.root);
     reader_.Get(def, function, name);
     if (definition::IsOp(to)) {
         throw std::runtime_error(to + ": an op of TensorFlow, which no function is named as");

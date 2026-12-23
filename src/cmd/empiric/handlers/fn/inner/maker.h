@@ -12,6 +12,10 @@
 #include "cmd/empiric/handlers/fn/inner/reader.h"
 #include "cmd/empiric/handlers/fn/inner/scope_extractor.h"
 #include "cmd/empiric/handlers/fn/inner/writer.h"
+#include "cmd/empiric/inner/client/locator.h"
+#include "cmd/empiric/inner/client/node_file.h"
+#include "cmd/empiric/inner/client/reader.h"
+#include "cmd/empiric/inner/client/writer.h"
 
 namespace empiric::cmd::empiric::handlers::fn {
 
@@ -29,19 +33,25 @@ public:
         bool dry_run = false; // print, make nothing
     };
 
-    // The dependencies must outlive the maker.
+    // What it takes must outlive it.
     Maker(
         const Reader& reader,
         const Writer& writer,
         const Editor& editor,
         const ScopeExtractor& scopes,
-        const LoopExtractor& loops
+        const LoopExtractor& loops,
+        const inner::client::Locator& locator,
+        const inner::client::Reader& mount_reader,
+        const inner::client::Writer& mount_writer
     )
         : reader_(reader)
         , writer_(writer)
         , editor_(editor)
         , scopes_(scopes)
-        , loops_(loops) {}
+        , loops_(loops)
+        , locator_(locator)
+        , mount_reader_(mount_reader)
+        , mount_writer_(mount_writer) {}
 
     // Makes the function `name`, its name in the mount of the current
     // directory or its path, library/<f>. Throws CLI::ValidationError for
@@ -55,6 +65,9 @@ private:
     const Editor& editor_;
     const ScopeExtractor& scopes_;
     const LoopExtractor& loops_;
+    const inner::client::Locator& locator_;
+    const inner::client::Reader& mount_reader_;
+    const inner::client::Writer& mount_writer_;
 };
 
 } // namespace empiric::cmd::empiric::handlers::fn

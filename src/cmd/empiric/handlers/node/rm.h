@@ -13,6 +13,9 @@
 #include <string>
 #include <vector>
 
+#include "cmd/empiric/inner/client/locator.h"
+#include "cmd/empiric/inner/client/path_formatter.h"
+#include "cmd/empiric/inner/client/reader.h"
 #include "cmd/empiric/inner/node/removal_order_builder.h"
 #include "cmd/empiric/inner/node/remover.h"
 
@@ -39,7 +42,10 @@ inline CLI::App* Rm(CLI::App& node) {
         ->required();
     command->callback([files, recursive, dry_run] {
         const inner::node::RemovalOrderBuilder builder;
-        const inner::node::Remover remover(builder);
+        const inner::client::Locator locator;
+        const inner::client::Reader mount_reader;
+        const inner::client::PathFormatter paths;
+        const inner::node::Remover remover(builder, locator, mount_reader, paths);
 
         remover.Remove(*files, {.recursive = *recursive, .dry_run = *dry_run});
     });

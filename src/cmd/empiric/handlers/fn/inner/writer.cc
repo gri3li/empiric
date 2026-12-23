@@ -2,7 +2,6 @@
 
 #include <stdexcept>
 
-#include "client/client.h"
 #include "definition/text.h"
 #include "layout/layout.h"
 
@@ -21,7 +20,7 @@ void Writer::Write(
     const std::filesystem::path path =
         root / layout::FunctionPath(function.signature().name()) / layout::kFunctionFile;
     try {
-        client::WriteNode(path, Text(function), false);
+        mount_writer_.Write(path, Text(function), false);
     } catch (const std::runtime_error& error) {
         throw std::runtime_error(
             std::string(error.what()) +

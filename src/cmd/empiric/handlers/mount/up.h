@@ -27,6 +27,7 @@
 #include "cmd/empiric/handlers/mount/inner/empiricd_launcher.h"
 #include "cmd/empiric/handlers/mount/inner/starter.h"
 #include "cmd/empiric/handlers/mount/inner/status_reader.h"
+#include "cmd/empiric/inner/client/reader.h"
 #include "cmd/empiric/inner/process/launcher.h"
 #include "cmd/empiric/inner/process/status.h"
 #include "cmd/empiric/inner/process/status_field_option.h"
@@ -84,7 +85,8 @@ inline CLI::App* Up(CLI::App& mount) {
     const inner::process::StatusFieldOption::Selection fields =
         field_option.AddTo(command, inner::process::Status::Kind::kMount);
     command->callback([graph, dir, listen, log, level, mkdir, fields] {
-        const StatusReader reader;
+        const inner::client::Reader mount_reader;
+        const StatusReader reader(mount_reader);
         const ::empiric::inner::text::Colorizer colorizer(style::On(style::Stream::kOut));
         const inner::process::StatusPrinter printer(colorizer);
 

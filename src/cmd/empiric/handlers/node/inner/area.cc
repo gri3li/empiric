@@ -2,7 +2,6 @@
 
 #include <utility>
 
-#include "client/client.h"
 #include "definition/text.h"
 #include "layout/layout.h"
 
@@ -16,20 +15,22 @@ Area::Area(
     std::filesystem::path root,
     std::string function,
     bool relative,
-    const OutputFormatter& outputs
+    const OutputFormatter& outputs,
+    const inner::client::PathFormatter& paths
 )
     : def_(std::move(def))
     , root_(std::move(root))
     , function_(std::move(function))
     , relative_(relative)
-    , outputs_(&outputs) {
+    , outputs_(&outputs)
+    , paths_(&paths) {
     for (const tensorflow::NodeDef& node : def_.node()) {
         nodes_[node.name()] = &node;
     }
 }
 
 std::string Area::File(const std::string& name) const {
-    return client::Display(root_ / layout::NodePath(function_, name), relative_);
+    return paths_->Format(root_ / layout::NodePath(function_, name), relative_);
 }
 
 std::string Area::Value(const std::string& name, const std::string& field) const {

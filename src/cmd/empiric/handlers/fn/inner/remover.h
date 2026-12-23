@@ -9,6 +9,10 @@
 
 #include "cmd/empiric/handlers/fn/inner/reader.h"
 #include "cmd/empiric/handlers/fn/inner/writer.h"
+#include "cmd/empiric/inner/client/locator.h"
+#include "cmd/empiric/inner/client/node_file.h"
+#include "cmd/empiric/inner/client/path_formatter.h"
+#include "cmd/empiric/inner/client/reader.h"
 #include "cmd/empiric/inner/node/removal_order_builder.h"
 #include "cmd/empiric/inner/node/remover.h"
 
@@ -21,17 +25,23 @@ public:
         bool dry_run = false; // print the files, remove nothing
     };
 
-    // The dependencies must outlive the remover.
+    // What it takes must outlive it.
     Remover(
         const Reader& reader,
         const Writer& writer,
         const inner::node::RemovalOrderBuilder& builder,
-        const inner::node::Remover& nodes
+        const inner::node::Remover& nodes,
+        const inner::client::Locator& locator,
+        const inner::client::Reader& mount_reader,
+        const inner::client::PathFormatter& paths
     )
         : reader_(reader)
         , writer_(writer)
         , builder_(builder)
-        , nodes_(nodes) {}
+        , nodes_(nodes)
+        , locator_(locator)
+        , mount_reader_(mount_reader)
+        , paths_(paths) {}
 
     // Removes the function `name`, its name in the mount of the current
     // directory or its path, library/<f>. Throws std::runtime_error when it is
@@ -57,6 +67,9 @@ private:
     const Writer& writer_;
     const inner::node::RemovalOrderBuilder& builder_;
     const inner::node::Remover& nodes_;
+    const inner::client::Locator& locator_;
+    const inner::client::Reader& mount_reader_;
+    const inner::client::PathFormatter& paths_;
 };
 
 } // namespace empiric::cmd::empiric::handlers::fn

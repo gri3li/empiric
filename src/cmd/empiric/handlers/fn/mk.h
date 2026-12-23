@@ -33,6 +33,10 @@
 #include "cmd/empiric/handlers/fn/inner/writer.h"
 #include "cmd/empiric/inner/attr/body_builder.h"
 #include "cmd/empiric/inner/attr/op_def_reader.h"
+#include "cmd/empiric/inner/client/locator.h"
+#include "cmd/empiric/inner/client/path_formatter.h"
+#include "cmd/empiric/inner/client/reader.h"
+#include "cmd/empiric/inner/client/writer.h"
 #include "inner/op/registry.h"
 
 namespace empiric::cmd::empiric::handlers::fn {
@@ -92,15 +96,20 @@ inline CLI::App* Mk(CLI::App& group) {
     command
         ->add_flag("-n,--dry-run", *dry_run, "Check the function and print its file, make nothing");
     command->callback([=] {
-        const Reader reader;
-        const Writer writer;
+        const inner::client::Locator locator;
+        const inner::client::Reader mount_reader;
+        const inner::client::Writer mount_writer;
+        const inner::client::PathFormatter paths;
+        const Reader reader(paths);
+        const Writer writer(mount_writer);
         const ::empiric::inner::op::Registry registry;
         const inner::attr::OpDefReader op_defs(registry);
         const inner::attr::BodyBuilder bodies(op_defs);
         const Editor editor(bodies);
         const ScopeExtractor scopes(bodies);
         const LoopExtractor loops(scopes);
-        const Maker maker(reader, writer, editor, scopes, loops);
+        const Maker
+            maker(reader, writer, editor, scopes, loops, locator, mount_reader, mount_writer);
 
         maker.Make(
             *name,

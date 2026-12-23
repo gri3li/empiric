@@ -6,7 +6,6 @@
 #include <stdexcept>
 #include <system_error>
 
-#include "client/client.h"
 #include "definition/check.h"
 #include "definition/edit.h"
 #include "definition/text.h"
@@ -16,9 +15,9 @@ namespace empiric::cmd::empiric::handlers::fn {
 
 void Maker::Make(const std::string& name, const Settings& settings) const {
     namespace fs = std::filesystem;
-    const client::NodeFile located = client::LocateFunction(name);
+    const inner::client::NodeFile located = locator_.LocateFunction(name);
     const std::string& function = located.location.function;
-    const tensorflow::GraphDef def = client::ReadGraph(located.root);
+    const tensorflow::GraphDef def = mount_reader_.ReadGraph(located.root);
     if (reader_.Find(def, function)) {
         throw std::runtime_error(name + ": the function exists; empiric fn ch changes it");
     }
@@ -44,7 +43,7 @@ void Maker::Make(const std::string& name, const Settings& settings) const {
                 "--ret"
             );
         }
-        const client::NodeFile scope = client::LocateNodes(given);
+        const inner::client::NodeFile scope = locator_.LocateNodes(given);
         if (scope.location.kind != layout::Kind::kScope || scope.location.name.empty() ||
             !scope.location.function.empty() || scope.root != located.root) {
             throw std::runtime_error(given + ": not a scope of nodes/ of this mount");
@@ -70,11 +69,8 @@ void Maker::Make(const std::string& name, const Settings& settings) const {
             return;
         }
         try {
-            client::WriteNode(
-                located.root / "graph.pbtxt",
-                definition::GraphText(extracted.def),
-                false
-            );
+            mount_writer_
+                .Write(located.root / "graph.pbtxt", definition::GraphText(extracted.def), false);
         } catch (const std::runtime_error& error) {
             throw std::runtime_error(
                 std::string(error.what()) +

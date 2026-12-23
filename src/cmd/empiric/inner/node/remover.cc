@@ -7,7 +7,6 @@
 #include <stdexcept>
 #include <unistd.h>
 
-#include "client/client.h"
 #include "definition/definition.h"
 #include "layout/layout.h"
 #include "tensorflow/core/framework/graph.pb.h"
@@ -21,7 +20,7 @@ void Remover::Remove(const std::vector<std::string>& files, const Settings& sett
     bool relative = true;
     std::vector<std::string> names;
     for (const std::string& file : files) {
-        const client::NodeFile node = client::Locate(file);
+        const inner::client::NodeFile node = locator_.Locate(file);
         if (!root.empty() && node.root != root) {
             throw std::runtime_error(file + ": of another mount");
         }
@@ -47,7 +46,7 @@ void Remover::Remove(
     const Settings& settings
 ) const {
     namespace fs = std::filesystem;
-    const tensorflow::GraphDef def = client::ReadGraph(root);
+    const tensorflow::GraphDef def = mount_reader_.ReadGraph(root);
     const RemovalOrderBuilder::Nodes* nodes = &def.node();
     const tensorflow::FunctionDef* body = nullptr;
     std::set<std::string> arguments;
@@ -75,7 +74,7 @@ void Remover::Remove(
         }
     }
     const auto display = [&](const std::string& name) {
-        return client::Display(root / layout::NodePath(function, name), relative);
+        return paths_.Format(root / layout::NodePath(function, name), relative);
     };
     const std::vector<std::string> order =
         builder_.Build(*nodes, arguments, names, settings.recursive, display);
@@ -95,7 +94,7 @@ void Remover::Remove(
                 throw std::runtime_error(
                     display(name) + ": in the ret of the function " + function +
                     ", which stays\nhint: the ret is in " +
-                    client::Display(root / "library" / function / layout::kFunctionFile, relative)
+                    paths_.Format(root / "library" / function / layout::kFunctionFile, relative)
                 );
             }
         }
@@ -103,13 +102,13 @@ void Remover::Remove(
     for (const std::string& name : order) {
         const fs::path path = root / layout::NodePath(function, name);
         if (settings.dry_run) {
-            std::printf("%s\n", client::Display(path, relative).c_str());
+            std::printf("%s\n", paths_.Format(path, relative).c_str());
             continue;
         }
         if (::unlink(path.c_str()) != 0) {
             // Checked, yet refused: the graph changed in between.
             throw std::runtime_error(
-                client::Display(path, relative) + ": " + std::strerror(errno) +
+                paths_.Format(path, relative) + ": " + std::strerror(errno) +
                 "; the graph changed after the check, see the log of empiricd " +
                 "(empiric mount show)"
             );

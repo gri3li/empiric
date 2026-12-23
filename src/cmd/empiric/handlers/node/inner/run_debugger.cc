@@ -3,7 +3,6 @@
 #include <set>
 #include <vector>
 
-#include "client/client.h"
 #include "log/log.h"
 #include "probe/probe.h"
 #include "tfdbg/tfdbg.h"
@@ -30,7 +29,7 @@ void RunDebugger::Add(
     for (const TF_Output output : inputs.fed) {
         given.insert(TF_OperationName(output.oper));
     }
-    const std::string logdir = client::Logdir(root);
+    const std::string logdir = mount_reader_.Logdir(root);
     const std::string id = tfdbg::RunId(logdir);
     const std::string context = tfdbg::ContextId();
     const tfdbg::Instrumented added = tfdbg::Instrument(

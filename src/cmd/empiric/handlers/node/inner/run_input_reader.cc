@@ -7,7 +7,6 @@
 #include <stdexcept>
 #include <utility>
 
-#include "client/client.h"
 #include "tensor/file.h"
 #include "tensorflow/core/framework/types.h"
 
@@ -61,7 +60,10 @@ std::string RunInputReader::ValueText(const std::string& value) const {
         return {std::istreambuf_iterator<char>(std::cin), std::istreambuf_iterator<char>()};
     }
     const std::filesystem::path path = value.substr(1);
-    return client::ReadFile(path.parent_path().empty() ? "." : path.parent_path(), path.filename());
+    return mount_reader_.ReadFile(
+        path.parent_path().empty() ? "." : path.parent_path(),
+        path.filename()
+    );
 }
 
 std::string RunInputReader::TypeName(TF_DataType type) {

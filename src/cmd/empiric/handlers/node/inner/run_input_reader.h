@@ -8,11 +8,16 @@
 
 #include "cmd/empiric/handlers/node/inner/run_inputs.h"
 #include "cmd/empiric/handlers/node/inner/run_session.h"
+#include "cmd/empiric/inner/client/reader.h"
 
 namespace empiric::cmd::empiric::handlers::node {
 
 class RunInputReader {
 public:
+    // What it takes must outlive it.
+    explicit RunInputReader(const inner::client::Reader& mount_reader)
+        : mount_reader_(mount_reader) {}
+
     // Throws CLI::ValidationError for a value that does not fit.
     RunInputs Read(const RunSession& session, const std::vector<std::string>& inputs) const;
 
@@ -23,6 +28,7 @@ private:
     // The text of a value: as it is, from the file after @, or from stdin for
     // @-.
     std::string ValueText(const std::string& value) const;
+    const inner::client::Reader& mount_reader_;
 };
 
 } // namespace empiric::cmd::empiric::handlers::node

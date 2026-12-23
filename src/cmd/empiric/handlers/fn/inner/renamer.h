@@ -8,15 +8,25 @@
 
 #include "cmd/empiric/handlers/fn/inner/editor.h"
 #include "cmd/empiric/handlers/fn/inner/reader.h"
+#include "cmd/empiric/inner/client/locator.h"
+#include "cmd/empiric/inner/client/node_file.h"
+#include "cmd/empiric/inner/client/reader.h"
 
 namespace empiric::cmd::empiric::handlers::fn {
 
 class Renamer {
 public:
-    // The dependencies must outlive the renamer.
-    Renamer(const Reader& reader, const Editor& editor)
+    // What it takes must outlive it.
+    Renamer(
+        const Reader& reader,
+        const Editor& editor,
+        const inner::client::Locator& locator,
+        const inner::client::Reader& mount_reader
+    )
         : reader_(reader)
-        , editor_(editor) {}
+        , editor_(editor)
+        , locator_(locator)
+        , mount_reader_(mount_reader) {}
 
     // Renames the function `name`, its name in the mount of the current
     // directory or its path, library/<f>, to `to`. Throws std::runtime_error
@@ -27,6 +37,8 @@ public:
 private:
     const Reader& reader_;
     const Editor& editor_;
+    const inner::client::Locator& locator_;
+    const inner::client::Reader& mount_reader_;
 };
 
 } // namespace empiric::cmd::empiric::handlers::fn

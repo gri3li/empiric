@@ -6,6 +6,8 @@
 #include <CLI/CLI.hpp>
 
 #include "cmd/empiric/handlers/fn/inner/list_printer.h"
+#include "cmd/empiric/inner/client/locator.h"
+#include "cmd/empiric/inner/client/reader.h"
 #include "inner/op/signature_formatter.h"
 #include "inner/text/colorizer.h"
 #include "style/style.h"
@@ -20,7 +22,9 @@ inline CLI::App* Ls(CLI::App& group) {
     command->callback([] {
         const ::empiric::inner::text::Colorizer colorizer(style::On(style::Stream::kOut));
         const ::empiric::inner::op::SignatureFormatter formatter(colorizer);
-        const ListPrinter printer(formatter);
+        const inner::client::Locator locator;
+        const inner::client::Reader mount_reader;
+        const ListPrinter printer(formatter, locator, mount_reader);
 
         printer.Print();
     });

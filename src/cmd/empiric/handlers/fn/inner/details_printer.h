@@ -31,6 +31,10 @@
 #include <vector>
 
 #include "cmd/empiric/handlers/fn/inner/reader.h"
+#include "cmd/empiric/inner/client/locator.h"
+#include "cmd/empiric/inner/client/node_file.h"
+#include "cmd/empiric/inner/client/path_formatter.h"
+#include "cmd/empiric/inner/client/reader.h"
 #include "inner/op/signature_formatter.h"
 #include "inner/text/colorizer.h"
 #include "tensorflow/core/framework/op_def.pb.h"
@@ -39,15 +43,21 @@ namespace empiric::cmd::empiric::handlers::fn {
 
 class DetailsPrinter {
 public:
-    // The dependencies must outlive the printer.
+    // What it takes must outlive it.
     DetailsPrinter(
         const Reader& reader,
         const ::empiric::inner::op::SignatureFormatter& formatter,
-        const ::empiric::inner::text::Colorizer& colorizer
+        const ::empiric::inner::text::Colorizer& colorizer,
+        const inner::client::Locator& locator,
+        const inner::client::Reader& mount_reader,
+        const inner::client::PathFormatter& paths
     )
         : reader_(reader)
         , formatter_(formatter)
-        , colorizer_(colorizer) {}
+        , colorizer_(colorizer)
+        , locator_(locator)
+        , mount_reader_(mount_reader)
+        , paths_(paths) {}
 
     // Prints the function `name`, its name in the mount of the current
     // directory or its path, library/<f>. Throws std::runtime_error when there
@@ -70,6 +80,9 @@ private:
     const Reader& reader_;
     const ::empiric::inner::op::SignatureFormatter& formatter_;
     const ::empiric::inner::text::Colorizer& colorizer_;
+    const inner::client::Locator& locator_;
+    const inner::client::Reader& mount_reader_;
+    const inner::client::PathFormatter& paths_;
 };
 
 } // namespace empiric::cmd::empiric::handlers::fn

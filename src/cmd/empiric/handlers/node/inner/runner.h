@@ -13,6 +13,9 @@
 #include "cmd/empiric/handlers/node/inner/run_result_printer.h"
 #include "cmd/empiric/handlers/node/inner/run_signal_watcher.h"
 #include "cmd/empiric/handlers/node/inner/run_stat_builder.h"
+#include "cmd/empiric/inner/client/locator.h"
+#include "cmd/empiric/inner/client/node_file.h"
+#include "cmd/empiric/inner/client/reader.h"
 
 namespace empiric::cmd::empiric::handlers::node {
 
@@ -25,7 +28,7 @@ public:
         std::string stat{}; // the mode of --stat, "" for none
     };
 
-    // The dependencies must outlive the runner.
+    // What it takes must outlive it.
     Runner(
         const RunSignalWatcher& signals,
         const RunOutputParser& outputs,
@@ -33,7 +36,9 @@ public:
         const RunDebugger& debugger,
         const RunStatBuilder& stats,
         const RunHintBuilder& hints,
-        const RunResultPrinter& printer
+        const RunResultPrinter& printer,
+        const inner::client::Locator& locator,
+        const inner::client::Reader& mount_reader
     )
         : signals_(signals)
         , outputs_(outputs)
@@ -41,7 +46,9 @@ public:
         , debugger_(debugger)
         , stats_(stats)
         , hints_(hints)
-        , printer_(printer) {}
+        , printer_(printer)
+        , locator_(locator)
+        , mount_reader_(mount_reader) {}
 
     // Runs the node of the file `file`. Throws CLI::ValidationError for a
     // wrong name or value, std::runtime_error, or tf::Error with a hint, for
@@ -56,6 +63,8 @@ private:
     const RunStatBuilder& stats_;
     const RunHintBuilder& hints_;
     const RunResultPrinter& printer_;
+    const inner::client::Locator& locator_;
+    const inner::client::Reader& mount_reader_;
 };
 
 } // namespace empiric::cmd::empiric::handlers::node

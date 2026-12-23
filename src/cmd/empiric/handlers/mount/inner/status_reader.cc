@@ -5,7 +5,6 @@
 #include <string>
 #include <vector>
 
-#include "client/client.h"
 #include "log/log.h"
 
 namespace empiric::cmd::empiric::handlers::mount {
@@ -18,8 +17,8 @@ inner::process::Status StatusReader::Read(const mounts::Mount& mount) const {
     if (pid) {
         log = mounts::Stderr(*pid);
         try {
-            listen = client::Server(mount.dir);
-            logdir = client::Logdir(mount.dir);
+            listen = mount_reader_.Server(mount.dir);
+            logdir = mount_reader_.Logdir(mount.dir);
         } catch (const std::runtime_error&) {
             // The server is not told yet, or the mount does not answer: no
             // listen, the logdir of its graph.

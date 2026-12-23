@@ -16,6 +16,10 @@
 #include "cmd/empiric/handlers/fn/inner/reader.h"
 #include "cmd/empiric/handlers/fn/inner/remover.h"
 #include "cmd/empiric/handlers/fn/inner/writer.h"
+#include "cmd/empiric/inner/client/locator.h"
+#include "cmd/empiric/inner/client/path_formatter.h"
+#include "cmd/empiric/inner/client/reader.h"
+#include "cmd/empiric/inner/client/writer.h"
 #include "cmd/empiric/inner/node/removal_order_builder.h"
 #include "cmd/empiric/inner/node/remover.h"
 
@@ -36,11 +40,15 @@ inline CLI::App* Rm(CLI::App& group) {
         ->type_name("<function>")
         ->required();
     command->callback([names, recursive, dry_run] {
-        const Reader reader;
-        const Writer writer;
+        const inner::client::Locator locator;
+        const inner::client::Reader mount_reader;
+        const inner::client::Writer mount_writer;
+        const inner::client::PathFormatter paths;
+        const Reader reader(paths);
+        const Writer writer(mount_writer);
         const inner::node::RemovalOrderBuilder builder;
-        const inner::node::Remover nodes(builder);
-        const Remover remover(reader, writer, builder, nodes);
+        const inner::node::Remover nodes(builder, locator, mount_reader, paths);
+        const Remover remover(reader, writer, builder, nodes, locator, mount_reader, paths);
 
         for (const std::string& name : *names) {
             remover.Remove(name, {.recursive = *recursive, .dry_run = *dry_run});

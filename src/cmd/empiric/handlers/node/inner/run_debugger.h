@@ -9,12 +9,17 @@
 #include "cmd/empiric/handlers/node/inner/run_inputs.h"
 #include "cmd/empiric/handlers/node/inner/run_outputs.h"
 #include "cmd/empiric/handlers/node/inner/run_session.h"
+#include "cmd/empiric/inner/client/reader.h"
 #include "tensorflow/core/framework/graph.pb.h"
 
 namespace empiric::cmd::empiric::handlers::node {
 
 class RunDebugger {
 public:
+    // What it takes must outlive it.
+    explicit RunDebugger(const inner::client::Reader& mount_reader)
+        : mount_reader_(mount_reader) {}
+
     // Adds them to the graph of `session`, `def`, of the mount at `root`, for
     // the tensors of the nodes the run needs, and their targets to `outputs`.
     // `mode` is of probe::kModes.
@@ -25,6 +30,9 @@ public:
         const RunInputs& inputs,
         const std::string& mode,
         RunOutputs& outputs) const;
+
+private:
+    const inner::client::Reader& mount_reader_;
 };
 
 } // namespace empiric::cmd::empiric::handlers::node

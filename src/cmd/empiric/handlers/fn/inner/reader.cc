@@ -2,7 +2,6 @@
 
 #include <stdexcept>
 
-#include "client/client.h"
 #include "layout/layout.h"
 
 namespace empiric::cmd::empiric::handlers::fn {
@@ -40,7 +39,7 @@ std::string Reader::CallerFile(
     const size_t colon = caller.find(':');
     const std::string function = colon == std::string::npos ? "" : caller.substr(0, colon);
     const std::string node = colon == std::string::npos ? caller : caller.substr(colon + 1);
-    return client::Display(root / layout::NodePath(function, node), relative);
+    return paths_.Format(root / layout::NodePath(function, node), relative);
 }
 
 } // namespace empiric::cmd::empiric::handlers::fn

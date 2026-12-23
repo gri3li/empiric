@@ -5,7 +5,6 @@
 #include <string>
 #include <vector>
 
-#include "client/client.h"
 #include "definition/edit.h"
 #include "tensorflow/core/framework/function.pb.h"
 #include "tensorflow/core/framework/graph.pb.h"
@@ -14,8 +13,8 @@ namespace empiric::cmd::empiric::handlers::fn {
 
 void ListPrinter::Print() const {
     // A name is not needed: any one finds the mount of the current directory.
-    const client::NodeFile mount = client::LocateFunction("f");
-    const tensorflow::GraphDef def = client::ReadGraph(mount.root);
+    const inner::client::NodeFile mount = locator_.LocateFunction("f");
+    const tensorflow::GraphDef def = mount_reader_.ReadGraph(mount.root);
     std::vector<const tensorflow::FunctionDef*> functions;
     for (const tensorflow::FunctionDef& function : def.library().function()) {
         functions.push_back(&function);

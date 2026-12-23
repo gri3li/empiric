@@ -4,7 +4,6 @@
 #include <cstdio>
 #include <filesystem>
 
-#include "client/client.h"
 #include "definition/edit.h"
 #include "layout/layout.h"
 #include "tensorflow/core/framework/graph.pb.h"
@@ -12,15 +11,15 @@
 namespace empiric::cmd::empiric::handlers::fn {
 
 void DetailsPrinter::Print(const std::string& name) const {
-    const client::NodeFile located = client::LocateFunction(name);
+    const inner::client::NodeFile located = locator_.LocateFunction(name);
     const std::string& function = located.location.function;
     const bool relative = std::filesystem::path(name).is_relative();
-    const tensorflow::GraphDef def = client::ReadGraph(located.root);
+    const tensorflow::GraphDef def = mount_reader_.ReadGraph(located.root);
     const tensorflow::FunctionDef& f = reader_.Get(def, function, name);
     const tensorflow::OpDef& signature = f.signature();
     // Its signature and contract, as op show tells those of an op.
     std::string text = formatter_.Head(function, signature);
-    const std::string file = client::Display(
+    const std::string file = paths_.Format(
         located.root / layout::FunctionPath(function) / layout::kFunctionFile,
         relative
     );
@@ -43,7 +42,7 @@ void DetailsPrinter::Print(const std::string& name) const {
     std::vector<std::pair<std::string, std::string>> body;
     for (const tensorflow::NodeDef& node : f.node_def()) {
         body.emplace_back(
-            client::Display(located.root / layout::NodePath(function, node.name()), relative),
+            paths_.Format(located.root / layout::NodePath(function, node.name()), relative),
             node.op()
         );
     }

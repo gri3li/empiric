@@ -3,7 +3,6 @@
 #include <set>
 #include <stdexcept>
 
-#include "client/client.h"
 #include "definition/definition.h"
 #include "log/log.h"
 #include "tensor/tensor.h"
@@ -14,14 +13,14 @@
 namespace empiric::cmd::empiric::handlers::node {
 
 void Runner::Run(const std::string& file, const Settings& settings) const {
-    const client::NodeFile node = client::Locate(file);
+    const inner::client::NodeFile node = locator_.Locate(file);
     if (!node.location.function.empty()) {
         throw std::runtime_error(file + ": a node of a function is not run alone");
     }
-    const tensorflow::GraphDef def = client::ReadGraph(node.root);
+    const tensorflow::GraphDef def = mount_reader_.ReadGraph(node.root);
     // Before TensorFlow makes its threads, which take the mask.
     signals_.Block();
-    const std::string server = client::Server(node.root);
+    const std::string server = mount_reader_.Server(node.root);
     log::Info("run " + node.location.name + " on " + server);
     const RunSession session(def, server);
     signals_.Watch(session.handle());

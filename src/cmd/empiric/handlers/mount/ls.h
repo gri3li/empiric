@@ -11,6 +11,7 @@
 #include <CLI/CLI.hpp>
 
 #include "cmd/empiric/handlers/mount/inner/status_reader.h"
+#include "cmd/empiric/inner/client/reader.h"
 #include "cmd/empiric/inner/process/status.h"
 #include "cmd/empiric/inner/process/status_field_option.h"
 #include "cmd/empiric/inner/process/status_printer.h"
@@ -26,7 +27,8 @@ inline CLI::App* Ls(CLI::App& mount) {
     const inner::process::StatusFieldOption::Selection fields =
         field_option.AddTo(command, inner::process::Status::Kind::kMount);
     command->callback([fields] {
-        const StatusReader reader;
+        const inner::client::Reader mount_reader;
+        const StatusReader reader(mount_reader);
         const ::empiric::inner::text::Colorizer colorizer(style::On(style::Stream::kOut));
         const inner::process::StatusPrinter printer(colorizer);
 

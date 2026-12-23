@@ -4,7 +4,6 @@
 #include <algorithm>
 #include <cstdio>
 
-#include "client/client.h"
 #include "definition/edit.h"
 #include "tensorflow/core/framework/function.pb.h"
 #include "tensorflow/core/framework/graph.pb.h"
@@ -12,9 +11,9 @@
 namespace empiric::cmd::empiric::handlers::fn {
 
 void Changer::Change(const std::string& name, const Settings& settings) const {
-    const client::NodeFile located = client::LocateFunction(name);
+    const inner::client::NodeFile located = locator_.LocateFunction(name);
     const std::string& function = located.location.function;
-    const tensorflow::GraphDef def = client::ReadGraph(located.root);
+    const tensorflow::GraphDef def = mount_reader_.ReadGraph(located.root);
     tensorflow::FunctionDef changed = reader_.Get(def, function, name);
     tensorflow::OpDef& signature = *changed.mutable_signature();
     for (const std::string& input : settings.removed_inputs) {

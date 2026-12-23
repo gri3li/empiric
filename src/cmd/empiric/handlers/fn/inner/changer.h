@@ -10,6 +10,9 @@
 #include "cmd/empiric/handlers/fn/inner/editor.h"
 #include "cmd/empiric/handlers/fn/inner/reader.h"
 #include "cmd/empiric/handlers/fn/inner/writer.h"
+#include "cmd/empiric/inner/client/locator.h"
+#include "cmd/empiric/inner/client/node_file.h"
+#include "cmd/empiric/inner/client/reader.h"
 
 namespace empiric::cmd::empiric::handlers::fn {
 
@@ -26,11 +29,19 @@ public:
         bool dry_run = false; // print the file, write nothing
     };
 
-    // The dependencies must outlive the changer.
-    Changer(const Reader& reader, const Writer& writer, const Editor& editor)
+    // What it takes must outlive it.
+    Changer(
+        const Reader& reader,
+        const Writer& writer,
+        const Editor& editor,
+        const inner::client::Locator& locator,
+        const inner::client::Reader& mount_reader
+    )
         : reader_(reader)
         , writer_(writer)
-        , editor_(editor) {}
+        , editor_(editor)
+        , locator_(locator)
+        , mount_reader_(mount_reader) {}
 
     // Changes the function `name`, its name in the mount of the current
     // directory or its path, library/<f>. Throws CLI::ValidationError for a
@@ -47,6 +58,8 @@ private:
     const Reader& reader_;
     const Writer& writer_;
     const Editor& editor_;
+    const inner::client::Locator& locator_;
+    const inner::client::Reader& mount_reader_;
 };
 
 } // namespace empiric::cmd::empiric::handlers::fn

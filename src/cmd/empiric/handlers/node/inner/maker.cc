@@ -5,7 +5,6 @@
 #include <filesystem>
 #include <stdexcept>
 
-#include "client/client.h"
 #include "log/log.h"
 #include "tensorflow/core/framework/types.pb.h"
 
@@ -14,8 +13,8 @@ namespace empiric::cmd::empiric::handlers::node {
 void Maker::Make(const std::string& file, const Settings& settings) const {
     namespace fs = std::filesystem;
     const fs::path path = fs::absolute(file).lexically_normal();
-    const tensorflow::GraphDef graph = client::ReadGraph(client::Locate(file).root);
-    const client::NodeFile located = reader_.Locate(file, graph);
+    const tensorflow::GraphDef graph = mount_reader_.ReadGraph(locator_.Locate(file).root);
+    const inner::client::NodeFile located = reader_.Locate(file, graph);
     if (fs::exists(path)) {
         throw std::runtime_error(file + ": the node exists; empiric node ch changes it");
     }

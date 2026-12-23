@@ -9,6 +9,9 @@
 
 #include "cmd/empiric/handlers/fn/inner/details_printer.h"
 #include "cmd/empiric/handlers/fn/inner/reader.h"
+#include "cmd/empiric/inner/client/locator.h"
+#include "cmd/empiric/inner/client/path_formatter.h"
+#include "cmd/empiric/inner/client/reader.h"
 #include "inner/op/signature_formatter.h"
 #include "inner/text/colorizer.h"
 #include "style/style.h"
@@ -26,12 +29,15 @@ inline CLI::App* Show(CLI::App& group) {
         ->type_name("<function>")
         ->required();
     command->callback([name] {
-        const Reader reader;
+        const inner::client::Locator locator;
+        const inner::client::Reader mount_reader;
+        const inner::client::PathFormatter paths;
+        const Reader reader(paths);
 
         const ::empiric::inner::text::Colorizer colorizer(style::On(style::Stream::kOut));
         const ::empiric::inner::op::SignatureFormatter formatter(colorizer);
 
-        const DetailsPrinter printer(reader, formatter, colorizer);
+        const DetailsPrinter printer(reader, formatter, colorizer, locator, mount_reader, paths);
 
         printer.Print(*name);
     });

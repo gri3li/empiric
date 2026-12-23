@@ -9,8 +9,6 @@ starts there.
 ## Subfolders
 
 - [cli11](cli11/README.md) — CLI11, compiled once, and the `--help` layout.
-- [client](client/README.md) — what a mount client needs from the mount's
-  files: the root, a node file, the server address.
 - [definition](definition/README.md) — the definition: a `GraphDef` with name
   indexes, the input syntax, edits, the text form, and the TensorFlow check.
 - [endpoint](endpoint/README.md) — an address to listen on, as given by

@@ -19,6 +19,10 @@
 #include "cmd/empiric/handlers/fn/inner/writer.h"
 #include "cmd/empiric/inner/attr/body_builder.h"
 #include "cmd/empiric/inner/attr/op_def_reader.h"
+#include "cmd/empiric/inner/client/locator.h"
+#include "cmd/empiric/inner/client/path_formatter.h"
+#include "cmd/empiric/inner/client/reader.h"
+#include "cmd/empiric/inner/client/writer.h"
 #include "inner/op/registry.h"
 
 namespace empiric::cmd::empiric::handlers::fn {
@@ -50,13 +54,17 @@ inline CLI::App* Ch(CLI::App& group) {
     command
         ->add_flag("-n,--dry-run", *dry_run, "Check the change and print the file, write nothing");
     command->callback([=] {
-        const Reader reader;
-        const Writer writer;
+        const inner::client::Locator locator;
+        const inner::client::Reader mount_reader;
+        const inner::client::Writer mount_writer;
+        const inner::client::PathFormatter paths;
+        const Reader reader(paths);
+        const Writer writer(mount_writer);
         const ::empiric::inner::op::Registry registry;
         const inner::attr::OpDefReader op_defs(registry);
         const inner::attr::BodyBuilder bodies(op_defs);
         const Editor editor(bodies);
-        const Changer changer(reader, writer, editor);
+        const Changer changer(reader, writer, editor, locator, mount_reader);
 
         changer.Change(
             *name,

@@ -14,6 +14,9 @@
 #include "cmd/empiric/handlers/fn/inner/renamer.h"
 #include "cmd/empiric/inner/attr/body_builder.h"
 #include "cmd/empiric/inner/attr/op_def_reader.h"
+#include "cmd/empiric/inner/client/locator.h"
+#include "cmd/empiric/inner/client/path_formatter.h"
+#include "cmd/empiric/inner/client/reader.h"
 #include "inner/op/registry.h"
 
 namespace empiric::cmd::empiric::handlers::fn {
@@ -31,8 +34,11 @@ inline CLI::App* Mv(CLI::App& group) {
         const inner::attr::OpDefReader op_defs(registry);
         const inner::attr::BodyBuilder bodies(op_defs);
         const Editor editor(bodies);
-        const Reader reader;
-        const Renamer renamer(reader, editor);
+        const inner::client::Locator locator;
+        const inner::client::Reader mount_reader;
+        const inner::client::PathFormatter paths;
+        const Reader reader(paths);
+        const Renamer renamer(reader, editor, locator, mount_reader);
 
         renamer.Rename(*from, *to);
     });

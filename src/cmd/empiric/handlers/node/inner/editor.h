@@ -6,8 +6,8 @@
 #include <string>
 #include <vector>
 
-#include "client/client.h"
 #include "cmd/empiric/inner/attr/body_builder.h"
+#include "cmd/empiric/inner/client/node_file.h"
 #include "tensorflow/core/framework/graph.pb.h"
 #include "tensorflow/core/framework/node_def.pb.h"
 
@@ -27,7 +27,7 @@ public:
     // mul:1 as mul:z:0 (inner::attr::BodyBuilder::Input()). Those of the graph stay.
     void ResolveBodyInputs(
         tensorflow::NodeDef& node,
-        const client::NodeFile& located,
+        const inner::client::NodeFile& located,
         const tensorflow::GraphDef& graph
     ) const;
 

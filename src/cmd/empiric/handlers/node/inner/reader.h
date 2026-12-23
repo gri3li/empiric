@@ -9,20 +9,32 @@
 #include <string>
 #include <vector>
 
-#include "client/client.h"
 #include "cmd/empiric/handlers/node/inner/area.h"
 #include "cmd/empiric/handlers/node/inner/area_extractor.h"
 #include "cmd/empiric/handlers/node/inner/output_formatter.h"
+#include "cmd/empiric/inner/client/locator.h"
+#include "cmd/empiric/inner/client/node_file.h"
+#include "cmd/empiric/inner/client/path_formatter.h"
+#include "cmd/empiric/inner/client/reader.h"
 #include "tensorflow/core/framework/graph.pb.h"
 
 namespace empiric::cmd::empiric::handlers::node {
 
 class Reader {
 public:
-    // `areas` and `outputs` must outlive the reader.
-    Reader(const AreaExtractor& areas, const OutputFormatter& outputs)
+    // What it takes must outlive it.
+    Reader(
+        const AreaExtractor& areas,
+        const OutputFormatter& outputs,
+        const inner::client::Locator& locator,
+        const inner::client::Reader& mount_reader,
+        const inner::client::PathFormatter& paths
+    )
         : areas_(areas)
-        , outputs_(outputs) {}
+        , outputs_(outputs)
+        , locator_(locator)
+        , mount_reader_(mount_reader)
+        , paths_(paths) {}
 
     struct Node {
         Area area;
@@ -36,7 +48,8 @@ public:
     // The node file `file`, there or not, of nodes/ or of the body of a
     // function of `graph`. Throws std::runtime_error for a file that is not
     // one, or of a function the graph has not.
-    client::NodeFile Locate(const std::string& file, const tensorflow::GraphDef& graph) const;
+    inner::client::NodeFile
+    Locate(const std::string& file, const tensorflow::GraphDef& graph) const;
 
     // The nodes of `area` that the values of --input name, x, x:0 or x=3: a
     // node whose output has a value; x:1 counts as x. Throws
@@ -47,6 +60,9 @@ private:
     std::map<std::filesystem::path, tensorflow::GraphDef> graphs_; // by mount root
     const AreaExtractor& areas_;
     const OutputFormatter& outputs_;
+    const inner::client::Locator& locator_;
+    const inner::client::Reader& mount_reader_;
+    const inner::client::PathFormatter& paths_;
 };
 
 } // namespace empiric::cmd::empiric::handlers::node

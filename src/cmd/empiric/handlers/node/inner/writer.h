@@ -7,7 +7,8 @@
 #include <string>
 #include <vector>
 
-#include "client/client.h"
+#include "cmd/empiric/inner/client/node_file.h"
+#include "cmd/empiric/inner/client/writer.h"
 #include "tensorflow/core/framework/graph.pb.h"
 #include "tensorflow/core/framework/node_def.pb.h"
 
@@ -15,12 +16,16 @@ namespace empiric::cmd::empiric::handlers::node {
 
 class Writer {
 public:
+    // What it takes must outlive it.
+    explicit Writer(const inner::client::Writer& mount_writer)
+        : mount_writer_(mount_writer) {}
+
     // The text of `node` checked against `graph`: as TensorFlow completes it,
     // as the file reads after (tree/), so --dry-run prints what cat will: with
     // the shebang and an empty line in nodes/, as it is in a body. Throws for a
     // node that is refused.
     std::string Text(
-        const client::NodeFile& located,
+        const inner::client::NodeFile& located,
         const tensorflow::GraphDef& graph,
         const tensorflow::NodeDef& node
     ) const;
@@ -40,6 +45,9 @@ public:
         const std::filesystem::path& path,
         const std::string& text
     ) const;
+
+private:
+    const inner::client::Writer& mount_writer_;
 };
 
 } // namespace empiric::cmd::empiric::handlers::node
