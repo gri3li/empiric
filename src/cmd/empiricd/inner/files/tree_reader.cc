@@ -2,9 +2,9 @@
 
 namespace empiric::cmd::empiricd::inner::files {
 
-std::optional<tree::Entry> TreeReader::Find(const char* path, bool list) const {
+std::optional<Entry> TreeReader::Find(const char* path, bool list) const {
     return store_.Read([&](const definition::Graph& graph) {
-        return tree::Resolve(graph, info_, path, list);
+        return builder_.Build(graph, path, list);
     });
 }
 

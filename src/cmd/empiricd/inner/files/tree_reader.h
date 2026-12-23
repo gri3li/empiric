@@ -5,20 +5,21 @@
 #include <optional>
 #include <string>
 
+#include "cmd/empiricd/inner/files/entry.h"
+#include "cmd/empiricd/inner/files/tree_builder.h"
 #include "cmd/empiricd/inner/graph/store.h"
-#include "tree/tree.h"
 
 namespace empiric::cmd::empiricd::inner::files {
 
 class TreeReader {
 public:
-    // `store` and `info`, the files of .empiric/, must outlive the reader.
-    TreeReader(const graph::Store& store, const tree::Info& info)
+    // `store` and `builder` must outlive the reader.
+    TreeReader(const graph::Store& store, const TreeBuilder& builder)
         : store_(store)
-        , info_(info) {}
+        , builder_(builder) {}
 
     // The entry of the tree at `path`.
-    std::optional<tree::Entry> Find(const char* path, bool list = false) const;
+    std::optional<Entry> Find(const char* path, bool list = false) const;
 
     // The node that declares the resource `name` of resources/; none if the
     // definition declares no such resource. A copy: the server is asked
@@ -27,7 +28,7 @@ public:
 
 private:
     const graph::Store& store_;
-    const tree::Info& info_;
+    const TreeBuilder& builder_;
 };
 
 } // namespace empiric::cmd::empiricd::inner::files

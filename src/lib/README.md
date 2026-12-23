@@ -32,7 +32,6 @@ starts there.
 - [tf](tf/README.md) — the TensorFlow C API: its errors, a server.
 - [tfdbg](tfdbg/README.md) — TensorBoard Debugger V2 dumps for
   `empiric node run --debug`: the debug ops, the graphs, the server flush.
-- [tree](tree/README.md) — the tree of a mount, built from a graph.
 - [version](version/README.md) — the versions of empiric and TensorFlow, for
   `--version`.
 

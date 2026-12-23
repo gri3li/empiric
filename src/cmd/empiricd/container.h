@@ -14,7 +14,9 @@
 #include "cmd/empiricd/inner/files/committer.h"
 #include "cmd/empiricd/inner/files/creating_registry.h"
 #include "cmd/empiricd/inner/files/fuse_api.h"
+#include "cmd/empiricd/inner/files/info.h"
 #include "cmd/empiricd/inner/files/opener.h"
+#include "cmd/empiricd/inner/files/tree_builder.h"
 #include "cmd/empiricd/inner/files/tree_reader.h"
 #include "cmd/empiricd/inner/graph/committer.h"
 #include "cmd/empiricd/inner/graph/function_editor.h"
@@ -22,14 +24,13 @@
 #include "cmd/empiricd/inner/graph/node_editor.h"
 #include "cmd/empiricd/inner/graph/scope_editor.h"
 #include "cmd/empiricd/inner/graph/store.h"
-#include "tree/tree.h"
 
 namespace empiric::cmd::empiricd {
 
 class Container {
 public:
     // Reads the graph in `graph`, as graph::Store does, and throws as it.
-    Container(const std::string& graph, tree::Info info)
+    Container(const std::string& graph, inner::files::Info info)
         : info_(std::move(info))
         , publisher_(std::filesystem::path(info_.logdir))
         , store_(graph)
@@ -42,7 +43,8 @@ public:
         , nodes_(graph_committer_, keeps_)
         , scopes_(store_, graph_committer_, nodes_, keeps_)
         , functions_(graph_committer_)
-        , reader_(store_, info_)
+        , tree_(info_)
+        , reader_(store_, tree_)
         , committer_(graph_committer_, nodes_, functions_, runner_)
         , opener_(reader_, runner_, info_) {}
 
@@ -53,7 +55,7 @@ public:
 
     // The files of .empiric/: info().server is the server of the resources,
     // "grpc://localhost:<port>".
-    const tree::Info& info() const { return info_; }
+    const inner::files::Info& info() const { return info_; }
 
     inner::daemon::GraphPublisher& publisher() { return publisher_; }
 
@@ -78,7 +80,7 @@ public:
     const inner::files::Opener& opener() const { return opener_; }
 
 private:
-    const tree::Info info_;
+    const inner::files::Info info_;
     inner::daemon::GraphPublisher publisher_;
     inner::graph::Store store_;
     inner::graph::KeepRemover keeps_;
@@ -87,6 +89,7 @@ private:
     inner::graph::ScopeEditor scopes_;
     inner::graph::FunctionEditor functions_;
     inner::files::ChangeRunner runner_;
+    inner::files::TreeBuilder tree_;
     inner::files::TreeReader reader_;
     inner::files::CreatingRegistry creating_;
     inner::files::Committer committer_;

@@ -11,7 +11,7 @@ int FuseServer::Serve(
     const fuse_operations& operations,
     void* data,
     const std::string& graph,
-    const tree::Info& info,
+    const files::Info& info,
     const std::string& mountpoint
 ) const {
     // FUSE gets only the arguments made here from the options of empiricd.

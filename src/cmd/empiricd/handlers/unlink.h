@@ -28,7 +28,7 @@ inline int Unlink(const char* path) {
     }
     if (location && location->kind == layout::Kind::kResources) {
         Container& container = Container::Current();
-        const std::optional<tree::Entry> entry = container.reader().Find(path);
+        const std::optional<inner::files::Entry> entry = container.reader().Find(path);
         if (entry && S_ISDIR(entry->mode)) {
             return -EISDIR;
         }

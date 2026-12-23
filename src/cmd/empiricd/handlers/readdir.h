@@ -19,7 +19,7 @@ inline int ReadDir(
     fuse_file_info*,
     fuse_readdir_flags
 ) {
-    const std::optional<tree::Entry> dir = Container::Current().reader().Find(path, true);
+    const std::optional<inner::files::Entry> dir = Container::Current().reader().Find(path, true);
     if (!dir || !S_ISDIR(dir->mode)) {
         return -ENOENT;
     }

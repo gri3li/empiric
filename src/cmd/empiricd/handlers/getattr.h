@@ -26,7 +26,7 @@ inline int GetAttr(const char* path, struct stat* st, fuse_file_info*) {
     Container& container = Container::Current();
     *st = {};
     st->st_nlink = 1;
-    const std::optional<tree::Entry> entry = container.reader().Find(path);
+    const std::optional<inner::files::Entry> entry = container.reader().Find(path);
     if (!entry) {
         // A file being made is there for its opener until it is closed.
         const std::optional<size_t> size = container.creating().Size(path);

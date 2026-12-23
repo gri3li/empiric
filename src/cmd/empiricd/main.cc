@@ -114,7 +114,7 @@ int main(int argc, char* argv[]) {
     if (!locker.Lock(events, graph)) {
         return 1;
     }
-    const empiric::tree::Info info{
+    const empiric::cmd::empiricd::inner::files::Info info{
         .server = "grpc://" + address,
         .logdir = events.string(),
     };

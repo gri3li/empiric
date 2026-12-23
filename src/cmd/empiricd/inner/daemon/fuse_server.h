@@ -5,7 +5,7 @@
 
 #include "cmd/empiricd/inner/daemon/signal_gate.h"
 #include "cmd/empiricd/inner/files/fuse_api.h"
-#include "tree/tree.h"
+#include "cmd/empiricd/inner/files/info.h"
 
 namespace empiric::cmd::empiricd::inner::daemon {
 
@@ -23,7 +23,7 @@ public:
         const fuse_operations& operations,
         void* data,
         const std::string& graph,
-        const tree::Info& info,
+        const files::Info& info,
         const std::string& mountpoint
     ) const;
 

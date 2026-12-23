@@ -15,7 +15,7 @@
 namespace empiric::cmd::empiricd::handlers {
 
 inline int Open(const char* path, fuse_file_info* info) {
-    const std::optional<tree::Entry> entry = Container::Current().reader().Find(path);
+    const std::optional<inner::files::Entry> entry = Container::Current().reader().Find(path);
     if (!entry) {
         return -ENOENT;
     }

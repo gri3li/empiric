@@ -1,0 +1,65 @@
+// The tree of a mount, made on demand from a graph: nothing of it is kept
+// between requests. The meaning of paths is in layout/layout.h, and all text
+// comes from definition/text.h.
+//
+// A node of nodes/ starts with the shebang of layout and a blank line, and is
+// executable (0755), so ./y.pbtxt runs it; a node of a function is not run
+// alone. What can be changed is writable: the nodes of the graph and of the
+// bodies, their scopes, library/, a function and its function.pbtxt, and
+// graph.pbtxt. The root is not. nodes/tmp/, of the temporary nodes, is always
+// there. resources/ has a read-only file for each resource the graph declares,
+// by scope, empty here: its value is read on open. A scope wins over a
+// resource of its name.
+
+#pragma once
+
+#include <initializer_list>
+#include <optional>
+#include <string>
+#include <vector>
+
+#include "cmd/empiricd/inner/files/entry.h"
+#include "cmd/empiricd/inner/files/info.h"
+#include "definition/definition.h"
+#include "layout/layout.h"
+
+namespace empiric::cmd::empiricd::inner::files {
+
+class TreeBuilder {
+public:
+    // `info` gives the files of .empiric/ and must outlive the builder.
+    explicit TreeBuilder(const Info& info)
+        : info_(info) {}
+
+    // The entry at `path`, such as "/nodes/y.pbtxt"; none if there is no such
+    // path. `list` asks for the names in a directory. The caller keeps `graph`
+    // from changing meanwhile.
+    std::optional<Entry>
+    Build(const definition::Graph& graph, const std::string& path, bool list) const;
+
+private:
+    static Entry Dir(bool writable, std::vector<std::string> names = {});
+
+    static Entry File(bool writable, std::string text);
+
+    // A node of nodes/: writable, and run by its first line, the shebang, which
+    // a blank line parts from the rest.
+    static Entry Runnable(const tensorflow::NodeDef& node);
+
+    // What is right in the scope: "mul.pbtxt" for a node, "layer" for a scope.
+    // A node and a scope may have one name: "dense.pbtxt" and "dense".
+    static std::vector<std::string>
+    ScopeNames(const definition::NodeIndex& nodes, const std::string& scope);
+
+    // An entry of resources/: a scope of resources, or a resource.
+    static std::optional<Entry>
+    Resource(const definition::Graph& graph, const std::string& name, bool list);
+
+    // The entry of `location`, without its times; a node gets its own.
+    std::optional<Entry>
+    Untimed(const definition::Graph& graph, const layout::Location& location, bool list) const;
+
+    const Info& info_;
+};
+
+} // namespace empiric::cmd::empiricd::inner::files

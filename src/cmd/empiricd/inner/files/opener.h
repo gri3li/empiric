@@ -6,16 +6,16 @@
 
 #include "cmd/empiricd/inner/files/change_runner.h"
 #include "cmd/empiricd/inner/files/fuse_api.h"
+#include "cmd/empiricd/inner/files/info.h"
 #include "cmd/empiricd/inner/files/tree_reader.h"
 #include "layout/layout.h"
-#include "tree/tree.h"
 
 namespace empiric::cmd::empiricd::inner::files {
 
 class Opener {
 public:
     // `reader`, `runner` and `info` must outlive the opener.
-    Opener(const TreeReader& reader, const ChangeRunner& runner, const tree::Info& info)
+    Opener(const TreeReader& reader, const ChangeRunner& runner, const Info& info)
         : reader_(reader)
         , runner_(runner)
         , info_(info) {}
@@ -39,7 +39,7 @@ public:
 private:
     const TreeReader& reader_;
     const ChangeRunner& runner_;
-    const tree::Info& info_;
+    const Info& info_;
 };
 
 } // namespace empiric::cmd::empiricd::inner::files
