@@ -31,6 +31,12 @@ public:
     PrintList(const std::vector<ProcessStatus>& all, const std::vector<std::string>& fields) const;
 
 private:
+    // The values of `fields` of `one`, apart by a tab.
+    static std::string Line(const ProcessStatus& one, const std::vector<std::string>& fields);
+
+    // The width of the names of a block: the longest, samples, and a space.
+    static constexpr size_t kNameWidth = 8;
+
     // A line of a block, "state   up".
     std::string BlockLine(const std::string& name, const std::string& value) const;
 

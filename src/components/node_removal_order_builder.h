@@ -32,6 +32,13 @@ public:
         bool recursive,
         const Path& path
     ) const;
+
+private:
+    // The names of the nodes that refer to each node of `nodes`, as empiricd
+    // counts them for a removal: an input, a control input, a colocation. In the
+    // order of the area, each once. An input of `arguments`, in a body, is none.
+    static std::map<std::string, std::vector<std::string>>
+    Users(const NodeRemovalOrderBuilder::Nodes& nodes, const std::set<std::string>& arguments);
 };
 
 } // namespace empiric

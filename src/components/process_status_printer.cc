@@ -7,23 +7,6 @@
 #include <vector>
 
 namespace empiric {
-namespace {
-
-// The values of `fields` of `one`, apart by a tab.
-std::string Line(const ProcessStatus& one, const std::vector<std::string>& fields) {
-    std::string line;
-    for (const std::string& field : fields) {
-        const std::vector<std::string>& all = ProcessStatus::Fields(one.kind);
-        const size_t at = std::find(all.begin(), all.end(), field) - all.begin();
-        line += (line.empty() ? "" : "\t") + one.values[at];
-    }
-    return line;
-}
-
-// The width of the names of a block: the longest, samples, and a space.
-constexpr size_t kNameWidth = 8;
-
-} // namespace
 
 std::string
 ProcessStatusPrinter::BlockLine(const std::string& name, const std::string& value) const {
@@ -67,6 +50,17 @@ void ProcessStatusPrinter::PrintList(
             Line(one, fields.empty() ? std::vector<std::string>{"graph"} : fields).c_str()
         );
     }
+}
+
+std::string
+ProcessStatusPrinter::Line(const ProcessStatus& one, const std::vector<std::string>& fields) {
+    std::string line;
+    for (const std::string& field : fields) {
+        const std::vector<std::string>& all = ProcessStatus::Fields(one.kind);
+        const size_t at = std::find(all.begin(), all.end(), field) - all.begin();
+        line += (line.empty() ? "" : "\t") + one.values[at];
+    }
+    return line;
 }
 
 } // namespace empiric

@@ -45,6 +45,11 @@ public:
     std::string Label(std::string_view text, std::size_t width) const;
 
 private:
+    // The color of a role: its SGR parameters. Red and yellow are of what is
+    // wrong only: an error, a warning, a bad state. A value is bright blue, every
+    // value alike: its label tells what it is. A state is bold, apart from it.
+    static std::string_view Code(Role role);
+
     bool colors_;
 };
 

@@ -30,6 +30,12 @@ public:
     bool RunsOnCpu(const std::string& name) const;
 
 private:
+    // `text` in lower case.
+    static std::string Lower(std::string text);
+
+    // The edit distance of `a` and `b`, of Levenshtein.
+    static size_t Distance(const std::string& a, const std::string& b);
+
     // The ops whose names are near `name`, for a typo or a case: matmul gives
     // MatMul. At most 5, the nearest first; none starts with _.
     std::vector<std::string> Similar(const std::string& name) const;

@@ -5,46 +5,6 @@
 #include "definition/definition.h"
 
 namespace empiric {
-namespace {
-
-// The names of the nodes that refer to each node of `nodes`, as empiricd
-// counts them for a removal: an input, a control input, a colocation. In the
-// order of the area, each once. An input of `arguments`, in a body, is none.
-std::map<std::string, std::vector<std::string>>
-Users(const NodeRemovalOrderBuilder::Nodes& nodes, const std::set<std::string>& arguments = {}) {
-    std::map<std::string, std::vector<std::string>> users;
-    for (const tensorflow::NodeDef& node : nodes) {
-        users[node.name()];
-    }
-    for (const tensorflow::NodeDef& node : nodes) {
-        std::set<std::string> referred;
-        for (const std::string& input : node.input()) {
-            if (arguments.contains(input)) {
-                continue;
-            }
-            referred.insert(
-                definition::InputNode(input.starts_with('^') ? input.substr(1) : input)
-            );
-        }
-        const auto colocation = node.attr().find("_class");
-        if (colocation != node.attr().end()) {
-            for (const std::string& value : colocation->second.list().s()) {
-                if (value.starts_with("loc:@")) {
-                    referred.insert(value.substr(5));
-                }
-            }
-        }
-        referred.erase(node.name());
-        for (const std::string& name : referred) {
-            if (users.contains(name)) {
-                users[name].push_back(node.name());
-            }
-        }
-    }
-    return users;
-}
-
-} // namespace
 
 std::vector<std::string> NodeRemovalOrderBuilder::Build(
     const Nodes& nodes,
@@ -108,6 +68,42 @@ std::vector<std::string> NodeRemovalOrderBuilder::Build(
         }
     }
     return order;
+}
+
+std::map<std::string, std::vector<std::string>> NodeRemovalOrderBuilder::Users(
+    const NodeRemovalOrderBuilder::Nodes& nodes,
+    const std::set<std::string>& arguments
+) {
+    std::map<std::string, std::vector<std::string>> users;
+    for (const tensorflow::NodeDef& node : nodes) {
+        users[node.name()];
+    }
+    for (const tensorflow::NodeDef& node : nodes) {
+        std::set<std::string> referred;
+        for (const std::string& input : node.input()) {
+            if (arguments.contains(input)) {
+                continue;
+            }
+            referred.insert(
+                definition::InputNode(input.starts_with('^') ? input.substr(1) : input)
+            );
+        }
+        const auto colocation = node.attr().find("_class");
+        if (colocation != node.attr().end()) {
+            for (const std::string& value : colocation->second.list().s()) {
+                if (value.starts_with("loc:@")) {
+                    referred.insert(value.substr(5));
+                }
+            }
+        }
+        referred.erase(node.name());
+        for (const std::string& name : referred) {
+            if (users.contains(name)) {
+                users[name].push_back(node.name());
+            }
+        }
+    }
+    return users;
 }
 
 } // namespace empiric

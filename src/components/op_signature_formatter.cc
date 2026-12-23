@@ -7,22 +7,6 @@
 #include "tensorflow/core/framework/types.h"
 
 namespace empiric {
-namespace {
-
-// A text with each line after `indent`.
-std::string Indented(const std::string& text, const std::string& indent) {
-    std::string out;
-    size_t start = 0;
-    while (start <= text.size()) {
-        const size_t end = std::min(text.find('\n', start), text.size());
-        const std::string line = text.substr(start, end - start);
-        out += line.empty() ? "\n" : indent + line + "\n";
-        start = end + 1;
-    }
-    return out;
-}
-
-} // namespace
 
 std::string OpSignatureFormatter::ArgType(const tensorflow::OpDef::ArgDef& arg) const {
     std::string type;
@@ -79,6 +63,18 @@ OpSignatureFormatter::Head(const std::string& name, const tensorflow::OpDef& sig
         text += "\n" + Indented(signature.description(), "  ");
     }
     return text;
+}
+
+std::string OpSignatureFormatter::Indented(const std::string& text, const std::string& indent) {
+    std::string out;
+    size_t start = 0;
+    while (start <= text.size()) {
+        const size_t end = std::min(text.find('\n', start), text.size());
+        const std::string line = text.substr(start, end - start);
+        out += line.empty() ? "\n" : indent + line + "\n";
+        start = end + 1;
+    }
+    return out;
 }
 
 } // namespace empiric

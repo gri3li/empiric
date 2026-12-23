@@ -24,7 +24,7 @@ code starts here.
   is a private method, `static` if it uses no field. A constant is a
   `static constexpr` of the class or a local of the method, a type only the
   class needs is nested in it. Helpers with a subject of their own are a class:
-  `op::AttrFormatter`. Older classes follow as they are touched.
+  `op::AttrFormatter`.
 - A name is the subject of the class, then the part of it, then the role:
   `NodeRemover`, `ProcessStatusPrinter`, `OpSignatureFormatter`. The part is
   left out only when the class is about the whole subject: `OpRegistry`. A
