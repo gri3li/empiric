@@ -14,8 +14,6 @@ starts there.
   `--listen`: parsed, checked to be free, and who holds it if not.
 - [events](events/README.md) — TensorBoard events: those empiric writes (the
   graph of a mount) and those it reads (the tags in a logdir).
-- [layout](layout/README.md) — what a path in a mount means, and the path of
-  a node.
 - [mounts](mounts/README.md) — the empiricd mounts on this machine, read from
   `/proc`: their graph, directory and process.
 - [probe](probe/README.md) — ops added after an output of a run that

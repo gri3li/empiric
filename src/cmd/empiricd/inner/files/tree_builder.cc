@@ -10,7 +10,7 @@ namespace empiric::cmd::empiricd::inner::files {
 
 using definition::Graph;
 using definition::NodeIndex;
-using layout::Kind;
+using ::empiric::inner::layout::Kind;
 
 Entry TreeBuilder::Dir(bool writable, std::vector<std::string> names) {
     return {static_cast<mode_t>(S_IFDIR | (writable ? 0755 : 0555)), "", std::move(names)};
@@ -23,7 +23,8 @@ Entry TreeBuilder::File(bool writable, std::string text) {
 Entry TreeBuilder::Runnable(const tensorflow::NodeDef& node) {
     return {
         static_cast<mode_t>(S_IFREG | 0755),
-        layout::kShebang + std::string("\n") + definition::NodeText(node),
+        ::empiric::inner::layout::Location::kShebang + std::string("\n") +
+            definition::NodeText(node),
         {}
     };
 }
@@ -35,7 +36,10 @@ std::vector<std::string> TreeBuilder::ScopeNames(const NodeIndex& nodes, const s
          ++it) {
         const std::string rest = it->first.substr(prefix.size());
         const size_t slash = rest.find('/');
-        names.insert(slash == std::string::npos ? layout::NodeFile(rest) : rest.substr(0, slash));
+        names.insert(
+            slash == std::string::npos ? ::empiric::inner::layout::Location::NodeFile(rest)
+                                       : rest.substr(0, slash)
+        );
     }
     return {names.begin(), names.end()};
 }
@@ -62,11 +66,21 @@ std::optional<Entry> TreeBuilder::Resource(const Graph& graph, const std::string
     return std::nullopt;
 }
 
-std::optional<Entry>
-TreeBuilder::Untimed(const Graph& graph, const layout::Location& location, bool list) const {
+std::optional<Entry> TreeBuilder::Untimed(
+    const Graph& graph,
+    const ::empiric::inner::layout::Location& location,
+    bool list
+) const {
     switch (location.kind) {
         case Kind::kRoot:
-            return Dir(false, {layout::kInfo, "graph.pbtxt", "library", "nodes", "resources"});
+            return Dir(
+                false,
+                {::empiric::inner::layout::Location::kInfo,
+                 "graph.pbtxt",
+                 "library",
+                 "nodes",
+                 "resources"}
+            );
         case Kind::kGraph:
             return File(true, definition::GraphText(graph.def));
         case Kind::kInfo:
@@ -90,7 +104,7 @@ TreeBuilder::Untimed(const Graph& graph, const layout::Location& location, bool 
             if (!graph.functions.contains(location.function)) {
                 return std::nullopt;
             }
-            return Dir(true, {layout::kFunctionFile, "nodes"});
+            return Dir(true, {::empiric::inner::layout::Location::kFunctionFile, "nodes"});
         case Kind::kFunction: {
             const auto it = graph.functions.find(location.function);
             if (it == graph.functions.end()) {
@@ -132,7 +146,8 @@ TreeBuilder::Untimed(const Graph& graph, const layout::Location& location, bool 
     // nodes/tmp/, of the temporary nodes, is always there, with no node to
     // keep it: the structure of the tree tells that they can be.
     const bool graph_area = location.function.empty();
-    const bool temporary = graph_area && location.name == layout::kTemporary;
+    const bool temporary =
+        graph_area && location.name == ::empiric::inner::layout::Location::kTemporary;
     if (!temporary && !definition::IsScope(*nodes, location.name)) {
         return std::nullopt;
     }
@@ -140,9 +155,13 @@ TreeBuilder::Untimed(const Graph& graph, const layout::Location& location, bool 
     if (list) {
         names = ScopeNames(*nodes, location.name);
         if (graph_area && location.name.empty()) {
-            const auto at = std::lower_bound(names.begin(), names.end(), layout::kTemporary);
-            if (at == names.end() || *at != layout::kTemporary) {
-                names.insert(at, layout::kTemporary);
+            const auto at = std::lower_bound(
+                names.begin(),
+                names.end(),
+                ::empiric::inner::layout::Location::kTemporary
+            );
+            if (at == names.end() || *at != ::empiric::inner::layout::Location::kTemporary) {
+                names.insert(at, ::empiric::inner::layout::Location::kTemporary);
             }
         }
     }
@@ -151,7 +170,8 @@ TreeBuilder::Untimed(const Graph& graph, const layout::Location& location, bool 
 
 std::optional<Entry>
 TreeBuilder::Build(const Graph& graph, const std::string& path, bool list) const {
-    const std::optional<layout::Location> location = layout::Parse(path);
+    const std::optional<::empiric::inner::layout::Location> location =
+        ::empiric::inner::layout::Location::Parse(path);
     if (!location) {
         return std::nullopt;
     }

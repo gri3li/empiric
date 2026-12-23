@@ -8,11 +8,15 @@ namespace empiric::cmd::empiric::inner::client {
 
 NodeFile Locator::LocateFunction(const std::string& function) const {
     if (function.find('/') != std::string::npos) {
-        if (const std::optional<NodeFile> found =
-                Find(function, {layout::Kind::kFunctionDir, layout::Kind::kFunction})) {
+        if (const std::optional<NodeFile> found = Find(
+                function,
+                {::empiric::inner::layout::Kind::kFunctionDir,
+                 ::empiric::inner::layout::Kind::kFunction}
+            )) {
             return {
                 found->root,
-                {.kind = layout::Kind::kFunctionDir, .function = found->location.function}
+                {.kind = ::empiric::inner::layout::Kind::kFunctionDir,
+                 .function = found->location.function}
             };
         }
         throw std::runtime_error(function + ": not a function of library/ of a mount of empiricd");
@@ -20,7 +24,10 @@ NodeFile Locator::LocateFunction(const std::string& function) const {
     const std::filesystem::path here = std::filesystem::current_path();
     for (std::filesystem::path dir = here;; dir = dir.parent_path()) {
         if (IsRoot(dir)) {
-            return {dir, {.kind = layout::Kind::kFunctionDir, .function = function}};
+            return {
+                dir,
+                {.kind = ::empiric::inner::layout::Kind::kFunctionDir, .function = function}
+            };
         }
         if (dir == dir.parent_path()) {
             break;
@@ -33,15 +40,17 @@ NodeFile Locator::LocateFunction(const std::string& function) const {
 }
 
 NodeFile Locator::Locate(const std::filesystem::path& file) const {
-    if (const std::optional<NodeFile> node = Find(file, {layout::Kind::kNode})) {
+    if (const std::optional<NodeFile> node = Find(file, {::empiric::inner::layout::Kind::kNode})) {
         return *node;
     }
     throw std::runtime_error(file.string() + ": not a node of a mount of empiricd");
 }
 
 NodeFile Locator::LocateNodes(const std::filesystem::path& path) const {
-    if (const std::optional<NodeFile> node =
-            Find(path, {layout::Kind::kNode, layout::Kind::kScope})) {
+    if (const std::optional<NodeFile> node = Find(
+            path,
+            {::empiric::inner::layout::Kind::kNode, ::empiric::inner::layout::Kind::kScope}
+        )) {
         return *node;
     }
     throw std::runtime_error(
@@ -51,11 +60,13 @@ NodeFile Locator::LocateNodes(const std::filesystem::path& path) const {
 
 bool Locator::IsRoot(const std::filesystem::path& dir) {
     std::error_code error;
-    return std::filesystem::is_directory(dir / layout::kInfo, error);
+    return std::filesystem::is_directory(dir / ::empiric::inner::layout::Location::kInfo, error);
 }
 
-std::optional<NodeFile>
-Locator::Find(const std::filesystem::path& path, std::initializer_list<layout::Kind> kinds) {
+std::optional<NodeFile> Locator::Find(
+    const std::filesystem::path& path,
+    std::initializer_list<::empiric::inner::layout::Kind> kinds
+) {
     std::filesystem::path absolute = std::filesystem::absolute(path).lexically_normal();
     if (!absolute.has_filename()) {
         absolute = absolute.parent_path(); // nodes/ as nodes
@@ -63,8 +74,10 @@ Locator::Find(const std::filesystem::path& path, std::initializer_list<layout::K
     for (std::filesystem::path dir = absolute.parent_path(); dir != dir.parent_path();
          dir = dir.parent_path()) {
         if (IsRoot(dir)) {
-            const std::optional<layout::Location> location =
-                layout::Parse(absolute.lexically_relative(dir).generic_string());
+            const std::optional<::empiric::inner::layout::Location> location =
+                ::empiric::inner::layout::Location::Parse(
+                    absolute.lexically_relative(dir).generic_string()
+                );
             if (!location || std::find(kinds.begin(), kinds.end(), location->kind) == kinds.end()) {
                 return std::nullopt;
             }

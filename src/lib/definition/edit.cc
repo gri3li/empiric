@@ -7,7 +7,7 @@
 #include <utility>
 
 #include "definition/definition.h"
-#include "layout/layout.h"
+#include "inner/layout/location.h"
 #include "tensorflow/core/framework/op.h"
 
 namespace empiric::definition {
@@ -178,15 +178,15 @@ void Apply(Area& area, const Renaming& rename) {
 // for a move, where a node out of tmp/ takes the one moved in. Of the graph
 // only: a body has no tmp/.
 void CheckTemporary(const Area& area, const NodeDef& node, Fault fault = Fault::kInvalid) {
-    if (area.function || layout::IsTemporary(node.name())) {
+    if (area.function || inner::layout::Location::IsTemporary(node.name())) {
         return;
     }
     for (const std::string& name : Referred(area, node)) {
-        if (layout::IsTemporary(name)) {
+        if (inner::layout::Location::IsTemporary(name)) {
             throw EditError(
                 fault,
                 node.name() + " takes " + name + ", a temporary node: a node out of " +
-                    layout::kTemporary + "/ cannot take one"
+                    inner::layout::Location::kTemporary + "/ cannot take one"
             );
         }
     }

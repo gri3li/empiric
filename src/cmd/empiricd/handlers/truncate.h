@@ -22,7 +22,8 @@ inline int Truncate(const char* path, off_t size, fuse_file_info* info) {
     // A file not open, as with `truncate -s`: its text, cut, is committed.
     const Container& container = Container::Current();
     const std::optional<inner::files::Entry> entry = container.reader().Find(path);
-    const std::optional<layout::Location> location = layout::Parse(path);
+    const std::optional<::empiric::inner::layout::Location> location =
+        ::empiric::inner::layout::Location::Parse(path);
     if (!entry || !location) {
         return -ENOENT;
     }

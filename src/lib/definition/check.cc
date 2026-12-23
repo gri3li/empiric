@@ -8,8 +8,8 @@
 #include <vector>
 
 #include "definition/edit.h"
+#include "inner/layout/location.h"
 #include "inner/tf/status.h"
-#include "layout/layout.h"
 #include "tensorflow/core/framework/op_def.pb.h"
 #include "tensorflow/core/framework/types.h"
 
@@ -125,10 +125,12 @@ std::string TypeHint(TF_Operation* op, TF_DataType want) {
     inner::tf::Status status;
     const TF_AttrMetadata dtype = TF_OperationGetAttrMetadata(op, "dtype", status.get());
     if (TF_GetCode(status.get()) == TF_OK && dtype.type == TF_ATTR_TYPE && dtype.is_list == 0) {
-        return "hint: empiric node ch " + layout::NodePath("", name) + " --attr dtype=" + type;
+        return "hint: empiric node ch " + inner::layout::Location::NodePath("", name) +
+            " --attr dtype=" + type;
     }
-    return "hint: a Cast of it: empiric node mk " + layout::NodePath("", name + "_" + type) +
-        " Cast --input " + name + " --attr DstT=" + type;
+    return "hint: a Cast of it: empiric node mk " +
+        inner::layout::Location::NodePath("", name + "_" + type) + " Cast --input " + name +
+        " --attr DstT=" + type;
 }
 
 // Checks that the inputs of `node` agree on the types of `def`, before

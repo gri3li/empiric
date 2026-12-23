@@ -11,7 +11,7 @@
 #include <string>
 
 #include "cmd/empiric/inner/client/node_file.h"
-#include "layout/layout.h"
+#include "inner/layout/location.h"
 
 namespace empiric::cmd::empiric::inner::client {
 
@@ -38,8 +38,10 @@ private:
 
     // The root of the mount above `path` and the location of `path` there, if
     // it is of a kind of `kinds`.
-    static std::optional<NodeFile>
-    Find(const std::filesystem::path& path, std::initializer_list<layout::Kind> kinds);
+    static std::optional<NodeFile> Find(
+        const std::filesystem::path& path,
+        std::initializer_list<::empiric::inner::layout::Kind> kinds
+    );
 };
 
 } // namespace empiric::cmd::empiric::inner::client

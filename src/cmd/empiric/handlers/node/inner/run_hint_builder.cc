@@ -1,7 +1,7 @@
 #include "cmd/empiric/handlers/node/inner/run_hint_builder.h"
 
 #include "definition/definition.h"
-#include "layout/layout.h"
+#include "inner/layout/location.h"
 
 namespace empiric::cmd::empiric::handlers::node {
 
@@ -51,7 +51,8 @@ std::string RunHintBuilder::Build(
         for (const std::string& name : declared) {
             if (definition::InputNode(node.input(0)) == name) {
                 return "hint: " + variable + " has no value yet: run " +
-                    layout::NodePath("", node.name()) + " first, it sets it";
+                    ::empiric::inner::layout::Location::NodePath("", node.name()) +
+                    " first, it sets it";
             }
         }
     }

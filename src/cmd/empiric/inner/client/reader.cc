@@ -5,7 +5,7 @@
 #include <stdexcept>
 
 #include "definition/text.h"
-#include "layout/layout.h"
+#include "inner/layout/location.h"
 
 namespace empiric::cmd::empiric::inner::client {
 
@@ -39,7 +39,7 @@ std::string Reader::Logdir(const std::filesystem::path& root) const {
 }
 
 std::string Reader::InfoOf(const std::filesystem::path& root, const std::string& name) const {
-    std::string text = ReadFile(root / layout::kInfo, name);
+    std::string text = ReadFile(root / ::empiric::inner::layout::Location::kInfo, name);
     while (!text.empty() && (text.back() == '\n' || text.back() == ' ')) {
         text.pop_back();
     }

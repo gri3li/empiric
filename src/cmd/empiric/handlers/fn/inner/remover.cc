@@ -10,7 +10,7 @@
 #include <vector>
 
 #include "definition/edit.h"
-#include "layout/layout.h"
+#include "inner/layout/location.h"
 #include "tensorflow/core/framework/graph.pb.h"
 
 namespace empiric::cmd::empiric::handlers::fn {
@@ -58,7 +58,10 @@ void Remover::Remove(
     for (const auto& [area, names] : callers) {
         std::vector<std::string> named;
         for (const std::string& name : names) {
-            named.push_back(paths_.Format(root / layout::NodePath(area, name), relative));
+            named.push_back(paths_.Format(
+                root / ::empiric::inner::layout::Location::NodePath(area, name),
+                relative
+            ));
         }
         nodes_.Remove(
             root,
@@ -69,7 +72,7 @@ void Remover::Remove(
             {.recursive = true, .dry_run = settings.dry_run}
         );
     }
-    const fs::path dir = root / layout::FunctionPath(function);
+    const fs::path dir = root / ::empiric::inner::layout::Location::FunctionPath(function);
     if (!settings.dry_run) {
         def = mount_reader_.ReadGraph(root);
     }
@@ -93,11 +96,15 @@ void Remover::Remove(
             names.push_back(node.name());
         }
         const auto display = [&](const std::string& name) {
-            return paths_.Format(root / layout::NodePath(function, name), relative);
+            return paths_.Format(
+                root / ::empiric::inner::layout::Location::NodePath(function, name),
+                relative
+            );
         };
         for (const std::string& name :
              builder_.Build(body.node_def(), arguments, names, true, display)) {
-            const fs::path path = root / layout::NodePath(function, name);
+            const fs::path path =
+                root / ::empiric::inner::layout::Location::NodePath(function, name);
             if (settings.dry_run) {
                 std::printf("%s\n", display(name).c_str());
             } else if (::unlink(path.c_str()) != 0) {

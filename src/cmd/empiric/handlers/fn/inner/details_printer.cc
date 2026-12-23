@@ -5,7 +5,7 @@
 #include <filesystem>
 
 #include "definition/edit.h"
-#include "layout/layout.h"
+#include "inner/layout/location.h"
 #include "tensorflow/core/framework/graph.pb.h"
 
 namespace empiric::cmd::empiric::handlers::fn {
@@ -20,7 +20,8 @@ void DetailsPrinter::Print(const std::string& name) const {
     // Its signature and contract, as op show tells those of an op.
     std::string text = formatter_.Head(function, signature);
     const std::string file = paths_.Format(
-        located.root / layout::FunctionPath(function) / layout::kFunctionFile,
+        located.root / ::empiric::inner::layout::Location::FunctionPath(function) /
+            ::empiric::inner::layout::Location::kFunctionFile,
         relative
     );
     text += "\n" + colorizer_.Label("file", 6) +
@@ -42,7 +43,10 @@ void DetailsPrinter::Print(const std::string& name) const {
     std::vector<std::pair<std::string, std::string>> body;
     for (const tensorflow::NodeDef& node : f.node_def()) {
         body.emplace_back(
-            paths_.Format(located.root / layout::NodePath(function, node.name()), relative),
+            paths_.Format(
+                located.root / ::empiric::inner::layout::Location::NodePath(function, node.name()),
+                relative
+            ),
             node.op()
         );
     }

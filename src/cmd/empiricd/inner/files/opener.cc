@@ -10,7 +10,7 @@ namespace empiric::cmd::empiricd::inner::files {
 
 int Opener::Open(
     const char* path,
-    const layout::Location& location,
+    const ::empiric::inner::layout::Location& location,
     std::string text,
     fuse_file_info* info
 ) const {
@@ -26,7 +26,7 @@ int Opener::Open(
 
 int Opener::OpenResource(
     const char* path,
-    const layout::Location& location,
+    const ::empiric::inner::layout::Location& location,
     fuse_file_info* info
 ) const {
     const std::optional<tensorflow::NodeDef> declaration = reader_.Declaration(location.name);

@@ -99,7 +99,7 @@ TensorFlow check (`check.h`). Nothing here runs a graph: there is no session.
   the node changes, so an unchanged graph is not rewritten.
 - Each edit (`edit.h`) either changes a `GraphDef` or throws an `EditError`
   with a `Fault` and leaves it unchanged. Node edits happen within an area, as
-  in [layout/](../layout/README.md): the graph, or a function body, where
+  in [Location](../../inner/layout/location.h): the graph, or a function body, where
   inputs are `x` for an argument and `mul:z:0` for a node, and where `ret` and
   `control_ret` refer to nodes the way inputs do:
   - `Put()` adds or replaces a node whose inputs refer to existing nodes;
@@ -132,7 +132,7 @@ TensorFlow check (`check.h`). Nothing here runs a graph: there is no session.
   names are TensorFlow's, such as `_functionalize_body_0`; the client renames
   them (`empiric fn mk --from-loop`).
 - A node outside `tmp/`, the scope for temporary nodes
-  ([layout/](../layout/README.md)), never takes a temporary node as input: the
+  ([Location](../../inner/layout/location.h)), never takes a temporary node as input: the
   reference would point to nothing once the graph is saved without them.
   `Put()` and `Check()` refuse this with `kInvalid`, and `Rename()` and
   `RenameScope()` with `kInUse`, when a node outside `tmp/` uses the node that

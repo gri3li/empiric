@@ -3,7 +3,7 @@
 #include <utility>
 
 #include "definition/text.h"
-#include "layout/layout.h"
+#include "inner/layout/location.h"
 
 namespace empiric::cmd::empiric::handlers::node {
 
@@ -30,7 +30,10 @@ Area::Area(
 }
 
 std::string Area::File(const std::string& name) const {
-    return paths_->Format(root_ / layout::NodePath(function_, name), relative_);
+    return paths_->Format(
+        root_ / ::empiric::inner::layout::Location::NodePath(function_, name),
+        relative_
+    );
 }
 
 std::string Area::Value(const std::string& name, const std::string& field) const {

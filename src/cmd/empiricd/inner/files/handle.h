@@ -16,7 +16,7 @@
 #include <string>
 
 #include "cmd/empiricd/inner/files/fuse_api.h"
-#include "layout/layout.h"
+#include "inner/layout/location.h"
 
 namespace empiric::cmd::empiricd::inner::files {
 
@@ -33,16 +33,17 @@ struct Handle {
 
     // Whether a file of the tree may be written: a node, of the graph or of a
     // body, the file of a function, or graph.pbtxt.
-    static bool IsWritable(const layout::Location& location) {
-        return location.kind == layout::Kind::kGraph || location.kind == layout::Kind::kNode ||
-            location.kind == layout::Kind::kFunction;
+    static bool IsWritable(const ::empiric::inner::layout::Location& location) {
+        return location.kind == ::empiric::inner::layout::Kind::kGraph ||
+            location.kind == ::empiric::inner::layout::Kind::kNode ||
+            location.kind == ::empiric::inner::layout::Kind::kFunction;
     }
 
     void Keep(fuse_file_info* info) { info->fh = reinterpret_cast<uint64_t>(this); }
 
     mutable std::mutex mutex;
     std::string path;
-    layout::Location location;
+    ::empiric::inner::layout::Location location;
     std::string text; // the whole file: as at open(), or as written so far
     bool reading = false; // open for reading: nothing to commit
     bool dirty = false; // changed since the last commit, by O_TRUNC too

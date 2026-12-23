@@ -1,7 +1,7 @@
 #include "cmd/empiricd/inner/graph/keep_remover.h"
 
 #include "definition/edit.h"
-#include "layout/layout.h"
+#include "inner/layout/location.h"
 
 namespace empiric::cmd::empiricd::inner::graph {
 
@@ -11,13 +11,15 @@ bool KeepRemover::Remove(
     const std::string& function
 ) const {
     const size_t last = name.rfind('/');
-    if (last != std::string::npos && name.substr(last + 1) == layout::kKeep) {
+    if (last != std::string::npos &&
+        name.substr(last + 1) == ::empiric::inner::layout::Location::kKeep) {
         return false;
     }
     bool removed = false;
     for (size_t slash = name.find('/'); slash != std::string::npos;
          slash = name.find('/', slash + 1)) {
-        const std::string keep = name.substr(0, slash + 1) + layout::kKeep;
+        const std::string keep =
+            name.substr(0, slash + 1) + ::empiric::inner::layout::Location::kKeep;
         try {
             definition::Remove(def, keep, function);
             removed = true;

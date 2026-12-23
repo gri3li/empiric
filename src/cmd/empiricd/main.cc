@@ -1,5 +1,5 @@
 // empiricd: a graph as a file system, a file per node, and a server of
-// TensorFlow for it. The layout of the tree is in layout/layout.h.
+// TensorFlow for it. The layout of the tree is in inner/layout/location.h.
 //
 // It runs in the foreground, from the start to the end, all in main():
 // command line → definition (read, checked by TensorFlow) → server → mount → the

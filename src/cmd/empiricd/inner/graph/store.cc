@@ -3,16 +3,17 @@
 #include <mutex>
 #include <stdexcept>
 
-#include "layout/layout.h"
+#include "inner/layout/location.h"
 
 namespace empiric::cmd::empiricd::inner::graph {
 
 Store::Store(const std::string& path) {
     definition::Load(graph_, path);
     for (const tensorflow::NodeDef& node : graph_.def.node()) {
-        if (layout::IsTemporary(node.name())) {
+        if (::empiric::inner::layout::Location::IsTemporary(node.name())) {
             throw std::runtime_error(
-                path + ": a node " + node.name() + " of the scope " + layout::kTemporary +
+                path + ": a node " + node.name() + " of the scope " +
+                ::empiric::inner::layout::Location::kTemporary +
                 ", which is of the temporary nodes, never saved; rename the scope"
             );
         }

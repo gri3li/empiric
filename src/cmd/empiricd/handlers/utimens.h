@@ -21,8 +21,9 @@ inline int UTimeNs(const char* path, const timespec times[2], fuse_file_info*) {
     if (!container.reader().Find(path)) {
         return container.creating().Size(path) ? 0 : -ENOENT;
     }
-    const std::optional<layout::Location> location = layout::Parse(path);
-    if (!location || location->kind != layout::Kind::kNode) {
+    const std::optional<::empiric::inner::layout::Location> location =
+        ::empiric::inner::layout::Location::Parse(path);
+    if (!location || location->kind != ::empiric::inner::layout::Kind::kNode) {
         return 0;
     }
     // No times is now, as for touch.

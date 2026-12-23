@@ -4,7 +4,7 @@
 
 #include "cmd/empiricd/inner/graph/change_error.h"
 #include "definition/edit.h"
-#include "layout/layout.h"
+#include "inner/layout/location.h"
 
 namespace empiric::cmd::empiricd::inner::graph {
 
@@ -26,7 +26,7 @@ void ScopeEditor::Rename(
 }
 
 void ScopeEditor::Make(const std::string& scope, const std::string& function) const {
-    if (function.empty() && scope == layout::kTemporary) {
+    if (function.empty() && scope == ::empiric::inner::layout::Location::kTemporary) {
         throw ChangeError(EEXIST, "the scope " + scope + " exists: it is always there");
     }
     store_.Read([&](const definition::Graph& graph) {
@@ -44,7 +44,7 @@ void ScopeEditor::Make(const std::string& scope, const std::string& function) co
     });
     // Another change may come between the two: Put() checks the name again.
     tensorflow::NodeDef keep;
-    keep.set_name(scope + "/" + layout::kKeep);
+    keep.set_name(scope + "/" + ::empiric::inner::layout::Location::kKeep);
     keep.set_op("NoOp");
     nodes_.Put(keep, function);
 }
@@ -53,7 +53,7 @@ void ScopeEditor::Remove(const std::string& scope, const std::string& function) 
     if (function.empty()) {
         KeepTemporary(scope);
     }
-    const std::string keep = scope + "/" + layout::kKeep;
+    const std::string keep = scope + "/" + ::empiric::inner::layout::Location::kKeep;
     committer_.Commit(
         [&](tensorflow::GraphDef& def) {
             const std::string prefix = scope + "/";
@@ -76,10 +76,11 @@ void ScopeEditor::Remove(const std::string& scope, const std::string& function) 
 }
 
 void ScopeEditor::KeepTemporary(const std::string& scope) {
-    if (scope == layout::kTemporary) {
+    if (scope == ::empiric::inner::layout::Location::kTemporary) {
         throw ChangeError(
             EBUSY,
-            std::string(layout::kTemporary) + " is the scope of the temporary nodes, always there"
+            std::string(::empiric::inner::layout::Location::kTemporary) +
+                " is the scope of the temporary nodes, always there"
         );
     }
 }

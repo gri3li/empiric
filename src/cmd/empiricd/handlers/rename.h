@@ -18,13 +18,15 @@ inline int Rename(const char* from, const char* to, unsigned int flags) {
     if (flags & RENAME_EXCHANGE) {
         return -EINVAL;
     }
-    const std::optional<layout::Location> a = layout::Parse(from);
-    const std::optional<layout::Location> b = layout::Parse(to);
+    const std::optional<::empiric::inner::layout::Location> a =
+        ::empiric::inner::layout::Location::Parse(from);
+    const std::optional<::empiric::inner::layout::Location> b =
+        ::empiric::inner::layout::Location::Parse(to);
     if (!a || !b || a->kind != b->kind) {
         return -EPERM;
     }
     const Container& container = Container::Current();
-    if (a->kind == layout::Kind::kFunctionDir) {
+    if (a->kind == ::empiric::inner::layout::Kind::kFunctionDir) {
         return Container::Current().runner().Run("mv", from, [&] {
             container.functions().Rename(a->function, b->function);
         });
@@ -42,12 +44,12 @@ inline int Rename(const char* from, const char* to, unsigned int flags) {
             );
         });
     }
-    if (a->kind == layout::Kind::kNode) {
+    if (a->kind == ::empiric::inner::layout::Kind::kNode) {
         return Container::Current().runner().Run("mv", from, [&] {
             container.nodes().Rename(a->name, b->name, a->function);
         });
     }
-    if (a->kind == layout::Kind::kScope) {
+    if (a->kind == ::empiric::inner::layout::Kind::kScope) {
         return Container::Current().runner().Run("mv", from, [&] {
             container.scopes().Rename(a->name, b->name, a->function);
         });

@@ -10,7 +10,7 @@
 #include "definition/check.h"
 #include "definition/edit.h"
 #include "definition/loop.h"
-#include "layout/layout.h"
+#include "inner/layout/location.h"
 #include "tensorflow/core/framework/function.pb.h"
 #include "tensorflow/core/framework/graph.pb.h"
 
@@ -225,17 +225,22 @@ Extraction LoopExtractor::Extract(
         if (old_functions.contains(name)) {
             continue;
         }
-        out.changes.push_back("mk " + layout::FunctionPath(name) + "/" + layout::kFunctionFile);
+        out.changes.push_back(
+            "mk " + ::empiric::inner::layout::Location::FunctionPath(name) + "/" +
+            ::empiric::inner::layout::Location::kFunctionFile
+        );
         for (const tensorflow::NodeDef& node : f.node_def()) {
-            out.changes.push_back("mk " + layout::NodePath(name, node.name()));
+            out.changes.push_back(
+                "mk " + ::empiric::inner::layout::Location::NodePath(name, node.name())
+            );
         }
     }
-    out.changes.push_back("mk " + layout::NodePath("", call));
+    out.changes.push_back("mk " + ::empiric::inner::layout::Location::NodePath("", call));
     for (const std::string& name : removed) {
-        out.changes.push_back("rm " + layout::NodePath("", name));
+        out.changes.push_back("rm " + ::empiric::inner::layout::Location::NodePath("", name));
     }
     for (const std::string& name : changed) {
-        out.changes.push_back("ch " + layout::NodePath("", name));
+        out.changes.push_back("ch " + ::empiric::inner::layout::Location::NodePath("", name));
     }
     return out;
 }

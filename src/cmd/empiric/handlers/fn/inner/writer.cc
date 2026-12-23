@@ -3,7 +3,7 @@
 #include <stdexcept>
 
 #include "definition/text.h"
-#include "layout/layout.h"
+#include "inner/layout/location.h"
 
 namespace empiric::cmd::empiric::handlers::fn {
 
@@ -17,8 +17,9 @@ void Writer::Write(
     const std::filesystem::path& root,
     const tensorflow::FunctionDef& function
 ) const {
-    const std::filesystem::path path =
-        root / layout::FunctionPath(function.signature().name()) / layout::kFunctionFile;
+    const std::filesystem::path path = root /
+        ::empiric::inner::layout::Location::FunctionPath(function.signature().name()) /
+        ::empiric::inner::layout::Location::kFunctionFile;
     try {
         mount_writer_.Write(path, Text(function), false);
     } catch (const std::runtime_error& error) {

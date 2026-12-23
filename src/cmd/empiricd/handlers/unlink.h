@@ -17,8 +17,9 @@ namespace empiric::cmd::empiricd::handlers {
 // resources/ while the definition declares it: then it has no value, and its open
 // gives ENODATA.
 inline int Unlink(const char* path) {
-    const std::optional<layout::Location> location = layout::Parse(path);
-    if (location && location->kind == layout::Kind::kFunction) {
+    const std::optional<::empiric::inner::layout::Location> location =
+        ::empiric::inner::layout::Location::Parse(path);
+    if (location && location->kind == ::empiric::inner::layout::Kind::kFunction) {
         return Container::Current().runner().Run("rm", path, [&] {
             throw inner::graph::ChangeError(
                 EPERM,
@@ -26,7 +27,7 @@ inline int Unlink(const char* path) {
             );
         });
     }
-    if (location && location->kind == layout::Kind::kResources) {
+    if (location && location->kind == ::empiric::inner::layout::Kind::kResources) {
         Container& container = Container::Current();
         const std::optional<inner::files::Entry> entry = container.reader().Find(path);
         if (entry && S_ISDIR(entry->mode)) {
@@ -41,7 +42,7 @@ inline int Unlink(const char* path) {
             container.remover().Remove(container.info().server, location->name, *declaration);
         });
     }
-    if (!location || location->kind != layout::Kind::kNode) {
+    if (!location || location->kind != ::empiric::inner::layout::Kind::kNode) {
         return -EPERM;
     }
     return Container::Current().runner().Run("rm", path, [&] {

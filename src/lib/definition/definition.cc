@@ -9,7 +9,7 @@
 #include <unistd.h>
 
 #include "definition/text.h"
-#include "layout/layout.h"
+#include "inner/layout/location.h"
 #include "tsl/platform/env.h"
 
 namespace empiric::definition {
@@ -106,7 +106,7 @@ tensorflow::GraphDef Persistent(const tensorflow::GraphDef& def) {
     tensorflow::GraphDef kept = def;
     kept.clear_node();
     for (const tensorflow::NodeDef& node : def.node()) {
-        if (!layout::IsTemporary(node.name())) {
+        if (!inner::layout::Location::IsTemporary(node.name())) {
             *kept.add_node() = node;
         }
     }

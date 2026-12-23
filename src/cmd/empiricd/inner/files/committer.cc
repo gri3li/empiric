@@ -27,12 +27,12 @@ int Committer::Commit(Handle& handle, bool written_only) const {
     handle.dirty = false;
     handle.written = false;
     return runner_.Run("write", handle.path, [&] {
-        if (handle.location.kind == layout::Kind::kGraph) {
+        if (handle.location.kind == ::empiric::inner::layout::Kind::kGraph) {
             graph_.PutGraph(Parsed([&] { return definition::ParseGraph(handle.text); }));
             return;
         }
         // The path is the name: a name in the text, if any, is not.
-        if (handle.location.kind == layout::Kind::kFunction) {
+        if (handle.location.kind == ::empiric::inner::layout::Kind::kFunction) {
             tensorflow::FunctionDef function =
                 Parsed([&] { return definition::ParseFunction(handle.text); });
             function.mutable_signature()->set_name(handle.location.function);

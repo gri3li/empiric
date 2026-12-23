@@ -7,7 +7,7 @@
 
 #include "definition/check.h"
 #include "definition/edit.h"
-#include "layout/layout.h"
+#include "inner/layout/location.h"
 #include "tensorflow/core/framework/graph.pb.h"
 
 namespace empiric::cmd::empiric::handlers::fn {
@@ -23,8 +23,10 @@ void Renamer::Rename(const std::string& name, const std::string& to) const {
     editor_.Checked(def, to, [&](tensorflow::GraphDef& next) {
         definition::RenameFunction(next, function, to);
     });
-    const std::string a = (located.root / layout::FunctionPath(function)).string();
-    const std::string b = (located.root / layout::FunctionPath(to)).string();
+    const std::string a =
+        (located.root / ::empiric::inner::layout::Location::FunctionPath(function)).string();
+    const std::string b =
+        (located.root / ::empiric::inner::layout::Location::FunctionPath(to)).string();
     if (std::rename(a.c_str(), b.c_str()) != 0) {
         throw std::runtime_error(
             name + ": " + std::strerror(errno) +

@@ -1,5 +1,5 @@
 // The tree of a mount, made on demand from a graph: nothing of it is kept
-// between requests. The meaning of paths is in layout/layout.h, and all text
+// between requests. The meaning of paths is in inner/layout/location.h, and all text
 // comes from definition/text.h.
 //
 // A node of nodes/ starts with the shebang of layout and a blank line, and is
@@ -21,7 +21,7 @@
 #include "cmd/empiricd/inner/files/entry.h"
 #include "cmd/empiricd/inner/files/info.h"
 #include "definition/definition.h"
-#include "layout/layout.h"
+#include "inner/layout/location.h"
 
 namespace empiric::cmd::empiricd::inner::files {
 
@@ -56,8 +56,11 @@ private:
     Resource(const definition::Graph& graph, const std::string& name, bool list);
 
     // The entry of `location`, without its times; a node gets its own.
-    std::optional<Entry>
-    Untimed(const definition::Graph& graph, const layout::Location& location, bool list) const;
+    std::optional<Entry> Untimed(
+        const definition::Graph& graph,
+        const ::empiric::inner::layout::Location& location,
+        bool list
+    ) const;
 
     const Info& info_;
 };

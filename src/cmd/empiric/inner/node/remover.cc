@@ -8,7 +8,7 @@
 #include <unistd.h>
 
 #include "definition/definition.h"
-#include "layout/layout.h"
+#include "inner/layout/location.h"
 #include "tensorflow/core/framework/graph.pb.h"
 
 namespace empiric::cmd::empiric::inner::node {
@@ -74,7 +74,10 @@ void Remover::Remove(
         }
     }
     const auto display = [&](const std::string& name) {
-        return paths_.Format(root / layout::NodePath(function, name), relative);
+        return paths_.Format(
+            root / ::empiric::inner::layout::Location::NodePath(function, name),
+            relative
+        );
     };
     const std::vector<std::string> order =
         builder_.Build(*nodes, arguments, names, settings.recursive, display);
@@ -94,13 +97,17 @@ void Remover::Remove(
                 throw std::runtime_error(
                     display(name) + ": in the ret of the function " + function +
                     ", which stays\nhint: the ret is in " +
-                    paths_.Format(root / "library" / function / layout::kFunctionFile, relative)
+                    paths_.Format(
+                        root / "library" / function /
+                            ::empiric::inner::layout::Location::kFunctionFile,
+                        relative
+                    )
                 );
             }
         }
     }
     for (const std::string& name : order) {
-        const fs::path path = root / layout::NodePath(function, name);
+        const fs::path path = root / ::empiric::inner::layout::Location::NodePath(function, name);
         if (settings.dry_run) {
             std::printf("%s\n", paths_.Format(path, relative).c_str());
             continue;

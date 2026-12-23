@@ -20,15 +20,20 @@ inline int Open(const char* path, fuse_file_info* info) {
         return -ENOENT;
     }
     info->fh = 0;
-    const std::optional<layout::Location> location = layout::Parse(path);
+    const std::optional<::empiric::inner::layout::Location> location =
+        ::empiric::inner::layout::Location::Parse(path);
     if ((info->flags & O_ACCMODE) == O_RDONLY) {
-        if (location && location->kind == layout::Kind::kResources && S_ISREG(entry->mode)) {
+        if (location && location->kind == ::empiric::inner::layout::Kind::kResources &&
+            S_ISREG(entry->mode)) {
             return Container::Current().opener().OpenResource(path, *location, info);
         }
         // A snapshot: a change of the graph while the file is read is not in it.
-        return Container::Current()
-            .opener()
-            .Open(path, location.value_or(layout::Location{}), entry->content, info);
+        return Container::Current().opener().Open(
+            path,
+            location.value_or(::empiric::inner::layout::Location{}),
+            entry->content,
+            info
+        );
     }
     if (!location || !inner::files::Handle::IsWritable(*location)) {
         return -EROFS;

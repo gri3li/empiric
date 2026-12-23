@@ -9,7 +9,7 @@
 #include "definition/check.h"
 #include "definition/edit.h"
 #include "definition/text.h"
-#include "layout/layout.h"
+#include "inner/layout/location.h"
 
 namespace empiric::cmd::empiric::handlers::fn {
 
@@ -44,8 +44,9 @@ void Maker::Make(const std::string& name, const Settings& settings) const {
             );
         }
         const inner::client::NodeFile scope = locator_.LocateNodes(given);
-        if (scope.location.kind != layout::Kind::kScope || scope.location.name.empty() ||
-            !scope.location.function.empty() || scope.root != located.root) {
+        if (scope.location.kind != ::empiric::inner::layout::Kind::kScope ||
+            scope.location.name.empty() || !scope.location.function.empty() ||
+            scope.root != located.root) {
             throw std::runtime_error(given + ": not a scope of nodes/ of this mount");
         }
         const std::string caller = settings.call.empty() ? scope.location.name : settings.call;
@@ -107,7 +108,7 @@ void Maker::Make(const std::string& name, const Settings& settings) const {
         std::fputs(writer_.Text(made).c_str(), stdout);
         return;
     }
-    const fs::path dir = located.root / layout::FunctionPath(function);
+    const fs::path dir = located.root / ::empiric::inner::layout::Location::FunctionPath(function);
     if (!fs::create_directory(dir)) {
         throw std::runtime_error(name + ": the function exists; empiric fn ch changes it");
     }

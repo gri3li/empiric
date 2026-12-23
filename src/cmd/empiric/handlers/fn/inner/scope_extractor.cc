@@ -9,7 +9,7 @@
 
 #include "definition/check.h"
 #include "definition/definition.h"
-#include "layout/layout.h"
+#include "inner/layout/location.h"
 #include "tensorflow/core/framework/function.pb.h"
 #include "tensorflow/core/framework/types.h"
 
@@ -219,7 +219,9 @@ Extraction ScopeExtractor::Extract(
                 *out.def.add_node() = caller;
                 placed = true;
             }
-            out.changes.push_back("rm " + layout::NodePath("", node.name()));
+            out.changes.push_back(
+                "rm " + ::empiric::inner::layout::Location::NodePath("", node.name())
+            );
             continue;
         }
         tensorflow::NodeDef kept = node;
@@ -259,7 +261,9 @@ Extraction ScopeExtractor::Extract(
             }
         }
         if (changed) {
-            out.changes.push_back("ch " + layout::NodePath("", node.name()));
+            out.changes.push_back(
+                "ch " + ::empiric::inner::layout::Location::NodePath("", node.name())
+            );
         }
         *out.def.add_node() = kept;
     }
@@ -279,12 +283,15 @@ Extraction ScopeExtractor::Extract(
             bodies_.Input(out.def, function, InputOf(strip(from.node), from.index));
     }
     std::vector<std::string> made_files = {
-        "mk " + layout::FunctionPath(function) + "/" + layout::kFunctionFile,
+        "mk " + ::empiric::inner::layout::Location::FunctionPath(function) + "/" +
+            ::empiric::inner::layout::Location::kFunctionFile,
     };
     for (const tensorflow::NodeDef& node : f.node_def()) {
-        made_files.push_back("mk " + layout::NodePath(function, node.name()));
+        made_files.push_back(
+            "mk " + ::empiric::inner::layout::Location::NodePath(function, node.name())
+        );
     }
-    made_files.push_back("mk " + layout::NodePath("", call));
+    made_files.push_back("mk " + ::empiric::inner::layout::Location::NodePath("", call));
     out.changes.insert(out.changes.begin(), made_files.begin(), made_files.end());
     return out;
 }

@@ -6,7 +6,7 @@
 
 #include "definition/check.h"
 #include "definition/text.h"
-#include "layout/layout.h"
+#include "inner/layout/location.h"
 
 namespace empiric::cmd::empiric::handlers::node {
 
@@ -18,7 +18,9 @@ std::string Writer::Text(
     const std::string& function = located.location.function;
     const tensorflow::NodeDef checked = definition::CheckPut(graph, node, function);
     const std::string text = definition::NodeText(checked);
-    return function.empty() ? layout::kShebang + std::string("\n") + text : text;
+    return function.empty()
+        ? ::empiric::inner::layout::Location::kShebang + std::string("\n") + text
+        : text;
 }
 
 void Writer::Write(const std::filesystem::path& path, const std::string& text, bool create) const {

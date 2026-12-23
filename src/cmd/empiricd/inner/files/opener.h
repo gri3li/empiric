@@ -9,7 +9,7 @@
 #include "cmd/empiricd/inner/files/info.h"
 #include "cmd/empiricd/inner/files/tree_reader.h"
 #include "cmd/empiricd/inner/resources/reader.h"
-#include "layout/layout.h"
+#include "inner/layout/location.h"
 
 namespace empiric::cmd::empiricd::inner::files {
 
@@ -33,15 +33,18 @@ public:
     // Returns 0.
     int Open(
         const char* path,
-        const layout::Location& location,
+        const ::empiric::inner::layout::Location& location,
         std::string text,
         fuse_file_info* info
     ) const;
 
     // The value of the resource of `location`, read from the server once, for
     // this open. Returns 0 or -errno: ENODATA when the server has no value.
-    int
-    OpenResource(const char* path, const layout::Location& location, fuse_file_info* info) const;
+    int OpenResource(
+        const char* path,
+        const ::empiric::inner::layout::Location& location,
+        fuse_file_info* info
+    ) const;
 
 private:
     const TreeReader& reader_;

@@ -14,13 +14,15 @@
 namespace empiric::cmd::empiricd::handlers {
 
 inline int MkDir(const char* path, mode_t) {
-    const std::optional<layout::Location> location = layout::Parse(path);
-    if (location && location->kind == layout::Kind::kFunctionDir) {
+    const std::optional<::empiric::inner::layout::Location> location =
+        ::empiric::inner::layout::Location::Parse(path);
+    if (location && location->kind == ::empiric::inner::layout::Kind::kFunctionDir) {
         return Container::Current().runner().Run("mkdir", path, [&] {
             Container::Current().functions().Make(location->function);
         });
     }
-    if (!location || location->kind != layout::Kind::kScope || location->name.empty()) {
+    if (!location || location->kind != ::empiric::inner::layout::Kind::kScope ||
+        location->name.empty()) {
         return -EPERM;
     }
     return Container::Current().runner().Run("mkdir", path, [&] {
@@ -32,14 +34,15 @@ inline int MkDir(const char* path, mode_t) {
 // body; EBUSY for a function that is called. nodes/ of a function is of it:
 // rmdir of the function removes it.
 inline int RmDir(const char* path) {
-    const std::optional<layout::Location> location = layout::Parse(path);
-    if (location && location->kind == layout::Kind::kFunctionDir) {
+    const std::optional<::empiric::inner::layout::Location> location =
+        ::empiric::inner::layout::Location::Parse(path);
+    if (location && location->kind == ::empiric::inner::layout::Kind::kFunctionDir) {
         return Container::Current().runner().Run("rmdir", path, [&] {
             Container::Current().functions().Remove(location->function);
         });
     }
-    if (location && location->kind == layout::Kind::kScope && location->name.empty() &&
-        !location->function.empty()) {
+    if (location && location->kind == ::empiric::inner::layout::Kind::kScope &&
+        location->name.empty() && !location->function.empty()) {
         return Container::Current().runner().Run("rmdir", path, [&] {
             throw inner::graph::ChangeError(
                 EPERM,
@@ -47,7 +50,8 @@ inline int RmDir(const char* path) {
             );
         });
     }
-    if (!location || location->kind != layout::Kind::kScope || location->name.empty()) {
+    if (!location || location->kind != ::empiric::inner::layout::Kind::kScope ||
+        location->name.empty()) {
         return -EPERM;
     }
     return Container::Current().runner().Run("rmdir", path, [&] {
