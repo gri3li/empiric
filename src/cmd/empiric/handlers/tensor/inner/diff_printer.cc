@@ -14,14 +14,14 @@ namespace empiric::cmd::empiric::handlers::tensor {
 const std::vector<std::string> DiffPrinter::kFields =
     {"column", "max", "at", "mean", "rel", "differ", "nan"};
 
-void DiffPrinter::Print(const ::empiric::tensor::Diff& diff, const Options& options) const {
+void DiffPrinter::Print(const ::empiric::inner::tensor::Diff& diff, const Options& options) const {
     const bool table = options.fields.empty();
     const std::vector<std::string>& names = table ? kFields : options.fields;
     std::vector<std::vector<std::string>> rows;
     if (table) {
         rows.push_back(kFields);
     }
-    for (const ::empiric::tensor::Column& column : diff.columns) {
+    for (const ::empiric::inner::tensor::Column& column : diff.columns) {
         if (!options.all && column.differ == 0) {
             continue;
         }
@@ -49,7 +49,8 @@ void DiffPrinter::Print(const ::empiric::tensor::Diff& diff, const Options& opti
     }
 }
 
-std::string DiffPrinter::Head(const ::empiric::tensor::Diff& diff, const Options& options) const {
+std::string
+DiffPrinter::Head(const ::empiric::inner::tensor::Diff& diff, const Options& options) const {
     std::string shape = "[";
     for (size_t i = 0; i < diff.shape.size(); ++i) {
         shape += (i > 0 ? " " : "") + std::to_string(diff.shape[i]);
@@ -60,7 +61,7 @@ std::string DiffPrinter::Head(const ::empiric::tensor::Diff& diff, const Options
         type += " and " + TypeName(diff.b_type);
     }
     size_t differing = 0;
-    for (const ::empiric::tensor::Column& column : diff.columns) {
+    for (const ::empiric::inner::tensor::Column& column : diff.columns) {
         differing += column.differ > 0 ? 1 : 0;
     }
     const std::string counts = std::to_string(differing) + " of " +
@@ -88,7 +89,8 @@ std::string DiffPrinter::Number(double value) {
     return text;
 }
 
-std::string DiffPrinter::Value(const ::empiric::tensor::Column& column, const std::string& field) {
+std::string
+DiffPrinter::Value(const ::empiric::inner::tensor::Column& column, const std::string& field) {
     if (field == "column") {
         return std::to_string(column.index);
     }

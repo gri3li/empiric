@@ -7,7 +7,7 @@
 #include <stdexcept>
 #include <utility>
 
-#include "tensor/file.h"
+#include "inner/tensor/writer.h"
 #include "tensorflow/core/framework/types.h"
 
 namespace empiric::cmd::empiric::handlers::node {
@@ -30,10 +30,11 @@ RunInputReader::Read(const RunSession& session, const std::vector<std::string>& 
         const std::string value = input.substr(equal + 1);
         const TF_DataType type = TF_OperationOutputType(named[0]);
         try {
-            if (value.starts_with('@') && ::empiric::tensor::IsFile(value.substr(1))) {
+            if (value.starts_with('@') &&
+                ::empiric::inner::tensor::Writer::IsFile(value.substr(1))) {
                 // A tensor of a file has its own type: it must be the one
                 // fed, as a run does not convert it.
-                ::empiric::tensor::Tensor loaded = ::empiric::tensor::Load(value.substr(1));
+                ::empiric::inner::tensor::Tensor loaded = tensor_reader_.Load(value.substr(1));
                 if (TF_TensorType(loaded.get()) != type) {
                     throw std::invalid_argument(
                         "the file has a tensor of " + TypeName(TF_TensorType(loaded.get())) + ", " +
@@ -42,7 +43,7 @@ RunInputReader::Read(const RunSession& session, const std::vector<std::string>& 
                 }
                 result.values.push_back(std::move(loaded));
             } else {
-                result.values.push_back(::empiric::tensor::Parse(ValueText(value), type));
+                result.values.push_back(tensor_parser_.Parse(ValueText(value), type));
             }
         } catch (const std::invalid_argument& error) {
             throw CLI::ValidationError("--input " + name + ": " + error.what());

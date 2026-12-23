@@ -27,6 +27,7 @@
 #include "cmd/empiricd/inner/resources/reader.h"
 #include "cmd/empiricd/inner/resources/remover.h"
 #include "inner/log/logger.h"
+#include "inner/tensor/formatter.h"
 
 namespace empiric::cmd::empiricd {
 
@@ -55,6 +56,7 @@ public:
         , tree_(info_)
         , reader_(store_, tree_)
         , committer_(graph_committer_, nodes_, functions_, runner_)
+        , resources_(tensor_formatter_)
         , opener_(reader_, runner_, resources_, info_) {}
 
     // The container of the request of FUSE that the thread serves.
@@ -104,6 +106,7 @@ private:
     inner::files::TreeReader reader_;
     inner::files::CreatingRegistry creating_;
     inner::files::Committer committer_;
+    ::empiric::inner::tensor::Formatter tensor_formatter_;
     inner::resources::Reader resources_;
     inner::resources::Remover remover_;
     inner::files::Opener opener_;

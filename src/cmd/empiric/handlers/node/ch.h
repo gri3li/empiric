@@ -31,6 +31,7 @@
 #include "cmd/empiric/inner/client/reader.h"
 #include "cmd/empiric/inner/client/writer.h"
 #include "inner/op/registry.h"
+#include "inner/tensor/parser.h"
 
 namespace empiric::cmd::empiric::handlers::node {
 
@@ -77,6 +78,7 @@ inline CLI::App* Ch(CLI::App& node) {
     command
         ->add_flag("-n,--dry-run", *dry_run, "Check the change and print the node, write nothing");
     command->callback([=] {
+        const ::empiric::inner::tensor::Parser tensor_parser;
         // Here, not by excludes(), which --help would print.
         if (!comment->empty() && *uncomment) {
             throw CLI::ValidationError("--comment and --rm-comment: one or the other");
@@ -91,7 +93,7 @@ inline CLI::App* Ch(CLI::App& node) {
         const Reader reader(areas, outputs, locator, mount_reader, paths);
         const inner::attr::OpDefReader op_defs(registry);
         const inner::attr::BodyBuilder bodies(op_defs);
-        const inner::attr::Parser parser;
+        const inner::attr::Parser parser(tensor_parser);
         const inner::attr::Converter converter;
         const inner::attr::Editor attr_editor(parser, converter);
         const Editor editor(bodies);

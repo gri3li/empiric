@@ -8,12 +8,17 @@
 #include <string>
 
 #include "cmd/empiricd/inner/resources/action.h"
+#include "inner/tensor/formatter.h"
 #include "tensorflow/core/framework/node_def.pb.h"
 
 namespace empiric::cmd::empiricd::inner::resources {
 
 class Reader {
 public:
+    // What it takes must outlive it.
+    explicit Reader(const ::empiric::inner::tensor::Formatter& tensor_formatter)
+        : tensor_formatter_(tensor_formatter) {}
+
     // The value of the resource `name` that `declaration` declares, on the
     // server at `target` ("grpc://localhost:<port>"), as text of tensor/: of a
     // table, a line per entry, "<key>\t<value>", sorted. None if the server has
@@ -29,12 +34,13 @@ public:
 
 private:
     // None if it was never initialized.
-    static std::optional<std::string>
-    Table(Action& action, const std::string& target, TF_Operation* table);
+    std::optional<std::string>
+    Table(Action& action, const std::string& target, TF_Operation* table) const;
 
     // Whether it has a value, then the value: two runs of one session.
-    static std::optional<std::string>
-    Variable(Action& action, const std::string& target, TF_Operation* variable);
+    std::optional<std::string>
+    Variable(Action& action, const std::string& target, TF_Operation* variable) const;
+    const ::empiric::inner::tensor::Formatter& tensor_formatter_;
 };
 
 } // namespace empiric::cmd::empiricd::inner::resources

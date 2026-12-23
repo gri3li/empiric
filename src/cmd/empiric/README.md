@@ -45,8 +45,7 @@ The layout of a program and the parsing of its command line are those of
   value. A command that has told all throws `CLI::RuntimeError` with its code.
 - The namespace follows the path, with the `inner` of a group left out:
   `empiric::cmd::empiric::handlers::node`, `cli` for short in `main.cc`. A
-  package of `src/inner/` is written in full, `::empiric::inner::text`, and the
-  module of tensors is `::empiric::tensor`.
+  package of `src/inner/` is written in full, `::empiric::inner::text`.
 
 ### Commands
 

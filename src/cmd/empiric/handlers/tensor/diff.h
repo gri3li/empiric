@@ -31,11 +31,12 @@
 
 #include "cmd/empiric/handlers/tensor/inner/diff_printer.h"
 #include "inner/log/logger.h"
+#include "inner/tensor/comparer.h"
+#include "inner/tensor/diff.h"
+#include "inner/tensor/reader.h"
 #include "inner/text/color_mode.h"
 #include "inner/text/colorizer.h"
 #include "inner/text/table_printer.h"
-#include "tensor/diff.h"
-#include "tensor/file.h"
 
 namespace empiric::cmd::empiric::handlers::tensor {
 
@@ -97,11 +98,13 @@ inline CLI::App* Diff(
         ->delimiter(',')
         ->check(CLI::IsMember(DiffPrinter::kFields).description(""));
     command->callback([=, &color_mode, &logger] {
-        ::empiric::tensor::Diff diff;
+        const ::empiric::inner::tensor::Reader tensor_reader;
+        const ::empiric::inner::tensor::Comparer comparer;
+        ::empiric::inner::tensor::Diff diff;
         try {
-            const ::empiric::tensor::Tensor left = ::empiric::tensor::Load(*a);
-            const ::empiric::tensor::Tensor right = ::empiric::tensor::Load(*b);
-            diff = ::empiric::tensor::Compare(
+            const ::empiric::inner::tensor::Tensor left = tensor_reader.Load(*a);
+            const ::empiric::inner::tensor::Tensor right = tensor_reader.Load(*b);
+            diff = comparer.Compare(
                 left.get(),
                 right.get(),
                 *atol,

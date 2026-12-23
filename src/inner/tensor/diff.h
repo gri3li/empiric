@@ -1,5 +1,4 @@
-// Two tensors compared element by element, a column at a time, as numpy.isclose
-// compares them: for empiric tensor diff.
+// The comparison of two tensors, as Comparer makes it, a column at a time:
 //
 //   column  max      at   mean     rel      differ  nan
 //   1       0.0031   417  2e-05    0.012    35      0
@@ -7,12 +6,11 @@
 #pragma once
 
 #include <cstdint>
-#include <optional>
 #include <vector>
 
 #include "tensorflow/c/c_api.h"
 
-namespace empiric::tensor {
+namespace empiric::inner::tensor {
 
 // What differs in one column: the slice of the tensors at one index of the
 // axis of the columns.
@@ -36,20 +34,4 @@ struct Diff {
     std::vector<Column> columns;
 };
 
-// Compares `a` with `b`, b the reference, as numpy.isclose(a, b): a value is
-// close when |a - b| <= atol + rtol * |b|. NaN in both is close, in one only
-// is not, and counts in `nan`; an inf is close to the same inf only. The
-// columns are along `axis`, negative from the last: the last by default for a
-// rank of 2 and more, and one column of all the values for a vector or a
-// scalar. The types may differ: each value is compared as a double. Throws
-// std::invalid_argument for shapes that differ, an axis out of the rank, or a
-// type that is not a number or a bool, such as a string.
-Diff Compare(
-    const TF_Tensor* a,
-    const TF_Tensor* b,
-    double atol,
-    double rtol,
-    std::optional<int> axis
-);
-
-} // namespace empiric::tensor
+} // namespace empiric::inner::tensor

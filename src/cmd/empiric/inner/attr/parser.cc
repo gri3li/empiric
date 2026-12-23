@@ -4,7 +4,7 @@
 #include <utility>
 
 #include "definition/text.h"
-#include "tensor/tensor.h"
+#include "inner/tensor/tensor.h"
 #include "tensorflow/c/c_api.h"
 #include "tensorflow/c/tf_tstring.h"
 #include "tensorflow/core/framework/types.h"
@@ -227,8 +227,9 @@ tensorflow::DataType Parser::GuessedType(const std::string& text) {
     return tensorflow::DT_INT32;
 }
 
-tensorflow::TensorProto Parser::TensorOf(const std::string& text, tensorflow::DataType type) {
-    const tensor::Tensor parsed = tensor::Parse(text, static_cast<TF_DataType>(type));
+tensorflow::TensorProto Parser::TensorOf(const std::string& text, tensorflow::DataType type) const {
+    const ::empiric::inner::tensor::Tensor parsed =
+        tensor_parser_.Parse(text, static_cast<TF_DataType>(type));
     const TF_Tensor* t = parsed.get();
     tensorflow::TensorProto proto;
     proto.set_dtype(type);

@@ -9,14 +9,22 @@
 #include "cmd/empiric/handlers/node/inner/run_inputs.h"
 #include "cmd/empiric/handlers/node/inner/run_session.h"
 #include "cmd/empiric/inner/client/reader.h"
+#include "inner/tensor/parser.h"
+#include "inner/tensor/reader.h"
 
 namespace empiric::cmd::empiric::handlers::node {
 
 class RunInputReader {
 public:
     // What it takes must outlive it.
-    explicit RunInputReader(const inner::client::Reader& mount_reader)
-        : mount_reader_(mount_reader) {}
+    RunInputReader(
+        const inner::client::Reader& mount_reader,
+        const ::empiric::inner::tensor::Reader& tensor_reader,
+        const ::empiric::inner::tensor::Parser& tensor_parser
+    )
+        : mount_reader_(mount_reader)
+        , tensor_reader_(tensor_reader)
+        , tensor_parser_(tensor_parser) {}
 
     // Throws CLI::ValidationError for a value that does not fit.
     RunInputs Read(const RunSession& session, const std::vector<std::string>& inputs) const;
@@ -29,6 +37,8 @@ private:
     // @-.
     std::string ValueText(const std::string& value) const;
     const inner::client::Reader& mount_reader_;
+    const ::empiric::inner::tensor::Reader& tensor_reader_;
+    const ::empiric::inner::tensor::Parser& tensor_parser_;
 };
 
 } // namespace empiric::cmd::empiric::handlers::node

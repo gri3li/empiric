@@ -3,7 +3,7 @@
 #include <CLI/CLI.hpp>
 #include <cstddef>
 
-#include "tensor/file.h"
+#include "inner/tensor/writer.h"
 
 namespace empiric::cmd::empiric::handlers::node {
 
@@ -24,7 +24,7 @@ RunOutputs RunOutputParser::Parse(
             result.files.resize(result.fetches.size());
             continue;
         }
-        if (!::empiric::tensor::IsFile(path)) {
+        if (!::empiric::inner::tensor::Writer::IsFile(path)) {
             throw CLI::ValidationError("--output " + output + ": a file of .npy or .pb");
         }
         std::vector<TF_Output> one;

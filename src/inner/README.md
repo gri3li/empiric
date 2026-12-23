@@ -11,6 +11,7 @@ endpoint/  an address to listen at, of --listen
 layout/    the paths of the tree of a mount
 log/       the messages on stderr
 mounts/    the mounts of empiricd on this machine
+tensor/    a tensor as text and in a file, and two compared
 op/        the ops of TensorFlow
 tf/        the errors of the C API of TensorFlow
 version/   the versions for --version
@@ -57,6 +58,7 @@ of the project.
 | runner, debugger, watcher | runs; adds what inspects a run; waits for something to happen |
 | option | adds an option to a command |
 | locator | tells where a thing is |
+| comparer | compares two values |
 | router, gate, binder, locker | sends messages elsewhere; blocks and lets through; binds an address; takes a lock |
 | publisher, committer, opener | writes a copy for others; puts what was written in place; opens a file |
 

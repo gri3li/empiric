@@ -14,9 +14,9 @@
 #include <string>
 #include <vector>
 
+#include "inner/tensor/diff.h"
 #include "inner/text/colorizer.h"
 #include "inner/text/table_printer.h"
-#include "tensor/diff.h"
 
 namespace empiric::cmd::empiric::handlers::tensor {
 
@@ -43,14 +43,15 @@ public:
         , table_(table) {}
 
     // Prints `diff` to stdout.
-    void Print(const ::empiric::tensor::Diff& diff, const Options& options) const;
+    void Print(const ::empiric::inner::tensor::Diff& diff, const Options& options) const;
 
 private:
     // A number, short: 0.0031, 5e-06, inf, nan.
     static std::string Number(double value);
 
     // The value of `field` of `column`, "-" for none.
-    static std::string Value(const ::empiric::tensor::Column& column, const std::string& field);
+    static std::string
+    Value(const ::empiric::inner::tensor::Column& column, const std::string& field);
 
     // The role of a value of `field` in the table: a value, but a count of values
     // that differ, red, and -, faint.
@@ -61,7 +62,7 @@ private:
     static std::string TypeName(TF_DataType type);
 
     // The lines above the table.
-    std::string Head(const ::empiric::tensor::Diff& diff, const Options& options) const;
+    std::string Head(const ::empiric::inner::tensor::Diff& diff, const Options& options) const;
 
     const ::empiric::inner::text::Colorizer& colorizer_;
     const ::empiric::inner::text::TablePrinter& table_;

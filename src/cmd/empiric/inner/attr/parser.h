@@ -7,6 +7,7 @@
 #include <string>
 #include <vector>
 
+#include "inner/tensor/parser.h"
 #include "tensorflow/core/framework/attr_value.pb.h"
 #include "tensorflow/core/framework/node_def.pb.h"
 #include "tensorflow/core/framework/op_def.pb.h"
@@ -17,6 +18,10 @@ namespace empiric::cmd::empiric::inner::attr {
 
 class Parser {
 public:
+    // What it takes must outlive it.
+    explicit Parser(const ::empiric::inner::tensor::Parser& tensor_parser)
+        : tensor_parser_(tensor_parser) {}
+
     // The value of `attr` from `text`:
     //
     //   type          float, int32, DT_FLOAT
@@ -59,7 +64,8 @@ private:
     // int32 otherwise.
     static tensorflow::DataType GuessedType(const std::string& text);
     // The TensorProto of `text` in the format of src/lib/tensor/.
-    static tensorflow::TensorProto TensorOf(const std::string& text, tensorflow::DataType type);
+    tensorflow::TensorProto TensorOf(const std::string& text, tensorflow::DataType type) const;
+    const ::empiric::inner::tensor::Parser& tensor_parser_;
 };
 
 } // namespace empiric::cmd::empiric::inner::attr

@@ -31,6 +31,7 @@
 #include "cmd/empiric/inner/client/writer.h"
 #include "inner/log/logger.h"
 #include "inner/op/registry.h"
+#include "inner/tensor/parser.h"
 
 namespace empiric::cmd::empiric::handlers::node {
 
@@ -79,6 +80,7 @@ inline CLI::App* Mk(CLI::App& node, const ::empiric::inner::log::Logger& logger)
         "Make the scopes of the node that are missing, as mkdir -p"
     );
     command->callback([file, op, inputs, attrs, device, comment, dry_run, mkdir, &logger] {
+        const ::empiric::inner::tensor::Parser tensor_parser;
         const ::empiric::inner::op::Registry registry;
         const AreaExtractor areas;
         const OutputFormatter outputs(registry);
@@ -89,7 +91,7 @@ inline CLI::App* Mk(CLI::App& node, const ::empiric::inner::log::Logger& logger)
         const Reader reader(areas, outputs, locator, mount_reader, paths);
         const inner::attr::OpDefReader op_defs(registry);
         const inner::attr::BodyBuilder bodies(op_defs);
-        const inner::attr::Parser parser;
+        const inner::attr::Parser parser(tensor_parser);
         const inner::attr::Converter converter;
         const inner::attr::Editor attr_editor(parser, converter);
         const Editor editor(bodies);

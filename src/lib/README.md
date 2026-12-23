@@ -14,8 +14,6 @@ starts there.
   graph of a mount) and those it reads (the tags in a logdir).
 - [probe](probe/README.md) — ops added after an output of a run that
   summarize its tensor on the server: DebugNumericSummaryV2 and its modes.
-- [tensor](tensor/README.md) — a tensor as text, in both directions, and in a
-  `.npy` or `.pb` file.
 - [tfdbg](tfdbg/README.md) — TensorBoard Debugger V2 dumps for
   `empiric node run --debug`: the debug ops, the graphs, the server flush.
 

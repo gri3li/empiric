@@ -9,7 +9,7 @@
 #include <string>
 #include <vector>
 
-#include "tensor/tensor.h"
+#include "inner/tensor/tensor.h"
 #include "tensorflow/c/c_api.h"
 #include "tensorflow/core/framework/graph.pb.h"
 
@@ -73,7 +73,7 @@ public:
     ) const;
 
     // One step: `values` fed to `inputs`; the tensors of `outputs`.
-    std::vector<::empiric::tensor::Tensor>
+    std::vector<::empiric::inner::tensor::Tensor>
     Run(const std::vector<TF_Output>& inputs,
         const std::vector<TF_Tensor*>& values,
         const std::vector<TF_Output>& outputs,

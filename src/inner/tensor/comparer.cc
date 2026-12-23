@@ -1,93 +1,21 @@
-#include "tensor/diff.h"
+#include "inner/tensor/comparer.h"
 
 #include <cmath>
 #include <cstring>
 #include <limits>
 #include <stdexcept>
-#include <string>
 
 #include "tensorflow/core/framework/types.h"
 
-namespace empiric::tensor {
+namespace empiric::inner::tensor {
 
-namespace {
-
-// The dimensions of `tensor`.
-std::vector<std::int64_t> ShapeOf(const TF_Tensor* tensor) {
-    std::vector<std::int64_t> shape;
-    shape.reserve(static_cast<size_t>(TF_NumDims(tensor)));
-    for (int i = 0; i < TF_NumDims(tensor); ++i) {
-        shape.push_back(TF_Dim(tensor, i));
-    }
-    return shape;
-}
-
-// A shape as text: [2 3], [] for a scalar.
-std::string ShapeText(const std::vector<std::int64_t>& shape) {
-    std::string text = "[";
-    for (size_t i = 0; i < shape.size(); ++i) {
-        text += (i > 0 ? " " : "") + std::to_string(shape[i]);
-    }
-    return text + "]";
-}
-
-// The element `i` of `tensor` as a double; the type is checked before.
-template <typename T>
-double At(const TF_Tensor* tensor, std::int64_t i) {
-    T value;
-    std::memcpy(
-        &value,
-        static_cast<const char*>(TF_TensorData(tensor)) + i * static_cast<std::int64_t>(sizeof(T)),
-        sizeof(T)
-    );
-    return static_cast<double>(value);
-}
-
-// A reader of the elements of a type as doubles; throws for another type.
-using Reader = double (*)(const TF_Tensor*, std::int64_t);
-
-Reader ReaderOf(TF_DataType type) {
-    switch (type) {
-        case TF_FLOAT:
-            return &At<float>;
-        case TF_DOUBLE:
-            return &At<double>;
-        case TF_INT8:
-            return &At<std::int8_t>;
-        case TF_INT16:
-            return &At<std::int16_t>;
-        case TF_INT32:
-            return &At<std::int32_t>;
-        case TF_INT64:
-            return &At<std::int64_t>;
-        case TF_UINT8:
-            return &At<std::uint8_t>;
-        case TF_UINT16:
-            return &At<std::uint16_t>;
-        case TF_UINT32:
-            return &At<std::uint32_t>;
-        case TF_UINT64:
-            return &At<std::uint64_t>;
-        case TF_BOOL:
-            return &At<bool>;
-        default:
-            throw std::invalid_argument(
-                "a tensor of " +
-                tensorflow::DataTypeString(static_cast<tensorflow::DataType>(type)) +
-                ": only numbers and bools compare, such as float or int32"
-            );
-    }
-}
-
-} // namespace
-
-Diff Compare(
+Diff Comparer::Compare(
     const TF_Tensor* a,
     const TF_Tensor* b,
     double atol,
     double rtol,
     std::optional<int> axis
-) {
+) const {
     Diff diff;
     diff.shape = ShapeOf(a);
     if (diff.shape != ShapeOf(b)) {
@@ -97,8 +25,8 @@ Diff Compare(
     }
     diff.a_type = TF_TensorType(a);
     diff.b_type = TF_TensorType(b);
-    const Reader read_a = ReaderOf(diff.a_type);
-    const Reader read_b = ReaderOf(diff.b_type);
+    const ElementReader read_a = ReaderOf(diff.a_type);
+    const ElementReader read_b = ReaderOf(diff.b_type);
     const int rank = static_cast<int>(diff.shape.size());
 
     // The axis of the columns, or none for one column of all the values.
@@ -187,4 +115,65 @@ Diff Compare(
     return diff;
 }
 
-} // namespace empiric::tensor
+std::vector<std::int64_t> Comparer::ShapeOf(const TF_Tensor* tensor) {
+    std::vector<std::int64_t> shape;
+    shape.reserve(static_cast<size_t>(TF_NumDims(tensor)));
+    for (int i = 0; i < TF_NumDims(tensor); ++i) {
+        shape.push_back(TF_Dim(tensor, i));
+    }
+    return shape;
+}
+
+std::string Comparer::ShapeText(const std::vector<std::int64_t>& shape) {
+    std::string text = "[";
+    for (size_t i = 0; i < shape.size(); ++i) {
+        text += (i > 0 ? " " : "") + std::to_string(shape[i]);
+    }
+    return text + "]";
+}
+
+template <typename T>
+double Comparer::At(const TF_Tensor* tensor, std::int64_t i) {
+    T value;
+    std::memcpy(
+        &value,
+        static_cast<const char*>(TF_TensorData(tensor)) + i * static_cast<std::int64_t>(sizeof(T)),
+        sizeof(T)
+    );
+    return static_cast<double>(value);
+}
+
+Comparer::ElementReader Comparer::ReaderOf(TF_DataType type) {
+    switch (type) {
+        case TF_FLOAT:
+            return &At<float>;
+        case TF_DOUBLE:
+            return &At<double>;
+        case TF_INT8:
+            return &At<std::int8_t>;
+        case TF_INT16:
+            return &At<std::int16_t>;
+        case TF_INT32:
+            return &At<std::int32_t>;
+        case TF_INT64:
+            return &At<std::int64_t>;
+        case TF_UINT8:
+            return &At<std::uint8_t>;
+        case TF_UINT16:
+            return &At<std::uint16_t>;
+        case TF_UINT32:
+            return &At<std::uint32_t>;
+        case TF_UINT64:
+            return &At<std::uint64_t>;
+        case TF_BOOL:
+            return &At<bool>;
+        default:
+            throw std::invalid_argument(
+                "a tensor of " +
+                tensorflow::DataTypeString(static_cast<tensorflow::DataType>(type)) +
+                ": only numbers and bools compare, such as float or int32"
+            );
+    }
+}
+
+} // namespace empiric::inner::tensor

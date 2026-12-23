@@ -6,14 +6,13 @@
 #include <stdexcept>
 
 #include "probe/probe.h"
-#include "tensor/file.h"
 
 namespace empiric::cmd::empiric::handlers::node {
 
 void RunResultPrinter::Print(
     const RunOutputs& outputs,
     const RunFetches& fetches,
-    const std::vector<::empiric::tensor::Tensor>& results,
+    const std::vector<::empiric::inner::tensor::Tensor>& results,
     const std::string& mode
 ) const {
     const auto printed = static_cast<size_t>(
@@ -48,14 +47,14 @@ void RunResultPrinter::Print(
         if (!outputs.files[i].empty()) {
             for (const std::string& path : outputs.files[i]) {
                 try {
-                    ::empiric::tensor::Save(result, path);
+                    tensor_writer_.Save(result, path);
                 } catch (const std::exception& error) {
                     throw std::runtime_error(OutputName(outputs.fetches[i]) + ": " + error.what());
                 }
             }
             continue;
         }
-        const std::string text = ::empiric::tensor::Text(result);
+        const std::string text = tensor_formatter_.Format(result);
         if (printed == 1) {
             std::fputs(text.c_str(), stdout);
         } else {

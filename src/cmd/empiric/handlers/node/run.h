@@ -34,6 +34,10 @@
 #include "cmd/empiric/inner/client/reader.h"
 #include "inner/log/logger.h"
 #include "inner/op/registry.h"
+#include "inner/tensor/formatter.h"
+#include "inner/tensor/parser.h"
+#include "inner/tensor/reader.h"
+#include "inner/tensor/writer.h"
 #include "inner/text/color_mode.h"
 #include "inner/text/colorizer.h"
 #include "probe/probe.h"
@@ -114,12 +118,16 @@ Run(CLI::App& node,
             }
         });
     command->callback([file, inputs, outputs, mode, summed, &color_mode, &logger] {
+        const ::empiric::inner::tensor::Parser tensor_parser;
+        const ::empiric::inner::tensor::Reader tensor_reader;
+        const ::empiric::inner::tensor::Formatter tensor_formatter;
+        const ::empiric::inner::tensor::Writer tensor_writer;
         const ::empiric::inner::text::Colorizer colorizer(color_mode.Out());
         const RunSignalWatcher signals;
         const RunOutputParser output_parser;
         const inner::client::Locator locator;
         const inner::client::Reader mount_reader;
-        const RunInputReader input_reader(mount_reader);
+        const RunInputReader input_reader(mount_reader, tensor_reader, tensor_parser);
         const RunDebugger debugger(mount_reader, logger);
         const RunStatBuilder stats;
         const ::empiric::inner::op::Registry registry;
@@ -127,7 +135,7 @@ Run(CLI::App& node,
         const FeedBuilder feeds;
         const RunHintBuilder hints(feeds, output_formatter);
         const RunStatFormatter formatter(colorizer);
-        const RunResultPrinter printer(formatter);
+        const RunResultPrinter printer(formatter, tensor_formatter, tensor_writer);
         const Runner runner(
             signals,
             output_parser,

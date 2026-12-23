@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <vector>
 
-#include "tensor/tensor.h"
+#include "inner/tensor/tensor.h"
 
 namespace empiric::cmd::empiricd::inner::resources {
 
@@ -22,7 +22,7 @@ std::optional<std::string> Reader::Read(
 }
 
 std::optional<std::string>
-Reader::Table(Action& action, const std::string& target, TF_Operation* table) {
+Reader::Table(Action& action, const std::string& target, TF_Operation* table) const {
     TF_Operation* exported = action.Add(
         "LookupTableExportV2",
         {{table, 0}},
@@ -34,8 +34,8 @@ Reader::Table(Action& action, const std::string& target, TF_Operation* table) {
     } catch (const Action::NotReady&) {
         return std::nullopt;
     }
-    const std::vector<std::string> keys = tensor::Rows(tensors[0].get());
-    const std::vector<std::string> values = tensor::Rows(tensors[1].get());
+    const std::vector<std::string> keys = tensor_formatter_.Rows(tensors[0].get());
+    const std::vector<std::string> values = tensor_formatter_.Rows(tensors[1].get());
     std::vector<std::string> lines;
     for (size_t i = 0; i < keys.size() && i < values.size(); ++i) {
         lines.push_back(keys[i] + "\t" + values[i] + "\n");
@@ -49,7 +49,7 @@ Reader::Table(Action& action, const std::string& target, TF_Operation* table) {
 }
 
 std::optional<std::string>
-Reader::Variable(Action& action, const std::string& target, TF_Operation* variable) {
+Reader::Variable(Action& action, const std::string& target, TF_Operation* variable) const {
     const tensorflow::AttrValue dtype = action.Attr("dtype");
     const bool handle = action.kind() == Action::Kind::kVariable;
     TF_Operation* initialized = handle
@@ -62,7 +62,7 @@ Reader::Variable(Action& action, const std::string& target, TF_Operation* variab
         return std::nullopt;
     }
     const std::vector<Action::Tensor> tensors = action.Run(target, {{value, 0}});
-    return tensor::Text(tensors[0].get());
+    return tensor_formatter_.Format(tensors[0].get());
 }
 
 } // namespace empiric::cmd::empiricd::inner::resources

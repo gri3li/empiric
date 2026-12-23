@@ -9,22 +9,30 @@
 #include "cmd/empiric/handlers/node/inner/run_fetches.h"
 #include "cmd/empiric/handlers/node/inner/run_outputs.h"
 #include "cmd/empiric/handlers/node/inner/run_stat_formatter.h"
-#include "tensor/tensor.h"
+#include "inner/tensor/formatter.h"
+#include "inner/tensor/tensor.h"
+#include "inner/tensor/writer.h"
 
 namespace empiric::cmd::empiric::handlers::node {
 
 class RunResultPrinter {
 public:
-    // `formatter` must outlive the printer.
-    explicit RunResultPrinter(const RunStatFormatter& formatter)
-        : formatter_(formatter) {}
+    // What it takes must outlive it.
+    RunResultPrinter(
+        const RunStatFormatter& formatter,
+        const ::empiric::inner::tensor::Formatter& tensor_formatter,
+        const ::empiric::inner::tensor::Writer& tensor_writer
+    )
+        : formatter_(formatter)
+        , tensor_formatter_(tensor_formatter)
+        , tensor_writer_(tensor_writer) {}
 
     // `results` are the tensors of fetches.asked; `mode` is that of --stat.
     // Throws std::runtime_error for a file that cannot be written.
     void Print(
         const RunOutputs& outputs,
         const RunFetches& fetches,
-        const std::vector<::empiric::tensor::Tensor>& results,
+        const std::vector<::empiric::inner::tensor::Tensor>& results,
         const std::string& mode
     ) const;
 
@@ -32,6 +40,8 @@ private:
     std::string OutputName(TF_Output output) const;
 
     const RunStatFormatter& formatter_;
+    const ::empiric::inner::tensor::Formatter& tensor_formatter_;
+    const ::empiric::inner::tensor::Writer& tensor_writer_;
 };
 
 } // namespace empiric::cmd::empiric::handlers::node

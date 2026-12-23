@@ -91,7 +91,7 @@ void RunSession::Name(
     }
 }
 
-std::vector<::empiric::tensor::Tensor> RunSession::Run(
+std::vector<::empiric::inner::tensor::Tensor> RunSession::Run(
     const std::vector<TF_Output>& inputs,
     const std::vector<TF_Tensor*>& values,
     const std::vector<TF_Output>& outputs,
@@ -114,7 +114,7 @@ std::vector<::empiric::tensor::Tensor> RunSession::Run(
         status.get()
     );
     status.Check("run");
-    std::vector<::empiric::tensor::Tensor> tensors;
+    std::vector<::empiric::inner::tensor::Tensor> tensors;
     tensors.reserve(results.size());
     for (TF_Tensor* result : results) {
         tensors.emplace_back(result, TF_DeleteTensor);

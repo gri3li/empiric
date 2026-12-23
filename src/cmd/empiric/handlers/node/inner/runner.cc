@@ -4,8 +4,8 @@
 #include <stdexcept>
 
 #include "definition/definition.h"
+#include "inner/tensor/tensor.h"
 #include "inner/tf/status.h"
-#include "tensor/tensor.h"
 #include "tensorflow/c/c_api.h"
 #include "tensorflow/core/framework/graph.pb.h"
 
@@ -32,11 +32,11 @@ void Runner::Run(const std::string& file, const Settings& settings) const {
     const RunFetches fetches = stats_.Build(session, settings.stat, outputs);
     std::vector<TF_Tensor*> raw;
     raw.reserve(inputs.values.size());
-    for (const ::empiric::tensor::Tensor& value : inputs.values) {
+    for (const ::empiric::inner::tensor::Tensor& value : inputs.values) {
         raw.push_back(value.get());
     }
 
-    std::vector<::empiric::tensor::Tensor> results;
+    std::vector<::empiric::inner::tensor::Tensor> results;
     try {
         results = session.Run(inputs.fed, raw, fetches.asked, outputs.targets);
     } catch (const ::empiric::inner::tf::Error& error) {
