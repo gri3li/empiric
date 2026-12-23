@@ -11,15 +11,24 @@
 #include "cmd/empiric/handlers/board/inner/graph_reader.h"
 #include "cmd/empiric/handlers/board/inner/registry.h"
 #include "cmd/empiric/inner/process/status.h"
+#include "inner/mounts/process_reader.h"
+#include "inner/mounts/registry.h"
 
 namespace empiric::cmd::empiric::handlers::board {
 
 class StatusReader {
 public:
-    // What it takes must outlive the reader.
-    StatusReader(const Registry& registry, const GraphReader& graphs)
+    // What it takes must outlive it.
+    StatusReader(
+        const Registry& registry,
+        const GraphReader& graphs,
+        const ::empiric::inner::mounts::Registry& mounts,
+        const ::empiric::inner::mounts::ProcessReader& processes
+    )
         : registry_(registry)
-        , graphs_(graphs) {}
+        , graphs_(graphs)
+        , mounts_(mounts)
+        , processes_(processes) {}
 
     inner::process::Status Read(const Board& board) const;
 
@@ -35,6 +44,8 @@ private:
 
     const Registry& registry_;
     const GraphReader& graphs_;
+    const ::empiric::inner::mounts::Registry& mounts_;
+    const ::empiric::inner::mounts::ProcessReader& processes_;
 };
 
 } // namespace empiric::cmd::empiric::handlers::board

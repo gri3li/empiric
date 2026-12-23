@@ -10,6 +10,7 @@ cli11/     CLI11, compiled once, and the layout of --help
 endpoint/  an address to listen at, of --listen
 layout/    the paths of the tree of a mount
 log/       the messages on stderr
+mounts/    the mounts of empiricd on this machine
 op/        the ops of TensorFlow
 tf/        the errors of the C API of TensorFlow
 version/   the versions for --version

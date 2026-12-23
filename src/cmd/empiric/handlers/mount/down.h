@@ -15,6 +15,8 @@
 #include <string>
 
 #include "cmd/empiric/handlers/mount/inner/stopper.h"
+#include "inner/mounts/process_reader.h"
+#include "inner/mounts/registry.h"
 #include "inner/text/color_mode.h"
 #include "inner/text/colorizer.h"
 
@@ -31,8 +33,10 @@ inline CLI::App* Down(CLI::App& mount, const ::empiric::inner::text::ColorMode& 
     command
         ->add_flag("--lazy", *lazy, "Stop it even if busy: its users keep a directory of no mount");
     command->callback([dir, lazy, &color_mode] {
+        const ::empiric::inner::mounts::Registry mounts;
+        const ::empiric::inner::mounts::ProcessReader processes;
         const ::empiric::inner::text::Colorizer colorizer(color_mode.Out());
-        const Stopper stopper(colorizer);
+        const Stopper stopper(colorizer, mounts, processes);
 
         stopper.Stop(*dir, *lazy);
     });

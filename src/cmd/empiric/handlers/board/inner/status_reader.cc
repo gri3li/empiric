@@ -4,14 +4,14 @@
 #include <string>
 #include <vector>
 
-#include "mounts/mounts.h"
+#include "inner/mounts/mount.h"
 
 namespace empiric::cmd::empiric::handlers::board {
 
 inner::process::Status StatusReader::Read(const Board& board) const {
     const std::string graph = board.logdir.empty() ? "" : graphs_.OfLogdir(board.logdir);
     std::string mount;
-    for (const mounts::Mount& one : mounts::List()) {
+    for (const ::empiric::inner::mounts::Mount& one : mounts_.List()) {
         if (!graph.empty() && one.graph == graph) {
             mount = one.dir;
         }
@@ -25,7 +25,7 @@ inner::process::Status StatusReader::Read(const Board& board) const {
             Or(graph),
             Or(mount),
             Or(board.logdir),
-            Or(mounts::Stderr(board.pid)),
+            Or(processes_.Stderr(board.pid)),
             Or(board.samples),
             Or(board.purge),
             Or(board.reload),

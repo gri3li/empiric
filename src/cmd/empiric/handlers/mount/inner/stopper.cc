@@ -13,24 +13,28 @@
 #include <thread>
 #include <vector>
 
-#include "mounts/mounts.h"
+#include "inner/mounts/mount.h"
 
 extern char** environ;
 
 namespace empiric::cmd::empiric::handlers::mount {
 
 void Stopper::Stop(const std::string& name, bool lazy) const {
-    const std::optional<mounts::Mount> mount = mounts::Resolve(name);
+    const std::optional<::empiric::inner::mounts::Mount> mount = mounts_.Resolve(name);
     if (!mount) {
-        throw std::runtime_error(mounts::Path(name) + ": no mount of empiricd");
+        throw std::runtime_error(
+            ::empiric::inner::mounts::Mount::Path(name) + ": no mount of empiricd"
+        );
     }
     const std::string target = mount->dir;
     if (!lazy) {
-        if (const std::vector<mounts::Holder> holders = mounts::Holders(target); !holders.empty()) {
+        if (const std::vector<::empiric::inner::mounts::Holder> holders =
+                processes_.Holders(target);
+            !holders.empty()) {
             throw std::runtime_error(Busy(target, holders));
         }
     }
-    const std::optional<pid_t> pid = mounts::Daemon(target);
+    const std::optional<pid_t> pid = processes_.Daemon(target);
     if (pid) {
         // SIGTERM: empiricd unmounts, then exits.
         if (kill(*pid, SIGTERM) != 0) {
@@ -39,7 +43,7 @@ void Stopper::Stop(const std::string& name, bool lazy) const {
             );
         }
         const auto end = std::chrono::steady_clock::now() + kWait;
-        while (mounts::Daemon(target) == pid) {
+        while (processes_.Daemon(target) == pid) {
             if (std::chrono::steady_clock::now() > end) {
                 throw std::runtime_error(
                     "empiricd " + std::to_string(*pid) + " did not end in " +
@@ -54,7 +58,7 @@ void Stopper::Stop(const std::string& name, bool lazy) const {
             colorizer_.Colorize(::empiric::inner::text::Colorizer::Role::kValue, number).c_str()
         );
     }
-    if (mounts::Find(target)) {
+    if (mounts_.Find(target)) {
         Unmount(target, lazy);
         std::printf(
             "unmounted %s\n",
@@ -63,9 +67,12 @@ void Stopper::Stop(const std::string& name, bool lazy) const {
     }
 }
 
-std::string Stopper::Busy(const std::string& dir, const std::vector<mounts::Holder>& holders) {
+std::string Stopper::Busy(
+    const std::string& dir,
+    const std::vector<::empiric::inner::mounts::Holder>& holders
+) {
     std::string text = dir + " is busy:";
-    for (const mounts::Holder& holder : holders) {
+    for (const ::empiric::inner::mounts::Holder& holder : holders) {
         text += "\n  " + holder.name + " " + std::to_string(holder.pid) + ": " + holder.what;
     }
     return text + "\nhint: cd to a directory outside " + dir +

@@ -12,8 +12,6 @@ starts there.
   indexes, the input syntax, edits, the text form, and the TensorFlow check.
 - [events](events/README.md) — TensorBoard events: those empiric writes (the
   graph of a mount) and those it reads (the tags in a logdir).
-- [mounts](mounts/README.md) — the empiricd mounts on this machine, read from
-  `/proc`: their graph, directory and process.
 - [probe](probe/README.md) — ops added after an output of a run that
   summarize its tensor on the server: DebugNumericSummaryV2 and its modes.
 - [tensor](tensor/README.md) — a tensor as text, in both directions, and in a

@@ -30,6 +30,9 @@ public:
     ) const;
 
 private:
+    // The value of a FUSE option, as -o takes it: "," and "\" escaped with "\".
+    static std::string EscapeOption(const std::string& value);
+
     const SignalGate& gate_;
     const ::empiric::inner::log::Logger& logger_;
 };

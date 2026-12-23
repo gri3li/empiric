@@ -5,7 +5,7 @@
 #include <string>
 #include <system_error>
 
-#include "mounts/mounts.h"
+#include "inner/mounts/mount.h"
 
 namespace empiric::cmd::empiric::handlers::board {
 
@@ -16,7 +16,7 @@ Board Starter::Start(
 ) const {
     namespace fs = std::filesystem;
     settings.graph = graphs_.Of(name);
-    settings.logdir = mounts::Logdir(settings.graph);
+    settings.logdir = ::empiric::inner::mounts::Mount::Logdir(settings.graph);
     if (settings.title.empty()) {
         // The file of the graph, so a tab tells which graph it shows.
         settings.title = fs::path(settings.graph).filename().string();
@@ -32,8 +32,10 @@ Board Starter::Start(
     }
     // The graph exists, unmounted: a typo is not a new logdir.
     std::error_code error;
-    if (!mounts::Resolve(name) && !fs::is_regular_file(name, error)) {
-        throw std::runtime_error(mounts::Path(name) + ": no such graph, nor mount of empiricd");
+    if (!mounts_.Resolve(name) && !fs::is_regular_file(name, error)) {
+        throw std::runtime_error(
+            ::empiric::inner::mounts::Mount::Path(name) + ": no such graph, nor mount of empiricd"
+        );
     }
     fs::create_directories(settings.logdir);
     return launcher_.Launch(at, settings);

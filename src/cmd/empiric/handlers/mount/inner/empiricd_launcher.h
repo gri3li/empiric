@@ -7,15 +7,20 @@
 
 #include "cmd/empiric/inner/process/launcher.h"
 #include "inner/endpoint/endpoint.h"
-#include "mounts/mounts.h"
+#include "inner/mounts/mount.h"
+#include "inner/mounts/registry.h"
 
 namespace empiric::cmd::empiric::handlers::mount {
 
 class EmpiricdLauncher {
 public:
-    // `launcher` must outlive this one.
-    explicit EmpiricdLauncher(const inner::process::Launcher& launcher)
-        : launcher_(launcher) {}
+    // What it takes must outlive it.
+    EmpiricdLauncher(
+        const inner::process::Launcher& launcher,
+        const ::empiric::inner::mounts::Registry& mounts
+    )
+        : launcher_(launcher)
+        , mounts_(mounts) {}
 
     // What empiricd is started with.
     struct Settings {
@@ -27,7 +32,7 @@ public:
     // `source` at `target` and listens at `at`, and returns the mount once it
     // is there. Throws std::runtime_error when there is no empiricd, or it
     // exits first, then with what it wrote on stderr.
-    mounts::Mount Launch(
+    ::empiric::inner::mounts::Mount Launch(
         const std::string& source,
         const std::string& target,
         const ::empiric::inner::endpoint::Endpoint& at,
@@ -43,6 +48,7 @@ private:
     static std::filesystem::path Daemon();
 
     const inner::process::Launcher& launcher_;
+    const ::empiric::inner::mounts::Registry& mounts_;
 };
 
 } // namespace empiric::cmd::empiric::handlers::mount

@@ -31,8 +31,9 @@
 #include "inner/endpoint/endpoint.h"
 #include "inner/log/logger.h"
 #include "inner/log/tensorflow_sink.h"
+#include "inner/mounts/mount.h"
+#include "inner/mounts/registry.h"
 #include "inner/version/formatter.h"
-#include "mounts/mounts.h"
 #include "tfdbg/tfdbg.h"
 
 // Not `daemon`, which is a function of libc.
@@ -121,8 +122,9 @@ int main(int argc, char* argv[]) {
 
     // Next to the graph, the one place for it: a graph has a logdir, as a
     // mount has a graph.
-    const std::filesystem::path events = empiric::mounts::Logdir(graph);
-    const startup::GraphLocker locker(logger);
+    const std::filesystem::path events = ::empiric::inner::mounts::Mount::Logdir(graph);
+    const empiric::inner::mounts::Registry mounts;
+    const startup::GraphLocker locker(logger, mounts);
     if (!locker.Lock(events, graph)) {
         return 1;
     }

@@ -10,7 +10,9 @@
 #include "cmd/empiric/inner/client/reader.h"
 #include "cmd/empiric/inner/process/status.h"
 #include "inner/log/logger.h"
-#include "mounts/mounts.h"
+#include "inner/mounts/mount.h"
+#include "inner/mounts/process_reader.h"
+#include "inner/mounts/registry.h"
 
 namespace empiric::cmd::empiric::handlers::mount {
 
@@ -19,12 +21,16 @@ public:
     // What it takes must outlive it.
     StatusReader(
         const inner::client::Reader& mount_reader,
-        const ::empiric::inner::log::Logger& logger
+        const ::empiric::inner::log::Logger& logger,
+        const ::empiric::inner::mounts::Registry& mounts,
+        const ::empiric::inner::mounts::ProcessReader& processes
     )
         : mount_reader_(mount_reader)
-        , logger_(logger) {}
+        , logger_(logger)
+        , mounts_(mounts)
+        , processes_(processes) {}
 
-    inner::process::Status Read(const mounts::Mount& mount) const;
+    inner::process::Status Read(const ::empiric::inner::mounts::Mount& mount) const;
 
     // The status of the mount that `name` names, its target or its source.
     // Throws std::runtime_error when there is none.
@@ -37,6 +43,8 @@ private:
     static std::string Or(const std::string& value);
     const inner::client::Reader& mount_reader_;
     const ::empiric::inner::log::Logger& logger_;
+    const ::empiric::inner::mounts::Registry& mounts_;
+    const ::empiric::inner::mounts::ProcessReader& processes_;
 };
 
 } // namespace empiric::cmd::empiric::handlers::mount

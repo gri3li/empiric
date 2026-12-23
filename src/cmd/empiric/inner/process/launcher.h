@@ -40,7 +40,7 @@ public:
     pid_t Launch(const Program& program, const std::function<bool()>& ready) const;
 
     // The log of a program, `name`, for `graph`, the source of its mount: `log`
-    // if it names one, else <graph>.logs/<name>.log (mounts::Logs). Its
+    // if it names one, else <graph>.logs/<name>.log (Mount::Logs). Its
     // directory is created; an error of it, std::runtime_error, has --log-file
     // in its hint, as for a graph in a directory only for reading.
     std::filesystem::path

@@ -34,9 +34,11 @@
 #include "cmd/empiric/inner/process/status_printer.h"
 #include "inner/endpoint/endpoint.h"
 #include "inner/log/logger.h"
+#include "inner/mounts/mount.h"
+#include "inner/mounts/process_reader.h"
+#include "inner/mounts/registry.h"
 #include "inner/text/color_mode.h"
 #include "inner/text/colorizer.h"
-#include "mounts/mounts.h"
 
 namespace empiric::cmd::empiric::handlers::mount {
 
@@ -89,16 +91,19 @@ Up(CLI::App& mount,
     const inner::process::StatusFieldOption::Selection fields =
         field_option.AddTo(command, inner::process::Status::Kind::kMount);
     command->callback([graph, dir, listen, log, level, mkdir, fields, &color_mode, &logger] {
+        const ::empiric::inner::mounts::Registry mounts;
+        const ::empiric::inner::mounts::ProcessReader processes;
         const inner::client::Reader mount_reader;
-        const StatusReader reader(mount_reader, logger);
+        const StatusReader reader(mount_reader, logger, mounts, processes);
         const ::empiric::inner::text::Colorizer colorizer(color_mode.Out());
         const inner::process::StatusPrinter printer(colorizer);
 
         const inner::process::Launcher process_launcher;
-        const EmpiricdLauncher launcher(process_launcher);
-        const Starter starter(launcher, logger);
+        const EmpiricdLauncher launcher(process_launcher, mounts);
+        const Starter starter(launcher, logger, mounts, processes);
 
-        if (const std::optional<mounts::Mount> there = starter.AlreadyUp(*graph, *dir)) {
+        if (const std::optional<::empiric::inner::mounts::Mount> there =
+                starter.AlreadyUp(*graph, *dir)) {
             printer.Print({reader.Read(*there)}, *fields);
             return;
         }
@@ -112,7 +117,7 @@ Up(CLI::App& mount,
         } catch (const std::invalid_argument& error) {
             throw CLI::ValidationError("--listen", error.what());
         }
-        const mounts::Mount mounted =
+        const ::empiric::inner::mounts::Mount mounted =
             starter.Start(*graph, *dir, at, {.log = *log, .level = *level}, *mkdir);
         printer.Print({reader.Read(mounted)}, *fields);
     });

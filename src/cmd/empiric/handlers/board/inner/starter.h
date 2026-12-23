@@ -11,6 +11,7 @@
 #include "cmd/empiric/handlers/board/inner/tensorboard_launcher.h"
 #include "inner/endpoint/endpoint.h"
 #include "inner/log/logger.h"
+#include "inner/mounts/registry.h"
 
 namespace empiric::cmd::empiric::handlers::board {
 
@@ -21,12 +22,14 @@ public:
         const TensorBoardLauncher& launcher,
         const Registry& registry,
         const GraphReader& graphs,
-        const ::empiric::inner::log::Logger& logger
+        const ::empiric::inner::log::Logger& logger,
+        const ::empiric::inner::mounts::Registry& mounts
     )
         : launcher_(launcher)
         , registry_(registry)
         , graphs_(graphs)
-        , logger_(logger) {}
+        , logger_(logger)
+        , mounts_(mounts) {}
 
     // The board of the graph `name`, the target of a mount or its source, on
     // the logdir <graph>.events. One on that logdir already is not started
@@ -45,6 +48,7 @@ private:
     const Registry& registry_;
     const GraphReader& graphs_;
     const ::empiric::inner::log::Logger& logger_;
+    const ::empiric::inner::mounts::Registry& mounts_;
 };
 
 } // namespace empiric::cmd::empiric::handlers::board

@@ -8,14 +8,19 @@
 #include <string>
 
 #include "inner/log/logger.h"
+#include "inner/mounts/registry.h"
 
 namespace empiric::cmd::empiricd::inner::daemon {
 
 class GraphLocker {
 public:
-    // `logger` must outlive it.
-    explicit GraphLocker(const ::empiric::inner::log::Logger& logger)
-        : logger_(logger) {}
+    // What it takes must outlive it.
+    GraphLocker(
+        const ::empiric::inner::log::Logger& logger,
+        const ::empiric::inner::mounts::Registry& mounts
+    )
+        : logger_(logger)
+        , mounts_(mounts) {}
 
     // False, logged, if another empiricd holds it; a logdir that cannot be
     // made, as in a directory only for reading, is only a warning: such a
@@ -24,6 +29,7 @@ public:
 
 private:
     const ::empiric::inner::log::Logger& logger_;
+    const ::empiric::inner::mounts::Registry& mounts_;
 };
 
 } // namespace empiric::cmd::empiricd::inner::daemon

@@ -38,6 +38,8 @@
 #include "cmd/empiric/inner/process/status_printer.h"
 #include "inner/endpoint/endpoint.h"
 #include "inner/log/logger.h"
+#include "inner/mounts/process_reader.h"
+#include "inner/mounts/registry.h"
 #include "inner/text/color_mode.h"
 #include "inner/text/colorizer.h"
 
@@ -127,6 +129,8 @@ Up(CLI::App& board,
         ->default_str("the file of the graph");
     command->callback(
         [dir, listen, log, level, samples, purge, reload, title, fields, &color_mode, &logger] {
+            const ::empiric::inner::mounts::Registry mounts;
+            const ::empiric::inner::mounts::ProcessReader processes;
             // --samples_per_plugin of TensorBoard from the values of --samples,
             // each plugin=n with n of 0 or more, 0 for all: "scalars=0,images=5".
             std::string samples_per_plugin;
@@ -155,8 +159,8 @@ Up(CLI::App& board,
             const inner::process::Launcher process_launcher;
             const TensorBoardLauncher launcher(process_launcher);
             const Registry registry;
-            const GraphReader graphs;
-            const Starter starter(launcher, registry, graphs, logger);
+            const GraphReader graphs(mounts);
+            const Starter starter(launcher, registry, graphs, logger, mounts);
 
             const Board shown = starter.Start(
                 *dir,
@@ -169,7 +173,7 @@ Up(CLI::App& board,
                  .title = *title}
             );
 
-            const StatusReader reader(registry, graphs);
+            const StatusReader reader(registry, graphs, mounts, processes);
             const ::empiric::inner::text::Colorizer colorizer(color_mode.Out());
             const inner::process::StatusPrinter printer(colorizer);
 

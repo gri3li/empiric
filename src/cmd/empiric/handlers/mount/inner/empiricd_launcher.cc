@@ -6,10 +6,11 @@
 #include <vector>
 
 #include "cmd/empiric/inner/process/launcher.h"
+#include "inner/mounts/mount.h"
 
 namespace empiric::cmd::empiric::handlers::mount {
 
-mounts::Mount EmpiricdLauncher::Launch(
+::empiric::inner::mounts::Mount EmpiricdLauncher::Launch(
     const std::string& source,
     const std::string& target,
     const ::empiric::inner::endpoint::Endpoint& at,
@@ -27,9 +28,9 @@ mounts::Mount EmpiricdLauncher::Launch(
         argv.push_back(verbose);
     }
     // Ready once the graph is mounted.
-    mounts::Mount mounted;
+    ::empiric::inner::mounts::Mount mounted;
     launcher_.Launch({.name = "empiricd", .argv = argv, .log = log}, [&] {
-        const std::optional<mounts::Mount> found = mounts::Find(target);
+        const std::optional<::empiric::inner::mounts::Mount> found = mounts_.Find(target);
         if (found) {
             mounted = *found;
         }

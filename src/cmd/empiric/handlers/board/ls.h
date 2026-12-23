@@ -17,6 +17,8 @@
 #include "cmd/empiric/inner/process/status.h"
 #include "cmd/empiric/inner/process/status_field_option.h"
 #include "cmd/empiric/inner/process/status_printer.h"
+#include "inner/mounts/process_reader.h"
+#include "inner/mounts/registry.h"
 #include "inner/text/color_mode.h"
 #include "inner/text/colorizer.h"
 
@@ -28,9 +30,11 @@ inline CLI::App* Ls(CLI::App& board, const ::empiric::inner::text::ColorMode& co
     const inner::process::StatusFieldOption::Selection fields =
         field_option.AddTo(command, inner::process::Status::Kind::kBoard);
     command->callback([fields, &color_mode] {
+        const ::empiric::inner::mounts::Registry mounts;
+        const ::empiric::inner::mounts::ProcessReader processes;
         const Registry registry;
-        const GraphReader graphs;
-        const StatusReader reader(registry, graphs);
+        const GraphReader graphs(mounts);
+        const StatusReader reader(registry, graphs, mounts, processes);
         const ::empiric::inner::text::Colorizer colorizer(color_mode.Out());
         const inner::process::StatusPrinter printer(colorizer);
 

@@ -5,15 +5,17 @@
 #include <string>
 #include <vector>
 
+#include "inner/mounts/mount.h"
+
 namespace empiric::cmd::empiric::handlers::mount {
 
-inner::process::Status StatusReader::Read(const mounts::Mount& mount) const {
-    const std::optional<pid_t> pid = mounts::Daemon(mount.dir);
+inner::process::Status StatusReader::Read(const ::empiric::inner::mounts::Mount& mount) const {
+    const std::optional<pid_t> pid = processes_.Daemon(mount.dir);
     std::string listen;
-    std::string logdir = mounts::Logdir(mount.graph);
+    std::string logdir = ::empiric::inner::mounts::Mount::Logdir(mount.graph);
     std::string log;
     if (pid) {
-        log = mounts::Stderr(*pid);
+        log = processes_.Stderr(*pid);
         try {
             listen = mount_reader_.Server(mount.dir);
             logdir = mount_reader_.Logdir(mount.dir);
@@ -21,7 +23,7 @@ inner::process::Status StatusReader::Read(const mounts::Mount& mount) const {
             // The server is not told yet, or the mount does not answer: no
             // listen, the logdir of its graph.
             listen.clear();
-            logdir = mounts::Logdir(mount.graph);
+            logdir = ::empiric::inner::mounts::Mount::Logdir(mount.graph);
         }
     } else {
         logger_.Note(
@@ -43,16 +45,18 @@ inner::process::Status StatusReader::Read(const mounts::Mount& mount) const {
 }
 
 inner::process::Status StatusReader::Read(const std::string& name) const {
-    const std::optional<mounts::Mount> mount = mounts::Resolve(name);
+    const std::optional<::empiric::inner::mounts::Mount> mount = mounts_.Resolve(name);
     if (!mount) {
-        throw std::runtime_error(mounts::Path(name) + ": no mount of empiricd");
+        throw std::runtime_error(
+            ::empiric::inner::mounts::Mount::Path(name) + ": no mount of empiricd"
+        );
     }
     return Read(*mount);
 }
 
 std::vector<inner::process::Status> StatusReader::ReadAll() const {
     std::vector<inner::process::Status> all;
-    for (const mounts::Mount& one : mounts::List()) {
+    for (const ::empiric::inner::mounts::Mount& one : mounts_.List()) {
         all.push_back(Read(one));
     }
     return all;

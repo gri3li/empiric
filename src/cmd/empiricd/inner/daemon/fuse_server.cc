@@ -2,7 +2,7 @@
 
 #include <vector>
 
-#include "mounts/mounts.h"
+#include "inner/mounts/mount.h"
 
 namespace empiric::cmd::empiricd::inner::daemon {
 
@@ -16,7 +16,8 @@ int FuseServer::Serve(
     // FUSE gets only the arguments made here from the options of empiricd.
     // The graph file is the source of the mount, and its type fuse.empiricd,
     // so that the table of mounts tells which are of empiricd (mounts.h).
-    std::string names = "fsname=" + mounts::EscapeOption(mounts::Path(graph)) + ",subtype=empiricd";
+    std::string names = "fsname=" + EscapeOption(::empiric::inner::mounts::Mount::Path(graph)) +
+        ",subtype=empiricd";
     std::vector<char*> argv =
         {const_cast<char*>("empiricd"), const_cast<char*>("-o"), names.data()};
     if (logger_.Shown(::empiric::inner::log::Logger::Level::kDebug)) {
@@ -47,6 +48,17 @@ int FuseServer::Serve(
     }
     fuse_destroy(fuse);
     return code;
+}
+
+std::string FuseServer::EscapeOption(const std::string& value) {
+    std::string text;
+    for (const char c : value) {
+        if (c == ',' || c == '\\') {
+            text += '\\';
+        }
+        text += c;
+    }
+    return text;
 }
 
 } // namespace empiric::cmd::empiricd::inner::daemon

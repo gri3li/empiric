@@ -5,16 +5,18 @@
 #include <string>
 #include <system_error>
 
+#include "inner/mounts/mount.h"
+
 namespace empiric::cmd::empiric::handlers::mount {
 
-std::optional<mounts::Mount>
+std::optional<::empiric::inner::mounts::Mount>
 Starter::AlreadyUp(const std::string& graph, const std::string& dir) const {
-    const std::string target = mounts::Path(dir);
-    const std::string source = mounts::Path(graph);
-    if (const std::optional<mounts::Mount> there = mounts::Find(target)) {
+    const std::string target = ::empiric::inner::mounts::Mount::Path(dir);
+    const std::string source = ::empiric::inner::mounts::Mount::Path(graph);
+    if (const std::optional<::empiric::inner::mounts::Mount> there = mounts_.Find(target)) {
         // Up already: as it is, whatever the options, as docker compose
         // up. A note on stderr, the line of a start on stdout.
-        const std::optional<pid_t> pid = mounts::Daemon(target);
+        const std::optional<pid_t> pid = processes_.Daemon(target);
         if (there->graph == source && pid) {
             logger_.Note("empiricd mounts " + source + " at " + target + " already");
             return there;
@@ -27,7 +29,7 @@ Starter::AlreadyUp(const std::string& graph, const std::string& dir) const {
     return std::nullopt;
 }
 
-mounts::Mount Starter::Start(
+::empiric::inner::mounts::Mount Starter::Start(
     const std::string& graph,
     const std::string& dir,
     const ::empiric::inner::endpoint::Endpoint& at,
@@ -35,13 +37,13 @@ mounts::Mount Starter::Start(
     bool mkdir
 ) const {
     namespace fs = std::filesystem;
-    std::string target = mounts::Path(dir);
-    const std::string source = mounts::Path(graph);
+    std::string target = ::empiric::inner::mounts::Mount::Path(dir);
+    const std::string source = ::empiric::inner::mounts::Mount::Path(graph);
     // Here, as empiricd checks it by a lock, so that its error is not in
     // the log only.
-    for (const mounts::Mount& mount : mounts::List()) {
+    for (const ::empiric::inner::mounts::Mount& mount : mounts_.List()) {
         if (mount.graph == source) {
-            throw std::runtime_error(mounts::MountedAlready(mount));
+            throw std::runtime_error(mount.AlreadyMounted());
         }
     }
     if (!at.Free()) {
@@ -58,7 +60,7 @@ mounts::Mount Starter::Start(
         }
         fs::create_directories(target);
         // Its parents may be symbolic links: the path as the kernel has it.
-        target = mounts::Path(dir);
+        target = ::empiric::inner::mounts::Mount::Path(dir);
     }
     return launcher_.Launch(source, target, at, settings);
 }

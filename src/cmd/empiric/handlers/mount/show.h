@@ -16,6 +16,8 @@
 #include "cmd/empiric/inner/process/status_field_option.h"
 #include "cmd/empiric/inner/process/status_printer.h"
 #include "inner/log/logger.h"
+#include "inner/mounts/process_reader.h"
+#include "inner/mounts/registry.h"
 #include "inner/text/color_mode.h"
 #include "inner/text/colorizer.h"
 
@@ -39,8 +41,10 @@ inline CLI::App* Show(
     const inner::process::StatusFieldOption::Selection fields =
         field_option.AddTo(command, inner::process::Status::Kind::kMount);
     command->callback([dir, fields, &color_mode, &logger] {
+        const ::empiric::inner::mounts::Registry mounts;
+        const ::empiric::inner::mounts::ProcessReader processes;
         const inner::client::Reader mount_reader;
-        const StatusReader reader(mount_reader, logger);
+        const StatusReader reader(mount_reader, logger, mounts, processes);
         const ::empiric::inner::text::Colorizer colorizer(color_mode.Out());
         const inner::process::StatusPrinter printer(colorizer);
 

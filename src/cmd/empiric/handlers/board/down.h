@@ -11,6 +11,7 @@
 #include "cmd/empiric/handlers/board/inner/graph_reader.h"
 #include "cmd/empiric/handlers/board/inner/registry.h"
 #include "cmd/empiric/handlers/board/inner/stopper.h"
+#include "inner/mounts/registry.h"
 #include "inner/text/color_mode.h"
 #include "inner/text/colorizer.h"
 
@@ -27,9 +28,10 @@ inline CLI::App* Down(CLI::App& board, const ::empiric::inner::text::ColorMode& 
         ->type_name("<target|source>")
         ->required();
     command->callback([what, &color_mode] {
+        const ::empiric::inner::mounts::Registry mounts;
         const ::empiric::inner::text::Colorizer colorizer(color_mode.Out());
         const Registry registry;
-        const GraphReader graphs;
+        const GraphReader graphs(mounts);
         const Stopper stopper(colorizer, registry, graphs);
 
         stopper.Stop(*what);

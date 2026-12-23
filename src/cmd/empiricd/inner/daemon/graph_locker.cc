@@ -7,7 +7,7 @@
 #include <system_error>
 #include <unistd.h>
 
-#include "mounts/mounts.h"
+#include "inner/mounts/mount.h"
 
 namespace empiric::cmd::empiricd::inner::daemon {
 
@@ -25,10 +25,10 @@ bool GraphLocker::Lock(const std::filesystem::path& logdir, const std::string& g
         return true;
     }
     close(fd);
-    const std::string path = mounts::Path(graph);
-    for (const mounts::Mount& mount : mounts::List()) {
+    const std::string path = ::empiric::inner::mounts::Mount::Path(graph);
+    for (const ::empiric::inner::mounts::Mount& mount : mounts_.List()) {
         if (mount.graph == path) {
-            logger_.Error(mounts::MountedAlready(mount));
+            logger_.Error(mount.AlreadyMounted());
             return false;
         }
     }
