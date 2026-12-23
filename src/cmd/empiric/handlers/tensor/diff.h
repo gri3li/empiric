@@ -30,16 +30,20 @@
 #include <vector>
 
 #include "cmd/empiric/handlers/tensor/inner/diff_printer.h"
+#include "inner/log/logger.h"
 #include "inner/text/color_mode.h"
 #include "inner/text/colorizer.h"
 #include "inner/text/table_printer.h"
-#include "log/log.h"
 #include "tensor/diff.h"
 #include "tensor/file.h"
 
 namespace empiric::cmd::empiric::handlers::tensor {
 
-inline CLI::App* Diff(CLI::App& group, const ::empiric::inner::text::ColorMode& color_mode) {
+inline CLI::App* Diff(
+    CLI::App& group,
+    const ::empiric::inner::text::ColorMode& color_mode,
+    const ::empiric::inner::log::Logger& logger
+) {
     CLI::App* command = group.add_subcommand(
         "diff",
         "Compare two tensors in files a column at a time, as numpy.isclose; exit 1 if they differ"
@@ -92,7 +96,7 @@ inline CLI::App* Diff(CLI::App& group, const ::empiric::inner::text::ColorMode& 
         ->allow_extra_args(false)
         ->delimiter(',')
         ->check(CLI::IsMember(DiffPrinter::kFields).description(""));
-    command->callback([=, &color_mode] {
+    command->callback([=, &color_mode, &logger] {
         ::empiric::tensor::Diff diff;
         try {
             const ::empiric::tensor::Tensor left = ::empiric::tensor::Load(*a);
@@ -106,7 +110,7 @@ inline CLI::App* Diff(CLI::App& group, const ::empiric::inner::text::ColorMode& 
             );
         } catch (const std::exception& error) {
             // Trouble is 2, as of cmp: 1 is for tensors that differ.
-            log::Error(error.what());
+            logger.Error(error.what());
             throw CLI::RuntimeError(2);
         }
         const ::empiric::inner::text::Colorizer colorizer(color_mode.Out());

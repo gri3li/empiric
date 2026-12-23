@@ -3,15 +3,13 @@
 #include <exception>
 #include <string>
 
-#include "log/log.h"
-
 namespace empiric::cmd::empiricd::inner::daemon {
 
 void GraphPublisher::Publish(const tensorflow::GraphDef& def) {
     try {
         writer_.Write(def);
     } catch (const std::exception& error) {
-        log::Warning(std::string("the graph for TensorBoard: ") + error.what());
+        logger_.Warning(std::string("the graph for TensorBoard: ") + error.what());
     }
 }
 

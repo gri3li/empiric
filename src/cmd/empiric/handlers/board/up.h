@@ -37,12 +37,16 @@
 #include "cmd/empiric/inner/process/status_field_option.h"
 #include "cmd/empiric/inner/process/status_printer.h"
 #include "endpoint/endpoint.h"
+#include "inner/log/logger.h"
 #include "inner/text/color_mode.h"
 #include "inner/text/colorizer.h"
 
 namespace empiric::cmd::empiric::handlers::board {
 
-inline CLI::App* Up(CLI::App& board, const ::empiric::inner::text::ColorMode& color_mode) {
+inline CLI::App*
+Up(CLI::App& board,
+   const ::empiric::inner::text::ColorMode& color_mode,
+   const ::empiric::inner::log::Logger& logger) {
     CLI::App* command =
         board.add_subcommand("up", "Start TensorBoard in the background on the logdir of a graph");
     // The values live as long as the command: its callback holds them.
@@ -122,7 +126,7 @@ inline CLI::App* Up(CLI::App& board, const ::empiric::inner::text::ColorMode& co
         ->type_name("<text>")
         ->default_str("the file of the graph");
     command->callback(
-        [dir, listen, log, level, samples, purge, reload, title, fields, &color_mode] {
+        [dir, listen, log, level, samples, purge, reload, title, fields, &color_mode, &logger] {
             // --samples_per_plugin of TensorBoard from the values of --samples,
             // each plugin=n with n of 0 or more, 0 for all: "scalars=0,images=5".
             std::string samples_per_plugin;
@@ -149,7 +153,7 @@ inline CLI::App* Up(CLI::App& board, const ::empiric::inner::text::ColorMode& co
             const TensorBoardLauncher launcher(process_launcher);
             const Registry registry;
             const GraphReader graphs;
-            const Starter starter(launcher, registry, graphs);
+            const Starter starter(launcher, registry, graphs, logger);
 
             const Board shown = starter.Start(
                 *dir,

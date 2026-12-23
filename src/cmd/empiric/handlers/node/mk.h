@@ -29,11 +29,12 @@
 #include "cmd/empiric/inner/client/path_formatter.h"
 #include "cmd/empiric/inner/client/reader.h"
 #include "cmd/empiric/inner/client/writer.h"
+#include "inner/log/logger.h"
 #include "inner/op/registry.h"
 
 namespace empiric::cmd::empiric::handlers::node {
 
-inline CLI::App* Mk(CLI::App& node) {
+inline CLI::App* Mk(CLI::App& node, const ::empiric::inner::log::Logger& logger) {
     CLI::App* command = node.add_subcommand(
         "mk",
         "Make a node file from its op, inputs and attributes, checked as empiricd checks it"
@@ -77,7 +78,7 @@ inline CLI::App* Mk(CLI::App& node) {
         *mkdir,
         "Make the scopes of the node that are missing, as mkdir -p"
     );
-    command->callback([file, op, inputs, attrs, device, comment, dry_run, mkdir] {
+    command->callback([file, op, inputs, attrs, device, comment, dry_run, mkdir, &logger] {
         const ::empiric::inner::op::Registry registry;
         const AreaExtractor areas;
         const OutputFormatter outputs(registry);
@@ -93,8 +94,17 @@ inline CLI::App* Mk(CLI::App& node) {
         const inner::attr::Editor attr_editor(parser, converter);
         const Editor editor(bodies);
         const Writer writer(mount_writer);
-        const Maker
-            maker(reader, editor, writer, op_defs, attr_editor, bodies, locator, mount_reader);
+        const Maker maker(
+            reader,
+            editor,
+            writer,
+            op_defs,
+            attr_editor,
+            bodies,
+            locator,
+            mount_reader,
+            logger
+        );
 
         maker.Make(
             *file,

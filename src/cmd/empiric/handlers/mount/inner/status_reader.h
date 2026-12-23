@@ -9,6 +9,7 @@
 
 #include "cmd/empiric/inner/client/reader.h"
 #include "cmd/empiric/inner/process/status.h"
+#include "inner/log/logger.h"
 #include "mounts/mounts.h"
 
 namespace empiric::cmd::empiric::handlers::mount {
@@ -16,8 +17,12 @@ namespace empiric::cmd::empiric::handlers::mount {
 class StatusReader {
 public:
     // What it takes must outlive it.
-    explicit StatusReader(const inner::client::Reader& mount_reader)
-        : mount_reader_(mount_reader) {}
+    StatusReader(
+        const inner::client::Reader& mount_reader,
+        const ::empiric::inner::log::Logger& logger
+    )
+        : mount_reader_(mount_reader)
+        , logger_(logger) {}
 
     inner::process::Status Read(const mounts::Mount& mount) const;
 
@@ -31,6 +36,7 @@ public:
 private:
     static std::string Or(const std::string& value);
     const inner::client::Reader& mount_reader_;
+    const ::empiric::inner::log::Logger& logger_;
 };
 
 } // namespace empiric::cmd::empiric::handlers::mount

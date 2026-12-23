@@ -3,7 +3,6 @@
 #include <set>
 #include <vector>
 
-#include "log/log.h"
 #include "probe/probe.h"
 #include "tfdbg/tfdbg.h"
 
@@ -42,7 +41,7 @@ void RunDebugger::Add(
     );
     tfdbg::WriteGraph(logdir, id, context, def, session.graph(), added.ops);
     outputs.targets.insert(outputs.targets.end(), added.targets.begin(), added.targets.end());
-    log::Info(
+    logger_.Info(
         "debug " + mode + ": " + std::to_string(added.tensors) + " tensors of " +
         std::to_string(added.ops.size()) + " nodes to " + logdir
     );

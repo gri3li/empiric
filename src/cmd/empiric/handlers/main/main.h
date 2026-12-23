@@ -7,15 +7,21 @@
 #include <iostream>
 #include <memory>
 
+#include "inner/log/logger.h"
+#include "inner/log/tensorflow_sink.h"
 #include "inner/text/color_mode.h"
 #include "inner/version/formatter.h"
-#include "log/log.h"
 
 namespace empiric::cmd::empiric::handlers::main {
 
 // The root of the tree of commands: main() adds the commands after it.
-// `color_mode` is set once the line is parsed and must outlive the parsing.
-inline void Main(CLI::App& empiric, ::empiric::inner::text::ColorMode& color_mode) {
+// The rest is set up once the line is parsed and must outlive the parsing.
+inline void Main(
+    CLI::App& empiric,
+    ::empiric::inner::text::ColorMode& color_mode,
+    ::empiric::inner::log::Logger& logger,
+    ::empiric::inner::log::TensorFlowSink& tensorflow_sink
+) {
     // As empiricd: a flag says what it does, from a small letter, no period.
     // The commands take the help flag from here.
     empiric.set_help_flag("-h,--help", "Print this help and exit");
@@ -33,7 +39,7 @@ inline void Main(CLI::App& empiric, ::empiric::inner::text::ColorMode& color_mod
         .add_flag(
             "-v,--verbose",
             *verbosity,
-            "Print more: -v WARNING, -vv INFO, -vvv DEBUG" // src/lib/log
+            "Print more: -v WARNING, -vv INFO, -vvv DEBUG" // inner::log::Logger
         )
         ->default_str(""); // a count: its default 0 says nothing
     // --color anywhere too, as -v: auto when not given, always when given
@@ -49,9 +55,15 @@ inline void Main(CLI::App& empiric, ::empiric::inner::text::ColorMode& color_mod
         ->type_name("<when>")
         ->check(CLI::IsMember(::empiric::inner::text::ColorMode::kWhens).description(""));
     empiric.fallthrough();
-    empiric.parse_complete_callback([verbosity, color, &color_mode] {
+    empiric.parse_complete_callback([verbosity, color, &color_mode, &logger, &tensorflow_sink] {
         color_mode.Set(*color);
-        log::Setup("EMPIRIC", *verbosity, log::Format::kCommandLine, color_mode.Err());
+        logger.Setup(
+            "EMPIRIC",
+            *verbosity,
+            ::empiric::inner::log::Logger::Format::kCommandLine,
+            color_mode.Err()
+        );
+        tensorflow_sink.Attach();
     });
     empiric.callback([&empiric] {
         if (empiric.get_subcommands().empty()) {

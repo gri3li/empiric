@@ -54,7 +54,7 @@ private:
     static pid_t Spawn(const std::vector<std::string>& argv, int log);
 
     // What the process `pid` wrote to `log` from `offset` on: its lines, by the
-    // pid that starts them, as the log of empiricd has them (log/log.h), and
+    // pid that starts them, as the log of empiricd has them (inner/log/logger.h), and
     // the lines under them. All the text from `offset` if none has the pid, as
     // a message that did not come through that log, or a program of another
     // log.

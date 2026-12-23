@@ -8,15 +8,17 @@
 
 #include "cmd/empiric/handlers/mount/inner/empiricd_launcher.h"
 #include "endpoint/endpoint.h"
+#include "inner/log/logger.h"
 #include "mounts/mounts.h"
 
 namespace empiric::cmd::empiric::handlers::mount {
 
 class Starter {
 public:
-    // `launcher` must outlive the starter.
-    explicit Starter(const EmpiricdLauncher& launcher)
-        : launcher_(launcher) {}
+    // What it takes must outlive it.
+    Starter(const EmpiricdLauncher& launcher, const ::empiric::inner::log::Logger& logger)
+        : launcher_(launcher)
+        , logger_(logger) {}
 
     // The mount of the graph `graph` at `dir`, when it is up already, with a
     // note on stderr; none when nothing is mounted at `dir`. Throws
@@ -36,6 +38,7 @@ public:
 
 private:
     const EmpiricdLauncher& launcher_;
+    const ::empiric::inner::log::Logger& logger_;
 };
 
 } // namespace empiric::cmd::empiric::handlers::mount

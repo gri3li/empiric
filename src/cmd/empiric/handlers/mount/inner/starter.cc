@@ -5,8 +5,6 @@
 #include <string>
 #include <system_error>
 
-#include "log/log.h"
-
 namespace empiric::cmd::empiric::handlers::mount {
 
 std::optional<mounts::Mount>
@@ -18,7 +16,7 @@ Starter::AlreadyUp(const std::string& graph, const std::string& dir) const {
         // up. A note on stderr, the line of a start on stdout.
         const std::optional<pid_t> pid = mounts::Daemon(target);
         if (there->graph == source && pid) {
-            log::Note("empiricd mounts " + source + " at " + target + " already");
+            logger_.Note("empiricd mounts " + source + " at " + target + " already");
             return there;
         }
         throw std::runtime_error(

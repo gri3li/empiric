@@ -4,11 +4,10 @@
 #include <string>
 #include <utility>
 
-#include "log/log.h"
-
 namespace empiric::cmd::empiricd::inner::daemon {
 
 void FuseLogRouter::Install() const {
+    target_ = &logger_;
     fuse_set_log_func(Write);
 }
 
@@ -33,12 +32,12 @@ void FuseLogRouter::Write(fuse_log_level level, const char* format, va_list argu
     if (message.starts_with("fuse: ")) {
         message.erase(0, 6);
     }
-    using log::Level;
+    using Level = ::empiric::inner::log::Logger::Level;
     const Level ours = level <= FUSE_LOG_ERR ? Level::kError
         : level <= FUSE_LOG_NOTICE           ? Level::kWarning
         : level == FUSE_LOG_INFO             ? Level::kInfo
                                              : Level::kDebug;
-    log::Write(log::Scope::kFuse, ours, message);
+    target_->Write(::empiric::inner::log::Logger::Scope::kFuse, ours, message);
 }
 
 } // namespace empiric::cmd::empiricd::inner::daemon

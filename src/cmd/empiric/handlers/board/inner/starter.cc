@@ -5,7 +5,6 @@
 #include <string>
 #include <system_error>
 
-#include "log/log.h"
 #include "mounts/mounts.h"
 
 namespace empiric::cmd::empiric::handlers::board {
@@ -24,7 +23,7 @@ Board Starter::Start(
     }
     for (const Board& running : registry_.List()) {
         if (running.logdir == settings.logdir) {
-            log::Note(
+            logger_.Note(
                 "tensorboard " + std::to_string(running.pid) + " shows " + settings.logdir +
                 " already"
             );

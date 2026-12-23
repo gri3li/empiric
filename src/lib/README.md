@@ -16,8 +16,6 @@ starts there.
   graph of a mount) and those it reads (the tags in a logdir).
 - [layout](layout/README.md) — what a path in a mount means, and the path of
   a node.
-- [log](log/README.md) — messages from a command, TensorFlow, gRPC and FUSE on
-  stderr, and `-v`.
 - [mounts](mounts/README.md) — the empiricd mounts on this machine, read from
   `/proc`: their graph, directory and process.
 - [probe](probe/README.md) — ops added after an output of a run that

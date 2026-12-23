@@ -5,7 +5,6 @@
 #include <filesystem>
 #include <stdexcept>
 
-#include "log/log.h"
 #include "tensorflow/core/framework/types.pb.h"
 
 namespace empiric::cmd::empiric::handlers::node {
@@ -55,7 +54,7 @@ void Maker::Make(const std::string& file, const Settings& settings) const {
     }
     if (guessed == tensorflow::DT_INT32) {
         // As Python does, and a trap for a graph of floats.
-        log::Note(
+        logger_.Note(
             located.location.name +
             " is int32, guessed from the value\nhint: --attr dtype=float makes it float"
         );

@@ -33,13 +33,17 @@
 #include "cmd/empiric/inner/process/status_field_option.h"
 #include "cmd/empiric/inner/process/status_printer.h"
 #include "endpoint/endpoint.h"
+#include "inner/log/logger.h"
 #include "inner/text/color_mode.h"
 #include "inner/text/colorizer.h"
 #include "mounts/mounts.h"
 
 namespace empiric::cmd::empiric::handlers::mount {
 
-inline CLI::App* Up(CLI::App& mount, const ::empiric::inner::text::ColorMode& color_mode) {
+inline CLI::App*
+Up(CLI::App& mount,
+   const ::empiric::inner::text::ColorMode& color_mode,
+   const ::empiric::inner::log::Logger& logger) {
     CLI::App* command =
         mount.add_subcommand("up", "Start empiricd in the background with a graph at a directory");
     // The values live as long as the command: its callback holds them.
@@ -84,15 +88,15 @@ inline CLI::App* Up(CLI::App& mount, const ::empiric::inner::text::ColorMode& co
     const inner::process::StatusFieldOption field_option;
     const inner::process::StatusFieldOption::Selection fields =
         field_option.AddTo(command, inner::process::Status::Kind::kMount);
-    command->callback([graph, dir, listen, log, level, mkdir, fields, &color_mode] {
+    command->callback([graph, dir, listen, log, level, mkdir, fields, &color_mode, &logger] {
         const inner::client::Reader mount_reader;
-        const StatusReader reader(mount_reader);
+        const StatusReader reader(mount_reader, logger);
         const ::empiric::inner::text::Colorizer colorizer(color_mode.Out());
         const inner::process::StatusPrinter printer(colorizer);
 
         const inner::process::Launcher process_launcher;
         const EmpiricdLauncher launcher(process_launcher);
-        const Starter starter(launcher);
+        const Starter starter(launcher, logger);
 
         if (const std::optional<mounts::Mount> there = starter.AlreadyUp(*graph, *dir)) {
             printer.Print({reader.Read(*there)}, *fields);

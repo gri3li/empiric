@@ -6,14 +6,16 @@
 #include "cmd/empiricd/inner/daemon/signal_gate.h"
 #include "cmd/empiricd/inner/files/fuse_api.h"
 #include "cmd/empiricd/inner/files/info.h"
+#include "inner/log/logger.h"
 
 namespace empiric::cmd::empiricd::inner::daemon {
 
 class FuseServer {
 public:
-    // `gate` must outlive the server.
-    explicit FuseServer(const SignalGate& gate)
-        : gate_(gate) {}
+    // What it takes must outlive it.
+    FuseServer(const SignalGate& gate, const ::empiric::inner::log::Logger& logger)
+        : gate_(gate)
+        , logger_(logger) {}
 
     // Mounts at `mountpoint` with `operations`, which get `data` as their
     // private_data, for the graph of the file `graph`, and serves until the
@@ -29,6 +31,7 @@ public:
 
 private:
     const SignalGate& gate_;
+    const ::empiric::inner::log::Logger& logger_;
 };
 
 } // namespace empiric::cmd::empiricd::inner::daemon

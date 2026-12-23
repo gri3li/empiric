@@ -2,7 +2,6 @@
 
 #include <vector>
 
-#include "log/log.h"
 #include "mounts/mounts.h"
 
 namespace empiric::cmd::empiricd::inner::daemon {
@@ -20,7 +19,7 @@ int FuseServer::Serve(
     std::string names = "fsname=" + mounts::EscapeOption(mounts::Path(graph)) + ",subtype=empiricd";
     std::vector<char*> argv =
         {const_cast<char*>("empiricd"), const_cast<char*>("-o"), names.data()};
-    if (log::Shown(log::Level::kDebug)) {
+    if (logger_.Shown(::empiric::inner::log::Logger::Level::kDebug)) {
         argv.push_back(const_cast<char*>("-d"));
     }
     fuse_args args = FUSE_ARGS_INIT(static_cast<int>(argv.size()), argv.data());
@@ -31,7 +30,7 @@ int FuseServer::Serve(
     }
     int code = 1;
     if (fuse_mount(fuse, mountpoint.c_str()) == 0) {
-        log::Info(
+        logger_.Info(
             "mounted at " + mountpoint + ", server " + info.server + ", logdir " + info.logdir
         );
         fuse_session* session = fuse_get_session(fuse);

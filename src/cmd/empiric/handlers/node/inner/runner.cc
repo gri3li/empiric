@@ -5,7 +5,6 @@
 
 #include "definition/definition.h"
 #include "inner/tf/status.h"
-#include "log/log.h"
 #include "tensor/tensor.h"
 #include "tensorflow/c/c_api.h"
 #include "tensorflow/core/framework/graph.pb.h"
@@ -21,7 +20,7 @@ void Runner::Run(const std::string& file, const Settings& settings) const {
     // Before TensorFlow makes its threads, which take the mask.
     signals_.Block();
     const std::string server = mount_reader_.Server(node.root);
-    log::Info("run " + node.location.name + " on " + server);
+    logger_.Info("run " + node.location.name + " on " + server);
     const RunSession session(def, server);
     signals_.Watch(session.handle());
 

@@ -50,7 +50,7 @@ The project's commands, one directory per command.
 
 ### Messages
 
-- Messages go through [src/lib/log/](../lib/log/README.md) to stderr, with a
+- Messages go through [Logger](../inner/log/logger.h) to stderr, with a
   level and a scope. Each `-v` shows one more level: errors always, then
   WARNING, INFO (what is being done) and DEBUG. A command sets the level right
   after parsing, before TensorFlow logs anything.

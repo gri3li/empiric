@@ -5,8 +5,6 @@
 #include <string>
 #include <vector>
 
-#include "log/log.h"
-
 namespace empiric::cmd::empiric::handlers::mount {
 
 inner::process::Status StatusReader::Read(const mounts::Mount& mount) const {
@@ -26,7 +24,7 @@ inner::process::Status StatusReader::Read(const mounts::Mount& mount) const {
             logdir = mounts::Logdir(mount.graph);
         }
     } else {
-        log::Note(
+        logger_.Note(
             mount.dir + ": empiricd is gone\nhint: empiric mount down " + mount.dir + " unmounts it"
         );
     }

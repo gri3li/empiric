@@ -40,8 +40,9 @@
 #include "cmd/empiric/handlers/tensor/diff.h"
 #include "cmd/empiric/handlers/tensor/main.h"
 #include "inner/cli11/formatter.h"
+#include "inner/log/logger.h"
+#include "inner/log/tensorflow_sink.h"
 #include "inner/text/color_mode.h"
-#include "log/log.h"
 
 // The commands, by their path: cli::op::Ls() is handlers/op/ls.h.
 namespace cli = empiric::cmd::empiric::handlers;
@@ -49,22 +50,25 @@ namespace cli = empiric::cmd::empiric::handlers;
 int main(int argc, char* argv[]) {
     // What --color says, for the commands that print in colors.
     empiric::inner::text::ColorMode color_mode;
+    // All the messages go through it, those of TensorFlow by the sink.
+    empiric::inner::log::Logger logger;
+    empiric::inner::log::TensorFlowSink tensorflow_sink(logger);
     CLI::App app("The client of a mount of empiricd", "empiric");
     // Before the commands, which take it from their parent.
     app.formatter(std::make_shared<empiric::inner::cli11::Formatter>());
-    cli::main::Main(app, color_mode);
+    cli::main::Main(app, color_mode, logger, tensorflow_sink);
     CLI::App& node = cli::node::Main(app);
     // run is of node only: a node file runs itself, by its shebang
     // `empiric node run`, so the root needs none.
-    cli::node::Run(node, color_mode);
+    cli::node::Run(node, color_mode, logger);
     // The commands used most, at the root too, as docker run is docker
     // container run: the same function adds each to both, no copy of it.
     // `empiric show` is `empiric node show`. By use, as docker's: look
     // first, rm, which loses, last.
-    const auto add = [&color_mode](CLI::App& group) {
+    const auto add = [&color_mode, &logger](CLI::App& group) {
         return std::vector<CLI::App*>{
             cli::node::Show(group, color_mode),
-            cli::node::Mk(group),
+            cli::node::Mk(group, logger),
             cli::node::Ch(group),
             cli::node::Rm(group),
         };
@@ -82,12 +86,12 @@ int main(int argc, char* argv[]) {
     cli::fn::Mv(fn);
     cli::fn::Rm(fn);
     CLI::App& mount = cli::mount::Main(app);
-    cli::mount::Up(mount, color_mode);
+    cli::mount::Up(mount, color_mode, logger);
     cli::mount::Down(mount, color_mode);
-    cli::mount::Show(mount, color_mode);
-    cli::mount::Ls(mount, color_mode);
+    cli::mount::Show(mount, color_mode, logger);
+    cli::mount::Ls(mount, color_mode, logger);
     CLI::App& board = cli::board::Main(app);
-    cli::board::Up(board, color_mode);
+    cli::board::Up(board, color_mode, logger);
     cli::board::Down(board, color_mode);
     cli::board::Show(board, color_mode);
     cli::board::Ls(board, color_mode);
@@ -97,7 +101,7 @@ int main(int argc, char* argv[]) {
     cli::op::Ls(op);
     cli::op::Show(op, color_mode);
     CLI::App& tensor = cli::tensor::Main(app);
-    cli::tensor::Diff(tensor, color_mode);
+    cli::tensor::Diff(tensor, color_mode, logger);
     // After their commands: CLI11 gives a new command the group of its
     // parent, and the commands of a group are under "Commands:".
     for (CLI::App* group : {&node, &fn, &mount, &board, &op, &tensor}) {
@@ -115,11 +119,11 @@ int main(int argc, char* argv[]) {
         if (error.get_exit_code() == static_cast<int>(CLI::ExitCodes::Success)) {
             return app.exit(error);
         }
-        empiric::log::Error(error.what());
+        logger.Error(error.what());
         return 2;
     } catch (const std::exception& error) {
         // An error of a command, such as a file that is not a node.
-        empiric::log::Error(error.what());
+        logger.Error(error.what());
         return 1;
     }
     return 0;

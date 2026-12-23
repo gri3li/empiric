@@ -7,7 +7,6 @@
 #include <system_error>
 #include <unistd.h>
 
-#include "log/log.h"
 #include "mounts/mounts.h"
 
 namespace empiric::cmd::empiricd::inner::daemon {
@@ -17,7 +16,9 @@ bool GraphLocker::Lock(const std::filesystem::path& logdir, const std::string& g
     std::filesystem::create_directories(logdir, error);
     const int fd = open(logdir.c_str(), O_RDONLY | O_DIRECTORY | O_CLOEXEC);
     if (fd < 0) {
-        log::Warning(logdir.string() + ": " + std::strerror(errno) + "; the graph is not locked");
+        logger_.Warning(
+            logdir.string() + ": " + std::strerror(errno) + "; the graph is not locked"
+        );
         return true;
     }
     if (flock(fd, LOCK_EX | LOCK_NB) == 0) {
@@ -27,11 +28,11 @@ bool GraphLocker::Lock(const std::filesystem::path& logdir, const std::string& g
     const std::string path = mounts::Path(graph);
     for (const mounts::Mount& mount : mounts::List()) {
         if (mount.graph == path) {
-            log::Error(mounts::MountedAlready(mount));
+            logger_.Error(mounts::MountedAlready(mount));
             return false;
         }
     }
-    log::Error(path + " is served by another empiricd already");
+    logger_.Error(path + " is served by another empiricd already");
     return false;
 }
 

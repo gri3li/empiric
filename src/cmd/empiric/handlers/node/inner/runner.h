@@ -16,6 +16,7 @@
 #include "cmd/empiric/inner/client/locator.h"
 #include "cmd/empiric/inner/client/node_file.h"
 #include "cmd/empiric/inner/client/reader.h"
+#include "inner/log/logger.h"
 
 namespace empiric::cmd::empiric::handlers::node {
 
@@ -38,7 +39,8 @@ public:
         const RunHintBuilder& hints,
         const RunResultPrinter& printer,
         const inner::client::Locator& locator,
-        const inner::client::Reader& mount_reader
+        const inner::client::Reader& mount_reader,
+        const ::empiric::inner::log::Logger& logger
     )
         : signals_(signals)
         , outputs_(outputs)
@@ -48,7 +50,8 @@ public:
         , hints_(hints)
         , printer_(printer)
         , locator_(locator)
-        , mount_reader_(mount_reader) {}
+        , mount_reader_(mount_reader)
+        , logger_(logger) {}
 
     // Runs the node of the file `file`. Throws CLI::ValidationError for a
     // wrong name or value, std::runtime_error, or tf::Error with a hint, for
@@ -65,6 +68,7 @@ private:
     const RunResultPrinter& printer_;
     const inner::client::Locator& locator_;
     const inner::client::Reader& mount_reader_;
+    const ::empiric::inner::log::Logger& logger_;
 };
 
 } // namespace empiric::cmd::empiric::handlers::node

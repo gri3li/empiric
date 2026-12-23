@@ -29,8 +29,9 @@
 #include "cmd/empiricd/inner/daemon/tf_server.h"
 #include "endpoint/endpoint.h"
 #include "inner/cli11/formatter.h"
+#include "inner/log/logger.h"
+#include "inner/log/tensorflow_sink.h"
 #include "inner/version/formatter.h"
-#include "log/log.h"
 #include "mounts/mounts.h"
 #include "tfdbg/tfdbg.h"
 
@@ -42,6 +43,9 @@ int main(int argc, char* argv[]) {
     // Before any thread starts: see startup::SignalGate.
     const startup::SignalGate gate;
     gate.Block();
+    // All the messages go through it, those of TensorFlow by the sink.
+    empiric::inner::log::Logger logger;
+    empiric::inner::log::TensorFlowSink tensorflow_sink(logger);
     // The command line, with no variables of the environment: what it says is
     // all there is. source and target are positional, as those of mount(8):
     // empiricd graph.pbtxt /mnt/graph.
@@ -77,7 +81,7 @@ int main(int argc, char* argv[]) {
     app.add_flag(
            "-v,--verbose",
            verbosity,
-           "Print more: -v WARNING, -vv INFO, -vvv DEBUG" // src/lib/log
+           "Print more: -v WARNING, -vv INFO, -vvv DEBUG" // inner::log::Logger
     )
         ->default_str(""); // a count: its default 0 says nothing
     try {
@@ -87,13 +91,14 @@ int main(int argc, char* argv[]) {
         if (error.get_exit_code() == static_cast<int>(CLI::ExitCodes::Success)) {
             return app.exit(error);
         }
-        empiric::log::Setup("EMPIRICD", 0, empiric::log::Format::kDaemon);
-        empiric::log::Error(error.what());
+        logger.Setup("EMPIRICD", 0, empiric::inner::log::Logger::Format::kDaemon);
+        logger.Error(error.what());
         return 2;
     }
     // Before TensorFlow logs anything.
-    empiric::log::Setup("EMPIRICD", verbosity, empiric::log::Format::kDaemon);
-    const startup::FuseLogRouter router;
+    logger.Setup("EMPIRICD", verbosity, empiric::inner::log::Logger::Format::kDaemon);
+    tensorflow_sink.Attach();
+    const startup::FuseLogRouter router(logger);
     router.Install();
     std::string address;
     empiric::endpoint::Endpoint endpoint;
@@ -102,19 +107,19 @@ int main(int argc, char* argv[]) {
         const startup::ListenBinder binder;
         address = binder.At(empiric::endpoint::Text(endpoint));
     } catch (const std::invalid_argument& error) {
-        empiric::log::Error(std::string("--listen: ") + error.what());
+        logger.Error(std::string("--listen: ") + error.what());
         return 2;
     }
     // Here, not by gRPC, whose error says neither who holds it nor what is free.
     if (!empiric::endpoint::Free(endpoint)) {
-        empiric::log::Error("--listen: " + empiric::endpoint::InUse(endpoint));
+        logger.Error("--listen: " + empiric::endpoint::InUse(endpoint));
         return 1;
     }
 
     // Next to the graph, the one place for it: a graph has a logdir, as a
     // mount has a graph.
     const std::filesystem::path events = empiric::mounts::Logdir(graph);
-    const startup::GraphLocker locker;
+    const startup::GraphLocker locker(logger);
     if (!locker.Lock(events, graph)) {
         return 1;
     }
@@ -125,17 +130,17 @@ int main(int argc, char* argv[]) {
     // Lives until the unmount. The server is never freed: see inner/daemon/tf_server.h.
     std::unique_ptr<empiric::cmd::empiricd::Container> container;
     try {
-        container = std::make_unique<empiric::cmd::empiricd::Container>(graph, info);
+        container = std::make_unique<empiric::cmd::empiricd::Container>(graph, info, logger);
         const startup::TfServer tf_server;
         tf_server.Start(address);
     } catch (const std::exception& error) {
-        empiric::log::Error(error.what());
+        logger.Error(error.what());
         return 1;
     }
     const std::string& read_only = container->graph_committer().ReadOnly();
-    empiric::log::Info("loaded " + graph);
+    logger.Info("loaded " + graph);
     if (!read_only.empty()) {
-        empiric::log::Warning("the graph is read-only: " + read_only);
+        logger.Warning("the graph is read-only: " + read_only);
     }
     container->store().Read([&container](const empiric::definition::Graph& loaded) {
         // As saved: no tmp/.
@@ -144,6 +149,6 @@ int main(int argc, char* argv[]) {
     // The dumps of Debugger V2 that the runs of empiric node run --debug
     // write on this server, to the disk each second.
     const empiric::tfdbg::Flusher dumps(events.string());
-    const startup::FuseServer server(gate);
+    const startup::FuseServer server(gate, logger);
     return server.Serve(handlers::Main(), container.get(), graph, info, mountpoint);
 }

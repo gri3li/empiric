@@ -26,15 +26,21 @@
 #include "cmd/empiricd/inner/graph/store.h"
 #include "cmd/empiricd/inner/resources/reader.h"
 #include "cmd/empiricd/inner/resources/remover.h"
+#include "inner/log/logger.h"
 
 namespace empiric::cmd::empiricd {
 
 class Container {
 public:
     // Reads the graph in `graph`, as graph::Store does, and throws as it.
-    Container(const std::string& graph, inner::files::Info info)
+    // `logger` must outlive the container.
+    Container(
+        const std::string& graph,
+        inner::files::Info info,
+        const ::empiric::inner::log::Logger& logger
+    )
         : info_(std::move(info))
-        , publisher_(std::filesystem::path(info_.logdir))
+        , publisher_(std::filesystem::path(info_.logdir), logger)
         , store_(graph)
         , graph_committer_(
               store_,
@@ -45,6 +51,7 @@ public:
         , nodes_(graph_committer_, keeps_)
         , scopes_(store_, graph_committer_, nodes_, keeps_)
         , functions_(graph_committer_)
+        , runner_(logger)
         , tree_(info_)
         , reader_(store_, tree_)
         , committer_(graph_committer_, nodes_, functions_, runner_)

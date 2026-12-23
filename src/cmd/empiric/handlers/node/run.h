@@ -32,6 +32,7 @@
 #include "cmd/empiric/handlers/node/inner/runner.h"
 #include "cmd/empiric/inner/client/locator.h"
 #include "cmd/empiric/inner/client/reader.h"
+#include "inner/log/logger.h"
 #include "inner/op/registry.h"
 #include "inner/text/color_mode.h"
 #include "inner/text/colorizer.h"
@@ -40,7 +41,10 @@
 
 namespace empiric::cmd::empiric::handlers::node {
 
-inline CLI::App* Run(CLI::App& node, const ::empiric::inner::text::ColorMode& color_mode) {
+inline CLI::App*
+Run(CLI::App& node,
+    const ::empiric::inner::text::ColorMode& color_mode,
+    const ::empiric::inner::log::Logger& logger) {
     CLI::App* command =
         node.add_subcommand("run", "Run a node on the server of its mount and print its outputs");
     // The values live as long as the command: its callback holds them.
@@ -109,14 +113,14 @@ inline CLI::App* Run(CLI::App& node, const ::empiric::inner::text::ColorMode& co
                 return std::string(error.what());
             }
         });
-    command->callback([file, inputs, outputs, mode, summed, &color_mode] {
+    command->callback([file, inputs, outputs, mode, summed, &color_mode, &logger] {
         const ::empiric::inner::text::Colorizer colorizer(color_mode.Out());
         const RunSignalWatcher signals;
         const RunOutputParser output_parser;
         const inner::client::Locator locator;
         const inner::client::Reader mount_reader;
         const RunInputReader input_reader(mount_reader);
-        const RunDebugger debugger(mount_reader);
+        const RunDebugger debugger(mount_reader, logger);
         const RunStatBuilder stats;
         const ::empiric::inner::op::Registry registry;
         const OutputFormatter output_formatter(registry);
@@ -133,7 +137,8 @@ inline CLI::App* Run(CLI::App& node, const ::empiric::inner::text::ColorMode& co
             hints,
             printer,
             locator,
-            mount_reader
+            mount_reader,
+            logger
         );
 
         runner.Run(
