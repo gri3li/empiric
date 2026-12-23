@@ -22,7 +22,7 @@ public:
         std::string graph{}; // the graph file, whose logs take the log by default
         std::string logdir{}; // what it shows
         std::string log; // the log file, "" for <graph>.logs/tensorboard.log
-        std::string level; // of spawn::kLevels: what it writes
+        std::string level; // of inner::process::Launcher::kLevels: what it writes
         std::string samples; // --samples_per_plugin, "" for none
         bool purge = true; // --purge_orphaned_data
         double reload = 5; // --reload_interval, in seconds

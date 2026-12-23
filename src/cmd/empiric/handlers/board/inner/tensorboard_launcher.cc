@@ -9,7 +9,7 @@
 #include <unistd.h>
 #include <vector>
 
-#include "spawn/spawn.h"
+#include "cmd/empiric/inner/process/launcher.h"
 
 namespace empiric::cmd::empiric::handlers::board {
 
@@ -20,7 +20,8 @@ Board TensorBoardLauncher::Launch(const endpoint::Endpoint& at, const Settings& 
         throw std::runtime_error(endpoint::InUse(at));
     }
 
-    const std::filesystem::path log = spawn::LogFile(settings.log, settings.graph, "tensorboard");
+    const std::filesystem::path log =
+        launcher_.LogFile(settings.log, settings.graph, "tensorboard");
     std::vector<std::string> argv = {
         program.string(),
         "--logdir",

@@ -20,7 +20,7 @@ public:
     // What empiricd is started with.
     struct Settings {
         std::string log{}; // the log file, "" for <graph>.logs/empiricd.log
-        std::string level; // of spawn::kLevels: what it writes
+        std::string level; // of inner::process::Launcher::kLevels: what it writes
     };
 
     // Starts the empiricd next to this program, which mounts the graph
@@ -35,7 +35,7 @@ public:
     ) const;
 
 private:
-    // The -v of empiricd for a level of spawn::kLevels, as its levels: none,
+    // The -v of empiricd for a level of inner::process::Launcher::kLevels, as its levels: none,
     // -v, -vv, -vvv; "" for error.
     static std::string Verbose(const std::string& level);
 

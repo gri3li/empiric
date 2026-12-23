@@ -27,8 +27,6 @@ starts there.
   destroyed on the server.
 - [probe](probe/README.md) — ops added after an output of a run that
   summarize its tensor on the server: DebugNumericSummaryV2 and its modes.
-- [spawn](spawn/README.md) — a program in the background, in its own session,
-  with its log: empiricd and TensorBoard.
 - [style](style/README.md) — the colors of command output, by role, and
   `--color`.
 - [tensor](tensor/README.md) — a tensor as text, in both directions, and in a

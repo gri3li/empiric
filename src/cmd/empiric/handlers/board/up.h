@@ -38,7 +38,6 @@
 #include "cmd/empiric/inner/process/status_printer.h"
 #include "endpoint/endpoint.h"
 #include "inner/text/colorizer.h"
-#include "spawn/spawn.h"
 #include "style/style.h"
 
 namespace empiric::cmd::empiric::handlers::board {
@@ -50,7 +49,7 @@ inline CLI::App* Up(CLI::App& board) {
     auto dir = std::make_shared<std::string>();
     auto listen = std::make_shared<std::string>("127.0.0.1:6006");
     auto log = std::make_shared<std::string>();
-    auto level = std::make_shared<std::string>(spawn::kLevel);
+    auto level = std::make_shared<std::string>(inner::process::Launcher::kLevel);
     auto samples = std::make_shared<std::vector<std::string>>();
     auto purge = std::make_shared<bool>(true);
     auto reload = std::make_shared<double>(5);
@@ -83,7 +82,7 @@ inline CLI::App* Up(CLI::App& board) {
             "What TensorBoard writes: error, warning, info or debug"
         )
         ->type_name("<level>")
-        ->check(CLI::IsMember(spawn::kLevels).description(""))
+        ->check(CLI::IsMember(inner::process::Launcher::kLevels).description(""))
         ->capture_default_str();
     const inner::process::StatusFieldOption field_option;
     const inner::process::StatusFieldOption::Selection fields =

@@ -5,7 +5,7 @@
 #include <stdexcept>
 #include <vector>
 
-#include "spawn/spawn.h"
+#include "cmd/empiric/inner/process/launcher.h"
 
 namespace empiric::cmd::empiric::handlers::mount {
 
@@ -15,7 +15,7 @@ mounts::Mount EmpiricdLauncher::Launch(
     const endpoint::Endpoint& at,
     const Settings& settings
 ) const {
-    const std::filesystem::path log = spawn::LogFile(settings.log, source, "empiricd");
+    const std::filesystem::path log = launcher_.LogFile(settings.log, source, "empiricd");
     std::vector<std::string> argv = {
         Daemon().string(),
         source,
@@ -39,8 +39,8 @@ mounts::Mount EmpiricdLauncher::Launch(
 }
 
 std::string EmpiricdLauncher::Verbose(const std::string& level) {
-    for (size_t i = 1; i < spawn::kLevels.size(); ++i) {
-        if (spawn::kLevels[i] == level) {
+    for (size_t i = 1; i < inner::process::Launcher::kLevels.size(); ++i) {
+        if (inner::process::Launcher::kLevels[i] == level) {
             return "-" + std::string(i, 'v');
         }
     }

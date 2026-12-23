@@ -7,6 +7,7 @@
 #include <chrono>
 #include <filesystem>
 #include <functional>
+#include <ios>
 #include <optional>
 #include <string>
 #include <sys/types.h>
@@ -16,6 +17,13 @@ namespace empiric::cmd::empiric::inner::process {
 
 class Launcher {
 public:
+    // The levels of --log-level, from the least to the most told.
+    static inline const std::vector<std::string> kLevels = {"error", "warning", "info", "debug"};
+
+    // The level of --log-level by default: what goes wrong, as the terminal
+    // tells the rest.
+    static constexpr char kLevel[] = "warning";
+
     // What is started.
     struct Program {
         std::string name; // what errors call it
@@ -30,6 +38,27 @@ public:
     // it exits first, then with what it wrote on stderr, or it is not ready
     // in `program.wait`.
     pid_t Launch(const Program& program, const std::function<bool()>& ready) const;
+
+    // The log of a program, `name`, for `graph`, the source of its mount: `log`
+    // if it names one, else <graph>.logs/<name>.log (mounts::Logs). Its
+    // directory is created; an error of it, std::runtime_error, has --log-file
+    // in its hint, as for a graph in a directory only for reading.
+    std::filesystem::path
+    LogFile(const std::string& log, const std::string& graph, const std::string& name) const;
+
+private:
+    // Starts `argv` in a session of its own, so the end of this terminal does
+    // not stop it, with stdin from /dev/null and stdout and stderr to `log`,
+    // its end. The signals are as by default, whatever the mask of this
+    // process. Throws std::runtime_error.
+    static pid_t Spawn(const std::vector<std::string>& argv, int log);
+
+    // What the process `pid` wrote to `log` from `offset` on: its lines, by the
+    // pid that starts them, as the log of empiricd has them (log/log.h), and
+    // the lines under them. All the text from `offset` if none has the pid, as
+    // a message that did not come through that log, or a program of another
+    // log.
+    static std::string Tail(const std::filesystem::path& log, std::streamoff offset, pid_t pid);
 };
 
 } // namespace empiric::cmd::empiric::inner::process

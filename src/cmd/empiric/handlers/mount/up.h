@@ -34,7 +34,6 @@
 #include "endpoint/endpoint.h"
 #include "inner/text/colorizer.h"
 #include "mounts/mounts.h"
-#include "spawn/spawn.h"
 #include "style/style.h"
 
 namespace empiric::cmd::empiric::handlers::mount {
@@ -47,7 +46,7 @@ inline CLI::App* Up(CLI::App& mount) {
     auto dir = std::make_shared<std::string>();
     auto listen = std::make_shared<std::string>("127.0.0.1:1561");
     auto log = std::make_shared<std::string>();
-    auto level = std::make_shared<std::string>(spawn::kLevel);
+    auto level = std::make_shared<std::string>(inner::process::Launcher::kLevel);
     auto mkdir = std::make_shared<bool>(false);
     // As those of empiricd: source and target, as in mount(8).
     command->add_option("source", *graph, "The graph to mount: a .pbtxt or .pb file")
@@ -76,7 +75,7 @@ inline CLI::App* Up(CLI::App& mount) {
         )
         ->type_name("<level>")
         // The levels are in the description: not again after <level>.
-        ->check(CLI::IsMember(spawn::kLevels).description(""))
+        ->check(CLI::IsMember(inner::process::Launcher::kLevels).description(""))
         ->capture_default_str();
     // As mount --mkdir of util-linux: only when asked, so that a typo in the
     // target is an error, not a new directory.
