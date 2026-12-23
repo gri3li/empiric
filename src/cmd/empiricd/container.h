@@ -26,6 +26,7 @@
 #include "cmd/empiricd/inner/graph/store.h"
 #include "cmd/empiricd/inner/resources/reader.h"
 #include "cmd/empiricd/inner/resources/remover.h"
+#include "inner/events/reader.h"
 #include "inner/log/logger.h"
 #include "inner/tensor/formatter.h"
 
@@ -41,7 +42,7 @@ public:
         const ::empiric::inner::log::Logger& logger
     )
         : info_(std::move(info))
-        , publisher_(std::filesystem::path(info_.logdir), logger)
+        , publisher_(std::filesystem::path(info_.logdir), events_, logger)
         , store_(graph)
         , graph_committer_(
               store_,
@@ -94,6 +95,7 @@ public:
 
 private:
     const inner::files::Info info_;
+    ::empiric::inner::events::Reader events_;
     inner::daemon::GraphPublisher publisher_;
     inner::graph::Store store_;
     inner::graph::KeepRemover keeps_;

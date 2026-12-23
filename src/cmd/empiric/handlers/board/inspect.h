@@ -26,6 +26,7 @@
 #include "cmd/empiric/handlers/board/inner/graph_reader.h"
 #include "cmd/empiric/handlers/board/inner/tag_printer.h"
 #include "cmd/empiric/handlers/board/inner/tag_reader.h"
+#include "inner/events/reader.h"
 #include "inner/mounts/registry.h"
 #include "inner/text/color_mode.h"
 #include "inner/text/colorizer.h"
@@ -75,7 +76,8 @@ inline CLI::App* Inspect(CLI::App& board, const ::empiric::inner::text::ColorMod
     command->callback([dir, fields, runs, tags, &color_mode] {
         const ::empiric::inner::mounts::Registry mounts;
         const GraphReader graphs(mounts);
-        const TagReader reader(graphs);
+        const ::empiric::inner::events::Reader events;
+        const TagReader reader(graphs, events);
         const ::empiric::inner::text::Colorizer colorizer(color_mode.Out());
         const ::empiric::inner::text::TablePrinter table(colorizer);
         const TagPrinter printer(table);

@@ -10,7 +10,8 @@
 
 namespace empiric::cmd::empiric::handlers::board {
 
-std::vector<events::Tag> TagReader::Read(const std::string& name, const Filter& filter) const {
+std::vector<::empiric::inner::events::Tag>
+TagReader::Read(const std::string& name, const Filter& filter) const {
     namespace fs = std::filesystem;
     const std::string logdir = graphs_.Logdir(name);
     std::error_code error;
@@ -20,8 +21,8 @@ std::vector<events::Tag> TagReader::Read(const std::string& name, const Filter& 
     const auto kept = [&](const std::vector<std::string>& wanted, const std::string& value) {
         return wanted.empty() || std::find(wanted.begin(), wanted.end(), value) != wanted.end();
     };
-    std::vector<events::Tag> shown;
-    for (events::Tag& tag : events::Tags(logdir)) {
+    std::vector<::empiric::inner::events::Tag> shown;
+    for (::empiric::inner::events::Tag& tag : events_.Read(logdir)) {
         if (kept(filter.runs, tag.run) && kept(filter.tags, tag.tag)) {
             shown.push_back(std::move(tag));
         }

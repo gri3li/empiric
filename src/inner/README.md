@@ -8,6 +8,7 @@ packages, a directory a subject:
 ```
 cli11/     CLI11, compiled once, and the layout of --help
 endpoint/  an address to listen at, of --listen
+events/    the events of TensorBoard in a logdir, read
 layout/    the paths of the tree of a mount
 log/       the messages on stderr
 mounts/    the mounts of empiricd on this machine

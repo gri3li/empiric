@@ -14,14 +14,17 @@ namespace empiric::cmd::empiric::handlers::board {
 const std::vector<std::string> TagPrinter::kFields =
     {"run", "tag", "kind", "points", "steps", "from", "to", "last", "min", "max", "disorder"};
 
-void TagPrinter::Print(const std::vector<events::Tag>& tags, const Options& options) const {
+void TagPrinter::Print(
+    const std::vector<::empiric::inner::events::Tag>& tags,
+    const Options& options
+) const {
     const bool table = options.fields.empty();
     const std::vector<std::string>& names = table ? kFields : options.fields;
     std::vector<std::vector<std::string>> rows;
     if (table) {
         rows.push_back(kFields);
     }
-    for (const events::Tag& tag : tags) {
+    for (const ::empiric::inner::events::Tag& tag : tags) {
         std::vector<std::string> row;
         row.reserve(names.size());
         for (const std::string& field : names) {
@@ -53,7 +56,7 @@ std::string TagPrinter::Number(double value, bool single) {
     return std::string(text, result.ptr);
 }
 
-std::string TagPrinter::Value(const events::Tag& tag, const std::string& field) {
+std::string TagPrinter::Value(const ::empiric::inner::events::Tag& tag, const std::string& field) {
     if (field == "run") {
         return tag.run;
     }

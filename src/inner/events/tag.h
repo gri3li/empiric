@@ -1,15 +1,11 @@
-// The events of TensorBoard in a logdir, read from their files: a tag of each
-// run with all its points, not a sample as TensorBoard keeps, for empiric
-// board inspect. No board, nor HTTP.
+// A tag of the events of TensorBoard, as Reader gives it.
 
 #pragma once
 
 #include <cstdint>
-#include <filesystem>
 #include <string>
-#include <vector>
 
-namespace empiric::events {
+namespace empiric::inner::events {
 
 // A tag of a run, with what its points say.
 struct Tag {
@@ -32,11 +28,4 @@ struct Tag {
     double max = 0;
 };
 
-// The tags of the files of events in `logdir` and below, a run a directory,
-// by run, then by tag, the graph first. The files of a run are read in the
-// order of their names, which start with the time they were made; a record
-// cut short at the end of a file, one being written, ends it. Throws
-// std::runtime_error that names a file that cannot be read.
-std::vector<Tag> Tags(const std::filesystem::path& logdir);
-
-} // namespace empiric::events
+} // namespace empiric::inner::events

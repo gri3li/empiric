@@ -10,8 +10,6 @@ starts there.
 
 - [definition](definition/README.md) — the definition: a `GraphDef` with name
   indexes, the input syntax, edits, the text form, and the TensorFlow check.
-- [events](events/README.md) — TensorBoard events: those empiric writes (the
-  graph of a mount) and those it reads (the tags in a logdir).
 - [tfdbg](tfdbg/README.md) — TensorBoard Debugger V2 dumps for
   `empiric node run --debug`: the debug ops, the graphs, the server flush.
 

@@ -9,7 +9,7 @@
 #include <string>
 #include <vector>
 
-#include "events/read.h"
+#include "inner/events/tag.h"
 #include "inner/text/table_printer.h"
 
 namespace empiric::cmd::empiric::handlers::board {
@@ -30,7 +30,8 @@ public:
         : table_(table) {}
 
     // Prints `tags` to stdout.
-    void Print(const std::vector<events::Tag>& tags, const Options& options) const;
+    void
+    Print(const std::vector<::empiric::inner::events::Tag>& tags, const Options& options) const;
 
 private:
     // A value as the shortest text that reads back as it, of float32 for a
@@ -38,7 +39,7 @@ private:
     static std::string Number(double value, bool single);
 
     // The value of `field` of `tag`, "-" for none.
-    static std::string Value(const events::Tag& tag, const std::string& field);
+    static std::string Value(const ::empiric::inner::events::Tag& tag, const std::string& field);
 
     // The role of a value of `field` in the table: a value, but a disorder, red,
     // and -, faint.

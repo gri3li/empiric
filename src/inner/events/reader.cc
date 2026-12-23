@@ -1,38 +1,49 @@
-#include "events/read.h"
+#include "inner/events/reader.h"
 
 #include <algorithm>
 #include <cmath>
 #include <limits>
-#include <map>
 #include <memory>
-#include <set>
 #include <stdexcept>
-#include <utility>
 
-#include "tensorflow/core/framework/summary.pb.h"
 #include "tensorflow/core/framework/tensor.h"
 #include "tensorflow/core/lib/io/record_reader.h"
 #include "tensorflow/core/platform/env.h"
 #include "tensorflow/core/util/event.pb.h"
 
-namespace empiric::events {
-namespace {
+namespace empiric::inner::events {
 
 namespace fs = std::filesystem;
 
-using Key = std::pair<std::string, std::string>; // run, tag
+std::vector<Tag> Reader::Read(const fs::path& logdir) const {
+    std::vector<fs::path> files;
+    std::error_code error;
+    for (auto it = fs::recursive_directory_iterator(logdir, error);
+         !error && it != fs::recursive_directory_iterator();
+         it.increment(error)) {
+        if (it->is_regular_file(error) &&
+            it->path().filename().string().find("tfevents") != std::string::npos) {
+            files.push_back(it->path());
+        }
+    }
+    if (error) {
+        throw std::runtime_error(logdir.string() + ": " + error.message());
+    }
+    std::sort(files.begin(), files.end());
+    std::map<Key, Reading> tags;
+    for (const fs::path& file : files) {
+        const fs::path dir = file.parent_path().lexically_relative(logdir);
+        ReadFile(file, dir.empty() ? "." : dir.string(), tags);
+    }
+    std::vector<Tag> all;
+    all.reserve(tags.size());
+    for (auto& [key, reading] : tags) {
+        all.push_back(std::move(reading.tag));
+    }
+    return all;
+}
 
-// A tag as it is read: the step of its point before, for the disorder, and
-// its steps, for those apart.
-struct Reading {
-    Tag tag;
-    int64_t step = 0;
-    std::set<int64_t> steps;
-};
-
-// The value of a scalar tensor of numbers, and whether it is of float32;
-// none for another.
-bool ScalarOf(const tensorflow::TensorProto& proto, double& value, bool& single) {
+bool Reader::ScalarOf(const tensorflow::TensorProto& proto, double& value, bool& single) {
     tensorflow::Tensor tensor;
     if (!tensor.FromProto(proto) || tensor.NumElements() != 1) {
         return false;
@@ -56,9 +67,7 @@ bool ScalarOf(const tensorflow::TensorProto& proto, double& value, bool& single)
     }
 }
 
-// Adds a point of `step` to the tag `key`, of `kind`, with a value if it is a
-// scalar.
-void Add(
+void Reader::Add(
     std::map<Key, Reading>& tags,
     const Key& key,
     const std::string& kind,
@@ -100,8 +109,7 @@ void Add(
     }
 }
 
-// The kind of a value of a summary: its plugin, or what its field says.
-std::string KindOf(const tensorflow::Summary::Value& value) {
+std::string Reader::KindOf(const tensorflow::Summary::Value& value) {
     const std::string& plugin = value.metadata().plugin_data().plugin_name();
     if (!plugin.empty()) {
         return plugin;
@@ -120,8 +128,7 @@ std::string KindOf(const tensorflow::Summary::Value& value) {
     }
 }
 
-// Reads the events of one file of the run `run` into `tags`.
-void ReadFile(const fs::path& path, const std::string& run, std::map<Key, Reading>& tags) {
+void Reader::ReadFile(const fs::path& path, const std::string& run, std::map<Key, Reading>& tags) {
     std::unique_ptr<tensorflow::RandomAccessFile> file;
     if (const auto status = tensorflow::Env::Default()->NewRandomAccessFile(path.string(), &file);
         !status.ok()) {
@@ -164,34 +171,4 @@ void ReadFile(const fs::path& path, const std::string& run, std::map<Key, Readin
     }
 }
 
-} // namespace
-
-std::vector<Tag> Tags(const fs::path& logdir) {
-    std::vector<fs::path> files;
-    std::error_code error;
-    for (auto it = fs::recursive_directory_iterator(logdir, error);
-         !error && it != fs::recursive_directory_iterator();
-         it.increment(error)) {
-        if (it->is_regular_file(error) &&
-            it->path().filename().string().find("tfevents") != std::string::npos) {
-            files.push_back(it->path());
-        }
-    }
-    if (error) {
-        throw std::runtime_error(logdir.string() + ": " + error.message());
-    }
-    std::sort(files.begin(), files.end());
-    std::map<Key, Reading> tags;
-    for (const fs::path& file : files) {
-        const fs::path dir = file.parent_path().lexically_relative(logdir);
-        ReadFile(file, dir.empty() ? "." : dir.string(), tags);
-    }
-    std::vector<Tag> all;
-    all.reserve(tags.size());
-    for (auto& [key, reading] : tags) {
-        all.push_back(std::move(reading.tag));
-    }
-    return all;
-}
-
-} // namespace empiric::events
+} // namespace empiric::inner::events
