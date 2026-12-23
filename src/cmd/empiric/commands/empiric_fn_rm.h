@@ -22,9 +22,10 @@
 #include <vector>
 
 #include "client/client.h"
+#include "cmd/empiric/components/node_order_builder.h"
+#include "cmd/empiric/components/node_remover.h"
 #include "definition/edit.h"
 #include "empiric_fn.h"
-#include "empiric_node_rm.h"
 #include "layout/layout.h"
 
 namespace empiric {
@@ -44,6 +45,8 @@ namespace fn_rm {
 // what calls it first, area by area, as node rm -r; then its outputs, so its
 // ret names no node; then its body, leaves first; then its directory.
 inline void Remove(
+    const NodeOrderBuilder& builder,
+    const NodeRemover& remover,
     const std::filesystem::path& root,
     const std::string& given,
     const std::string& function,
@@ -82,7 +85,7 @@ inline void Remove(
         for (const std::string& name : names) {
             named.push_back(client::Display(root / layout::NodePath(area, name), relative));
         }
-        rm::Remove(root, area, names, named, true, dry_run, relative);
+        remover.Remove(root, area, names, named, relative, {.recursive = true, .dry_run = dry_run});
     }
     const fs::path dir = root / layout::FunctionPath(function);
     if (!dry_run) {
@@ -111,7 +114,7 @@ inline void Remove(
             return client::Display(root / layout::NodePath(function, name), relative);
         };
         for (const std::string& name :
-             rm::Order(body.node_def(), arguments, names, true, display)) {
+             builder.Build(body.node_def(), arguments, names, true, display)) {
             const fs::path path = root / layout::NodePath(function, name);
             if (dry_run) {
                 std::printf("%s\n", display(name).c_str());
@@ -144,10 +147,15 @@ inline CLI::App* EmpiricFnRm(CLI::App& group) {
         ->type_name("<function>")
         ->required();
     command->callback([names, recursive, dry_run] {
+        const NodeOrderBuilder builder;
+        const NodeRemover remover(builder);
+
         for (const std::string& name : *names) {
             const client::NodeFile located = client::LocateFunction(name);
             const bool relative = std::filesystem::path(name).is_relative();
             fn_rm::Remove(
+                builder,
+                remover,
                 located.root,
                 name,
                 located.location.function,

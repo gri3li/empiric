@@ -27,7 +27,8 @@ code starts here.
   something up, unless it is up already, a *stopper* takes it down and tells so, an *option* adds an option to a command, a *builder*
   puts a value together from others, a *writer* writes files, an *editor*
   changes a value it is given, a *maker* makes a new one of what a command line
-  says, a *changer* changes one that is there. A value
+  says, a *changer* changes one that is there, a *remover*
+  removes it. A value
   is named by what it is: `Status`. A new role is added here, so that one
   role has one word.
 - A class is a *service*, which does something and may need other services, or
