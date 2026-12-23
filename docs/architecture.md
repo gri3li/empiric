@@ -355,7 +355,7 @@ flowchart TB
 ```
 
 An arrow means "uses". The groups are the directories: `cmd` is `src/cmd/`,
-the programs; `inner` is `src/inner/`, the shared classes; `lib` is
+the programs; `inner` is `src/inner/`, the classes they share; `lib` is
 `src/lib/`, the older shared modules, which move to `inner` a class at a
 time; `external` is third-party code. A module that calls the C API through
 `tf` has no arrow of its own to TensorFlow. `log` uses absl, not the C API, and
@@ -363,7 +363,7 @@ time; `external` is third-party code. A module that calls the C API through
 tf2xla pass that turns a control flow v1 loop into a `While`
 (`definition::Functionalize`). The dashed
 arrow is technical debt: `empiric node run` opens its session with the C API
-directly (`node::RunSession`), and that code belongs in `src/inner/`.
+directly (`node::RunSession`), and that code belongs in an `inner/`.
 
 There is no arrow between `definition` and `resources`: the daemon connects
 them, through the names the definition declares.
@@ -379,7 +379,7 @@ them, through the names the definition declares.
 
 | | Now | Target |
 |---|---|---|
-| shared code | `src/lib/`, modules of functions; `inner::op::Registry`, `inner::text::Colorizer`, `inner::process::Launcher` and more in `src/inner/` | classes that are given what they depend on, by the [rules of classes](../src/inner/README.md); no `src/lib/` |
+| shared code | `src/lib/`, modules of functions; `inner::op::Registry`, `inner::text::Colorizer` and more in `src/inner/` | classes that are given what they depend on, by the [rules of classes](../src/inner/README.md); no `src/lib/` |
 | definition | done: `lib/definition`, `cmd/empiricd/inner/graph/` | |
 | check | done: `definition::Checked`, a `TF_Graph`, no session | |
 | resources | done: variables, tables and iterators in `lib/resources` and `resources/`; no `resources.cc` in empiricd, which keeps only the server address | queues, if needed |

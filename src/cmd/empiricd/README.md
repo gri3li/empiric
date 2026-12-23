@@ -10,7 +10,7 @@ runs a TensorFlow server for it, in the foreground.
 ```
 main.cc         the command line, then the start and the loop of FUSE
 container.h     the objects of the process
-operations/     the FUSE operations, one header per operation
+handlers/       the FUSE operations, one header per operation
 inner/graph/    the definition and its changes
 inner/files/    the open files and what reads and commits them
 inner/daemon/   what the process needs to start and serve
@@ -23,9 +23,9 @@ inner/daemon/   what the process needs to start and serve
   `Container`, in the order of their dependencies.
 - `Container` only makes objects and hands them out. A class takes what it
   depends on in its constructor and knows nothing of the container; only
-  `main()` and the operations see it, the operations as `private_data`
+  `main()` and the handlers see it, the handlers as `private_data`
   (`Container::Current()`).
-- `operations/` has one operation per header, named after its field in
+- `handlers/` has one operation of FUSE per header, named after its field in
   `fuse_operations` (`flush.h` also has `fsync`, and `mkdir.h` has `rmdir`).
 - The packages of `inner/` follow the rules of
   [src/inner/](../../inner/README.md), and are used only by `empiricd`. The
@@ -229,7 +229,7 @@ inner/daemon/   what the process needs to start and serve
   next open sees the change. The file is read with `direct_io`, up to the end
   of that text rather than up to the size from `getattr`, which reflects the
   graph as it is now.
-- The kernel caches no data, attributes or names (`operations/init.h`): a node
+- The kernel caches no data, attributes or names (`handlers/init.h`): a node
   may read back differently from how it was written, and the graph changes
   under the files.
 - Tools that write a temporary file and rename it over the original

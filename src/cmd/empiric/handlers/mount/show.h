@@ -1,0 +1,45 @@
+// empiric mount show [-o field] <target|source>: the mount of a directory
+// or a graph, in the format of cmd/empiric/inner/process/status.h, as empiric board show:
+// its state, pid, listen, graph, mount, logdir and log, a line each. A
+// mount whose empiricd died shows too, dead, so that it is seen and
+// stopped. All the mounts are of empiric mount ls.
+
+#pragma once
+
+#include <CLI/CLI.hpp>
+#include <memory>
+#include <string>
+
+#include "cmd/empiric/handlers/mount/inner/status_reader.h"
+#include "cmd/empiric/inner/process/status.h"
+#include "cmd/empiric/inner/process/status_field_option.h"
+#include "cmd/empiric/inner/process/status_printer.h"
+#include "inner/text/colorizer.h"
+#include "style/style.h"
+
+namespace empiric::cmd::empiric::handlers::mount {
+
+inline CLI::App* Show(CLI::App& mount) {
+    CLI::App* command = mount.add_subcommand(
+        "show",
+        "Print the state, pid, listen and paths of the mount of a graph"
+    );
+    // The values live as long as the command: its callback holds them.
+    auto dir = std::make_shared<std::string>();
+    command->add_option("graph", *dir, "The target of a mount, or its source: a graph")
+        ->type_name("<target|source>")
+        ->required();
+    const inner::process::StatusFieldOption field_option;
+    const inner::process::StatusFieldOption::Selection fields =
+        field_option.AddTo(command, inner::process::Status::Kind::kMount);
+    command->callback([dir, fields] {
+        const StatusReader reader;
+        const ::empiric::inner::text::Colorizer colorizer(style::On(style::Stream::kOut));
+        const inner::process::StatusPrinter printer(colorizer);
+
+        printer.Print({reader.Read(*dir)}, *fields);
+    });
+    return command;
+}
+
+} // namespace empiric::cmd::empiric::handlers::mount

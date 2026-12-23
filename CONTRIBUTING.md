@@ -10,7 +10,7 @@ the [README](README.md). Each directory has its own rules in its `README.md`.
 - [Security](docs/security.md): the threat model and how to report a
   vulnerability
 - [Commands](src/cmd/README.md): one directory per command
-- [Packages](src/inner/README.md): the classes shared by the commands, and the
+- [Packages](src/inner/README.md): the classes shared by the programs, and the
   rules for a class
 - [Modules](src/lib/README.md): the older shared code, moving to packages
 - [Tests](tests/README.md): one file per behavior
@@ -155,7 +155,9 @@ private member, with no unnamed namespace
 [src/lib/](src/lib/README.md) it goes in an unnamed namespace. A header starts with `#pragma once` right after its
 leading comment, with no include guard. The build must produce no warnings.
 
-The two programs are organized differently:
+Each program is `main.cc`, `handlers/`, with what it is called for, a command
+or an operation of FUSE, and `inner/`, with the classes that do the work
+([rules](src/cmd/README.md#rules)). They are put together differently:
 
 - [empiric](src/cmd/empiric/README.md) is put together by includes. Each
   command is a header with one function, `main.cc` includes them all and builds

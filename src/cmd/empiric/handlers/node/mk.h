@@ -1,0 +1,88 @@
+// empiric node mk <node> <op> [-i input]... [--attr name=value]...
+// [--device device] [-c line]... [--dry-run] [--mkdir]: makes a node file of a
+// mount, of nodes/ or of the body of a function, library/<f>/nodes/, without
+// writing its text by hand. The op may be a function of the graph too. It builds the NodeDef, checks it as empiricd does, against
+// one version of graph.pbtxt, and prints why it is refused, before it writes
+// anything. Then it writes the file, as cp would; --dry-run prints the text
+// instead.
+
+#pragma once
+
+#include <CLI/CLI.hpp>
+#include <memory>
+#include <string>
+#include <vector>
+
+#include "cmd/empiric/handlers/node/inner/comment_option.h"
+#include "cmd/empiric/handlers/node/inner/editor.h"
+#include "cmd/empiric/handlers/node/inner/maker.h"
+#include "cmd/empiric/handlers/node/inner/reader.h"
+#include "cmd/empiric/handlers/node/inner/writer.h"
+
+namespace empiric::cmd::empiric::handlers::node {
+
+inline CLI::App* Mk(CLI::App& node) {
+    CLI::App* command = node.add_subcommand(
+        "mk",
+        "Make a node file from its op, inputs and attributes, checked as empiricd checks it"
+    );
+    auto file = std::make_shared<std::string>();
+    auto op = std::make_shared<std::string>();
+    auto inputs = std::make_shared<std::vector<std::string>>();
+    auto attrs = std::make_shared<std::vector<std::string>>();
+    auto device = std::make_shared<std::string>();
+    auto comment = std::make_shared<std::vector<std::string>>();
+    auto dry_run = std::make_shared<bool>(false);
+    auto mkdir = std::make_shared<bool>(false);
+    command
+        ->add_option(
+            "node",
+            *file,
+            "The node file to make, such as nodes/z.pbtxt or library/f/nodes/z.pbtxt"
+        )
+        ->type_name("<node>")
+        ->required();
+    command->add_option("op", *op, "The op of the node, such as AddN, or a function of the graph")
+        ->type_name("<op>")
+        ->required();
+    command
+        ->add_option("-i,--input", *inputs, "An input, in order: x, x:1, or ^x for a control input")
+        ->type_name("<input>");
+    command
+        ->add_option(
+            "-a,--attr",
+            *attrs,
+            "An attribute: T=float, shape='[? 3]', value='[1 2]' or an AttrValue in braces; T and "
+            "the like are inferred"
+        )
+        ->type_name("<name=value>");
+    command->add_option("-d,--device", *device, "The device of the node")->type_name("<device>");
+    const CommentOption comment_option;
+    comment_option.AddTo(command, *comment, "of the node");
+    command->add_flag("-n,--dry-run", *dry_run, "Check the node and print its text, write nothing");
+    command->add_flag(
+        "-m,--mkdir",
+        *mkdir,
+        "Make the scopes of the node that are missing, as mkdir -p"
+    );
+    command->callback([file, op, inputs, attrs, device, comment, dry_run, mkdir] {
+        const Reader reader;
+        const Editor editor;
+        const Writer writer;
+        const Maker maker(reader, editor, writer);
+
+        maker.Make(
+            *file,
+            {.op = *op,
+             .inputs = *inputs,
+             .attrs = *attrs,
+             .device = *device,
+             .comment = *comment,
+             .dry_run = *dry_run,
+             .mkdir = *mkdir}
+        );
+    });
+    return command;
+}
+
+} // namespace empiric::cmd::empiric::handlers::node

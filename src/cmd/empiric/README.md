@@ -7,18 +7,22 @@ not provide. Each command, its options and output, is documented for users in
 [docs/commands/](../../../docs/commands/README.md); this file holds the rules
 for developing them.
 
-A directory per group of commands, a header per command, so the path is the
-command: `node/run.h` is `empiric node run`.
+A directory per group of commands in `handlers/`, a header per command, so the
+path is the command: `handlers/node/run.h` is `empiric node run`.
 
 ```
-main.cc       the router
-main/         empiric itself
-node/         main.h: the group; show.h, mk.h, ...: its commands
-  inner/      the classes only this group uses
-fn/ mount/ board/ op/ tensor/    the same
+main.cc              the router
+handlers/            the commands
+  main/              empiric itself
+  node/              main.h: the group; show.h, mk.h, ...: its commands
+    inner/           the classes only this group uses
+  fn/ mount/ board/ op/ tensor/    the same
+inner/process/       programs in the background and their status
+inner/node/          the nodes of a mounted graph
 ```
 
-The classes several groups use are in
+The packages of `inner/` are the classes several groups use. Those that
+`empiricd` or [src/lib/](../../lib/README.md) uses too are in
 [src/inner/](../../inner/README.md).
 
 ## Rules
@@ -29,22 +33,26 @@ The classes several groups use are in
   line and turns errors into exit codes: 0 for success, 1 for a command error,
   2 for an invalid command line, name or value. A command that has told all
   already throws `CLI::RuntimeError` with its own code.
-- The namespace follows the path, `inner` left out: the code of `node/` is in
-  `empiric::cmd::empiric::node`, and `main.cc` calls `empiric::cmd::empiric`
-  `cli`. A name leaves the group to the namespace: `node::Reader`,
-  `fn::Maker`, in `node/inner/reader.h` and `fn/inner/maker.h`.
-- `<group>/<command>.h` has one function, named as the file, which adds the
-  command to its parent and returns it: `node::Run()` in `node/run.h`.
-  `<group>/main.h` has `Main()`, which adds the group.
+- The namespace follows the path, the `inner` of a group left out: the code of
+  `handlers/node/` is in `empiric::cmd::empiric::handlers::node`, and `main.cc`
+  calls `empiric::cmd::empiric::handlers` `cli`. A package of `inner/` is in
+  `empiric::cmd::empiric::inner::<package>`, so the code of `empiric` writes a
+  package of `src/inner/` in full: `::empiric::inner::text::Colorizer`. A name leaves the group to the namespace: `node::Reader`,
+  `fn::Maker`, in `handlers/node/inner/reader.h`
+  and `handlers/fn/inner/maker.h`.
+- `handlers/<group>/<command>.h` has one function, named as the file, which adds
+  the command to its parent and returns it: `node::Run()` in
+  `handlers/node/run.h`. `handlers/<group>/main.h` has `Main()`, which adds the
+  group.
 - In `node` and `tensor`, the module of tensors is `::empiric::tensor`, since
   `tensor` alone is the group.
-- A command header is an endpoint: options and a callback, with no namespaces,
+- A command header is a handler: options and a callback, with no namespaces,
   functions or types of its own. All other logic is a class, by the rules of
   [src/inner/](../../inner/README.md).
-- A class goes to the `inner/` of its group. No other group includes it: once
-  a second group or program needs it, it moves to
-  [src/inner/](../../inner/README.md). A class there includes nothing
-  from an `inner/`.
+- A class goes to the `inner/` of the nearest directory that holds all its
+  users: the group; `empiric`, once a second group needs it; `src/`, once
+  `empiricd` or `src/lib/` does. A class never includes from a directory below
+  its own `inner/`.
 - A callback first puts its objects together, then does the work. The values of
   options live in `std::shared_ptr`s held by the callback.
 - A command throws on error; it never prints to stderr itself.

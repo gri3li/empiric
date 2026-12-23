@@ -2,22 +2,19 @@
 
 ## Purpose
 
-The classes shared by the groups of commands and by the programs, in packages,
-a directory a subject, one class per file:
+The classes shared by both programs and by [src/lib/](../lib/README.md), in
+packages, a directory a subject, one class per file:
 
 ```
-process/   programs in the background and their status
 op/        the ops of TensorFlow
-node/      the nodes of a mounted graph
 text/      text on a terminal: colors, tables
 ```
 
-An `inner/` is used only by code under the directory it is in: this one by all
-of `src/`, the `inner/` of a group of commands by that group. A class that one
-group alone needs stays there (see
-[src/cmd/empiric/](../cmd/empiric/README.md)), under the same rules; once a
-second group or program needs it, it comes here. A class here may know about
-the command line when all its users do, as `inner::process::StatusFieldOption` does.
+An `inner/` is used only by code under the directory it is in, and a class is in
+the `inner/` of the nearest directory that holds all its users: that of a group
+of commands (`src/cmd/empiric/handlers/<group>/inner/`), of a program
+(`src/cmd/<program>/inner/`) or this one. The packages of all of them follow the
+rules here. A class here may know about the command line when all its users do.
 
 The code of [src/lib/](../lib/README.md) moves here a class at a time; new
 code starts here.
@@ -68,14 +65,15 @@ code starts here.
 - An interface comes with its second implementation, not before.
 - The objects are put together where they are used: in the callback of a
   command, first the objects, then the work.
-- Dependencies go one way: a command, then the classes of its group, then
-  `src/inner/`. Packages depend on each other without cycles. A class here may
+- Dependencies go one way: a handler, then the classes of its group, then those
+  of its program, then `src/inner/`. Packages depend on each other without cycles. A class here may
   use `src/lib/` until that code moves here, and the code of `src/lib/` may use
   a class here, without cycles.
-- The namespace of a package follows its path: `empiric::inner::<package>`,
-  as `empiric::inner::op`. A name is unique within its package. From outside
-  `src/inner/` a class is written with `inner::`: `inner::op::Registry`; a
-  package writes another one without it: `text::Colorizer`.
+- The namespace of a package follows its path: `empiric::inner::<package>`, as
+  `empiric::inner::op`, or `empiric::cmd::<program>::inner::<package>`. A name
+  is unique within its package. From outside its `inner/` a class is written
+  with `inner::`: `inner::op::Registry`; a package writes another one of the
+  same `inner/` without it: `text::Colorizer`.
 - A header is included by its path from `src/`:
   `#include "inner/op/registry.h"`,
-  `#include "cmd/empiric/op/inner/list_printer.h"`.
+  `#include "cmd/empiric/handlers/op/inner/list_printer.h"`.

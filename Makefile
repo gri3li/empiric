@@ -20,9 +20,9 @@ TF := build/tensorflow
 # A command per directory of src/cmd/ with a main.cc. The shared code goes into one
 # static library, so a command gets only what it uses.
 # Only these are built, a .cc file deeper down is not: src/inner/<package>/*.cc and
-# src/lib/<module>/*.cc into the library, src/cmd/<command>/*.cc and
-# src/cmd/<command>/*/inner/*.cc and src/cmd/<command>/inner/<package>/*.cc
-# into the command.
+# src/lib/<module>/*.cc into the library, src/cmd/<command>/*.cc,
+# src/cmd/<command>/handlers/<group>/inner/*.cc and
+# src/cmd/<command>/inner/<package>/*.cc into the command.
 CMDS := $(patsubst src/cmd/%/main.cc,%,$(wildcard src/cmd/*/main.cc))
 BINS := $(CMDS:%=build/bin/%)
 LIB := build/libempiric.a
@@ -67,7 +67,7 @@ $(LIB): $(LIB_OBJ)
 	$(AR) rcs $@ $^
 
 define command
-build/bin/$(1): $(call obj,$(wildcard src/cmd/$(1)/*.cc src/cmd/$(1)/*/inner/*.cc src/cmd/$(1)/inner/*/*.cc)) $(LIB)
+build/bin/$(1): $(call obj,$(wildcard src/cmd/$(1)/*.cc src/cmd/$(1)/handlers/*/inner/*.cc src/cmd/$(1)/inner/*/*.cc)) $(LIB)
 	@mkdir -p $$(@D)
 	$$(CXX) $$(LDFLAGS) -o $$@ $$^ $$(LDLIBS)
 endef
@@ -77,11 +77,11 @@ $(foreach c,$(CMDS),$(eval $(call command,$(c))))
 TF_LIBS = -L$(TF) -l:libtensorflow_cc.so.2 -l:libtensorflow_framework.so.2 -Wl,-rpath,$$(readlink -f $(TF))
 build/bin/empiric: LDLIBS += $(TF_LIBS)
 build/bin/empiricd: LDLIBS += $(TF_LIBS) $(shell pkg-config --libs fuse3)
-# Its own bind() goes before the one of libc, for libtensorflow too (listen.h).
+# Its own bind() goes before the one of libc, for libtensorflow too (listen_binder.h).
 build/bin/empiricd: LDLIBS += -ldl -Wl,--export-dynamic-symbol=bind
 
 # Rebuild after a change of a header.
--include $(wildcard build/obj/*/*.d build/obj/*/*/*.d build/obj/*/*/*/*.d build/obj/*/*/*/*/*.d)
+-include $(wildcard build/obj/*/*.d build/obj/*/*/*.d build/obj/*/*/*/*.d build/obj/*/*/*/*/*.d build/obj/*/*/*/*/*/*.d)
 
 .PHONY: install
 install: $(BINS) ## Copy the commands to PREFIX/bin

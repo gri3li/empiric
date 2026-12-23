@@ -1,48 +1,48 @@
 // empiric: the client of a mount of empiricd, for what files alone do not give.
 // main() is the router: it builds the tree of commands, one call per node,
 // parses the command line and turns errors into exit codes. A command is in
-// its group's directory, one per file; see README.md.
+// its group's directory of handlers/, one per file; see README.md.
 
-#include "cmd/empiric/main/main.h"
+#include "cmd/empiric/handlers/main/main.h"
 
 #include <CLI/CLI.hpp>
 #include <exception>
 #include <memory>
 
 #include "cli11/formatter.h"
-#include "cmd/empiric/board/down.h"
-#include "cmd/empiric/board/inspect.h"
-#include "cmd/empiric/board/ls.h"
-#include "cmd/empiric/board/main.h"
-#include "cmd/empiric/board/show.h"
-#include "cmd/empiric/board/up.h"
-#include "cmd/empiric/fn/ch.h"
-#include "cmd/empiric/fn/ls.h"
-#include "cmd/empiric/fn/main.h"
-#include "cmd/empiric/fn/mk.h"
-#include "cmd/empiric/fn/mv.h"
-#include "cmd/empiric/fn/rm.h"
-#include "cmd/empiric/fn/show.h"
-#include "cmd/empiric/mount/down.h"
-#include "cmd/empiric/mount/ls.h"
-#include "cmd/empiric/mount/main.h"
-#include "cmd/empiric/mount/show.h"
-#include "cmd/empiric/mount/up.h"
-#include "cmd/empiric/node/ch.h"
-#include "cmd/empiric/node/main.h"
-#include "cmd/empiric/node/mk.h"
-#include "cmd/empiric/node/rm.h"
-#include "cmd/empiric/node/run.h"
-#include "cmd/empiric/node/show.h"
-#include "cmd/empiric/op/ls.h"
-#include "cmd/empiric/op/main.h"
-#include "cmd/empiric/op/show.h"
-#include "cmd/empiric/tensor/diff.h"
-#include "cmd/empiric/tensor/main.h"
+#include "cmd/empiric/handlers/board/down.h"
+#include "cmd/empiric/handlers/board/inspect.h"
+#include "cmd/empiric/handlers/board/ls.h"
+#include "cmd/empiric/handlers/board/main.h"
+#include "cmd/empiric/handlers/board/show.h"
+#include "cmd/empiric/handlers/board/up.h"
+#include "cmd/empiric/handlers/fn/ch.h"
+#include "cmd/empiric/handlers/fn/ls.h"
+#include "cmd/empiric/handlers/fn/main.h"
+#include "cmd/empiric/handlers/fn/mk.h"
+#include "cmd/empiric/handlers/fn/mv.h"
+#include "cmd/empiric/handlers/fn/rm.h"
+#include "cmd/empiric/handlers/fn/show.h"
+#include "cmd/empiric/handlers/mount/down.h"
+#include "cmd/empiric/handlers/mount/ls.h"
+#include "cmd/empiric/handlers/mount/main.h"
+#include "cmd/empiric/handlers/mount/show.h"
+#include "cmd/empiric/handlers/mount/up.h"
+#include "cmd/empiric/handlers/node/ch.h"
+#include "cmd/empiric/handlers/node/main.h"
+#include "cmd/empiric/handlers/node/mk.h"
+#include "cmd/empiric/handlers/node/rm.h"
+#include "cmd/empiric/handlers/node/run.h"
+#include "cmd/empiric/handlers/node/show.h"
+#include "cmd/empiric/handlers/op/ls.h"
+#include "cmd/empiric/handlers/op/main.h"
+#include "cmd/empiric/handlers/op/show.h"
+#include "cmd/empiric/handlers/tensor/diff.h"
+#include "cmd/empiric/handlers/tensor/main.h"
 #include "log/log.h"
 
-// The commands, by their path: cli::op::Ls() is op/ls.h.
-namespace cli = empiric::cmd::empiric;
+// The commands, by their path: cli::op::Ls() is handlers/op/ls.h.
+namespace cli = empiric::cmd::empiric::handlers;
 
 int main(int argc, char* argv[]) {
     CLI::App app("The client of a mount of empiricd", "empiric");

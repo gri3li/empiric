@@ -1,0 +1,93 @@
+// empiric node ch <node> [-i n=input]... [--add-input input]...
+// [--rm-input n]... [--attr name=value]... [--rm-attr name]...
+// [--device device] [-c line... | --rm-comment] [--dry-run]: changes some fields of a node file and
+// leaves the rest, checked as empiric node mk checks a new node: a refused
+// change prints why and writes nothing. A node of nodes/ or of the body of a
+// function, library/<f>/nodes/, whose inputs are written as node mk reads
+// them there.
+
+#pragma once
+
+#include <CLI/CLI.hpp>
+#include <memory>
+#include <optional>
+#include <string>
+#include <vector>
+
+#include "cmd/empiric/handlers/node/inner/changer.h"
+#include "cmd/empiric/handlers/node/inner/comment_option.h"
+#include "cmd/empiric/handlers/node/inner/editor.h"
+#include "cmd/empiric/handlers/node/inner/reader.h"
+#include "cmd/empiric/handlers/node/inner/writer.h"
+
+namespace empiric::cmd::empiric::handlers::node {
+
+inline CLI::App* Ch(CLI::App& node) {
+    CLI::App* command = node.add_subcommand(
+        "ch",
+        "Change fields of a node file and keep the rest, checked as empiricd checks it"
+    );
+    auto file = std::make_shared<std::string>();
+    auto replaced = std::make_shared<std::vector<std::string>>();
+    auto added = std::make_shared<std::vector<std::string>>();
+    auto removed = std::make_shared<std::vector<std::string>>();
+    auto attrs = std::make_shared<std::vector<std::string>>();
+    auto dropped = std::make_shared<std::vector<std::string>>();
+    auto device = std::make_shared<std::string>();
+    auto comment = std::make_shared<std::vector<std::string>>();
+    auto uncomment = std::make_shared<bool>(false);
+    auto dry_run = std::make_shared<bool>(false);
+    command->add_option("node", *file, "The node file to change, such as nodes/y.pbtxt")
+        ->type_name("<node>")
+        ->required();
+    command->add_option("-i,--input", *replaced, "Replace the input n, 0 the first: 1=z")
+        ->type_name("<n=input>");
+    command->add_option("--add-input", *added, "Add an input at the end: x, x:1 or ^x")
+        ->type_name("<input>");
+    command->add_option("--rm-input", *removed, "Remove the input n, 0 the first")
+        ->type_name("<n>");
+    command
+        ->add_option(
+            "-a,--attr",
+            *attrs,
+            "Set an attribute, as node mk reads it; a change of the inputs infers T and the like "
+            "anew"
+        )
+        ->type_name("<name=value>");
+    command->add_option("--rm-attr", *dropped, "Remove an attribute, back to its default")
+        ->type_name("<name>");
+    CLI::Option* device_option =
+        command->add_option("-d,--device", *device, "The device of the node, '' for none")
+            ->type_name("<device>");
+    const CommentOption comment_option;
+    comment_option.AddTo(command, *comment, "in place of the one of the node");
+    command->add_flag("--rm-comment", *uncomment, "Remove the comment of the node");
+    command
+        ->add_flag("-n,--dry-run", *dry_run, "Check the change and print the node, write nothing");
+    command->callback([=] {
+        // Here, not by excludes(), which --help would print.
+        if (!comment->empty() && *uncomment) {
+            throw CLI::ValidationError("--comment and --rm-comment: one or the other");
+        }
+        const Reader reader;
+        const Editor editor;
+        const Writer writer;
+        const Changer changer(reader, editor, writer);
+
+        changer.Change(
+            *file,
+            {.replaced = *replaced,
+             .added = *added,
+             .removed = *removed,
+             .attrs = *attrs,
+             .dropped = *dropped,
+             .device = device_option->count() > 0 ? std::optional(*device) : std::nullopt,
+             .comment = *comment,
+             .uncomment = *uncomment,
+             .dry_run = *dry_run}
+        );
+    });
+    return command;
+}
+
+} // namespace empiric::cmd::empiric::handlers::node

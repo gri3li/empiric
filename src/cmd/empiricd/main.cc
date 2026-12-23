@@ -8,11 +8,11 @@
 //
 // The GraphDef is the truth of the definition (docs/architecture.md): it is in
 // graph::Store (inner/graph/store.h); the operations of FUSE, in
-// operations/, get it in the Container (container.h) and make the tree from it
+// handlers/, get it in the Container (container.h) and make the tree from it
 // on demand. Every change goes through graph::Committer, which has TensorFlow check
 // it and saves the graph to its file.
 
-#include "cmd/empiricd/operations/main.h"
+#include "cmd/empiricd/handlers/main.h"
 
 #include <CLI/CLI.hpp>
 #include <filesystem>
@@ -36,7 +36,7 @@
 
 // Not `daemon`, which is a function of libc.
 namespace startup = empiric::cmd::empiricd::inner::daemon;
-namespace operations = empiric::cmd::empiricd::operations;
+namespace handlers = empiric::cmd::empiricd::handlers;
 
 int main(int argc, char* argv[]) {
     // Before any thread starts: see startup::SignalGate.
@@ -140,5 +140,5 @@ int main(int argc, char* argv[]) {
     // write on this server, to the disk each second.
     const empiric::tfdbg::Flusher dumps(events.string());
     const startup::FuseServer server(gate);
-    return server.Serve(operations::Main(), container.get(), graph, info, mountpoint);
+    return server.Serve(handlers::Main(), container.get(), graph, info, mountpoint);
 }
