@@ -8,8 +8,8 @@
 #include <memory>
 
 #include "inner/text/color_mode.h"
+#include "inner/version/formatter.h"
 #include "log/log.h"
-#include "version/version.h"
 
 namespace empiric::cmd::empiric::handlers::main {
 
@@ -20,7 +20,11 @@ inline void Main(CLI::App& empiric, ::empiric::inner::text::ColorMode& color_mod
     // The commands take the help flag from here.
     empiric.set_help_flag("-h,--help", "Print this help and exit");
     // -V: TensorFlow as loaded, then empiric, as empiricd -V.
-    empiric.set_version_flag("-V,--version", version::Text, "Print the versions and exit");
+    empiric.set_version_flag(
+        "-V,--version",
+        [] { return ::empiric::inner::version::Formatter().Format(); },
+        "Print the versions and exit"
+    );
     // -v anywhere, after a command too: a command passes on what it does not
     // know (fallthrough). The level is set once the line is parsed, before
     // the command runs and TensorFlow logs anything.

@@ -59,8 +59,8 @@ $(TF):
 # The version of empiric, for -V: in the file VERSION for now, until CI/CD
 # gives it. Only lib/version gets it, so a new one rebuilds only that file.
 VERSION := $(shell cat VERSION)
-build/obj/lib/version/version.o: CXXFLAGS += -DEMPIRIC_VERSION='"$(VERSION)"'
-build/obj/lib/version/version.o: VERSION
+build/obj/inner/version/formatter.o: CXXFLAGS += -DEMPIRIC_VERSION='"$(VERSION)"'
+build/obj/inner/version/formatter.o: VERSION
 
 $(LIB): $(LIB_OBJ)
 	rm -f $@

@@ -29,10 +29,10 @@
 #include "cmd/empiricd/inner/daemon/signal_gate.h"
 #include "cmd/empiricd/inner/daemon/tf_server.h"
 #include "endpoint/endpoint.h"
+#include "inner/version/formatter.h"
 #include "log/log.h"
 #include "mounts/mounts.h"
 #include "tfdbg/tfdbg.h"
-#include "version/version.h"
 
 // Not `daemon`, which is a function of libc.
 namespace startup = empiric::cmd::empiricd::inner::daemon;
@@ -54,7 +54,11 @@ int main(int argc, char* argv[]) {
     // small letter and have no period, as in mount -h.
     app.set_help_flag("-h,--help", "Print this help and exit");
     // -V: TensorFlow as loaded, then empiric, as empiric -V.
-    app.set_version_flag("-V,--version", empiric::version::Text, "Print the versions and exit");
+    app.set_version_flag(
+        "-V,--version",
+        [] { return empiric::inner::version::Formatter().Format(); },
+        "Print the versions and exit"
+    );
     std::string graph;
     std::string mountpoint;
     std::string listen = "127.0.0.1:1561";

@@ -27,8 +27,6 @@ starts there.
   `.npy` or `.pb` file.
 - [tfdbg](tfdbg/README.md) — TensorBoard Debugger V2 dumps for
   `empiric node run --debug`: the debug ops, the graphs, the server flush.
-- [version](version/README.md) — the versions of empiric and TensorFlow, for
-  `--version`.
 
 ## Rules
 
