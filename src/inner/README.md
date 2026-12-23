@@ -53,8 +53,8 @@ code starts here.
   address, a *locker* takes a lock, a *publisher* writes a copy for others to
   read, a *server* serves until it is stopped, a *committer* puts what was
   written in place, an *opener* opens a file, a *store* holds the data
-  that others read and change. A new role is added here, so that one role has
-  one word.
+  that others read and change, a *converter* turns a value of one type into
+  another. A new role is added here, so that one role has one word.
 - A class is a *service*, which does something and may need other services, or
   a *value*, which holds data and the methods on it.
 - The constructor of a service takes what it depends on, by reference; its

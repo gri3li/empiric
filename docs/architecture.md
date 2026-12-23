@@ -268,7 +268,6 @@ flowchart TB
     subgraph lib["lib"]
         tf["tf<br/>status, server"]
         tensor["tensor<br/>tensor ↔ text, .npy, .pb"]
-        attr["attr<br/>attributes from text,<br/>inference in bodies"]
         events["events<br/>the graph for TensorBoard"]
         probe["probe<br/>a summary of a tensor<br/>on the server"]
         tfdbg["tfdbg<br/>Debugger V2: debug ops,<br/>graphs, flush"]
@@ -289,6 +288,7 @@ flowchart TB
     end
 
     subgraph cmd["cmd"]
+        attr["cmd::empiric::inner::attr<br/>attributes from text,<br/>inference in bodies"]
         empiricd["empiricd<br/>FUSE, definition store,<br/>resource access"]
         empiric["empiric<br/>common: show, mk, ch, rm<br/>node: run, show, mk, ch, rm<br/>fn: ls, show, mk, ch, mv, rm<br/>mount: up, down, show, ls<br/>board: up, down, show, ls, inspect<br/>op: ls, show<br/>tensor: diff"]
     end
@@ -301,10 +301,6 @@ flowchart TB
     op_registry --> tf
     process_launcher --> spawn
     style_ --> text_colorizer
-    attr --> op_registry
-    attr --> tensorflow
-    attr --> tensor
-    attr --> definition
     events --> definition
     events --> tensorflow
     tfdbg --> tf
@@ -320,7 +316,7 @@ flowchart TB
     tree --> definition
     tree --> layout
     walk --> definition
-    walk --> attr
+    walk --> op_registry
     client --> layout
     client --> definition
     boards --> mounts
@@ -340,6 +336,10 @@ flowchart TB
     empiric --> text_colorizer
     empiric --> process_launcher
     empiric --> attr
+    attr --> op_registry
+    attr --> tensorflow
+    attr --> tensor
+    attr --> definition
     empiric --> client
     empiric --> mounts
     empiric --> boards

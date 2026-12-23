@@ -8,8 +8,6 @@ starts there.
 
 ## Subfolders
 
-- [attr](attr/README.md) — node attributes from short text, based on the
-  types of the node's op.
 - [boards](boards/README.md) — the TensorBoard processes on this machine,
   read from `/proc`: their logdir, address and graph.
 - [cli11](cli11/README.md) — CLI11, compiled once, and the `--help` layout.

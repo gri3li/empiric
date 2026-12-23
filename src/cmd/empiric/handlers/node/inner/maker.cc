@@ -5,7 +5,6 @@
 #include <filesystem>
 #include <stdexcept>
 
-#include "attr/attr.h"
 #include "client/client.h"
 #include "log/log.h"
 #include "tensorflow/core/framework/types.pb.h"
@@ -39,15 +38,15 @@ void Maker::Make(const std::string& file, const Settings& settings) const {
     editor_.ResolveBodyInputs(def, located, graph);
     // An op TensorFlow does not know is refused as a node is, not as
     // a command line.
-    const tensorflow::OpDef op_def = attr::OpDefOf(settings.op, graph);
+    const tensorflow::OpDef op_def = op_defs_.Read(settings.op, graph);
     tensorflow::DataType guessed = tensorflow::DT_INVALID;
     try {
-        guessed = attr::Set(def, op_def, settings.attrs);
+        guessed = attrs_.Set(def, op_def, settings.attrs);
     } catch (const std::invalid_argument& error) {
         throw CLI::ValidationError("--attr", error.what());
     }
     if (!located.location.function.empty()) {
-        attr::InferInBody(def, op_def, graph, located.location.function);
+        bodies_.Infer(def, op_def, graph, located.location.function);
     }
     const std::string text = writer_.Text(located, graph, def);
     if (settings.dry_run) {

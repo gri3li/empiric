@@ -12,6 +12,9 @@
 #include "cmd/empiric/handlers/fn/inner/editor.h"
 #include "cmd/empiric/handlers/fn/inner/reader.h"
 #include "cmd/empiric/handlers/fn/inner/renamer.h"
+#include "cmd/empiric/inner/attr/body_builder.h"
+#include "cmd/empiric/inner/attr/op_def_reader.h"
+#include "inner/op/registry.h"
 
 namespace empiric::cmd::empiric::handlers::fn {
 
@@ -24,7 +27,10 @@ inline CLI::App* Mv(CLI::App& group) {
         ->required();
     command->add_option("name", *to, "Its new name")->type_name("<name>")->required();
     command->callback([from, to] {
-        const Editor editor;
+        const ::empiric::inner::op::Registry registry;
+        const inner::attr::OpDefReader op_defs(registry);
+        const inner::attr::BodyBuilder bodies(op_defs);
+        const Editor editor(bodies);
         const Reader reader;
         const Renamer renamer(reader, editor);
 

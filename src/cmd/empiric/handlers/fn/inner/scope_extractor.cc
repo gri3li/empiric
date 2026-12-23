@@ -7,7 +7,6 @@
 #include <stdexcept>
 #include <vector>
 
-#include "attr/attr.h"
 #include "definition/check.h"
 #include "definition/definition.h"
 #include "layout/layout.h"
@@ -271,13 +270,13 @@ Extraction ScopeExtractor::Extract(
         *out.def.mutable_library()->mutable_function(out.def.library().function_size() - 1);
     for (tensorflow::NodeDef& node : *f.mutable_node_def()) {
         for (std::string& input : *node.mutable_input()) {
-            input = attr::BodyInput(out.def, function, input);
+            input = bodies_.Input(out.def, function, input);
         }
     }
     for (const auto& [key, index] : outputs) {
         const Output from = OutputOf(key);
         (*f.mutable_ret())[signature.output_arg(index).name()] =
-            attr::BodyInput(out.def, function, InputOf(strip(from.node), from.index));
+            bodies_.Input(out.def, function, InputOf(strip(from.node), from.index));
     }
     std::vector<std::string> made_files = {
         "mk " + layout::FunctionPath(function) + "/" + layout::kFunctionFile,

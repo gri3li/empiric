@@ -19,6 +19,7 @@ handlers/            the commands
   fn/ mount/ board/ op/ tensor/    the same
 inner/process/       programs in the background and their status
 inner/node/          the nodes of a mounted graph
+inner/attr/          the attributes of a node from short text
 ```
 
 The packages of `inner/` are the classes several groups use. Those that

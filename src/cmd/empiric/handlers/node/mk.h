@@ -18,6 +18,12 @@
 #include "cmd/empiric/handlers/node/inner/maker.h"
 #include "cmd/empiric/handlers/node/inner/reader.h"
 #include "cmd/empiric/handlers/node/inner/writer.h"
+#include "cmd/empiric/inner/attr/body_builder.h"
+#include "cmd/empiric/inner/attr/converter.h"
+#include "cmd/empiric/inner/attr/editor.h"
+#include "cmd/empiric/inner/attr/op_def_reader.h"
+#include "cmd/empiric/inner/attr/parser.h"
+#include "inner/op/registry.h"
 
 namespace empiric::cmd::empiric::handlers::node {
 
@@ -67,9 +73,15 @@ inline CLI::App* Mk(CLI::App& node) {
     );
     command->callback([file, op, inputs, attrs, device, comment, dry_run, mkdir] {
         const Reader reader;
-        const Editor editor;
+        const ::empiric::inner::op::Registry registry;
+        const inner::attr::OpDefReader op_defs(registry);
+        const inner::attr::BodyBuilder bodies(op_defs);
+        const inner::attr::Parser parser;
+        const inner::attr::Converter converter;
+        const inner::attr::Editor attr_editor(parser, converter);
+        const Editor editor(bodies);
         const Writer writer;
-        const Maker maker(reader, editor, writer);
+        const Maker maker(reader, editor, writer, op_defs, attr_editor, bodies);
 
         maker.Make(
             *file,

@@ -4,7 +4,6 @@
 #include <cctype>
 #include <stdexcept>
 
-#include "attr/attr.h"
 #include "definition/check.h"
 #include "definition/edit.h"
 #include "tensorflow/core/framework/types.h"
@@ -54,7 +53,7 @@ void Editor::SetRet(
             throw CLI::ValidationError("--ret", message);
         }
         (*function.mutable_ret())[output] =
-            attr::BodyInput(graph, function.signature().name(), pair.substr(eq + 1));
+            bodies_.Input(graph, function.signature().name(), pair.substr(eq + 1));
     }
 }
 

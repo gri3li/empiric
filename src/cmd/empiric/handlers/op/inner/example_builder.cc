@@ -5,7 +5,7 @@
 #include <string>
 #include <vector>
 
-#include "attr/attr.h"
+#include "cmd/empiric/inner/attr/op_def_reader.h"
 
 namespace empiric::cmd::empiric::handlers::op {
 
@@ -21,7 +21,7 @@ std::string ExampleBuilder::Build(const tensorflow::OpDef& def) const {
             text += " --input ...";
         }
     }
-    const std::vector<std::string> inferred = attr::Inferred(def);
+    const std::vector<std::string> inferred = inner::attr::OpDefReader::Inferred(def);
     for (const tensorflow::OpDef::AttrDef& attr : def.attr()) {
         if (!attr.has_default_value() &&
             std::find(inferred.begin(), inferred.end(), attr.name()) == inferred.end()) {

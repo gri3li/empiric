@@ -7,6 +7,7 @@
 #include <string>
 #include <vector>
 
+#include "cmd/empiric/inner/attr/body_builder.h"
 #include "tensorflow/core/framework/function.pb.h"
 #include "tensorflow/core/framework/graph.pb.h"
 #include "tensorflow/core/framework/op_def.pb.h"
@@ -15,6 +16,10 @@ namespace empiric::cmd::empiric::handlers::fn {
 
 class Editor {
 public:
+    // `bodies` must outlive it.
+    explicit Editor(const inner::attr::BodyBuilder& bodies)
+        : bodies_(bodies) {}
+
     // An argument of the command line, name:type, as x:float or x:DT_FLOAT.
     // Throws CLI::ValidationError of `option`.
     tensorflow::OpDef::ArgDef ParseArg(const std::string& option, const std::string& text) const;
@@ -36,6 +41,9 @@ public:
         const std::string& name,
         const std::function<void(tensorflow::GraphDef&)>& edit
     ) const;
+
+private:
+    const inner::attr::BodyBuilder& bodies_;
 };
 
 } // namespace empiric::cmd::empiric::handlers::fn

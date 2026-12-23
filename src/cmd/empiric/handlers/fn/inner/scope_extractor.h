@@ -19,6 +19,7 @@
 #include <string>
 
 #include "cmd/empiric/handlers/fn/inner/extraction.h"
+#include "cmd/empiric/inner/attr/body_builder.h"
 #include "definition/check.h"
 #include "tensorflow/core/framework/graph.pb.h"
 
@@ -26,6 +27,10 @@ namespace empiric::cmd::empiric::handlers::fn {
 
 class ScopeExtractor {
 public:
+    // `bodies` must outlive it.
+    explicit ScopeExtractor(const inner::attr::BodyBuilder& bodies)
+        : bodies_(bodies) {}
+
     // The nodes of `scope` of `def` made into the function `function`, called
     // by the node `call` in their place. Throws std::runtime_error with why it
     // cannot be: no node to move, or a node out of the scope between two of it,
@@ -56,6 +61,8 @@ private:
 
     // Whether `node` stays in the graph: a function cannot hold it.
     static bool StaysOut(const tensorflow::NodeDef& node, const definition::Checked& checked);
+
+    const inner::attr::BodyBuilder& bodies_;
 };
 
 } // namespace empiric::cmd::empiric::handlers::fn

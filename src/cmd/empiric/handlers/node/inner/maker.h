@@ -9,6 +9,9 @@
 #include "cmd/empiric/handlers/node/inner/editor.h"
 #include "cmd/empiric/handlers/node/inner/reader.h"
 #include "cmd/empiric/handlers/node/inner/writer.h"
+#include "cmd/empiric/inner/attr/body_builder.h"
+#include "cmd/empiric/inner/attr/editor.h"
+#include "cmd/empiric/inner/attr/op_def_reader.h"
 
 namespace empiric::cmd::empiric::handlers::node {
 
@@ -25,11 +28,21 @@ public:
         bool mkdir = false; // make the scopes that are missing
     };
 
-    // `reader`, `editor` and `writer` must outlive the maker.
-    Maker(const Reader& reader, const Editor& editor, const Writer& writer)
+    // What it takes must outlive the maker.
+    Maker(
+        const Reader& reader,
+        const Editor& editor,
+        const Writer& writer,
+        const inner::attr::OpDefReader& op_defs,
+        const inner::attr::Editor& attrs,
+        const inner::attr::BodyBuilder& bodies
+    )
         : reader_(reader)
         , editor_(editor)
-        , writer_(writer) {}
+        , writer_(writer)
+        , op_defs_(op_defs)
+        , attrs_(attrs)
+        , bodies_(bodies) {}
 
     // Makes the node file `file`. A note on stderr tells an int32 guessed from
     // a value. Throws CLI::ValidationError for a bad attribute, and
@@ -40,6 +53,9 @@ private:
     const Reader& reader_;
     const Editor& editor_;
     const Writer& writer_;
+    const inner::attr::OpDefReader& op_defs_;
+    const inner::attr::Editor& attrs_;
+    const inner::attr::BodyBuilder& bodies_;
 };
 
 } // namespace empiric::cmd::empiric::handlers::node

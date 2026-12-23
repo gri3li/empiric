@@ -18,8 +18,8 @@ needs, and what a node says about its output.
   A node given a value, for example with `--input`, is not walked through, nor
   is anything only it needs. A `PlaceholderWithDefault` needs no value: its
   default is walked through instead.
-- `TypeOf()` is the type of output 0, according to the op's `OpDef` from
-  [attr](../attr/README.md): either a fixed type or the attribute it refers
+- `TypeOf()` is the type of output 0, according to the op's `OpDef` in
+  `inner::op::Registry`: either a fixed type or the attribute it refers
   to, such as `T` of `Mul`, the first element of a list, or `output_types` of
   `IteratorGetNext`. An op with no outputs, such as `WriteScalarSummary`, has
   no type even though it has a `T`: that `T` belongs to an input. It is also

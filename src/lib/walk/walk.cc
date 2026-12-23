@@ -4,8 +4,8 @@
 #include <optional>
 #include <stdexcept>
 
-#include "attr/attr.h"
 #include "definition/definition.h"
+#include "inner/op/registry.h"
 #include "tensorflow/core/framework/types.h"
 
 namespace empiric::walk {
@@ -113,7 +113,7 @@ std::string TypeOf(const tensorflow::NodeDef& node) {
     if (it == defs.end()) {
         std::optional<tensorflow::OpDef> def;
         try {
-            def = attr::OpDefOf(node.op());
+            def = inner::op::Registry().Get(node.op());
         } catch (const std::runtime_error&) {
             def.reset(); // a function called as an op: its outputs are not told
         }

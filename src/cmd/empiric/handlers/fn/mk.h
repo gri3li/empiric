@@ -31,6 +31,9 @@
 #include "cmd/empiric/handlers/fn/inner/reader.h"
 #include "cmd/empiric/handlers/fn/inner/scope_extractor.h"
 #include "cmd/empiric/handlers/fn/inner/writer.h"
+#include "cmd/empiric/inner/attr/body_builder.h"
+#include "cmd/empiric/inner/attr/op_def_reader.h"
+#include "inner/op/registry.h"
 
 namespace empiric::cmd::empiric::handlers::fn {
 
@@ -91,8 +94,11 @@ inline CLI::App* Mk(CLI::App& group) {
     command->callback([=] {
         const Reader reader;
         const Writer writer;
-        const Editor editor;
-        const ScopeExtractor scopes;
+        const ::empiric::inner::op::Registry registry;
+        const inner::attr::OpDefReader op_defs(registry);
+        const inner::attr::BodyBuilder bodies(op_defs);
+        const Editor editor(bodies);
+        const ScopeExtractor scopes(bodies);
         const LoopExtractor loops(scopes);
         const Maker maker(reader, writer, editor, scopes, loops);
 

@@ -17,6 +17,9 @@
 #include "cmd/empiric/handlers/fn/inner/editor.h"
 #include "cmd/empiric/handlers/fn/inner/reader.h"
 #include "cmd/empiric/handlers/fn/inner/writer.h"
+#include "cmd/empiric/inner/attr/body_builder.h"
+#include "cmd/empiric/inner/attr/op_def_reader.h"
+#include "inner/op/registry.h"
 
 namespace empiric::cmd::empiric::handlers::fn {
 
@@ -49,7 +52,10 @@ inline CLI::App* Ch(CLI::App& group) {
     command->callback([=] {
         const Reader reader;
         const Writer writer;
-        const Editor editor;
+        const ::empiric::inner::op::Registry registry;
+        const inner::attr::OpDefReader op_defs(registry);
+        const inner::attr::BodyBuilder bodies(op_defs);
+        const Editor editor(bodies);
         const Changer changer(reader, writer, editor);
 
         changer.Change(

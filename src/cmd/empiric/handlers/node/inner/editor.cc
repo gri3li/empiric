@@ -1,6 +1,5 @@
 #include "cmd/empiric/handlers/node/inner/editor.h"
 
-#include "attr/attr.h"
 #include "definition/text.h"
 
 namespace empiric::cmd::empiric::handlers::node {
@@ -22,7 +21,7 @@ void Editor::ResolveBodyInputs(
         return;
     }
     for (std::string& input : *node.mutable_input()) {
-        input = attr::BodyInput(graph, located.location.function, input);
+        input = bodies_.Input(graph, located.location.function, input);
     }
 }
 

@@ -8,7 +8,6 @@
 #include <set>
 #include <stdexcept>
 
-#include "attr/attr.h"
 #include "client/client.h"
 #include "definition/text.h"
 
@@ -25,11 +24,11 @@ void Changer::Change(const std::string& file, const Settings& settings) const {
     tensorflow::NodeDef def =
         definition::ParseNode(client::ReadFile(path.parent_path(), path.filename().string()));
     def.set_name(located.location.name); // the path is the name
-    const tensorflow::OpDef op_def = attr::OpDefOf(def.op(), graph);
+    const tensorflow::OpDef op_def = op_defs_.Read(def.op(), graph);
     ChangeFields(def, op_def, settings);
     editor_.ResolveBodyInputs(def, located, graph);
     if (!located.location.function.empty()) {
-        attr::InferInBody(def, op_def, graph, located.location.function);
+        bodies_.Infer(def, op_def, graph, located.location.function);
     }
     if (settings.device) {
         def.set_device(*settings.device);
@@ -77,7 +76,7 @@ void Changer::ChangeFields(
         for (const std::string& pair : settings.attrs) {
             given.insert(pair.substr(0, pair.find('=')));
         }
-        for (const std::string& name : attr::Inferred(def)) {
+        for (const std::string& name : inner::attr::OpDefReader::Inferred(def)) {
             if (!given.contains(name)) {
                 node.mutable_attr()->erase(name);
             }
@@ -92,7 +91,7 @@ void Changer::ChangeFields(
         node.mutable_attr()->erase(name);
     }
     try {
-        attr::Set(node, def, settings.attrs);
+        attrs_.Set(node, def, settings.attrs);
     } catch (const std::invalid_argument& error) {
         throw CLI::ValidationError("--attr", error.what());
     }
