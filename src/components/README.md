@@ -29,7 +29,9 @@ code starts here.
   changes a value it is given, a *maker* makes a new one of what a command line
   says, a *changer* changes one that is there, a *remover*
   removes it, an *extractor* takes a part out of a value, a
-  *renamer* gives something another name. A value
+  *renamer* gives something another name, a *parser* reads a command line into
+  values, a *runner* runs it, a *debugger* adds what inspects a run, a
+  *watcher* waits for something to happen. A value
   is named by what it is: `Status`. A new role is added here, so that one
   role has one word.
 - A class is a *service*, which does something and may need other services, or

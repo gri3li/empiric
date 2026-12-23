@@ -23,13 +23,11 @@ namespace empiric {
 inline CLI::App* EmpiricMountDown(CLI::App& mount) {
     CLI::App* command =
         mount.add_subcommand("down", "Stop the empiricd of a mount and wait for its end");
-    // The values live as long as the command: its callback holds them.
     auto dir = std::make_shared<std::string>();
     auto lazy = std::make_shared<bool>(false);
     command->add_option("mount", *dir, "The target of the mount, or its source: the graph")
         ->type_name("<target|source>")
         ->required();
-    // No -l, as of umount: -l is --listen of empiric mount up.
     command
         ->add_flag("--lazy", *lazy, "Stop it even if busy: its users keep a directory of no mount");
     command->callback([dir, lazy] {

@@ -1,0 +1,69 @@
+#include "cmd/empiric/components/node_run_output_parser.h"
+
+#include <CLI/CLI.hpp>
+#include <cstddef>
+
+#include "tensor/file.h"
+
+namespace empiric {
+
+NodeRunOutputs NodeRunOutputParser::Parse(
+    const NodeRunSession& session,
+    const std::string& node,
+    const std::vector<std::string>& outputs
+) const {
+    NodeRunOutputs result;
+    session.Name(node, result.fetches, result.targets);
+    // The files of each fetch, none for one printed. An output to a file
+    // is not printed, the node's own too; one may go to several files.
+    result.files.resize(result.fetches.size());
+    for (const std::string& output : outputs) {
+        const auto [name, path] = Split(output);
+        if (path.empty()) {
+            session.Name(name, result.fetches, result.targets);
+            result.files.resize(result.fetches.size());
+            continue;
+        }
+        if (!tensor::IsFile(path)) {
+            throw CLI::ValidationError("--output " + output + ": a file of .npy or .pb");
+        }
+        std::vector<TF_Output> one;
+        std::vector<TF_Operation*> none;
+        session.Name(name, one, none);
+        if (one.size() != 1 || !none.empty()) {
+            std::string message = "--output ";
+            message += output;
+            message += ": a file takes one output; ";
+            message += name;
+            message += " has ";
+            message += std::to_string(one.size());
+            message += ", such as ";
+            message += name;
+            message += ":0=@";
+            message += path;
+            throw CLI::ValidationError(message);
+        }
+        size_t at = 0;
+        while (at < result.fetches.size() &&
+               (result.fetches[at].oper != one[0].oper ||
+                result.fetches[at].index != one[0].index)) {
+            ++at;
+        }
+        if (at == result.fetches.size()) {
+            result.fetches.push_back(one[0]);
+            result.files.emplace_back();
+        }
+        result.files[at].push_back(path);
+    }
+    return result;
+}
+
+std::pair<std::string, std::string> NodeRunOutputParser::Split(const std::string& output) const {
+    const size_t at = output.find("=@");
+    if (at == std::string::npos) {
+        return {output, ""};
+    }
+    return {output.substr(0, at), output.substr(at + 2)};
+}
+
+} // namespace empiric

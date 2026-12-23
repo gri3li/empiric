@@ -1,21 +1,12 @@
-#include "stat.h"
+#include "cmd/empiric/components/node_run_stat_formatter.h"
 
-#include "style/style.h"
 #include "tensorflow/core/framework/types.h"
 
-namespace empiric::stat {
-namespace {
+namespace empiric {
 
-std::string Value(const std::string& value) {
-    const style::Role role = value == "-" ? style::Role::kNone : style::Role::kValue;
-    return style::Paint(style::Stream::kOut, role, value);
-}
+const char NodeRunStatFormatter::kDefault[] = "numerics";
 
-} // namespace
-
-const char kDefault[] = "numerics";
-
-const std::vector<probe::Mode>& Modes() {
+const std::vector<probe::Mode>& NodeRunStatFormatter::Modes() {
     static const std::vector<probe::Mode> modes = [] {
         std::vector<probe::Mode> all;
         for (const probe::Mode& mode : probe::kModes) {
@@ -29,7 +20,8 @@ const std::vector<probe::Mode>& Modes() {
     return modes;
 }
 
-std::string Line(const std::string& name, const std::vector<probe::Field>& fields) {
+std::string
+NodeRunStatFormatter::Line(const std::string& name, const std::vector<probe::Field>& fields) const {
     std::string line = name;
     for (const probe::Field& field : fields) {
         line += "  ";
@@ -40,10 +32,20 @@ std::string Line(const std::string& name, const std::vector<probe::Field>& field
     return line;
 }
 
-std::string Untaken(const std::string& name, TF_DataType type, const std::string& mode) {
+std::string NodeRunStatFormatter::Untaken(
+    const std::string& name,
+    TF_DataType type,
+    const std::string& mode
+) const {
     return name + "  type " +
         Value(tensorflow::DataTypeString(static_cast<tensorflow::DataType>(type))) +
         "  no sum of " + mode;
 }
 
-} // namespace empiric::stat
+std::string NodeRunStatFormatter::Value(const std::string& value) const {
+    const TextColorizer::Role role =
+        value == "-" ? TextColorizer::Role::kNone : TextColorizer::Role::kValue;
+    return colorizer_.Colorize(role, value);
+}
+
+} // namespace empiric
