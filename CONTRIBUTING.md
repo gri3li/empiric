@@ -5,8 +5,8 @@ the [README](README.md). Each directory has its own rules in its `README.md`.
 
 ## Contents
 
-- [Architecture](docs/architecture.md): the two sources of truth, the modules,
-  the plan
+- [Architecture](docs/architecture.md): the two sources of truth, the flows,
+  the plans
 - [Security](docs/security.md): the threat model and how to report a
   vulnerability
 - [Commands](src/cmd/README.md): one directory per command
@@ -147,30 +147,19 @@ It builds with warnings as errors (`WERROR=1`), then runs
 
 ## Code
 
-Follow the existing code: C++20 without modules, 4-space indentation,
-`PascalCase` for functions and types, `kName` for constants, `g_name` for
-globals. Code lives in `namespace empiric`. In a class, private code is a
-private member, with no unnamed namespace
-([rules](src/inner/README.md#rules)); in the older
-[src/lib/](src/lib/README.md) it goes in an unnamed namespace. A header starts with `#pragma once` right after its
-leading comment, with no include guard. The build must produce no warnings.
+C++20 without modules, 4-space indentation, `PascalCase` for functions and
+types, `kName` for constants, `g_name` for globals, all in
+`namespace empiric`. A header starts with `#pragma once` after its leading
+comment. The build produces no warnings.
 
-Each program is `main.cc`, `handlers/`, with what it is called for, a command
-or an operation of FUSE, and `inner/`, with the classes that do the work
-([rules](src/cmd/README.md#rules)). They are put together differently:
-
-- [empiric](src/cmd/empiric/README.md) is put together by includes. Each
-  command is a header with one function, `main.cc` includes them all and builds
-  the command tree, and the callback of a command creates the objects it needs.
-- [empiricd](src/cmd/empiricd/README.md) is one long-running process. Its
-  objects are created once by a shared dependency container, which gives each
-  class what it depends on.
-
-Write an option by its long name in the docs, scripts, comments, messages and
-tests: `--mkdir`, not `-m`; `docker build --tag`, not `-t`. The exceptions are
-the declaration of an option and `--help`, a counted flag such as `-v`, and
-the standard Unix tools, such as `cp`, `grep` or `mkdir`, whose long names
-exist only in GNU. See [src/cmd/](src/cmd/README.md).
+A program is `main.cc`, `handlers/`, what it is called for, and `inner/`, the
+classes that do the work: see [src/cmd/](src/cmd/README.md), and
+[src/inner/](src/inner/README.md#rules) for the rules of a class.
+[empiric](src/cmd/empiric/README.md) is put together by includes and the
+callbacks of its commands; [empiricd](src/cmd/empiricd/README.md), one long
+process, by a container of its objects. The code of
+[src/lib/](src/lib/README.md) is older: there a helper goes in an unnamed
+namespace.
 
 Code layout is defined by `.clang-format`, and `make format` applies it, so
 there is no other style to maintain by hand. `.clang-tidy` lists the checks

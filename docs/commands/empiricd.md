@@ -42,6 +42,19 @@ A graph that TensorFlow does not accept, for example one with an op it does
 not know, is mounted read-only: empiricd logs why, and every change fails with
 `EROFS`.
 
+A refused change leaves the graph as it was, and the file operation fails:
+
+| Error | Why |
+|---|---|
+| `EINVAL` | TensorFlow refused it, or the text is not a node, function or graph |
+| `EBUSY` | the node or function is in use, or a node outside `tmp/` would use a temporary one; `nodes/tmp` itself stays |
+| `EEXIST` | the name is taken, by a node, a scope, a function or an op |
+| `ENOTEMPTY` | the scope or the body of the function still has nodes |
+| `ENOENT` | there is no such node, scope or function |
+| `EPERM` | the file system has no place for it |
+| `EROFS` | the graph is read-only |
+| `EIO` | the graph file could not be saved |
+
 For what each file operation does to the graph, see
 [Concepts](../concepts.md). For how empiricd works inside, see
 [Architecture](../architecture.md) and
