@@ -14,6 +14,7 @@
 #include <string>
 
 #include "client/client.h"
+#include "cmd/empiric/components/function_reader.h"
 #include "definition/check.h"
 #include "definition/edit.h"
 #include "empiric_fn.h"
@@ -30,10 +31,12 @@ inline CLI::App* EmpiricFnMv(CLI::App& group) {
         ->required();
     command->add_option("name", *to, "Its new name")->type_name("<name>")->required();
     command->callback([from, to] {
+        const FunctionReader reader;
+
         const client::NodeFile located = client::LocateFunction(*from);
         const std::string& function = located.location.function;
         const tensorflow::GraphDef def = client::ReadGraph(located.root);
-        fn::Get(def, function, *from);
+        reader.Get(def, function, *from);
         if (definition::IsOp(*to)) {
             throw std::runtime_error(*to + ": an op of TensorFlow, which no function is named as");
         }

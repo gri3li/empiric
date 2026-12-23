@@ -28,27 +28,6 @@ namespace empiric {
 // What the commands of empiric fn share.
 namespace fn {
 
-// The function of `def` named `name`; none if it has not one.
-inline const tensorflow::FunctionDef*
-Find(const tensorflow::GraphDef& def, const std::string& name) {
-    for (const tensorflow::FunctionDef& function : def.library().function()) {
-        if (function.signature().name() == name) {
-            return &function;
-        }
-    }
-    return nullptr;
-}
-
-// As Find(), but a function that is not there is an error, named as `given`.
-inline const tensorflow::FunctionDef&
-Get(const tensorflow::GraphDef& def, const std::string& name, const std::string& given) {
-    const tensorflow::FunctionDef* function = Find(def, name);
-    if (!function) {
-        throw std::runtime_error(given + ": no function " + name + "; empiric fn mk makes it");
-    }
-    return *function;
-}
-
 // The type of an argument without its painting: T, float, N * T, ref T.
 inline std::string ArgType(const tensorflow::OpDef::ArgDef& arg) {
     std::string type;
@@ -75,19 +54,6 @@ inline std::string Signature(const tensorflow::OpDef& signature) {
         return text;
     };
     return "(" + args(signature.input_arg()) + ") -> " + args(signature.output_arg());
-}
-
-// The file of what calls a function, as definition::Callers() names it: y,
-// g:mul; a gradient has none, "".
-inline std::string
-CallerFile(const std::filesystem::path& root, const std::string& caller, bool relative) {
-    if (caller.starts_with("gradient of ")) {
-        return "";
-    }
-    const size_t colon = caller.find(':');
-    const std::string function = colon == std::string::npos ? "" : caller.substr(0, colon);
-    const std::string node = colon == std::string::npos ? caller : caller.substr(colon + 1);
-    return client::Display(root / layout::NodePath(function, node), relative);
 }
 
 // An argument of the command line, name:type, as x:float or x:DT_FLOAT.
@@ -127,28 +93,6 @@ tensorflow::GraphDef Checked(const tensorflow::GraphDef& def, const std::string&
     const definition::Checked checked(next);
     definition::CheckFunction(next, name);
     return next;
-}
-
-// The text of the file of a function: all of it but its body, as the mount
-// reads it.
-inline std::string FileText(const tensorflow::FunctionDef& function) {
-    tensorflow::FunctionDef file = function;
-    file.clear_node_def();
-    return definition::MessageText(file);
-}
-
-// Writes the file of `function`, checked, to its directory in the mount.
-inline void Write(const std::filesystem::path& root, const tensorflow::FunctionDef& function) {
-    const std::filesystem::path path =
-        root / layout::FunctionPath(function.signature().name()) / layout::kFunctionFile;
-    try {
-        client::WriteNode(path, FileText(function), false);
-    } catch (const std::runtime_error& error) {
-        throw std::runtime_error(
-            std::string(error.what()) +
-            "; the graph changed after the check, see the log of empiricd (empiric mount show)"
-        );
-    }
 }
 
 } // namespace fn

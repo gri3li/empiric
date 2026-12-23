@@ -32,6 +32,8 @@
 
 #include "attr/attr.h"
 #include "client/client.h"
+#include "cmd/empiric/components/function_reader.h"
+#include "cmd/empiric/components/function_writer.h"
 #include "definition/check.h"
 #include "definition/edit.h"
 #include "empiric_fn.h"
@@ -126,11 +128,14 @@ inline CLI::App* EmpiricFnMk(CLI::App& group) {
     command
         ->add_flag("-n,--dry-run", *dry_run, "Check the function and print its file, make nothing");
     command->callback([=] {
+        const FunctionReader reader;
+        const FunctionWriter writer;
+
         namespace fs = std::filesystem;
         const client::NodeFile located = client::LocateFunction(*name);
         const std::string& function = located.location.function;
         const tensorflow::GraphDef def = client::ReadGraph(located.root);
-        if (fn::Find(def, function)) {
+        if (reader.Find(def, function)) {
             throw std::runtime_error(*name + ": the function exists; empiric fn ch changes it");
         }
         if (definition::IsOp(function)) {
@@ -170,7 +175,7 @@ inline CLI::App* EmpiricFnMk(CLI::App& group) {
                 : fn_from::Extract(def, scope.location.name, function, caller);
             const definition::Checked checked(extracted.def);
             for (const tensorflow::FunctionDef& made : extracted.def.library().function()) {
-                if (!fn::Find(def, made.signature().name())) {
+                if (!reader.Find(def, made.signature().name())) {
                     definition::CheckFunction(extracted.def, made.signature().name());
                 }
             }
@@ -220,7 +225,7 @@ inline CLI::App* EmpiricFnMk(CLI::App& group) {
             definition::PutFunction(next, made);
         });
         if (*dry_run) {
-            std::fputs(fn::FileText(made).c_str(), stdout);
+            std::fputs(writer.Text(made).c_str(), stdout);
             return;
         }
         const fs::path dir = located.root / layout::FunctionPath(function);
@@ -228,7 +233,7 @@ inline CLI::App* EmpiricFnMk(CLI::App& group) {
             throw std::runtime_error(*name + ": the function exists; empiric fn ch changes it");
         }
         try {
-            fn::Write(located.root, made);
+            writer.Write(located.root, made);
         } catch (...) {
             std::error_code ignored;
             fs::remove(dir, ignored);

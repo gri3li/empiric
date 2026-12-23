@@ -35,6 +35,7 @@
 #include <vector>
 
 #include "client/client.h"
+#include "cmd/empiric/components/function_reader.h"
 #include "cmd/empiric/components/op_signature_formatter.h"
 #include "components/text_colorizer.h"
 #include "definition/edit.h"
@@ -136,6 +137,8 @@ inline CLI::App* EmpiricFnShow(CLI::App& group) {
         ->type_name("<function>")
         ->required();
     command->callback([name] {
+        const FunctionReader reader;
+
         const TextColorizer colorizer(style::On(style::Stream::kOut));
         const OpSignatureFormatter formatter(colorizer);
 
@@ -143,7 +146,7 @@ inline CLI::App* EmpiricFnShow(CLI::App& group) {
         const std::string& function = located.location.function;
         const bool relative = std::filesystem::path(*name).is_relative();
         const tensorflow::GraphDef def = client::ReadGraph(located.root);
-        const tensorflow::FunctionDef& f = fn::Get(def, function, *name);
+        const tensorflow::FunctionDef& f = reader.Get(def, function, *name);
         const tensorflow::OpDef& signature = f.signature();
         // Its signature and contract, as op show tells those of an op.
         std::string text = formatter.Head(function, signature);
@@ -171,7 +174,7 @@ inline CLI::App* EmpiricFnShow(CLI::App& group) {
         text += fn_show::Part(colorizer, "ret", fn_show::Columns(colorizer, ret));
         std::vector<std::string> calls;
         for (const std::string& caller : definition::Callers(def, function)) {
-            const std::string path = fn::CallerFile(located.root, caller, relative);
+            const std::string path = reader.CallerFile(located.root, caller, relative);
             calls.push_back(path.empty() ? caller : path);
         }
         text += fn_show::Part(colorizer, "calls", calls);

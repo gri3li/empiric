@@ -18,6 +18,8 @@
 #include <vector>
 
 #include "client/client.h"
+#include "cmd/empiric/components/function_reader.h"
+#include "cmd/empiric/components/function_writer.h"
 #include "definition/edit.h"
 #include "empiric_fn.h"
 #include "empiric_fn_mk.h"
@@ -68,10 +70,13 @@ inline CLI::App* EmpiricFnCh(CLI::App& group) {
     command
         ->add_flag("-n,--dry-run", *dry_run, "Check the change and print the file, write nothing");
     command->callback([=] {
+        const FunctionReader reader;
+        const FunctionWriter writer;
+
         const client::NodeFile located = client::LocateFunction(*name);
         const std::string& function = located.location.function;
         const tensorflow::GraphDef def = client::ReadGraph(located.root);
-        tensorflow::FunctionDef changed = fn::Get(def, function, *name);
+        tensorflow::FunctionDef changed = reader.Get(def, function, *name);
         tensorflow::OpDef& signature = *changed.mutable_signature();
         for (const std::string& input : *rm_inputs) {
             fn_ch::RemoveArg(*signature.mutable_input_arg(), "--rm-input", input);
@@ -92,10 +97,10 @@ inline CLI::App* EmpiricFnCh(CLI::App& group) {
             definition::PutFunction(next, changed);
         });
         if (*dry_run) {
-            std::fputs(fn::FileText(changed).c_str(), stdout);
+            std::fputs(writer.Text(changed).c_str(), stdout);
             return;
         }
-        fn::Write(located.root, changed);
+        writer.Write(located.root, changed);
     });
     return command;
 }
