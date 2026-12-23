@@ -1,29 +1,33 @@
 #include "cmd/empiric/handlers/node/inner/run_stat_formatter.h"
 
+#include "inner/probe/converter.h"
+#include "inner/probe/mode.h"
 #include "tensorflow/core/framework/types.h"
 
 namespace empiric::cmd::empiric::handlers::node {
 
 const char RunStatFormatter::kDefault[] = "numerics";
 
-const std::vector<probe::Mode>& RunStatFormatter::Modes() {
-    static const std::vector<probe::Mode> modes = [] {
-        std::vector<probe::Mode> all;
-        for (const probe::Mode& mode : probe::kModes) {
-            if (mode.value != probe::kNoTensor) {
+const std::vector<::empiric::inner::probe::Mode>& RunStatFormatter::Modes() {
+    static const std::vector<::empiric::inner::probe::Mode> modes = [] {
+        std::vector<::empiric::inner::probe::Mode> all;
+        for (const ::empiric::inner::probe::Mode& mode : ::empiric::inner::probe::Mode::kModes) {
+            if (mode.value != ::empiric::inner::probe::Mode::kNoTensor) {
                 all.push_back(mode);
             }
         }
-        all.push_back(probe::kNumerics);
+        all.push_back(::empiric::inner::probe::Mode::kNumerics);
         return all;
     }();
     return modes;
 }
 
-std::string
-RunStatFormatter::Line(const std::string& name, const std::vector<probe::Field>& fields) const {
+std::string RunStatFormatter::Line(
+    const std::string& name,
+    const std::vector<::empiric::inner::probe::Field>& fields
+) const {
     std::string line = name;
-    for (const probe::Field& field : fields) {
+    for (const ::empiric::inner::probe::Field& field : fields) {
         line += "  ";
         line += field.name;
         line += " ";

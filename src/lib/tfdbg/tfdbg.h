@@ -17,7 +17,7 @@
 
 namespace empiric::tfdbg {
 
-// The mode of --debug when it has no value, of probe::kModes. Those are the
+// The mode of --debug when it has no value, of probe::Mode::kModes. Those are the
 // modes of --debug: FULL_TENSOR is not one, and the plugin of TensorBoard
 // would deadlock on its traces.
 extern const char kDefault[];
@@ -48,7 +48,7 @@ struct Instrumented {
 // Adds to `graph` a probe (probe.h) for each output of the nodes of `names`
 // that `mode` takes, and a DebugIdentityV2 after it, which writes the sum to
 // `logdir` of the server: empiric_debug/<node>/<n>/summary and .../identity.
-// What probe::Takes() refuses is left out. Throws tf::Error.
+// What probe::Builder::Takes() refuses is left out. Throws tf::Error.
 Instrumented Instrument(
     TF_Graph* graph,
     const std::set<std::string>& names,

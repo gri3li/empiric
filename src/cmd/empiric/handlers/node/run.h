@@ -34,13 +34,15 @@
 #include "cmd/empiric/inner/client/reader.h"
 #include "inner/log/logger.h"
 #include "inner/op/registry.h"
+#include "inner/probe/builder.h"
+#include "inner/probe/converter.h"
+#include "inner/probe/mode.h"
 #include "inner/tensor/formatter.h"
 #include "inner/tensor/parser.h"
 #include "inner/tensor/reader.h"
 #include "inner/tensor/writer.h"
 #include "inner/text/color_mode.h"
 #include "inner/text/colorizer.h"
-#include "probe/probe.h"
 #include "tfdbg/tfdbg.h"
 
 namespace empiric::cmd::empiric::handlers::node {
@@ -76,7 +78,7 @@ Run(CLI::App& node,
         )
         ->type_name("<name>");
     std::string modes;
-    for (const probe::Mode& each : probe::kModes) {
+    for (const ::empiric::inner::probe::Mode& each : ::empiric::inner::probe::Mode::kModes) {
         modes += std::string(modes.empty() ? "" : ", ") + each.name;
     }
     command
@@ -90,14 +92,17 @@ Run(CLI::App& node,
         ->type_name("<mode>")
         ->check([](const std::string& value) {
             try {
-                probe::ModeOf(value, probe::kModes);
+                ::empiric::inner::probe::Mode::ValueOf(
+                    value,
+                    ::empiric::inner::probe::Mode::kModes
+                );
                 return std::string();
             } catch (const std::invalid_argument& error) {
                 return std::string(error.what());
             }
         });
     std::string stats;
-    for (const probe::Mode& each : RunStatFormatter::Modes()) {
+    for (const ::empiric::inner::probe::Mode& each : RunStatFormatter::Modes()) {
         stats += std::string(stats.empty() ? "" : ", ") + each.name;
     }
     auto summed = std::make_shared<std::string>();
@@ -111,7 +116,7 @@ Run(CLI::App& node,
         ->type_name("<mode>")
         ->check([](const std::string& value) {
             try {
-                probe::ModeOf(value, RunStatFormatter::Modes());
+                ::empiric::inner::probe::Mode::ValueOf(value, RunStatFormatter::Modes());
                 return std::string();
             } catch (const std::invalid_argument& error) {
                 return std::string(error.what());
@@ -129,13 +134,15 @@ Run(CLI::App& node,
         const inner::client::Reader mount_reader;
         const RunInputReader input_reader(mount_reader, tensor_reader, tensor_parser);
         const RunDebugger debugger(mount_reader, logger);
-        const RunStatBuilder stats;
+        const ::empiric::inner::probe::Builder probes;
+        const RunStatBuilder stats(probes);
         const ::empiric::inner::op::Registry registry;
         const OutputFormatter output_formatter(registry);
         const FeedBuilder feeds;
         const RunHintBuilder hints(feeds, output_formatter);
         const RunStatFormatter formatter(colorizer);
-        const RunResultPrinter printer(formatter, tensor_formatter, tensor_writer);
+        const ::empiric::inner::probe::Converter converter;
+        const RunResultPrinter printer(formatter, tensor_formatter, tensor_writer, converter);
         const Runner runner(
             signals,
             output_parser,

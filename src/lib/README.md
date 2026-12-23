@@ -12,8 +12,6 @@ starts there.
   indexes, the input syntax, edits, the text form, and the TensorFlow check.
 - [events](events/README.md) — TensorBoard events: those empiric writes (the
   graph of a mount) and those it reads (the tags in a logdir).
-- [probe](probe/README.md) — ops added after an output of a run that
-  summarize its tensor on the server: DebugNumericSummaryV2 and its modes.
 - [tfdbg](tfdbg/README.md) — TensorBoard Debugger V2 dumps for
   `empiric node run --debug`: the debug ops, the graphs, the server flush.
 

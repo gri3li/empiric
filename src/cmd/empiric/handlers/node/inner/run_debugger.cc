@@ -3,7 +3,7 @@
 #include <set>
 #include <vector>
 
-#include "probe/probe.h"
+#include "inner/probe/mode.h"
 #include "tfdbg/tfdbg.h"
 
 namespace empiric::cmd::empiric::handlers::node {
@@ -34,7 +34,7 @@ void RunDebugger::Add(
     const tfdbg::Instrumented added = tfdbg::Instrument(
         session.graph(),
         tfdbg::Needed(def, starts, given),
-        probe::ModeOf(mode, probe::kModes),
+        ::empiric::inner::probe::Mode::ValueOf(mode, ::empiric::inner::probe::Mode::kModes),
         logdir,
         id,
         context

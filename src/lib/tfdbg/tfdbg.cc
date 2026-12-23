@@ -18,8 +18,8 @@
 #include <utility>
 
 #include "definition/definition.h"
+#include "inner/probe/builder.h"
 #include "inner/tf/status.h"
-#include "probe/probe.h"
 #include "tensorflow/core/lib/io/record_writer.h"
 #include "tensorflow/core/platform/env.h"
 #include "tensorflow/core/protobuf/debug_event.pb.h"
@@ -160,6 +160,7 @@ Instrumented Instrument(
     const std::string url = "file://" + logdir;
     const char* urls[] = {url.c_str()};
     const size_t lengths[] = {url.size()};
+    const inner::probe::Builder probes;
     for (const std::string& name : names) {
         TF_Operation* op = TF_GraphOperationByName(graph, name.c_str());
         if (!op) {
@@ -168,13 +169,13 @@ Instrumented Instrument(
         bool any = false;
         for (int slot = 0; slot < TF_OperationNumOutputs(op); ++slot) {
             const TF_Output output = {op, slot};
-            if (!probe::Takes(mode, output)) {
+            if (!probes.Takes(mode, output)) {
                 continue;
             }
             const std::string prefix = "empiric_debug/" + name + "/" + std::to_string(slot);
             // The probe sums the tensor up; the identity writes the sum.
             const TF_Output tensor =
-                probe::Add(graph, output, mode, result.tensors, prefix + "/summary");
+                probes.Add(graph, output, mode, result.tensors, prefix + "/summary");
             const std::string identity = prefix + "/identity";
             TF_OperationDescription* d =
                 TF_NewOperation(graph, "DebugIdentityV2", identity.c_str());

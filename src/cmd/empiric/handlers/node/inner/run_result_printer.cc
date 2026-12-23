@@ -5,8 +5,6 @@
 #include <cstdio>
 #include <stdexcept>
 
-#include "probe/probe.h"
-
 namespace empiric::cmd::empiric::handlers::node {
 
 void RunResultPrinter::Print(
@@ -39,7 +37,10 @@ void RunResultPrinter::Print(
             std::printf(
                 "%s\n",
                 formatter_
-                    .Line(OutputName(outputs.fetches[i]), probe::Decode(fetches.summing, result))
+                    .Line(
+                        OutputName(outputs.fetches[i]),
+                        converter_.Convert(fetches.summing, result)
+                    )
                     .c_str()
             );
             continue;

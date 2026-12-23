@@ -15,19 +15,19 @@ the graph of its run, and the server writes a summary of each tensor. Used by
 - The client adds the ops to its own `TF_Graph` of the run, after importing
   `graph.pbtxt`: `Instrument()`. They are named `empiric_debug/<node>/<n>/`
   (an op name cannot start with `_`). `graph.pbtxt` does not change.
-- For each output: a probe from [probe/](../probe/README.md),
+- For each output: a probe from [probe](../../inner/probe/mode.h),
   `DebugNumericSummaryV2`, followed by `DebugIdentityV2`, which writes it;
   `no-tensor` has only the identity. The identities are run targets, so the
   run computes nothing extra. `circular_buffer_size` is -1: every trace is
   written, none are dropped.
-- An output is included if `probe::Takes()` accepts it, as in Python's tfdbg.
+- An output is included if `probe::Builder::Takes()` accepts it, as in Python's tfdbg.
   References, resources and variants are left out: a debug op reading a
   variable before its `Assign` would fail the run. So are control flow ops,
   since a target inside a loop frame cannot run.
 - Only the nodes the run actually executes are instrumented, `Needed()`:
   reached from the fetches and targets through inputs, but not through a fed
   node.
-- The modes are those of `probe::kModes`; the default is `full-health`.
+- The modes are those of `probe::Mode::kModes`; the default is `full-health`.
   `full-tensor` is not supported: the TensorBoard plugin deadlocks on its
   traces (its NaN monitor reads a file under a lock it already holds). Nor is
   `full-numerics`: the `DebugNumericSummaryV2` kernel does not implement it.

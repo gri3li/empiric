@@ -11,6 +11,7 @@ endpoint/  an address to listen at, of --listen
 layout/    the paths of the tree of a mount
 log/       the messages on stderr
 mounts/    the mounts of empiricd on this machine
+probe/     the probes of the outputs of a run
 tensor/    a tensor as text and in a file, and two compared
 op/        the ops of TensorFlow
 tf/        the errors of the C API of TensorFlow

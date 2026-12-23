@@ -4,7 +4,7 @@
 #include <vector>
 
 #include "cmd/empiric/handlers/node/inner/run_stat_formatter.h"
-#include "probe/probe.h"
+#include "inner/probe/mode.h"
 
 namespace empiric::cmd::empiric::handlers::node {
 
@@ -16,14 +16,15 @@ RunFetches RunStatBuilder::Build(
     RunFetches result;
     std::vector<TF_Output> fetched = outputs.fetches;
     result.untaken.assign(outputs.fetches.size(), false);
-    result.summing = mode.empty() ? 0 : probe::ModeOf(mode, RunStatFormatter::Modes());
+    result.summing =
+        mode.empty() ? 0 : ::empiric::inner::probe::Mode::ValueOf(mode, RunStatFormatter::Modes());
     if (result.summing != 0) {
         std::map<std::string, TF_Output> sums;
         for (size_t i = 0; i < outputs.fetches.size(); ++i) {
             if (!outputs.files[i].empty()) {
                 continue;
             }
-            if (!probe::Takes(result.summing, outputs.fetches[i])) {
+            if (!probes_.Takes(result.summing, outputs.fetches[i])) {
                 result.untaken[i] = true;
                 outputs.targets.push_back(outputs.fetches[i].oper);
                 fetched[i] = {nullptr, 0}; // not fetched
@@ -33,7 +34,7 @@ RunFetches RunStatBuilder::Build(
                 std::string(TF_OperationName(outputs.fetches[i].oper)) + "/" +
                 std::to_string(outputs.fetches[i].index);
             if (!sums.contains(name)) {
-                sums[name] = probe::Add(
+                sums[name] = probes_.Add(
                     session.graph(),
                     outputs.fetches[i],
                     result.summing,
