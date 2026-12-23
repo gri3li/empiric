@@ -13,15 +13,15 @@
 #include <string>
 #include <vector>
 
-#include "cmd/empiric/node/inner/node_comment_option.h"
-#include "cmd/empiric/node/inner/node_editor.h"
-#include "cmd/empiric/node/inner/node_maker.h"
-#include "cmd/empiric/node/inner/node_reader.h"
-#include "cmd/empiric/node/inner/node_writer.h"
+#include "cmd/empiric/node/inner/comment_option.h"
+#include "cmd/empiric/node/inner/editor.h"
+#include "cmd/empiric/node/inner/maker.h"
+#include "cmd/empiric/node/inner/reader.h"
+#include "cmd/empiric/node/inner/writer.h"
 
-namespace empiric {
+namespace empiric::cmd::empiric::node {
 
-inline CLI::App* EmpiricNodeMk(CLI::App& node) {
+inline CLI::App* Mk(CLI::App& node) {
     CLI::App* command = node.add_subcommand(
         "mk",
         "Make a node file from its op, inputs and attributes, checked as empiricd checks it"
@@ -57,7 +57,7 @@ inline CLI::App* EmpiricNodeMk(CLI::App& node) {
         )
         ->type_name("<name=value>");
     command->add_option("-d,--device", *device, "The device of the node")->type_name("<device>");
-    const NodeCommentOption comment_option;
+    const CommentOption comment_option;
     comment_option.AddTo(command, *comment, "of the node");
     command->add_flag("-n,--dry-run", *dry_run, "Check the node and print its text, write nothing");
     command->add_flag(
@@ -66,10 +66,10 @@ inline CLI::App* EmpiricNodeMk(CLI::App& node) {
         "Make the scopes of the node that are missing, as mkdir -p"
     );
     command->callback([file, op, inputs, attrs, device, comment, dry_run, mkdir] {
-        const NodeReader reader;
-        const NodeEditor editor;
-        const NodeWriter writer;
-        const NodeMaker maker(reader, editor, writer);
+        const Reader reader;
+        const Editor editor;
+        const Writer writer;
+        const Maker maker(reader, editor, writer);
 
         maker.Make(
             *file,
@@ -85,4 +85,4 @@ inline CLI::App* EmpiricNodeMk(CLI::App& node) {
     return command;
 }
 
-} // namespace empiric
+} // namespace empiric::cmd::empiric::node

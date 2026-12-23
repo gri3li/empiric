@@ -11,10 +11,10 @@
 #include "style/style.h"
 #include "version/version.h"
 
-namespace empiric {
+namespace empiric::cmd::empiric::main {
 
 // The root of the tree of commands: main() adds the commands after it.
-inline void Empiric(CLI::App& empiric) {
+inline void Main(CLI::App& empiric) {
     // As empiricd: a flag says what it does, from a small letter, no period.
     // The commands take the help flag from here.
     empiric.set_help_flag("-h,--help", "Print this help and exit");
@@ -55,4 +55,4 @@ inline void Empiric(CLI::App& empiric) {
     });
 }
 
-} // namespace empiric
+} // namespace empiric::cmd::empiric::main

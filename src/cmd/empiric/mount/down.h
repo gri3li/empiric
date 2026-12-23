@@ -14,13 +14,13 @@
 #include <memory>
 #include <string>
 
-#include "cmd/empiric/mount/inner/mount_stopper.h"
+#include "cmd/empiric/mount/inner/stopper.h"
 #include "components/text_colorizer.h"
 #include "style/style.h"
 
-namespace empiric {
+namespace empiric::cmd::empiric::mount {
 
-inline CLI::App* EmpiricMountDown(CLI::App& mount) {
+inline CLI::App* Down(CLI::App& mount) {
     CLI::App* command =
         mount.add_subcommand("down", "Stop the empiricd of a mount and wait for its end");
     auto dir = std::make_shared<std::string>();
@@ -32,11 +32,11 @@ inline CLI::App* EmpiricMountDown(CLI::App& mount) {
         ->add_flag("--lazy", *lazy, "Stop it even if busy: its users keep a directory of no mount");
     command->callback([dir, lazy] {
         const TextColorizer colorizer(style::On(style::Stream::kOut));
-        const MountStopper stopper(colorizer);
+        const Stopper stopper(colorizer);
 
         stopper.Stop(*dir, *lazy);
     });
     return command;
 }
 
-} // namespace empiric
+} // namespace empiric::cmd::empiric::mount

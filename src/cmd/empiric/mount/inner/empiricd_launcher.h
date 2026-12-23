@@ -9,7 +9,7 @@
 #include "endpoint/endpoint.h"
 #include "mounts/mounts.h"
 
-namespace empiric {
+namespace empiric::cmd::empiric::mount {
 
 class EmpiricdLauncher {
 public:
@@ -35,7 +35,14 @@ public:
     ) const;
 
 private:
+    // The -v of empiricd for a level of spawn::kLevels, as its levels: none,
+    // -v, -vv, -vvv; "" for error.
+    static std::string Verbose(const std::string& level);
+
+    // The empiricd next to this empiric.
+    static std::filesystem::path Daemon();
+
     const ProcessLauncher& launcher_;
 };
 
-} // namespace empiric
+} // namespace empiric::cmd::empiric::mount

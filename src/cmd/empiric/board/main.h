@@ -8,10 +8,10 @@
 #include <CLI/CLI.hpp>
 #include <iostream>
 
-namespace empiric {
+namespace empiric::cmd::empiric::board {
 
 // The group: main() adds its commands to what it returns.
-inline CLI::App& EmpiricBoard(CLI::App& empiric) {
+inline CLI::App& Main(CLI::App& empiric) {
     CLI::App* group = empiric.add_subcommand(
         "board",
         "Manage the boards of TensorBoard on the logdirs of graphs"
@@ -24,4 +24,4 @@ inline CLI::App& EmpiricBoard(CLI::App& empiric) {
     return *group;
 }
 
-} // namespace empiric
+} // namespace empiric::cmd::empiric::board

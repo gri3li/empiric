@@ -14,15 +14,15 @@
 #include <string>
 #include <vector>
 
-#include "cmd/empiric/node/inner/node_changer.h"
-#include "cmd/empiric/node/inner/node_comment_option.h"
-#include "cmd/empiric/node/inner/node_editor.h"
-#include "cmd/empiric/node/inner/node_reader.h"
-#include "cmd/empiric/node/inner/node_writer.h"
+#include "cmd/empiric/node/inner/changer.h"
+#include "cmd/empiric/node/inner/comment_option.h"
+#include "cmd/empiric/node/inner/editor.h"
+#include "cmd/empiric/node/inner/reader.h"
+#include "cmd/empiric/node/inner/writer.h"
 
-namespace empiric {
+namespace empiric::cmd::empiric::node {
 
-inline CLI::App* EmpiricNodeCh(CLI::App& node) {
+inline CLI::App* Ch(CLI::App& node) {
     CLI::App* command = node.add_subcommand(
         "ch",
         "Change fields of a node file and keep the rest, checked as empiricd checks it"
@@ -59,7 +59,7 @@ inline CLI::App* EmpiricNodeCh(CLI::App& node) {
     CLI::Option* device_option =
         command->add_option("-d,--device", *device, "The device of the node, '' for none")
             ->type_name("<device>");
-    const NodeCommentOption comment_option;
+    const CommentOption comment_option;
     comment_option.AddTo(command, *comment, "in place of the one of the node");
     command->add_flag("--rm-comment", *uncomment, "Remove the comment of the node");
     command
@@ -69,10 +69,10 @@ inline CLI::App* EmpiricNodeCh(CLI::App& node) {
         if (!comment->empty() && *uncomment) {
             throw CLI::ValidationError("--comment and --rm-comment: one or the other");
         }
-        const NodeReader reader;
-        const NodeEditor editor;
-        const NodeWriter writer;
-        const NodeChanger changer(reader, editor, writer);
+        const Reader reader;
+        const Editor editor;
+        const Writer writer;
+        const Changer changer(reader, editor, writer);
 
         changer.Change(
             *file,
@@ -90,4 +90,4 @@ inline CLI::App* EmpiricNodeCh(CLI::App& node) {
     return command;
 }
 
-} // namespace empiric
+} // namespace empiric::cmd::empiric::node

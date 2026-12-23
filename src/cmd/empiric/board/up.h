@@ -27,8 +27,8 @@
 #include <vector>
 
 #include "boards/boards.h"
-#include "cmd/empiric/board/inner/board_starter.h"
-#include "cmd/empiric/board/inner/board_status_reader.h"
+#include "cmd/empiric/board/inner/starter.h"
+#include "cmd/empiric/board/inner/status_reader.h"
 #include "cmd/empiric/board/inner/tensorboard_launcher.h"
 #include "components/process_launcher.h"
 #include "components/process_status.h"
@@ -39,9 +39,9 @@
 #include "spawn/spawn.h"
 #include "style/style.h"
 
-namespace empiric {
+namespace empiric::cmd::empiric::board {
 
-inline CLI::App* EmpiricBoardUp(CLI::App& board) {
+inline CLI::App* Up(CLI::App& board) {
     CLI::App* command =
         board.add_subcommand("up", "Start TensorBoard in the background on the logdir of a graph");
     // The values live as long as the command: its callback holds them.
@@ -144,7 +144,7 @@ inline CLI::App* EmpiricBoardUp(CLI::App& board) {
 
         const ProcessLauncher process_launcher;
         const TensorBoardLauncher launcher(process_launcher);
-        const BoardStarter starter(launcher);
+        const Starter starter(launcher);
 
         const boards::Board shown = starter.Start(
             *dir,
@@ -157,7 +157,7 @@ inline CLI::App* EmpiricBoardUp(CLI::App& board) {
              .title = *title}
         );
 
-        const BoardStatusReader reader;
+        const StatusReader reader;
         const TextColorizer colorizer(style::On(style::Stream::kOut));
         const ProcessStatusPrinter printer(colorizer);
 
@@ -166,4 +166,4 @@ inline CLI::App* EmpiricBoardUp(CLI::App& board) {
     return command;
 }
 
-} // namespace empiric
+} // namespace empiric::cmd::empiric::board

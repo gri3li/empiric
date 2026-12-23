@@ -10,16 +10,16 @@
 #include <memory>
 #include <string>
 
-#include "cmd/empiric/mount/inner/mount_status_reader.h"
+#include "cmd/empiric/mount/inner/status_reader.h"
 #include "components/process_status.h"
 #include "components/process_status_field_option.h"
 #include "components/process_status_printer.h"
 #include "components/text_colorizer.h"
 #include "style/style.h"
 
-namespace empiric {
+namespace empiric::cmd::empiric::mount {
 
-inline CLI::App* EmpiricMountShow(CLI::App& mount) {
+inline CLI::App* Show(CLI::App& mount) {
     CLI::App* command = mount.add_subcommand(
         "show",
         "Print the state, pid, listen and paths of the mount of a graph"
@@ -33,7 +33,7 @@ inline CLI::App* EmpiricMountShow(CLI::App& mount) {
     const ProcessStatusFieldOption::Selection fields =
         field_option.AddTo(command, ProcessStatus::Kind::kMount);
     command->callback([dir, fields] {
-        const MountStatusReader reader;
+        const StatusReader reader;
         const TextColorizer colorizer(style::On(style::Stream::kOut));
         const ProcessStatusPrinter printer(colorizer);
 
@@ -42,4 +42,4 @@ inline CLI::App* EmpiricMountShow(CLI::App& mount) {
     return command;
 }
 
-} // namespace empiric
+} // namespace empiric::cmd::empiric::mount

@@ -16,9 +16,9 @@
 #include "components/node_removal_order_builder.h"
 #include "components/node_remover.h"
 
-namespace empiric {
+namespace empiric::cmd::empiric::node {
 
-inline CLI::App* EmpiricNodeRm(CLI::App& node) {
+inline CLI::App* Rm(CLI::App& node) {
     CLI::App* command = node.add_subcommand(
         "rm",
         "Remove node files, or say which nodes still take them as inputs"
@@ -46,4 +46,4 @@ inline CLI::App* EmpiricNodeRm(CLI::App& node) {
     return command;
 }
 
-} // namespace empiric
+} // namespace empiric::cmd::empiric::node

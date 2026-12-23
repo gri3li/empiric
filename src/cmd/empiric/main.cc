@@ -48,50 +48,50 @@ int main(int argc, char* argv[]) {
     CLI::App app("The client of a mount of empiricd", "empiric");
     // Before the commands, which take it from their parent.
     app.formatter(std::make_shared<empiric::cli11::Formatter>());
-    empiric::Empiric(app);
-    CLI::App& node = empiric::EmpiricNode(app);
+    cli::main::Main(app);
+    CLI::App& node = cli::node::Main(app);
     // run is of node only: a node file runs itself, by its shebang
     // `empiric node run`, so the root needs none.
-    empiric::EmpiricNodeRun(node);
+    cli::node::Run(node);
     // The commands used most, at the root too, as docker run is docker
     // container run: the same function adds each to both, no copy of it.
     // `empiric show` is `empiric node show`. By use, as docker's: look
     // first, rm, which loses, last.
     using Add = CLI::App* (*)(CLI::App&);
     for (const Add add : {
-             &empiric::EmpiricNodeShow,
-             &empiric::EmpiricNodeMk,
-             &empiric::EmpiricNodeCh,
-             &empiric::EmpiricNodeRm,
+             &cli::node::Show,
+             &cli::node::Mk,
+             &cli::node::Ch,
+             &cli::node::Rm,
          }) {
         add(node);
         add(app)->group(empiric::cli11::kCommon);
     }
     // The functions, after the nodes: a body is of nodes too.
-    CLI::App& fn = empiric::EmpiricFn(app);
-    empiric::EmpiricFnLs(fn);
-    empiric::EmpiricFnShow(fn);
-    empiric::EmpiricFnMk(fn);
-    empiric::EmpiricFnCh(fn);
-    empiric::EmpiricFnMv(fn);
-    empiric::EmpiricFnRm(fn);
-    CLI::App& mount = empiric::EmpiricMount(app);
-    empiric::EmpiricMountUp(mount);
-    empiric::EmpiricMountDown(mount);
-    empiric::EmpiricMountShow(mount);
-    empiric::EmpiricMountLs(mount);
-    CLI::App& board = empiric::EmpiricBoard(app);
-    empiric::EmpiricBoardUp(board);
-    empiric::EmpiricBoardDown(board);
-    empiric::EmpiricBoardShow(board);
-    empiric::EmpiricBoardLs(board);
-    empiric::EmpiricBoardInspect(board);
+    CLI::App& fn = cli::fn::Main(app);
+    cli::fn::Ls(fn);
+    cli::fn::Show(fn);
+    cli::fn::Mk(fn);
+    cli::fn::Ch(fn);
+    cli::fn::Mv(fn);
+    cli::fn::Rm(fn);
+    CLI::App& mount = cli::mount::Main(app);
+    cli::mount::Up(mount);
+    cli::mount::Down(mount);
+    cli::mount::Show(mount);
+    cli::mount::Ls(mount);
+    CLI::App& board = cli::board::Main(app);
+    cli::board::Up(board);
+    cli::board::Down(board);
+    cli::board::Show(board);
+    cli::board::Ls(board);
+    cli::board::Inspect(board);
     // The groups of no mount, last: the ops of TensorFlow, then files of tensors.
     CLI::App& op = cli::op::Main(app);
     cli::op::Ls(op);
     cli::op::Show(op);
-    CLI::App& tensor = empiric::EmpiricTensor(app);
-    empiric::EmpiricTensorDiff(tensor);
+    CLI::App& tensor = cli::tensor::Main(app);
+    cli::tensor::Diff(tensor);
     // After their commands: CLI11 gives a new command the group of its
     // parent, and the commands of a group are under "Commands:".
     for (CLI::App* group : {&node, &fn, &mount, &board, &op, &tensor}) {

@@ -23,15 +23,15 @@
 #include <string>
 #include <vector>
 
-#include "cmd/empiric/board/inner/board_tag_printer.h"
-#include "cmd/empiric/board/inner/board_tag_reader.h"
+#include "cmd/empiric/board/inner/tag_printer.h"
+#include "cmd/empiric/board/inner/tag_reader.h"
 #include "components/table_printer.h"
 #include "components/text_colorizer.h"
 #include "style/style.h"
 
-namespace empiric {
+namespace empiric::cmd::empiric::board {
 
-inline CLI::App* EmpiricBoardInspect(CLI::App& board) {
+inline CLI::App* Inspect(CLI::App& board) {
     CLI::App* command = board.add_subcommand(
         "inspect",
         "Print the tags of the events of a graph, from their files: points, steps and values"
@@ -49,7 +49,7 @@ inline CLI::App* EmpiricBoardInspect(CLI::App& board) {
         ->type_name("<target|source>")
         ->required();
     std::string names;
-    for (const std::string& field : BoardTagPrinter::kFields) {
+    for (const std::string& field : TagPrinter::kFields) {
         names += (names.empty() ? "" : ", ") + field;
     }
     command
@@ -63,7 +63,7 @@ inline CLI::App* EmpiricBoardInspect(CLI::App& board) {
         // a and b.
         ->allow_extra_args(false)
         ->delimiter(',')
-        ->check(CLI::IsMember(BoardTagPrinter::kFields).description(""));
+        ->check(CLI::IsMember(TagPrinter::kFields).description(""));
     command->add_option("--run", *runs, "Keep the tags of this run only, such as graph")
         ->type_name("<run>")
         ->allow_extra_args(false);
@@ -71,14 +71,14 @@ inline CLI::App* EmpiricBoardInspect(CLI::App& board) {
         ->type_name("<tag>")
         ->allow_extra_args(false);
     command->callback([dir, fields, runs, tags] {
-        const BoardTagReader reader;
+        const TagReader reader;
         const TextColorizer colorizer(style::On(style::Stream::kOut));
         const TablePrinter table(colorizer);
-        const BoardTagPrinter printer(table);
+        const TagPrinter printer(table);
 
         printer.Print(reader.Read(*dir, {.runs = *runs, .tags = *tags}), {.fields = *fields});
     });
     return command;
 }
 
-} // namespace empiric
+} // namespace empiric::cmd::empiric::board

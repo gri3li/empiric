@@ -7,32 +7,7 @@
 
 #include "spawn/spawn.h"
 
-namespace empiric {
-namespace {
-
-namespace fs = std::filesystem;
-
-// The -v of empiricd for a level of spawn::kLevels, as its levels: none,
-// -v, -vv, -vvv; "" for error.
-std::string Verbose(const std::string& level) {
-    for (size_t i = 1; i < spawn::kLevels.size(); ++i) {
-        if (spawn::kLevels[i] == level) {
-            return "-" + std::string(i, 'v');
-        }
-    }
-    return "";
-}
-
-// The empiricd next to this empiric.
-fs::path Daemon() {
-    const fs::path daemon = fs::read_symlink("/proc/self/exe").parent_path() / "empiricd";
-    if (!fs::exists(daemon)) {
-        throw std::runtime_error(daemon.string() + ": no empiricd next to empiric");
-    }
-    return daemon;
-}
-
-} // namespace
+namespace empiric::cmd::empiric::mount {
 
 mounts::Mount EmpiricdLauncher::Launch(
     const std::string& source,
@@ -40,7 +15,7 @@ mounts::Mount EmpiricdLauncher::Launch(
     const endpoint::Endpoint& at,
     const Settings& settings
 ) const {
-    const fs::path log = spawn::LogFile(settings.log, source, "empiricd");
+    const std::filesystem::path log = spawn::LogFile(settings.log, source, "empiricd");
     std::vector<std::string> argv = {
         Daemon().string(),
         source,
@@ -63,4 +38,22 @@ mounts::Mount EmpiricdLauncher::Launch(
     return mounted;
 }
 
-} // namespace empiric
+std::string EmpiricdLauncher::Verbose(const std::string& level) {
+    for (size_t i = 1; i < spawn::kLevels.size(); ++i) {
+        if (spawn::kLevels[i] == level) {
+            return "-" + std::string(i, 'v');
+        }
+    }
+    return "";
+}
+
+std::filesystem::path EmpiricdLauncher::Daemon() {
+    const std::filesystem::path daemon =
+        std::filesystem::read_symlink("/proc/self/exe").parent_path() / "empiricd";
+    if (!std::filesystem::exists(daemon)) {
+        throw std::runtime_error(daemon.string() + ": no empiricd next to empiric");
+    }
+    return daemon;
+}
+
+} // namespace empiric::cmd::empiric::mount

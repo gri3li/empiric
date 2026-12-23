@@ -55,8 +55,7 @@ code starts here.
   and the code of `src/lib/` may use a component, without cycles.
 - The namespace is `empiric`, and the name of a class is unique in the whole
   project, so it says what it is about: `OpRegistry`, not `Registry`.
-  A group of commands with its own namespace leaves the subject to it:
-  `op::ListPrinter`.
+  A group of commands leaves its subject to its namespace: `op::ListPrinter`.
 - A header is included by its path from `src/`:
   `#include "components/op_registry.h"`,
   `#include "cmd/empiric/op/inner/op_list_printer.h"`.

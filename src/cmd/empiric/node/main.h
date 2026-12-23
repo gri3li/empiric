@@ -7,10 +7,10 @@
 #include <CLI/CLI.hpp>
 #include <iostream>
 
-namespace empiric {
+namespace empiric::cmd::empiric::node {
 
 // The group: main() adds its commands to what it returns.
-inline CLI::App& EmpiricNode(CLI::App& empiric) {
+inline CLI::App& Main(CLI::App& empiric) {
     CLI::App* group = empiric.add_subcommand(
         "node",
         "Work with the node files of a mount, such as nodes/y.pbtxt"
@@ -23,4 +23,4 @@ inline CLI::App& EmpiricNode(CLI::App& empiric) {
     return *group;
 }
 
-} // namespace empiric
+} // namespace empiric::cmd::empiric::node

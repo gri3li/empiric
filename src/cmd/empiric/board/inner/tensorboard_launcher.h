@@ -9,7 +9,7 @@
 #include "components/process_launcher.h"
 #include "endpoint/endpoint.h"
 
-namespace empiric {
+namespace empiric::cmd::empiric::board {
 
 class TensorBoardLauncher {
 public:
@@ -35,7 +35,17 @@ public:
     boards::Board Launch(const endpoint::Endpoint& at, const Settings& settings) const;
 
 private:
+    // A number as a person writes it, as --reload_interval and board show tell
+    // it: 5, 0.5.
+    static std::string Number(double value);
+
+    // How long TensorBoard has to answer: it loads TensorFlow first.
+    static constexpr std::chrono::seconds kWait{120};
+
+    // tensorboard in PATH.
+    static std::filesystem::path Program();
+
     const ProcessLauncher& launcher_;
 };
 
-} // namespace empiric
+} // namespace empiric::cmd::empiric::board

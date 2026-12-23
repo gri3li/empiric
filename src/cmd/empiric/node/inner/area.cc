@@ -1,0 +1,68 @@
+#include "cmd/empiric/node/inner/area.h"
+
+#include <utility>
+
+#include "client/client.h"
+#include "definition/text.h"
+#include "layout/layout.h"
+#include "walk/walk.h"
+
+namespace empiric::cmd::empiric::node {
+
+const std::vector<std::string> Area::kFields =
+    {"name", "op", "type", "shape", "device", "file", "comment"};
+
+Area::Area(
+    tensorflow::GraphDef def,
+    std::filesystem::path root,
+    std::string function,
+    bool relative
+)
+    : def_(std::move(def))
+    , root_(std::move(root))
+    , function_(std::move(function))
+    , relative_(relative) {
+    for (const tensorflow::NodeDef& node : def_.node()) {
+        nodes_[node.name()] = &node;
+    }
+}
+
+std::string Area::File(const std::string& name) const {
+    return client::Display(root_ / layout::NodePath(function_, name), relative_);
+}
+
+std::string Area::Value(const std::string& name, const std::string& field) const {
+    const tensorflow::NodeDef& node = Node(name);
+    std::string value;
+    if (field == "name") {
+        value = name;
+    } else if (field == "op") {
+        value = node.op();
+    } else if (field == "type") {
+        value = walk::TypeOf(node);
+    } else if (field == "shape") {
+        value = walk::ShapeOf(node);
+    } else if (field == "device") {
+        value = node.device();
+    } else if (field == "file") {
+        value = File(name);
+    } else if (field == "comment") {
+        const auto it = node.attr().find(definition::kComment);
+        if (it != node.attr().end()) {
+            value = it->second.s();
+        }
+    }
+    return value.empty() ? "-" : value;
+}
+
+std::string Area::Values(const std::string& name, const std::vector<std::string>& fields) const {
+    std::string line;
+    for (const std::string& field : fields) {
+        // The first line of a value of many, a comment, so a node is a line.
+        const std::string value = Value(name, field);
+        line += (line.empty() ? "" : "\t") + value.substr(0, value.find('\n'));
+    }
+    return line;
+}
+
+} // namespace empiric::cmd::empiric::node

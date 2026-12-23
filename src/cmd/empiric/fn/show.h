@@ -1,5 +1,5 @@
 // empiric fn show <function>: one function of the graph, as op show tells an
-// op, in the form of fn/inner/function_details_printer.h.
+// op, in the form of fn/inner/details_printer.h.
 
 #pragma once
 
@@ -7,15 +7,15 @@
 #include <memory>
 #include <string>
 
-#include "cmd/empiric/fn/inner/function_details_printer.h"
-#include "cmd/empiric/fn/inner/function_reader.h"
+#include "cmd/empiric/fn/inner/details_printer.h"
+#include "cmd/empiric/fn/inner/reader.h"
 #include "components/op_signature_formatter.h"
 #include "components/text_colorizer.h"
 #include "style/style.h"
 
-namespace empiric {
+namespace empiric::cmd::empiric::fn {
 
-inline CLI::App* EmpiricFnShow(CLI::App& group) {
+inline CLI::App* Show(CLI::App& group) {
     CLI::App* command = group.add_subcommand(
         "show",
         "Print a function: its signature, description, arguments, ret, what calls it and the "
@@ -26,16 +26,16 @@ inline CLI::App* EmpiricFnShow(CLI::App& group) {
         ->type_name("<function>")
         ->required();
     command->callback([name] {
-        const FunctionReader reader;
+        const Reader reader;
 
         const TextColorizer colorizer(style::On(style::Stream::kOut));
         const OpSignatureFormatter formatter(colorizer);
 
-        const FunctionDetailsPrinter printer(reader, formatter, colorizer);
+        const DetailsPrinter printer(reader, formatter, colorizer);
 
         printer.Print(*name);
     });
     return command;
 }
 
-} // namespace empiric
+} // namespace empiric::cmd::empiric::fn

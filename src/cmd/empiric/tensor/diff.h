@@ -29,7 +29,7 @@
 #include <string>
 #include <vector>
 
-#include "cmd/empiric/tensor/inner/tensor_diff_printer.h"
+#include "cmd/empiric/tensor/inner/diff_printer.h"
 #include "components/table_printer.h"
 #include "components/text_colorizer.h"
 #include "log/log.h"
@@ -37,9 +37,9 @@
 #include "tensor/diff.h"
 #include "tensor/file.h"
 
-namespace empiric {
+namespace empiric::cmd::empiric::tensor {
 
-inline CLI::App* EmpiricTensorDiff(CLI::App& group) {
+inline CLI::App* Diff(CLI::App& group) {
     CLI::App* command = group.add_subcommand(
         "diff",
         "Compare two tensors in files a column at a time, as numpy.isclose; exit 1 if they differ"
@@ -77,7 +77,7 @@ inline CLI::App* EmpiricTensorDiff(CLI::App& group) {
             ->type_name("<n>");
     command->add_flag("-a,--all", *all, "Print every column, not only those that differ");
     std::string names;
-    for (const std::string& field : TensorDiffPrinter::kFields) {
+    for (const std::string& field : DiffPrinter::kFields) {
         names += (names.empty() ? "" : ", ") + field;
     }
     command
@@ -91,13 +91,13 @@ inline CLI::App* EmpiricTensorDiff(CLI::App& group) {
         // a and b.
         ->allow_extra_args(false)
         ->delimiter(',')
-        ->check(CLI::IsMember(TensorDiffPrinter::kFields).description(""));
+        ->check(CLI::IsMember(DiffPrinter::kFields).description(""));
     command->callback([=] {
-        tensor::Diff diff;
+        ::empiric::tensor::Diff diff;
         try {
-            const tensor::Tensor left = tensor::Load(*a);
-            const tensor::Tensor right = tensor::Load(*b);
-            diff = tensor::Compare(
+            const ::empiric::tensor::Tensor left = ::empiric::tensor::Load(*a);
+            const ::empiric::tensor::Tensor right = ::empiric::tensor::Load(*b);
+            diff = ::empiric::tensor::Compare(
                 left.get(),
                 right.get(),
                 *atol,
@@ -111,7 +111,7 @@ inline CLI::App* EmpiricTensorDiff(CLI::App& group) {
         }
         const TextColorizer colorizer(style::On(style::Stream::kOut));
         const TablePrinter table(colorizer);
-        const TensorDiffPrinter printer(colorizer, table);
+        const DiffPrinter printer(colorizer, table);
 
         printer.Print(diff, {.atol = *atol, .rtol = *rtol, .all = *all, .fields = *fields});
         std::fflush(stdout);
@@ -122,4 +122,4 @@ inline CLI::App* EmpiricTensorDiff(CLI::App& group) {
     return command;
 }
 
-} // namespace empiric
+} // namespace empiric::cmd::empiric::tensor

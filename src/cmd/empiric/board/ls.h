@@ -11,22 +11,22 @@
 
 #include <CLI/CLI.hpp>
 
-#include "cmd/empiric/board/inner/board_status_reader.h"
+#include "cmd/empiric/board/inner/status_reader.h"
 #include "components/process_status.h"
 #include "components/process_status_field_option.h"
 #include "components/process_status_printer.h"
 #include "components/text_colorizer.h"
 #include "style/style.h"
 
-namespace empiric {
+namespace empiric::cmd::empiric::board {
 
-inline CLI::App* EmpiricBoardLs(CLI::App& board) {
+inline CLI::App* Ls(CLI::App& board) {
     CLI::App* command = board.add_subcommand("ls", "List the boards of this machine, a line each");
     const ProcessStatusFieldOption field_option;
     const ProcessStatusFieldOption::Selection fields =
         field_option.AddTo(command, ProcessStatus::Kind::kBoard);
     command->callback([fields] {
-        const BoardStatusReader reader;
+        const StatusReader reader;
         const TextColorizer colorizer(style::On(style::Stream::kOut));
         const ProcessStatusPrinter printer(colorizer);
 
@@ -35,4 +35,4 @@ inline CLI::App* EmpiricBoardLs(CLI::App& board) {
     return command;
 }
 
-} // namespace empiric
+} // namespace empiric::cmd::empiric::board

@@ -8,13 +8,13 @@
 #include <memory>
 #include <string>
 
-#include "cmd/empiric/board/inner/board_stopper.h"
+#include "cmd/empiric/board/inner/stopper.h"
 #include "components/text_colorizer.h"
 #include "style/style.h"
 
-namespace empiric {
+namespace empiric::cmd::empiric::board {
 
-inline CLI::App* EmpiricBoardDown(CLI::App& board) {
+inline CLI::App* Down(CLI::App& board) {
     CLI::App* command = board.add_subcommand(
         "down",
         "Stop the boards on the logdir of a graph and wait for their end"
@@ -26,11 +26,11 @@ inline CLI::App* EmpiricBoardDown(CLI::App& board) {
         ->required();
     command->callback([what] {
         const TextColorizer colorizer(style::On(style::Stream::kOut));
-        const BoardStopper stopper(colorizer);
+        const Stopper stopper(colorizer);
 
         stopper.Stop(*what);
     });
     return command;
 }
 
-} // namespace empiric
+} // namespace empiric::cmd::empiric::board

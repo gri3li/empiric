@@ -13,14 +13,14 @@
 #include <string>
 #include <vector>
 
-#include "cmd/empiric/fn/inner/function_changer.h"
-#include "cmd/empiric/fn/inner/function_editor.h"
-#include "cmd/empiric/fn/inner/function_reader.h"
-#include "cmd/empiric/fn/inner/function_writer.h"
+#include "cmd/empiric/fn/inner/changer.h"
+#include "cmd/empiric/fn/inner/editor.h"
+#include "cmd/empiric/fn/inner/reader.h"
+#include "cmd/empiric/fn/inner/writer.h"
 
-namespace empiric {
+namespace empiric::cmd::empiric::fn {
 
-inline CLI::App* EmpiricFnCh(CLI::App& group) {
+inline CLI::App* Ch(CLI::App& group) {
     CLI::App* command = group.add_subcommand(
         "ch",
         "Change the arguments, outputs and ret of a function, checked as empiricd checks it"
@@ -47,10 +47,10 @@ inline CLI::App* EmpiricFnCh(CLI::App& group) {
     command
         ->add_flag("-n,--dry-run", *dry_run, "Check the change and print the file, write nothing");
     command->callback([=] {
-        const FunctionReader reader;
-        const FunctionWriter writer;
-        const FunctionEditor editor;
-        const FunctionChanger changer(reader, writer, editor);
+        const Reader reader;
+        const Writer writer;
+        const Editor editor;
+        const Changer changer(reader, writer, editor);
 
         changer.Change(
             *name,
@@ -65,4 +65,4 @@ inline CLI::App* EmpiricFnCh(CLI::App& group) {
     return command;
 }
 
-} // namespace empiric
+} // namespace empiric::cmd::empiric::fn

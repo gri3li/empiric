@@ -1,18 +1,18 @@
 // empiric fn ls: the functions of the graph, a line each, in the form of
-// fn/inner/function_list_printer.h.
+// fn/inner/list_printer.h.
 
 #pragma once
 
 #include <CLI/CLI.hpp>
 
-#include "cmd/empiric/fn/inner/function_list_printer.h"
+#include "cmd/empiric/fn/inner/list_printer.h"
 #include "components/op_signature_formatter.h"
 #include "components/text_colorizer.h"
 #include "style/style.h"
 
-namespace empiric {
+namespace empiric::cmd::empiric::fn {
 
-inline CLI::App* EmpiricFnLs(CLI::App& group) {
+inline CLI::App* Ls(CLI::App& group) {
     CLI::App* command = group.add_subcommand(
         "ls",
         "List the functions of the graph, one per line: name<TAB>signature<TAB>calls"
@@ -20,11 +20,11 @@ inline CLI::App* EmpiricFnLs(CLI::App& group) {
     command->callback([] {
         const TextColorizer colorizer(style::On(style::Stream::kOut));
         const OpSignatureFormatter formatter(colorizer);
-        const FunctionListPrinter printer(formatter);
+        const ListPrinter printer(formatter);
 
         printer.Print();
     });
     return command;
 }
 
-} // namespace empiric
+} // namespace empiric::cmd::empiric::fn

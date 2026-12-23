@@ -8,14 +8,14 @@
 //
 // empiric fn mk <function> --from <scope> [--call name] [--dry-run] makes it
 // of the nodes of a scope of nodes/ instead, with a node that calls it in
-// their place (fn/inner/function_scope_extractor.h): the new graph is checked whole, then
+// their place (fn/inner/scope_extractor.h): the new graph is checked whole, then
 // written at once, as graph.pbtxt; --dry-run prints the files it makes,
 // changes and removes.
 //
 // empiric fn mk <function> --from-loop <scope> [--cond name] [--call name]
 // [--dry-run] makes it of the body of a loop of control flow v1 in a scope,
 // as tf.while_loop makes it, with its condition as the function of --cond,
-// <function>_cond by default, and a While in its place (fn/inner/function_loop_extractor.h);
+// <function>_cond by default, and a While in its place (fn/inner/loop_extractor.h);
 // written as with --from.
 
 #pragma once
@@ -25,16 +25,16 @@
 #include <string>
 #include <vector>
 
-#include "cmd/empiric/fn/inner/function_editor.h"
-#include "cmd/empiric/fn/inner/function_loop_extractor.h"
-#include "cmd/empiric/fn/inner/function_maker.h"
-#include "cmd/empiric/fn/inner/function_reader.h"
-#include "cmd/empiric/fn/inner/function_scope_extractor.h"
-#include "cmd/empiric/fn/inner/function_writer.h"
+#include "cmd/empiric/fn/inner/editor.h"
+#include "cmd/empiric/fn/inner/loop_extractor.h"
+#include "cmd/empiric/fn/inner/maker.h"
+#include "cmd/empiric/fn/inner/reader.h"
+#include "cmd/empiric/fn/inner/scope_extractor.h"
+#include "cmd/empiric/fn/inner/writer.h"
 
-namespace empiric {
+namespace empiric::cmd::empiric::fn {
 
-inline CLI::App* EmpiricFnMk(CLI::App& group) {
+inline CLI::App* Mk(CLI::App& group) {
     CLI::App* command = group.add_subcommand(
         "mk",
         "Make a function with its arguments and outputs, checked as empiricd checks it"
@@ -89,12 +89,12 @@ inline CLI::App* EmpiricFnMk(CLI::App& group) {
     command
         ->add_flag("-n,--dry-run", *dry_run, "Check the function and print its file, make nothing");
     command->callback([=] {
-        const FunctionReader reader;
-        const FunctionWriter writer;
-        const FunctionEditor editor;
-        const FunctionScopeExtractor scopes;
-        const FunctionLoopExtractor loops(scopes);
-        const FunctionMaker maker(reader, writer, editor, scopes, loops);
+        const Reader reader;
+        const Writer writer;
+        const Editor editor;
+        const ScopeExtractor scopes;
+        const LoopExtractor loops(scopes);
+        const Maker maker(reader, writer, editor, scopes, loops);
 
         maker.Make(
             *name,
@@ -111,4 +111,4 @@ inline CLI::App* EmpiricFnMk(CLI::App& group) {
     return command;
 }
 
-} // namespace empiric
+} // namespace empiric::cmd::empiric::fn

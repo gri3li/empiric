@@ -10,16 +10,16 @@
 #include <memory>
 #include <string>
 
-#include "cmd/empiric/board/inner/board_status_reader.h"
+#include "cmd/empiric/board/inner/status_reader.h"
 #include "components/process_status.h"
 #include "components/process_status_field_option.h"
 #include "components/process_status_printer.h"
 #include "components/text_colorizer.h"
 #include "style/style.h"
 
-namespace empiric {
+namespace empiric::cmd::empiric::board {
 
-inline CLI::App* EmpiricBoardShow(CLI::App& board) {
+inline CLI::App* Show(CLI::App& board) {
     CLI::App* command = board.add_subcommand(
         "show",
         "Print the state, pid, listen and paths of the board of a graph"
@@ -33,7 +33,7 @@ inline CLI::App* EmpiricBoardShow(CLI::App& board) {
     const ProcessStatusFieldOption::Selection fields =
         field_option.AddTo(command, ProcessStatus::Kind::kBoard);
     command->callback([dir, fields] {
-        const BoardStatusReader reader;
+        const StatusReader reader;
         const TextColorizer colorizer(style::On(style::Stream::kOut));
         const ProcessStatusPrinter printer(colorizer);
 
@@ -42,4 +42,4 @@ inline CLI::App* EmpiricBoardShow(CLI::App& board) {
     return command;
 }
 
-} // namespace empiric
+} // namespace empiric::cmd::empiric::board

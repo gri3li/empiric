@@ -38,16 +38,16 @@
 #include <string>
 #include <vector>
 
-#include "cmd/empiric/node/inner/node_details_printer.h"
-#include "cmd/empiric/node/inner/node_field_option.h"
-#include "cmd/empiric/node/inner/node_reader.h"
-#include "cmd/empiric/node/inner/node_tree_builder.h"
+#include "cmd/empiric/node/inner/details_printer.h"
+#include "cmd/empiric/node/inner/field_option.h"
+#include "cmd/empiric/node/inner/reader.h"
+#include "cmd/empiric/node/inner/tree_builder.h"
 #include "components/text_colorizer.h"
 #include "style/style.h"
 
-namespace empiric {
+namespace empiric::cmd::empiric::node {
 
-inline CLI::App* EmpiricNodeShow(CLI::App& node) {
+inline CLI::App* Show(CLI::App& node) {
     CLI::App* command = node.add_subcommand(
         "show",
         "Print a node with its inputs, consumers and feeds, each drawn as a tree"
@@ -91,8 +91,8 @@ inline CLI::App* EmpiricNodeShow(CLI::App& node) {
         ->type_name("<name>[=<value>]")
         // One value an --input, so that the next argument is a node.
         ->allow_extra_args(false);
-    const NodeFieldOption field_option;
-    const NodeFieldOption::Selection fields =
+    const FieldOption field_option;
+    const FieldOption::Selection fields =
         field_option.AddTo(command, "a line per node of the parts given or the node");
     command->callback([files, level, levels, recursive, parts, inputs, fields] {
         // Not CLI11's excludes(), which --help would print.
@@ -105,17 +105,17 @@ inline CLI::App* EmpiricNodeShow(CLI::App& node) {
                 chosen.insert(part);
             }
         }
-        NodeReader reader;
-        const NodeTreeBuilder builder;
+        Reader reader;
+        const TreeBuilder builder;
         const TextColorizer colorizer(style::On(style::Stream::kOut));
-        NodeDetailsPrinter printer(
+        DetailsPrinter printer(
             builder,
             colorizer,
             {.parts = chosen, .depth = *recursive ? -1 : *level, .fields = *fields}
         );
 
         for (const std::string& file : *files) {
-            const NodeReader::Node node = reader.Read(file);
+            const Reader::Node node = reader.Read(file);
             std::set<std::string> fed;
             try {
                 fed = reader.Fed(node.area, *inputs);
@@ -128,4 +128,4 @@ inline CLI::App* EmpiricNodeShow(CLI::App& node) {
     return command;
 }
 
-} // namespace empiric
+} // namespace empiric::cmd::empiric::node

@@ -19,23 +19,23 @@
 #include <string>
 #include <vector>
 
-#include "cmd/empiric/node/inner/node_run_debugger.h"
-#include "cmd/empiric/node/inner/node_run_hint_builder.h"
-#include "cmd/empiric/node/inner/node_run_input_reader.h"
-#include "cmd/empiric/node/inner/node_run_output_parser.h"
-#include "cmd/empiric/node/inner/node_run_result_printer.h"
-#include "cmd/empiric/node/inner/node_run_signal_watcher.h"
-#include "cmd/empiric/node/inner/node_run_stat_builder.h"
-#include "cmd/empiric/node/inner/node_run_stat_formatter.h"
-#include "cmd/empiric/node/inner/node_runner.h"
+#include "cmd/empiric/node/inner/run_debugger.h"
+#include "cmd/empiric/node/inner/run_hint_builder.h"
+#include "cmd/empiric/node/inner/run_input_reader.h"
+#include "cmd/empiric/node/inner/run_output_parser.h"
+#include "cmd/empiric/node/inner/run_result_printer.h"
+#include "cmd/empiric/node/inner/run_signal_watcher.h"
+#include "cmd/empiric/node/inner/run_stat_builder.h"
+#include "cmd/empiric/node/inner/run_stat_formatter.h"
+#include "cmd/empiric/node/inner/runner.h"
 #include "components/text_colorizer.h"
 #include "probe/probe.h"
 #include "style/style.h"
 #include "tfdbg/tfdbg.h"
 
-namespace empiric {
+namespace empiric::cmd::empiric::node {
 
-inline CLI::App* EmpiricNodeRun(CLI::App& node) {
+inline CLI::App* Run(CLI::App& node) {
     CLI::App* command =
         node.add_subcommand("run", "Run a node on the server of its mount and print its outputs");
     // The values live as long as the command: its callback holds them.
@@ -84,21 +84,21 @@ inline CLI::App* EmpiricNodeRun(CLI::App& node) {
             }
         });
     std::string stats;
-    for (const probe::Mode& each : NodeRunStatFormatter::Modes()) {
+    for (const probe::Mode& each : RunStatFormatter::Modes()) {
         stats += std::string(stats.empty() ? "" : ", ") + each.name;
     }
     auto summed = std::make_shared<std::string>();
     command
         ->add_flag(
-            std::string("--stat{") + NodeRunStatFormatter::kDefault + "}",
+            std::string("--stat{") + RunStatFormatter::kDefault + "}",
             *summed,
             "Print a sum of each output in place of its value, made on the server: " + stats +
-                "; " + NodeRunStatFormatter::kDefault + " when no mode is given"
+                "; " + RunStatFormatter::kDefault + " when no mode is given"
         )
         ->type_name("<mode>")
         ->check([](const std::string& value) {
             try {
-                probe::ModeOf(value, NodeRunStatFormatter::Modes());
+                probe::ModeOf(value, RunStatFormatter::Modes());
                 return std::string();
             } catch (const std::invalid_argument& error) {
                 return std::string(error.what());
@@ -106,16 +106,15 @@ inline CLI::App* EmpiricNodeRun(CLI::App& node) {
         });
     command->callback([file, inputs, outputs, mode, summed] {
         const TextColorizer colorizer(style::On(style::Stream::kOut));
-        const NodeRunSignalWatcher signals;
-        const NodeRunOutputParser output_parser;
-        const NodeRunInputReader input_reader;
-        const NodeRunDebugger debugger;
-        const NodeRunStatBuilder stats;
-        const NodeRunHintBuilder hints;
-        const NodeRunStatFormatter formatter(colorizer);
-        const NodeRunResultPrinter printer(formatter);
-        const NodeRunner
-            runner(signals, output_parser, input_reader, debugger, stats, hints, printer);
+        const RunSignalWatcher signals;
+        const RunOutputParser output_parser;
+        const RunInputReader input_reader;
+        const RunDebugger debugger;
+        const RunStatBuilder stats;
+        const RunHintBuilder hints;
+        const RunStatFormatter formatter(colorizer);
+        const RunResultPrinter printer(formatter);
+        const Runner runner(signals, output_parser, input_reader, debugger, stats, hints, printer);
 
         runner.Run(
             *file,
@@ -125,4 +124,4 @@ inline CLI::App* EmpiricNodeRun(CLI::App& node) {
     return command;
 }
 
-} // namespace empiric
+} // namespace empiric::cmd::empiric::node

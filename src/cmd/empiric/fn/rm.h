@@ -13,15 +13,15 @@
 #include <string>
 #include <vector>
 
-#include "cmd/empiric/fn/inner/function_reader.h"
-#include "cmd/empiric/fn/inner/function_remover.h"
-#include "cmd/empiric/fn/inner/function_writer.h"
+#include "cmd/empiric/fn/inner/reader.h"
+#include "cmd/empiric/fn/inner/remover.h"
+#include "cmd/empiric/fn/inner/writer.h"
 #include "components/node_removal_order_builder.h"
 #include "components/node_remover.h"
 
-namespace empiric {
+namespace empiric::cmd::empiric::fn {
 
-inline CLI::App* EmpiricFnRm(CLI::App& group) {
+inline CLI::App* Rm(CLI::App& group) {
     CLI::App* command = group.add_subcommand(
         "rm",
         "Remove functions with their bodies, or say which nodes still call them"
@@ -36,11 +36,11 @@ inline CLI::App* EmpiricFnRm(CLI::App& group) {
         ->type_name("<function>")
         ->required();
     command->callback([names, recursive, dry_run] {
-        const FunctionReader reader;
-        const FunctionWriter writer;
+        const Reader reader;
+        const Writer writer;
         const NodeRemovalOrderBuilder builder;
         const NodeRemover nodes(builder);
-        const FunctionRemover remover(reader, writer, builder, nodes);
+        const Remover remover(reader, writer, builder, nodes);
 
         for (const std::string& name : *names) {
             remover.Remove(name, {.recursive = *recursive, .dry_run = *dry_run});
@@ -49,4 +49,4 @@ inline CLI::App* EmpiricFnRm(CLI::App& group) {
     return command;
 }
 
-} // namespace empiric
+} // namespace empiric::cmd::empiric::fn

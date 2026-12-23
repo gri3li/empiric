@@ -25,8 +25,8 @@
 #include <string>
 
 #include "cmd/empiric/mount/inner/empiricd_launcher.h"
-#include "cmd/empiric/mount/inner/mount_starter.h"
-#include "cmd/empiric/mount/inner/mount_status_reader.h"
+#include "cmd/empiric/mount/inner/starter.h"
+#include "cmd/empiric/mount/inner/status_reader.h"
 #include "components/process_launcher.h"
 #include "components/process_status.h"
 #include "components/process_status_field_option.h"
@@ -37,9 +37,9 @@
 #include "spawn/spawn.h"
 #include "style/style.h"
 
-namespace empiric {
+namespace empiric::cmd::empiric::mount {
 
-inline CLI::App* EmpiricMountUp(CLI::App& mount) {
+inline CLI::App* Up(CLI::App& mount) {
     CLI::App* command =
         mount.add_subcommand("up", "Start empiricd in the background with a graph at a directory");
     // The values live as long as the command: its callback holds them.
@@ -85,13 +85,13 @@ inline CLI::App* EmpiricMountUp(CLI::App& mount) {
     const ProcessStatusFieldOption::Selection fields =
         field_option.AddTo(command, ProcessStatus::Kind::kMount);
     command->callback([graph, dir, listen, log, level, mkdir, fields] {
-        const MountStatusReader reader;
+        const StatusReader reader;
         const TextColorizer colorizer(style::On(style::Stream::kOut));
         const ProcessStatusPrinter printer(colorizer);
 
         const ProcessLauncher process_launcher;
         const EmpiricdLauncher launcher(process_launcher);
-        const MountStarter starter(launcher);
+        const Starter starter(launcher);
 
         if (const std::optional<mounts::Mount> there = starter.AlreadyUp(*graph, *dir)) {
             printer.Print({reader.Read(*there)}, *fields);
@@ -111,4 +111,4 @@ inline CLI::App* EmpiricMountUp(CLI::App& mount) {
     return command;
 }
 
-} // namespace empiric
+} // namespace empiric::cmd::empiric::mount

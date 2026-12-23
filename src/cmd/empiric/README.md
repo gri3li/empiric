@@ -29,13 +29,15 @@ The classes several groups use are in
   line and turns errors into exit codes: 0 for success, 1 for a command error,
   2 for an invalid command line, name or value. A command that has told all
   already throws `CLI::RuntimeError` with its own code.
-- `<group>/<command>.h` has one function, `Empiric<Group><Command>()`, which
-  adds the command to its parent and returns it. `<group>/main.h` has
-  `Empiric<Group>()`, which adds the group.
-- `op/` is the pilot of the namespaces that follow the path, which the other
-  groups do not have yet: its code is in `empiric::cmd::empiric::op`, `inner`
-  left out, and its names leave the group out: `op::Ls()`, `op::ListPrinter`.
-  `main.cc` calls the namespace `empiric::cmd::empiric` `cli`.
+- The namespace follows the path, `inner` left out: the code of `node/` is in
+  `empiric::cmd::empiric::node`, and `main.cc` calls `empiric::cmd::empiric`
+  `cli`. A name leaves the group to the namespace: `node::Reader`,
+  `fn::Maker`, in `node/inner/reader.h` and `fn/inner/maker.h`.
+- `<group>/<command>.h` has one function, named as the file, which adds the
+  command to its parent and returns it: `node::Run()` in `node/run.h`.
+  `<group>/main.h` has `Main()`, which adds the group.
+- In `node` and `tensor`, the module of tensors is `::empiric::tensor`, since
+  `tensor` alone is the group.
 - A command header is an endpoint: options and a callback, with no namespaces,
   functions or types of its own. All other logic is a class, by the rules of
   [src/components/](../../components/README.md).

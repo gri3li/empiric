@@ -9,13 +9,13 @@
 #include <memory>
 #include <string>
 
-#include "cmd/empiric/fn/inner/function_editor.h"
-#include "cmd/empiric/fn/inner/function_reader.h"
-#include "cmd/empiric/fn/inner/function_renamer.h"
+#include "cmd/empiric/fn/inner/editor.h"
+#include "cmd/empiric/fn/inner/reader.h"
+#include "cmd/empiric/fn/inner/renamer.h"
 
-namespace empiric {
+namespace empiric::cmd::empiric::fn {
 
-inline CLI::App* EmpiricFnMv(CLI::App& group) {
+inline CLI::App* Mv(CLI::App& group) {
     CLI::App* command = group.add_subcommand("mv", "Rename a function, and what calls it follows");
     auto from = std::make_shared<std::string>();
     auto to = std::make_shared<std::string>();
@@ -24,13 +24,13 @@ inline CLI::App* EmpiricFnMv(CLI::App& group) {
         ->required();
     command->add_option("name", *to, "Its new name")->type_name("<name>")->required();
     command->callback([from, to] {
-        const FunctionEditor editor;
-        const FunctionReader reader;
-        const FunctionRenamer renamer(reader, editor);
+        const Editor editor;
+        const Reader reader;
+        const Renamer renamer(reader, editor);
 
         renamer.Rename(*from, *to);
     });
     return command;
 }
 
-} // namespace empiric
+} // namespace empiric::cmd::empiric::fn
