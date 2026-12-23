@@ -6,12 +6,17 @@
 #include <string>
 #include <vector>
 
+#include "cmd/empiric/handlers/board/inner/graph_reader.h"
 #include "events/read.h"
 
 namespace empiric::cmd::empiric::handlers::board {
 
 class TagReader {
 public:
+    // `graphs` must outlive the reader.
+    explicit TagReader(const GraphReader& graphs)
+        : graphs_(graphs) {}
+
     // Which tags to keep; empty keeps all.
     struct Filter {
         std::vector<std::string> runs;
@@ -22,6 +27,9 @@ public:
     // or its source. Throws std::runtime_error when the graph has no events,
     // or `filter` keeps none of them.
     std::vector<events::Tag> Read(const std::string& name, const Filter& filter) const;
+
+private:
+    const GraphReader& graphs_;
 };
 
 } // namespace empiric::cmd::empiric::handlers::board

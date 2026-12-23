@@ -8,6 +8,8 @@
 #include <memory>
 #include <string>
 
+#include "cmd/empiric/handlers/board/inner/graph_reader.h"
+#include "cmd/empiric/handlers/board/inner/registry.h"
 #include "cmd/empiric/handlers/board/inner/stopper.h"
 #include "inner/text/colorizer.h"
 #include "style/style.h"
@@ -26,7 +28,9 @@ inline CLI::App* Down(CLI::App& board) {
         ->required();
     command->callback([what] {
         const ::empiric::inner::text::Colorizer colorizer(style::On(style::Stream::kOut));
-        const Stopper stopper(colorizer);
+        const Registry registry;
+        const GraphReader graphs;
+        const Stopper stopper(colorizer, registry, graphs);
 
         stopper.Stop(*what);
     });

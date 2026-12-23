@@ -5,7 +5,9 @@
 
 #include <string>
 
-#include "boards/boards.h"
+#include "cmd/empiric/handlers/board/inner/board.h"
+#include "cmd/empiric/handlers/board/inner/graph_reader.h"
+#include "cmd/empiric/handlers/board/inner/registry.h"
 #include "cmd/empiric/handlers/board/inner/tensorboard_launcher.h"
 #include "endpoint/endpoint.h"
 
@@ -13,9 +15,15 @@ namespace empiric::cmd::empiric::handlers::board {
 
 class Starter {
 public:
-    // `launcher` must outlive the starter.
-    explicit Starter(const TensorBoardLauncher& launcher)
-        : launcher_(launcher) {}
+    // What it takes must outlive the starter.
+    Starter(
+        const TensorBoardLauncher& launcher,
+        const Registry& registry,
+        const GraphReader& graphs
+    )
+        : launcher_(launcher)
+        , registry_(registry)
+        , graphs_(graphs) {}
 
     // The board of the graph `name`, the target of a mount or its source, on
     // the logdir <graph>.events. One on that logdir already is not started
@@ -23,7 +31,7 @@ public:
     // `settings` say. Else it is launched at `at`; the graph, the logdir and,
     // when empty, the title of `settings` are filled from `name`. Throws
     // std::runtime_error when there is no such graph, or as Launch().
-    boards::Board Start(
+    Board Start(
         const std::string& name,
         const endpoint::Endpoint& at,
         TensorBoardLauncher::Settings settings
@@ -31,6 +39,8 @@ public:
 
 private:
     const TensorBoardLauncher& launcher_;
+    const Registry& registry_;
+    const GraphReader& graphs_;
 };
 
 } // namespace empiric::cmd::empiric::handlers::board

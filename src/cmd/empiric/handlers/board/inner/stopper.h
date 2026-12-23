@@ -6,15 +6,23 @@
 #include <chrono>
 #include <string>
 
+#include "cmd/empiric/handlers/board/inner/graph_reader.h"
+#include "cmd/empiric/handlers/board/inner/registry.h"
 #include "inner/text/colorizer.h"
 
 namespace empiric::cmd::empiric::handlers::board {
 
 class Stopper {
 public:
-    // `colorizer` must outlive the stopper.
-    explicit Stopper(const ::empiric::inner::text::Colorizer& colorizer)
-        : colorizer_(colorizer) {}
+    // What it takes must outlive the stopper.
+    Stopper(
+        const ::empiric::inner::text::Colorizer& colorizer,
+        const Registry& registry,
+        const GraphReader& graphs
+    )
+        : colorizer_(colorizer)
+        , registry_(registry)
+        , graphs_(graphs) {}
 
     // Stops the boards on the logdir of the graph `name`, the target of a
     // mount or its source, with SIGTERM, and prints each to stdout once it
@@ -27,6 +35,8 @@ private:
     static constexpr std::chrono::seconds kWait{10};
 
     const ::empiric::inner::text::Colorizer& colorizer_;
+    const Registry& registry_;
+    const GraphReader& graphs_;
 };
 
 } // namespace empiric::cmd::empiric::handlers::board

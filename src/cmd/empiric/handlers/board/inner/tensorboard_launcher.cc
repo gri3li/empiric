@@ -13,8 +13,7 @@
 
 namespace empiric::cmd::empiric::handlers::board {
 
-boards::Board
-TensorBoardLauncher::Launch(const endpoint::Endpoint& at, const Settings& settings) const {
+Board TensorBoardLauncher::Launch(const endpoint::Endpoint& at, const Settings& settings) const {
     const std::filesystem::path program = Program();
     // Here: TensorBoard would only exit, and another process answer.
     if (!endpoint::Free(at)) {

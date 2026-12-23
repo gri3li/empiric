@@ -5,7 +5,7 @@
 
 #include <string>
 
-#include "boards/boards.h"
+#include "cmd/empiric/handlers/board/inner/board.h"
 #include "cmd/empiric/inner/process/launcher.h"
 #include "endpoint/endpoint.h"
 
@@ -32,7 +32,7 @@ public:
     // Starts the tensorboard of PATH at `at` and returns once it answers.
     // Throws std::runtime_error when there is none, the port is in use, or it
     // exits first, then with what it wrote on stderr, or does not answer.
-    boards::Board Launch(const endpoint::Endpoint& at, const Settings& settings) const;
+    Board Launch(const endpoint::Endpoint& at, const Settings& settings) const;
 
 private:
     // A number as a person writes it, as --reload_interval and board show tell

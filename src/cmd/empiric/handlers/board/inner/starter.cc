@@ -10,19 +10,19 @@
 
 namespace empiric::cmd::empiric::handlers::board {
 
-boards::Board Starter::Start(
+Board Starter::Start(
     const std::string& name,
     const endpoint::Endpoint& at,
     TensorBoardLauncher::Settings settings
 ) const {
     namespace fs = std::filesystem;
-    settings.graph = boards::GraphOf(name);
+    settings.graph = graphs_.Of(name);
     settings.logdir = mounts::Logdir(settings.graph);
     if (settings.title.empty()) {
         // The file of the graph, so a tab tells which graph it shows.
         settings.title = fs::path(settings.graph).filename().string();
     }
-    for (const boards::Board& running : boards::List()) {
+    for (const Board& running : registry_.List()) {
         if (running.logdir == settings.logdir) {
             log::Note(
                 "tensorboard " + std::to_string(running.pid) + " shows " + settings.logdir +

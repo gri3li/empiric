@@ -26,7 +26,9 @@
 #include <string>
 #include <vector>
 
-#include "boards/boards.h"
+#include "cmd/empiric/handlers/board/inner/board.h"
+#include "cmd/empiric/handlers/board/inner/graph_reader.h"
+#include "cmd/empiric/handlers/board/inner/registry.h"
 #include "cmd/empiric/handlers/board/inner/starter.h"
 #include "cmd/empiric/handlers/board/inner/status_reader.h"
 #include "cmd/empiric/handlers/board/inner/tensorboard_launcher.h"
@@ -137,16 +139,18 @@ inline CLI::App* Up(CLI::App& board) {
         }
         endpoint::Endpoint at;
         try {
-            at = endpoint::Parse(*listen, {.host = "127.0.0.1", .port = boards::kPort});
+            at = endpoint::Parse(*listen, {.host = "127.0.0.1", .port = Board::kPort});
         } catch (const std::invalid_argument& error) {
             throw CLI::ValidationError("--listen", error.what());
         }
 
         const inner::process::Launcher process_launcher;
         const TensorBoardLauncher launcher(process_launcher);
-        const Starter starter(launcher);
+        const Registry registry;
+        const GraphReader graphs;
+        const Starter starter(launcher, registry, graphs);
 
-        const boards::Board shown = starter.Start(
+        const Board shown = starter.Start(
             *dir,
             at,
             {.log = *log,
@@ -157,7 +161,7 @@ inline CLI::App* Up(CLI::App& board) {
              .title = *title}
         );
 
-        const StatusReader reader;
+        const StatusReader reader(registry, graphs);
         const ::empiric::inner::text::Colorizer colorizer(style::On(style::Stream::kOut));
         const inner::process::StatusPrinter printer(colorizer);
 

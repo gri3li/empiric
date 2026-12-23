@@ -23,6 +23,7 @@
 #include <string>
 #include <vector>
 
+#include "cmd/empiric/handlers/board/inner/graph_reader.h"
 #include "cmd/empiric/handlers/board/inner/tag_printer.h"
 #include "cmd/empiric/handlers/board/inner/tag_reader.h"
 #include "inner/text/colorizer.h"
@@ -71,7 +72,8 @@ inline CLI::App* Inspect(CLI::App& board) {
         ->type_name("<tag>")
         ->allow_extra_args(false);
     command->callback([dir, fields, runs, tags] {
-        const TagReader reader;
+        const GraphReader graphs;
+        const TagReader reader(graphs);
         const ::empiric::inner::text::Colorizer colorizer(style::On(style::Stream::kOut));
         const ::empiric::inner::text::TablePrinter table(colorizer);
         const TagPrinter printer(table);

@@ -8,8 +8,6 @@ starts there.
 
 ## Subfolders
 
-- [boards](boards/README.md) — the TensorBoard processes on this machine,
-  read from `/proc`: their logdir, address and graph.
 - [cli11](cli11/README.md) — CLI11, compiled once, and the `--help` layout.
 - [client](client/README.md) — what a mount client needs from the mount's
   files: the root, a node file, the server address.

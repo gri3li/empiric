@@ -8,8 +8,8 @@
 
 namespace empiric::cmd::empiric::handlers::board {
 
-inner::process::Status StatusReader::Read(const boards::Board& board) const {
-    const std::string graph = board.logdir.empty() ? "" : boards::GraphOfLogdir(board.logdir);
+inner::process::Status StatusReader::Read(const Board& board) const {
+    const std::string graph = board.logdir.empty() ? "" : graphs_.OfLogdir(board.logdir);
     std::string mount;
     for (const mounts::Mount& one : mounts::List()) {
         if (!graph.empty() && one.graph == graph) {
@@ -21,7 +21,7 @@ inner::process::Status StatusReader::Read(const boards::Board& board) const {
         .values = {
             "up",
             std::to_string(board.pid),
-            boards::Listen(board),
+            board.Listen(),
             Or(graph),
             Or(mount),
             Or(board.logdir),
@@ -35,22 +35,22 @@ inner::process::Status StatusReader::Read(const boards::Board& board) const {
 }
 
 std::vector<inner::process::Status> StatusReader::Read(const std::string& name) const {
-    const std::string logdir = boards::LogdirOf(name);
+    const std::string logdir = graphs_.Logdir(name);
     std::vector<inner::process::Status> statuses;
-    for (const boards::Board& one : boards::List()) {
+    for (const Board& one : registry_.List()) {
         if (one.logdir == logdir) {
             statuses.push_back(Read(one));
         }
     }
     if (statuses.empty()) {
-        throw std::runtime_error(boards::NoBoard(name));
+        throw std::runtime_error(graphs_.NoBoard(name));
     }
     return statuses;
 }
 
 std::vector<inner::process::Status> StatusReader::ReadAll() const {
     std::vector<inner::process::Status> all;
-    for (const boards::Board& one : boards::List()) {
+    for (const Board& one : registry_.List()) {
         all.push_back(Read(one));
     }
     return all;

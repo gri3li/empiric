@@ -11,22 +11,20 @@
 #include <thread>
 #include <vector>
 
-#include "boards/boards.h"
-
 namespace empiric::cmd::empiric::handlers::board {
 
 void Stopper::Stop(const std::string& name) const {
-    const std::string logdir = boards::LogdirOf(name);
-    std::vector<boards::Board> chosen;
-    for (const boards::Board& one : boards::List()) {
+    const std::string logdir = graphs_.Logdir(name);
+    std::vector<Board> chosen;
+    for (const Board& one : registry_.List()) {
         if (one.logdir == logdir) {
             chosen.push_back(one);
         }
     }
     if (chosen.empty()) {
-        throw std::runtime_error(boards::NoBoard(name));
+        throw std::runtime_error(graphs_.NoBoard(name));
     }
-    for (const boards::Board& one : chosen) {
+    for (const Board& one : chosen) {
         if (kill(one.pid, SIGTERM) != 0) {
             throw std::runtime_error(
                 "tensorboard " + std::to_string(one.pid) + ": " + std::strerror(errno)
@@ -34,9 +32,9 @@ void Stopper::Stop(const std::string& name) const {
         }
     }
     const auto end = std::chrono::steady_clock::now() + kWait;
-    for (const boards::Board& one : chosen) {
-        const auto alive = [&one] {
-            const std::vector<boards::Board> all = boards::List();
+    for (const Board& one : chosen) {
+        const auto alive = [this, &one] {
+            const std::vector<Board> all = registry_.List();
             return std::any_of(all.begin(), all.end(), [&one](const auto& b) {
                 return b.pid == one.pid;
             });

@@ -11,6 +11,8 @@
 
 #include <CLI/CLI.hpp>
 
+#include "cmd/empiric/handlers/board/inner/graph_reader.h"
+#include "cmd/empiric/handlers/board/inner/registry.h"
 #include "cmd/empiric/handlers/board/inner/status_reader.h"
 #include "cmd/empiric/inner/process/status.h"
 #include "cmd/empiric/inner/process/status_field_option.h"
@@ -26,7 +28,9 @@ inline CLI::App* Ls(CLI::App& board) {
     const inner::process::StatusFieldOption::Selection fields =
         field_option.AddTo(command, inner::process::Status::Kind::kBoard);
     command->callback([fields] {
-        const StatusReader reader;
+        const Registry registry;
+        const GraphReader graphs;
+        const StatusReader reader(registry, graphs);
         const ::empiric::inner::text::Colorizer colorizer(style::On(style::Stream::kOut));
         const inner::process::StatusPrinter printer(colorizer);
 
