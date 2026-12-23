@@ -7,9 +7,9 @@
 // SIGINT, SIGTERM, SIGHUP or fusermount3 -u <dir> end the loop.
 //
 // The GraphDef is the truth of the definition (docs/architecture.md): it is in
-// the Definition (definition.h), which the operations of FUSE, in operations/,
-// get in the mount (mount.h) as private_data; they make the tree from it on
-// demand. Every change goes through the Definition, which has TensorFlow check
+// the Definition (inner/graph/definition.h); the operations of FUSE, in
+// operations/, get it in the Container (container.h) and make the tree from it
+// on demand. Every change goes through the Definition, which has TensorFlow check
 // it and saves the graph to its file.
 
 #include <CLI/CLI.hpp>
@@ -30,28 +30,26 @@
 #include <vector>
 
 #include "cli11/formatter.h"
-#include "definition.h"
+#include "cmd/empiricd/container.h"
+#include "cmd/empiricd/inner/daemon/listen.h"
+#include "cmd/empiricd/operations/create.h"
+#include "cmd/empiricd/operations/flush.h"
+#include "cmd/empiricd/operations/getattr.h"
+#include "cmd/empiricd/operations/init.h"
+#include "cmd/empiricd/operations/mkdir.h"
+#include "cmd/empiricd/operations/open.h"
+#include "cmd/empiricd/operations/read.h"
+#include "cmd/empiricd/operations/readdir.h"
+#include "cmd/empiricd/operations/release.h"
+#include "cmd/empiricd/operations/rename.h"
+#include "cmd/empiricd/operations/truncate.h"
+#include "cmd/empiricd/operations/unlink.h"
+#include "cmd/empiricd/operations/utimens.h"
+#include "cmd/empiricd/operations/write.h"
 #include "endpoint/endpoint.h"
 #include "events/events.h"
-#include "fuse_api.h"
-#include "listen.h"
 #include "log/log.h"
-#include "mount.h"
 #include "mounts/mounts.h"
-#include "operations/create.h"
-#include "operations/flush.h"
-#include "operations/getattr.h"
-#include "operations/init.h"
-#include "operations/mkdir.h"
-#include "operations/open.h"
-#include "operations/read.h"
-#include "operations/readdir.h"
-#include "operations/release.h"
-#include "operations/rename.h"
-#include "operations/truncate.h"
-#include "operations/unlink.h"
-#include "operations/utimens.h"
-#include "operations/write.h"
 #include "tf/server.h"
 #include "tfdbg/tfdbg.h"
 #include "version/version.h"
@@ -104,35 +102,33 @@ sigset_t Ending() {
     return signals;
 }
 
-// Mounts the graph of `definition`, read from the file `graph`, and the
+// Mounts the graph of `container`, read from the file `graph`, and the
 // resources of the server of `info`, at `mountpoint` and serves them until
 // the unmount or a signal; with -vvv FUSE logs every request. Returns the
 // exit code.
 int Serve(
-    empiric::Definition& definition,
+    empiric::cmd::empiricd::Container& container,
     const std::string& graph,
     const empiric::tree::Info& info,
     const std::string& mountpoint
 ) {
     fuse_operations operations{};
-    operations.init = empiric::Init;
-    operations.getattr = empiric::GetAttr;
-    operations.read = empiric::Read;
-    operations.readdir = empiric::ReadDir;
-    operations.create = empiric::Create;
-    operations.open = empiric::Open;
-    operations.write = empiric::Write;
-    operations.truncate = empiric::Truncate;
-    operations.flush = empiric::Flush;
-    operations.fsync = empiric::FSync;
-    operations.release = empiric::Release;
-    operations.unlink = empiric::Unlink;
-    operations.mkdir = empiric::MkDir;
-    operations.rmdir = empiric::RmDir;
-    operations.rename = empiric::Rename;
-    operations.utimens = empiric::UTimeNs;
-    empiric::Mount mount(definition, info);
-
+    operations.init = empiric::cmd::empiricd::operations::Init;
+    operations.getattr = empiric::cmd::empiricd::operations::GetAttr;
+    operations.read = empiric::cmd::empiricd::operations::Read;
+    operations.readdir = empiric::cmd::empiricd::operations::ReadDir;
+    operations.create = empiric::cmd::empiricd::operations::Create;
+    operations.open = empiric::cmd::empiricd::operations::Open;
+    operations.write = empiric::cmd::empiricd::operations::Write;
+    operations.truncate = empiric::cmd::empiricd::operations::Truncate;
+    operations.flush = empiric::cmd::empiricd::operations::Flush;
+    operations.fsync = empiric::cmd::empiricd::operations::FSync;
+    operations.release = empiric::cmd::empiricd::operations::Release;
+    operations.unlink = empiric::cmd::empiricd::operations::Unlink;
+    operations.mkdir = empiric::cmd::empiricd::operations::MkDir;
+    operations.rmdir = empiric::cmd::empiricd::operations::RmDir;
+    operations.rename = empiric::cmd::empiricd::operations::Rename;
+    operations.utimens = empiric::cmd::empiricd::operations::UTimeNs;
     // FUSE gets only the arguments made here from the options of empiricd.
     // The graph file is the source of the mount, and its type fuse.empiricd,
     // so that the table of mounts tells which are of empiricd (mounts.h).
@@ -144,7 +140,7 @@ int Serve(
         argv.push_back(const_cast<char*>("-d"));
     }
     fuse_args args = FUSE_ARGS_INIT(static_cast<int>(argv.size()), argv.data());
-    fuse* fuse = fuse_new(&args, &operations, sizeof(operations), &mount);
+    fuse* fuse = fuse_new(&args, &operations, sizeof(operations), &container);
     fuse_opt_free_args(&args);
     if (!fuse) {
         return 1; // FUSE has printed why
@@ -260,7 +256,7 @@ int main(int argc, char* argv[]) {
     empiric::endpoint::Endpoint endpoint;
     try {
         endpoint = empiric::endpoint::Parse(listen, {.host = "127.0.0.1", .port = 1561});
-        address = empiric::listen::At(empiric::endpoint::Text(endpoint));
+        address = empiric::cmd::empiricd::inner::daemon::At(empiric::endpoint::Text(endpoint));
     } catch (const std::invalid_argument& error) {
         empiric::log::Error(std::string("--listen: ") + error.what());
         return 2;
@@ -293,23 +289,24 @@ int main(int argc, char* argv[]) {
     };
 
     // Lives until the unmount. The server is never freed: see tf/server.h.
-    std::unique_ptr<empiric::Definition> definition;
+    std::unique_ptr<empiric::cmd::empiricd::Container> container;
     try {
-        definition = std::make_unique<empiric::Definition>(graph, write);
+        container = std::make_unique<empiric::cmd::empiricd::Container>(graph, info, write);
         empiric::tf::StartServer(address);
     } catch (const std::exception& error) {
         empiric::log::Error(error.what());
         return 1;
     }
+    const empiric::cmd::empiricd::inner::graph::Definition& definition = container->definition();
     empiric::log::Info("loaded " + graph);
-    if (!definition->ReadOnly().empty()) {
-        empiric::log::Warning("the graph is read-only: " + definition->ReadOnly());
+    if (!definition.ReadOnly().empty()) {
+        empiric::log::Warning("the graph is read-only: " + definition.ReadOnly());
     }
-    definition->Read([&write](const empiric::definition::Graph& loaded) {
+    definition.Read([&write](const empiric::definition::Graph& loaded) {
         write(empiric::definition::Persistent(loaded.def)); // as saved: no tmp/
     });
     // The dumps of Debugger V2 that the runs of empiric node run --debug
     // write on this server, to the disk each second.
     const empiric::tfdbg::Flusher dumps(events.string());
-    return Serve(*definition, graph, info, mountpoint);
+    return Serve(*container, graph, info, mountpoint);
 }

@@ -9,10 +9,11 @@
 #include <optional>
 #include <sys/stat.h>
 
-#include "../mount.h"
+#include "cmd/empiricd/container.h"
+#include "cmd/empiricd/inner/files/mount.h"
 #include "definition/times.h"
 
-namespace empiric {
+namespace empiric::cmd::empiricd::operations {
 
 // Nanoseconds since the epoch as a timespec.
 inline timespec TimeSpec(int64_t time) {
@@ -23,10 +24,10 @@ inline timespec TimeSpec(int64_t time) {
 }
 
 inline int GetAttr(const char* path, struct stat* st, fuse_file_info*) {
-    const Mount& mount = GetMount();
+    const inner::files::Mount& mount = Container::Current().mount();
     *st = {};
     st->st_nlink = 1;
-    const std::optional<tree::Entry> entry = Find(mount, path);
+    const std::optional<tree::Entry> entry = inner::files::Find(mount, path);
     if (!entry) {
         // A file being made is there for its opener until it is closed.
         const std::optional<size_t> size = mount.CreatingSize(path);
@@ -47,4 +48,4 @@ inline int GetAttr(const char* path, struct stat* st, fuse_file_info*) {
     return 0;
 }
 
-} // namespace empiric
+} // namespace empiric::cmd::empiricd::operations

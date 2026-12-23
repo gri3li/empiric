@@ -20,12 +20,12 @@
 #include <string>
 #include <utility>
 
-#include "definition.h"
-#include "fuse_api.h"
+#include "cmd/empiricd/inner/files/fuse_api.h"
+#include "cmd/empiricd/inner/graph/definition.h"
 #include "layout/layout.h"
 #include "tree/tree.h"
 
-namespace empiric {
+namespace empiric::cmd::empiricd::inner::files {
 
 // An open file: its text, from the open on. A file open for reading keeps
 // the text it had at open(), so one read sees one version of the graph, as a
@@ -42,11 +42,11 @@ struct Handle {
 
 class Mount {
 public:
-    Mount(Definition& definition, tree::Info info)
+    Mount(graph::Definition& definition, tree::Info info)
         : definition(definition)
         , info(std::move(info)) {}
 
-    Definition& definition;
+    graph::Definition& definition;
     // The files of .empiric/: info.server is the server of the resources,
     // "grpc://localhost:<port>".
     const tree::Info info;
@@ -61,8 +61,6 @@ private:
     mutable std::mutex mutex_;
     std::map<std::string, const Handle*> creating_;
 };
-
-Mount& GetMount();
 
 // The entry of the tree at `path`, from the graph as it is now.
 std::optional<tree::Entry> Find(const Mount& mount, const char* path, bool list = false);
@@ -87,4 +85,4 @@ int Change(const std::string& what, const std::string& path, const std::function
 // written to. Returns 0 or -errno.
 int Commit(Mount& mount, Handle& handle, bool written_only = false);
 
-} // namespace empiric
+} // namespace empiric::cmd::empiricd::inner::files

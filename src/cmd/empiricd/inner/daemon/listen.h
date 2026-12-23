@@ -15,7 +15,7 @@
 
 #include <string>
 
-namespace empiric::listen {
+namespace empiric::cmd::empiricd::inner::daemon {
 
 // Has the server listen at `address`, "<host>:<port>": 127.0.0.1:1561,
 // [::1]:1561, an address of this machine, or 0.0.0.0:1561 and [::]:1561 for
@@ -26,4 +26,4 @@ namespace empiric::listen {
 // address first, for one that is not such.
 std::string At(const std::string& address);
 
-} // namespace empiric::listen
+} // namespace empiric::cmd::empiricd::inner::daemon

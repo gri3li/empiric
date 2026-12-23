@@ -1,4 +1,4 @@
-#include "mount.h"
+#include "cmd/empiricd/inner/files/mount.h"
 
 #include <cerrno>
 #include <exception>
@@ -8,7 +8,7 @@
 #include "log/log.h"
 #include "resources/resources.h"
 
-namespace empiric {
+namespace empiric::cmd::empiricd::inner::files {
 
 void Mount::Creating(const std::string& path, const Handle* handle) {
     const std::lock_guard lock(mutex_);
@@ -28,10 +28,6 @@ std::optional<size_t> Mount::CreatingSize(const std::string& path) const {
     }
     const std::lock_guard file(it->second->mutex);
     return it->second->text.size();
-}
-
-Mount& GetMount() {
-    return *static_cast<Mount*>(fuse_get_context()->private_data);
 }
 
 std::optional<tree::Entry> Find(const Mount& mount, const char* path, bool list) {
@@ -69,7 +65,7 @@ int Change(const std::string& what, const std::string& path, const std::function
         change();
         log::Info(done);
         return 0;
-    } catch (const ChangeError& error) {
+    } catch (const graph::ChangeError& error) {
         log::Error(done + ": " + error.what());
         return -error.code;
     } catch (const resources::Refused& error) {
@@ -89,7 +85,7 @@ auto Parsed(const Parse& parse) {
     try {
         return parse();
     } catch (const std::invalid_argument& error) {
-        throw ChangeError(EINVAL, error.what());
+        throw graph::ChangeError(EINVAL, error.what());
     }
 }
 
@@ -122,4 +118,4 @@ int Commit(Mount& mount, Handle& handle, bool written_only) {
     });
 }
 
-} // namespace empiric
+} // namespace empiric::cmd::empiricd::inner::files

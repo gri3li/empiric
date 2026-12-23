@@ -6,9 +6,10 @@
 #include <linux/fs.h>
 #include <optional>
 
-#include "../mount.h"
+#include "cmd/empiricd/container.h"
+#include "cmd/empiricd/inner/files/mount.h"
 
-namespace empiric {
+namespace empiric::cmd::empiricd::operations {
 
 // A node to a node, or a scope to a scope, in one area: the graph or the body
 // of a function, EPERM between two; or a function to a function. A taken
@@ -22,9 +23,11 @@ inline int Rename(const char* from, const char* to, unsigned int flags) {
     if (!a || !b || a->kind != b->kind) {
         return -EPERM;
     }
-    Definition& definition = GetMount().definition;
+    inner::graph::Definition& definition = Container::Current().mount().definition;
     if (a->kind == layout::Kind::kFunctionDir) {
-        return Change("mv", from, [&] { definition.RenameFunction(a->function, b->function); });
+        return inner::files::Change("mv", from, [&] {
+            definition.RenameFunction(a->function, b->function);
+        });
     }
     if (a->name.empty() || b->name.empty()) {
         return -EPERM;
@@ -32,17 +35,24 @@ inline int Rename(const char* from, const char* to, unsigned int flags) {
     // Not EXDEV: mv would copy the files then, and an input of a body is not
     // one of the graph.
     if (a->function != b->function) {
-        return Change("mv", from, [&] {
-            throw ChangeError(EPERM, "a node moves within the graph or within one body only");
+        return inner::files::Change("mv", from, [&] {
+            throw inner::graph::ChangeError(
+                EPERM,
+                "a node moves within the graph or within one body only"
+            );
         });
     }
     if (a->kind == layout::Kind::kNode) {
-        return Change("mv", from, [&] { definition.Rename(a->name, b->name, a->function); });
+        return inner::files::Change("mv", from, [&] {
+            definition.Rename(a->name, b->name, a->function);
+        });
     }
     if (a->kind == layout::Kind::kScope) {
-        return Change("mv", from, [&] { definition.RenameScope(a->name, b->name, a->function); });
+        return inner::files::Change("mv", from, [&] {
+            definition.RenameScope(a->name, b->name, a->function);
+        });
     }
     return -EPERM;
 }
 
-} // namespace empiric
+} // namespace empiric::cmd::empiricd::operations

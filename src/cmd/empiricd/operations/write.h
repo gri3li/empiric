@@ -6,12 +6,13 @@
 #include <cstring>
 #include <mutex>
 
-#include "../mount.h"
+#include "cmd/empiricd/container.h"
+#include "cmd/empiricd/inner/files/mount.h"
 
-namespace empiric {
+namespace empiric::cmd::empiricd::operations {
 
 inline int Write(const char*, const char* data, size_t size, off_t offset, fuse_file_info* info) {
-    Handle* handle = GetHandle(info);
+    inner::files::Handle* handle = inner::files::GetHandle(info);
     if (!handle) {
         return -EBADF;
     }
@@ -26,4 +27,4 @@ inline int Write(const char*, const char* data, size_t size, off_t offset, fuse_
     return static_cast<int>(size);
 }
 
-} // namespace empiric
+} // namespace empiric::cmd::empiricd::operations

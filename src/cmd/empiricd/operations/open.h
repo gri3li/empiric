@@ -12,10 +12,11 @@
 #include <sys/stat.h>
 #include <utility>
 
-#include "../mount.h"
+#include "cmd/empiricd/container.h"
+#include "cmd/empiricd/inner/files/mount.h"
 #include "resources/resources.h"
 
-namespace empiric {
+namespace empiric::cmd::empiricd::operations {
 namespace detail {
 
 // A handle open for reading `text`. The file is read with direct_io: the
@@ -27,7 +28,7 @@ inline int OpenReading(
     std::string text,
     fuse_file_info* info
 ) {
-    Handle* handle = new Handle;
+    inner::files::Handle* handle = new inner::files::Handle;
     handle->path = path;
     handle->location = location;
     handle->text = std::move(text);
@@ -40,13 +41,14 @@ inline int OpenReading(
 // The value of the resource `name`, read from the server once, for this open.
 // ENODATA when the server has no value.
 inline int OpenResource(const char* path, const layout::Location& location, fuse_file_info* info) {
-    Mount& mount = GetMount();
-    const std::optional<tensorflow::NodeDef> declaration = Declaration(mount, location.name);
+    inner::files::Mount& mount = Container::Current().mount();
+    const std::optional<tensorflow::NodeDef> declaration =
+        inner::files::Declaration(mount, location.name);
     if (!declaration) {
         return -ENOENT;
     }
     std::optional<std::string> value;
-    const int code = Change("read", path, [&] {
+    const int code = inner::files::Change("read", path, [&] {
         value = resources::Read(mount.info.server, location.name, *declaration);
     });
     if (code != 0) {
@@ -61,7 +63,7 @@ inline int OpenResource(const char* path, const layout::Location& location, fuse
 } // namespace detail
 
 inline int Open(const char* path, fuse_file_info* info) {
-    const std::optional<tree::Entry> entry = Find(GetMount(), path);
+    const std::optional<tree::Entry> entry = inner::files::Find(Container::Current().mount(), path);
     if (!entry) {
         return -ENOENT;
     }
@@ -79,10 +81,10 @@ inline int Open(const char* path, fuse_file_info* info) {
             info
         );
     }
-    if (!location || !IsWritable(*location)) {
+    if (!location || !inner::files::IsWritable(*location)) {
         return -EROFS;
     }
-    Handle* handle = new Handle;
+    inner::files::Handle* handle = new inner::files::Handle;
     handle->path = path;
     handle->location = *location;
     if (info->flags & O_TRUNC) {
@@ -94,4 +96,4 @@ inline int Open(const char* path, fuse_file_info* info) {
     return 0;
 }
 
-} // namespace empiric
+} // namespace empiric::cmd::empiricd::operations

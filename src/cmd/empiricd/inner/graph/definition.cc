@@ -1,4 +1,4 @@
-#include "definition.h"
+#include "cmd/empiricd/inner/graph/definition.h"
 
 #include <cerrno>
 #include <utility>
@@ -9,7 +9,7 @@
 #include "layout/layout.h"
 #include "tf/status.h"
 
-namespace empiric {
+namespace empiric::cmd::empiricd::inner::graph {
 namespace {
 
 int Code(definition::Fault fault) {
@@ -369,4 +369,4 @@ void Definition::Finish(tensorflow::GraphDef& def, std::unique_ptr<definition::C
     }
 }
 
-} // namespace empiric
+} // namespace empiric::cmd::empiricd::inner::graph

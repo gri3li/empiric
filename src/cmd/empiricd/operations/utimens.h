@@ -8,17 +8,18 @@
 #include <optional>
 #include <sys/stat.h>
 
-#include "../mount.h"
+#include "cmd/empiricd/container.h"
+#include "cmd/empiricd/inner/files/mount.h"
 #include "definition/times.h"
 
-namespace empiric {
+namespace empiric::cmd::empiricd::operations {
 
 // Sets the _mtime of a node, of nodes/ or of a body (definition/times.h): UTIME_NOW is now,
 // UTIME_OMIT leaves it. The access time is not kept. The rest has the times
 // of the graph and says yes, so that touch and cp -p work on what exists.
 inline int UTimeNs(const char* path, const timespec times[2], fuse_file_info*) {
-    Mount& mount = GetMount();
-    if (!Find(mount, path)) {
+    inner::files::Mount& mount = Container::Current().mount();
+    if (!inner::files::Find(mount, path)) {
         return mount.CreatingSize(path) ? 0 : -ENOENT;
     }
     const std::optional<layout::Location> location = layout::Parse(path);
@@ -33,9 +34,9 @@ inline int UTimeNs(const char* path, const timespec times[2], fuse_file_info*) {
     const int64_t time = modify.tv_nsec == UTIME_NOW
         ? definition::Now()
         : static_cast<int64_t>(modify.tv_sec) * 1'000'000'000 + modify.tv_nsec;
-    return Change("touch", path, [&] {
+    return inner::files::Change("touch", path, [&] {
         mount.definition.Touch(location->name, time, location->function);
     });
 }
 
-} // namespace empiric
+} // namespace empiric::cmd::empiricd::operations

@@ -17,7 +17,7 @@
 #include "definition/check.h"
 #include "definition/definition.h"
 
-namespace empiric {
+namespace empiric::cmd::empiricd::inner::graph {
 
 // A refused change, with the errno for the file system: ENOENT, EEXIST,
 // EBUSY, ENOTEMPTY, EINVAL (TensorFlow refused it), EROFS (read-only), EIO
@@ -120,4 +120,4 @@ private:
     std::unique_ptr<definition::Checked> checked_;
 };
 
-} // namespace empiric
+} // namespace empiric::cmd::empiricd::inner::graph

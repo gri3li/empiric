@@ -7,20 +7,35 @@ runs a TensorFlow server for it, in the foreground.
 
 ## Subfolders
 
-- `operations/` — the FUSE operations, one header per operation.
+```
+main.cc         the command line, then the start and the loop of FUSE
+container.h     the objects of the process
+operations/     the FUSE operations, one header per operation
+inner/graph/    the definition and its changes
+inner/files/    the mount and its open files
+inner/daemon/   what the process needs to start and serve
+```
 
 ## Rules
 
-- The files: `main.cc` parses the command line and starts the server and FUSE,
-  `definition.cc` holds the definition and changes it, `mount.cc` holds the
-  files open for writing, and `operations/` has one FUSE operation per header,
-  named after its field in `fuse_operations` (`flush.h` also has `fsync`, and
-  `mkdir.h` has `rmdir`).
+- `empiricd` is one long process, so it is not put together as
+  [empiric](../empiric/README.md) is: its objects are made once, by
+  `Container`, in the order of their dependencies.
+- `Container` only makes objects and hands them out. A class takes what it
+  depends on in its constructor and knows nothing of the container; only
+  `main()` and the operations see it, the operations as `private_data`
+  (`Container::Current()`).
+- `operations/` has one operation per header, named after its field in
+  `fuse_operations` (`flush.h` also has `fsync`, and `mkdir.h` has `rmdir`).
+- The packages of `inner/` follow the rules of
+  [src/inner/](../../inner/README.md), and are used only by `empiricd`. The
+  namespace follows the path: `empiric::cmd::empiricd::inner::graph`. Their
+  free functions become classes a package at a time.
 - The definition comes from
   [src/lib/definition/](../../lib/definition/README.md) and the server from
   [src/lib/tf/](../../lib/tf/README.md); this command connects them to FUSE.
-- `FUSE_USE_VERSION` is defined only in `fuse_api.h`; other files include it
-  instead of `fuse.h`.
+- `FUSE_USE_VERSION` is defined only in `inner/files/fuse_api.h`; other files
+  include it instead of `fuse.h`.
 - The arguments and options are declared in `main()`, as
   [src/cmd/](../README.md) says: `empiricd [--listen <host:port>] [-v...]
   source target`, with no environment variables, and `empiricd --help` is
@@ -67,7 +82,7 @@ runs a TensorFlow server for it, in the foreground.
   process.
 - TensorFlow itself listens on all interfaces, whatever its `ServerDef` says:
   `GrpcServer::Init()` binds `0.0.0.0:<port>`. So empiricd defines its own
-  `bind()` (`listen.cc`), which the dynamic linker resolves for libtensorflow
+  `bind()` (`inner/daemon/listen.cc`), which the dynamic linker resolves for libtensorflow
   before libc's (`-Wl,--export-dynamic-symbol=bind` in the `Makefile`). For
   the server's port it replaces the all-interfaces address with the host from
   `--listen`, then calls libc's `bind()`. gRPC binds a single IPv6 socket for
@@ -82,7 +97,7 @@ runs a TensorFlow server for it, in the foreground.
   truth in [Architecture](../../../docs/architecture.md). It lives in the
   `Definition`, with name indexes and a copy checked by TensorFlow (a
   `definition::Checked`, a `TF_Graph` without a session: empiricd runs no
-  graphs); `fuse_new()` passes the definition to the operations as
+  graphs); `fuse_new()` passes the `Container` to the operations as
   `private_data`.
 - A graph TensorFlow does not accept, for example one with an unknown op, is
   served read-only: empiricd says why at startup, and any change fails with
@@ -212,7 +227,7 @@ runs a TensorFlow server for it, in the foreground.
   next open sees the change. The file is read with `direct_io`, up to the end
   of that text rather than up to the size from `getattr`, which reflects the
   graph as it is now.
-- The kernel caches no data, attributes or names (`init.h`): a node may read
+- The kernel caches no data, attributes or names (`operations/init.h`): a node may read
   back differently from how it was written, and the graph changes under the
   files.
 - Tools that write a temporary file and rename it over the original

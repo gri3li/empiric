@@ -1,4 +1,4 @@
-#include "listen.h"
+#include "cmd/empiricd/inner/daemon/listen.h"
 
 #include <arpa/inet.h>
 #include <cerrno>
@@ -11,7 +11,7 @@
 #include <sys/socket.h>
 #include <system_error>
 
-namespace empiric::listen {
+namespace empiric::cmd::empiricd::inner::daemon {
 namespace {
 
 // What bind() puts in place of "all the interfaces" on the port. Set once by
@@ -84,9 +84,9 @@ std::string At(const std::string& address) {
     return (next.set ? grpc : "localhost") + ":" + std::to_string(port);
 }
 
-} // namespace empiric::listen
+} // namespace empiric::cmd::empiricd::inner::daemon
 
-using empiric::listen::place;
+using empiric::cmd::empiricd::inner::daemon::place;
 
 // The bind() of the process, before the one of libc (see listen.h). Any other
 // call goes to libc as it is.
