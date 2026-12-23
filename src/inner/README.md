@@ -57,12 +57,12 @@ of the project.
 | editor, changer, renamer | changes a value it is given; changes one that is there; gives it another name |
 | remover, extractor | removes; takes a part out |
 | launcher, starter, stopper, server | starts a process; brings up what is not up; takes it down; serves until stopped |
-| runner, debugger, watcher | runs; adds what inspects a run; waits for something to happen |
+| runner, debugger, instrumenter, watcher | runs; adds what inspects a run; adds ops to a graph; waits for something to happen |
 | option | adds an option to a command |
 | locator | tells where a thing is |
 | comparer | compares two values |
 | router, gate, binder, locker | sends messages elsewhere; blocks and lets through; binds an address; takes a lock |
-| publisher, committer, opener | writes a copy for others; puts what was written in place; opens a file |
+| publisher, committer, opener, flusher | writes a copy for others; puts what was written in place; opens a file; writes what is buffered |
 
 ### Classes
 

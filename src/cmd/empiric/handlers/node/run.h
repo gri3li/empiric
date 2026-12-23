@@ -43,7 +43,6 @@
 #include "inner/tensor/writer.h"
 #include "inner/text/color_mode.h"
 #include "inner/text/colorizer.h"
-#include "tfdbg/tfdbg.h"
 
 namespace empiric::cmd::empiric::handlers::node {
 
@@ -83,11 +82,11 @@ Run(CLI::App& node,
     }
     command
         ->add_flag(
-            std::string("--debug{") + tfdbg::kDefault + "}",
+            std::string("--debug{") + RunDebugger::kDefaultMode + "}",
             *mode,
             "Write a summary of each tensor for Debugger V2 of TensorBoard to the logdir of the "
             "mount: " +
-                modes + "; " + tfdbg::kDefault + " when no mode is given"
+                modes + "; " + RunDebugger::kDefaultMode + " when no mode is given"
         )
         ->type_name("<mode>")
         ->check([](const std::string& value) {
@@ -133,8 +132,10 @@ Run(CLI::App& node,
         const inner::client::Locator locator;
         const inner::client::Reader mount_reader;
         const RunInputReader input_reader(mount_reader, tensor_reader, tensor_parser);
-        const RunDebugger debugger(mount_reader, logger);
         const ::empiric::inner::probe::Builder probes;
+        const RunInstrumenter instrumenter(probes);
+        const RunGraphWriter graph_writer;
+        const RunDebugger debugger(mount_reader, instrumenter, graph_writer, logger);
         const RunStatBuilder stats(probes);
         const ::empiric::inner::op::Registry registry;
         const OutputFormatter output_formatter(registry);

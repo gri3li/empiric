@@ -21,6 +21,7 @@
 #include <string>
 
 #include "cmd/empiricd/container.h"
+#include "cmd/empiricd/inner/daemon/debug_flusher.h"
 #include "cmd/empiricd/inner/daemon/fuse_log_router.h"
 #include "cmd/empiricd/inner/daemon/fuse_server.h"
 #include "cmd/empiricd/inner/daemon/graph_locker.h"
@@ -34,7 +35,6 @@
 #include "inner/mounts/mount.h"
 #include "inner/mounts/registry.h"
 #include "inner/version/formatter.h"
-#include "tfdbg/tfdbg.h"
 
 // Not `daemon`, which is a function of libc.
 namespace startup = empiric::cmd::empiricd::inner::daemon;
@@ -153,7 +153,7 @@ int main(int argc, char* argv[]) {
     });
     // The dumps of Debugger V2 that the runs of empiric node run --debug
     // write on this server, to the disk each second.
-    const empiric::tfdbg::Flusher dumps(events.string());
+    const startup::DebugFlusher dumps(events.string());
     const startup::FuseServer server(gate, logger);
     return server.Serve(handlers::Main(), container.get(), graph, info, mountpoint);
 }

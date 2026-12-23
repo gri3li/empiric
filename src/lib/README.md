@@ -10,8 +10,6 @@ starts there.
 
 - [definition](definition/README.md) — the definition: a `GraphDef` with name
   indexes, the input syntax, edits, the text form, and the TensorFlow check.
-- [tfdbg](tfdbg/README.md) — TensorBoard Debugger V2 dumps for
-  `empiric node run --debug`: the debug ops, the graphs, the server flush.
 
 ## Rules
 

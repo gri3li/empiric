@@ -11,7 +11,7 @@
 //   numerics         ours, as shape, then the least, the greatest and the mean
 //                    of its values but NaN, and its counts of NaN and of Inf
 //
-// For tfdbg/, which writes them for Debugger V2 of TensorBoard (--debug), and
+// For node run, which writes them for Debugger V2 of TensorBoard (--debug), and
 // for a client that reads them, by Converter.
 
 #pragma once
