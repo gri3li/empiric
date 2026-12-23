@@ -5,7 +5,6 @@
 
 #include "client/client.h"
 #include "definition/definition.h"
-#include "walk/walk.h"
 
 namespace empiric::cmd::empiric::handlers::node {
 
@@ -16,10 +15,11 @@ Reader::Node Reader::Read(const std::string& file) {
     }
     Node node{
         Area(
-            walk::Area(graphs_.at(located.root), located.location.function),
+            areas_.Extract(graphs_.at(located.root), located.location.function),
             located.root,
             located.location.function,
-            std::filesystem::path(file).is_relative()
+            std::filesystem::path(file).is_relative(),
+            outputs_
         ),
         located.location.name
     };

@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "cmd/empiric/handlers/node/inner/area.h"
+#include "cmd/empiric/handlers/node/inner/output_formatter.h"
 #include "cmd/empiric/handlers/node/inner/tree_builder.h"
 #include "inner/text/colorizer.h"
 
@@ -22,9 +23,10 @@ public:
         std::vector<std::string> fields; // of --field
     };
 
-    // `builder` and `colorizer` must outlive the printer.
+    // What it takes must outlive the printer.
     DetailsPrinter(
         const TreeBuilder& builder,
+        const OutputFormatter& outputs,
         const ::empiric::inner::text::Colorizer& colorizer,
         Options options
     );
@@ -53,6 +55,7 @@ private:
     std::string Summary(const Area& area, const std::string& name) const;
 
     const TreeBuilder& builder_;
+    const OutputFormatter& outputs_;
     const ::empiric::inner::text::Colorizer& colorizer_;
     Options options_;
     std::set<std::string> printed_; // the lines of --field

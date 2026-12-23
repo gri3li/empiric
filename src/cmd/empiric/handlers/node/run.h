@@ -19,6 +19,8 @@
 #include <string>
 #include <vector>
 
+#include "cmd/empiric/handlers/node/inner/feed_builder.h"
+#include "cmd/empiric/handlers/node/inner/output_formatter.h"
 #include "cmd/empiric/handlers/node/inner/run_debugger.h"
 #include "cmd/empiric/handlers/node/inner/run_hint_builder.h"
 #include "cmd/empiric/handlers/node/inner/run_input_reader.h"
@@ -28,6 +30,7 @@
 #include "cmd/empiric/handlers/node/inner/run_stat_builder.h"
 #include "cmd/empiric/handlers/node/inner/run_stat_formatter.h"
 #include "cmd/empiric/handlers/node/inner/runner.h"
+#include "inner/op/registry.h"
 #include "inner/text/colorizer.h"
 #include "probe/probe.h"
 #include "style/style.h"
@@ -111,7 +114,10 @@ inline CLI::App* Run(CLI::App& node) {
         const RunInputReader input_reader;
         const RunDebugger debugger;
         const RunStatBuilder stats;
-        const RunHintBuilder hints;
+        const ::empiric::inner::op::Registry registry;
+        const OutputFormatter output_formatter(registry);
+        const FeedBuilder feeds;
+        const RunHintBuilder hints(feeds, output_formatter);
         const RunStatFormatter formatter(colorizer);
         const RunResultPrinter printer(formatter);
         const Runner runner(signals, output_parser, input_reader, debugger, stats, hints, printer);

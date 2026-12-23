@@ -4,16 +4,16 @@
 #include <string_view>
 #include <utility>
 
-#include "walk/walk.h"
-
 namespace empiric::cmd::empiric::handlers::node {
 
 DetailsPrinter::DetailsPrinter(
     const TreeBuilder& builder,
+    const OutputFormatter& outputs,
     const ::empiric::inner::text::Colorizer& colorizer,
     Options options
 )
     : builder_(builder)
+    , outputs_(outputs)
     , colorizer_(colorizer)
     , options_(std::move(options)) {}
 
@@ -121,8 +121,8 @@ std::string DetailsPrinter::Summary(const Area& area, const std::string& name) c
     const tensorflow::NodeDef& node = area.Node(name);
     std::string text = colorizer_.Colorize(Role::kOp, node.op());
     for (const auto& [role, part] :
-         {std::pair{Role::kType, walk::TypeOf(node)},
-          std::pair{Role::kValue, walk::ShapeOf(node)}}) {
+         {std::pair{Role::kType, outputs_.Type(node)},
+          std::pair{Role::kValue, outputs_.Shape(node)}}) {
         if (!part.empty()) {
             text += " " + colorizer_.Colorize(role, part);
         }

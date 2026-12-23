@@ -3,8 +3,8 @@
 //
 //   name    y              the name of the node in its area
 //   op      Mul
-//   type    float          of output 0, "-" for none (walk::TypeOf())
-//   shape   -              of its attribute shape (walk::ShapeOf())
+//   type    float          of output 0, "-" for none (OutputFormatter::Type())
+//   shape   -              of its attribute shape (OutputFormatter::Shape())
 //   device  -
 //   file    nodes/y.pbtxt  as the path was given: relative or absolute; of
 //                          --field only, not of the block of node show
@@ -18,6 +18,7 @@
 #include <string>
 #include <vector>
 
+#include "cmd/empiric/handlers/node/inner/output_formatter.h"
 #include "tensorflow/core/framework/graph.pb.h"
 
 namespace empiric::cmd::empiric::handlers::node {
@@ -27,9 +28,16 @@ public:
     // The fields of a node, in the order of its block.
     static const std::vector<std::string> kFields;
 
-    // `def` is the area, as of walk::Area(); `relative` prints paths relative to
+    // `def` is the area, as of AreaExtractor::Extract(); `relative` prints paths relative to
     // the current directory, as client::Display().
-    Area(tensorflow::GraphDef def, std::filesystem::path root, std::string function, bool relative);
+    Area(
+        tensorflow::GraphDef def,
+        std::filesystem::path root,
+        std::string function,
+        bool relative,
+        const OutputFormatter& outputs
+    );
+    // `outputs` must outlive the area.
 
     // Not copied: it points into its own graph.
     Area(const Area&) = delete;
@@ -60,6 +68,7 @@ private:
     std::filesystem::path root_;
     std::string function_;
     bool relative_;
+    const OutputFormatter* outputs_;
     std::map<std::string, const tensorflow::NodeDef*> nodes_;
 };
 

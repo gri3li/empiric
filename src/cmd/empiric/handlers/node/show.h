@@ -38,10 +38,15 @@
 #include <string>
 #include <vector>
 
+#include "cmd/empiric/handlers/node/inner/area_extractor.h"
 #include "cmd/empiric/handlers/node/inner/details_printer.h"
+#include "cmd/empiric/handlers/node/inner/edge_builder.h"
+#include "cmd/empiric/handlers/node/inner/feed_builder.h"
 #include "cmd/empiric/handlers/node/inner/field_option.h"
+#include "cmd/empiric/handlers/node/inner/output_formatter.h"
 #include "cmd/empiric/handlers/node/inner/reader.h"
 #include "cmd/empiric/handlers/node/inner/tree_builder.h"
+#include "inner/op/registry.h"
 #include "inner/text/colorizer.h"
 #include "style/style.h"
 
@@ -105,11 +110,17 @@ inline CLI::App* Show(CLI::App& node) {
                 chosen.insert(part);
             }
         }
-        Reader reader;
-        const TreeBuilder builder;
+        const ::empiric::inner::op::Registry registry;
+        const AreaExtractor areas;
+        const OutputFormatter outputs(registry);
+        Reader reader(areas, outputs);
+        const EdgeBuilder edges;
+        const FeedBuilder feeds;
+        const TreeBuilder builder(edges, feeds);
         const ::empiric::inner::text::Colorizer colorizer(style::On(style::Stream::kOut));
         DetailsPrinter printer(
             builder,
+            outputs,
             colorizer,
             {.parts = chosen, .depth = *recursive ? -1 : *level, .fields = *fields}
         );

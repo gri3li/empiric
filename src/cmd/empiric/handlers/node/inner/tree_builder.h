@@ -8,18 +8,24 @@
 #include <vector>
 
 #include "cmd/empiric/handlers/node/inner/area.h"
-#include "walk/walk.h"
+#include "cmd/empiric/handlers/node/inner/edge_builder.h"
+#include "cmd/empiric/handlers/node/inner/feed_builder.h"
 
 namespace empiric::cmd::empiric::handlers::node {
 
 class TreeBuilder {
 public:
+    // `edges` and `feeds` must outlive the builder.
+    TreeBuilder(const EdgeBuilder& edges, const FeedBuilder& feeds)
+        : edges_(edges)
+        , feeds_(feeds) {}
+
     // A line of a part: what goes before the node, the edge to it, and what
     // goes after: (↑) for a node shown before, (fed) for one of --input, … for
     // one with more below than --level shows.
     struct Line {
         std::string lead;
-        walk::Edge edge;
+        EdgeBuilder::Edge edge;
         bool again = false;
         bool fed = false;
         bool more = false;
@@ -40,7 +46,7 @@ public:
     ) const;
 
 private:
-    using Edges = std::map<std::string, std::vector<walk::Edge>>;
+    using Edges = std::map<std::string, std::vector<EdgeBuilder::Edge>>;
 
     // The lines below `name` by `edges`, depth first, each node opened once:
     // `opened` has those shown. `depth` is the levels to show, -1 for all.
@@ -54,6 +60,9 @@ private:
         std::set<std::string>& opened,
         std::vector<TreeBuilder::Line>& lines
     );
+
+    const EdgeBuilder& edges_;
+    const FeedBuilder& feeds_;
 };
 
 } // namespace empiric::cmd::empiric::handlers::node

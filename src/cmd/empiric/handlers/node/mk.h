@@ -13,9 +13,11 @@
 #include <string>
 #include <vector>
 
+#include "cmd/empiric/handlers/node/inner/area_extractor.h"
 #include "cmd/empiric/handlers/node/inner/comment_option.h"
 #include "cmd/empiric/handlers/node/inner/editor.h"
 #include "cmd/empiric/handlers/node/inner/maker.h"
+#include "cmd/empiric/handlers/node/inner/output_formatter.h"
 #include "cmd/empiric/handlers/node/inner/reader.h"
 #include "cmd/empiric/handlers/node/inner/writer.h"
 #include "cmd/empiric/inner/attr/body_builder.h"
@@ -72,8 +74,10 @@ inline CLI::App* Mk(CLI::App& node) {
         "Make the scopes of the node that are missing, as mkdir -p"
     );
     command->callback([file, op, inputs, attrs, device, comment, dry_run, mkdir] {
-        const Reader reader;
         const ::empiric::inner::op::Registry registry;
+        const AreaExtractor areas;
+        const OutputFormatter outputs(registry);
+        const Reader reader(areas, outputs);
         const inner::attr::OpDefReader op_defs(registry);
         const inner::attr::BodyBuilder bodies(op_defs);
         const inner::attr::Parser parser;

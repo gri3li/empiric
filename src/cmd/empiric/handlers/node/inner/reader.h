@@ -11,12 +11,19 @@
 
 #include "client/client.h"
 #include "cmd/empiric/handlers/node/inner/area.h"
+#include "cmd/empiric/handlers/node/inner/area_extractor.h"
+#include "cmd/empiric/handlers/node/inner/output_formatter.h"
 #include "tensorflow/core/framework/graph.pb.h"
 
 namespace empiric::cmd::empiric::handlers::node {
 
 class Reader {
 public:
+    // `areas` and `outputs` must outlive the reader.
+    Reader(const AreaExtractor& areas, const OutputFormatter& outputs)
+        : areas_(areas)
+        , outputs_(outputs) {}
+
     struct Node {
         Area area;
         std::string name; // in its area
@@ -38,6 +45,8 @@ public:
 
 private:
     std::map<std::filesystem::path, tensorflow::GraphDef> graphs_; // by mount root
+    const AreaExtractor& areas_;
+    const OutputFormatter& outputs_;
 };
 
 } // namespace empiric::cmd::empiric::handlers::node

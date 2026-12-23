@@ -5,7 +5,6 @@
 #include "client/client.h"
 #include "definition/text.h"
 #include "layout/layout.h"
-#include "walk/walk.h"
 
 namespace empiric::cmd::empiric::handlers::node {
 
@@ -16,12 +15,14 @@ Area::Area(
     tensorflow::GraphDef def,
     std::filesystem::path root,
     std::string function,
-    bool relative
+    bool relative,
+    const OutputFormatter& outputs
 )
     : def_(std::move(def))
     , root_(std::move(root))
     , function_(std::move(function))
-    , relative_(relative) {
+    , relative_(relative)
+    , outputs_(&outputs) {
     for (const tensorflow::NodeDef& node : def_.node()) {
         nodes_[node.name()] = &node;
     }
@@ -39,9 +40,9 @@ std::string Area::Value(const std::string& name, const std::string& field) const
     } else if (field == "op") {
         value = node.op();
     } else if (field == "type") {
-        value = walk::TypeOf(node);
+        value = outputs_->Type(node);
     } else if (field == "shape") {
-        value = walk::ShapeOf(node);
+        value = outputs_->Shape(node);
     } else if (field == "device") {
         value = node.device();
     } else if (field == "file") {

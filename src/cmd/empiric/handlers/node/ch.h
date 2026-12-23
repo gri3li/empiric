@@ -14,9 +14,11 @@
 #include <string>
 #include <vector>
 
+#include "cmd/empiric/handlers/node/inner/area_extractor.h"
 #include "cmd/empiric/handlers/node/inner/changer.h"
 #include "cmd/empiric/handlers/node/inner/comment_option.h"
 #include "cmd/empiric/handlers/node/inner/editor.h"
+#include "cmd/empiric/handlers/node/inner/output_formatter.h"
 #include "cmd/empiric/handlers/node/inner/reader.h"
 #include "cmd/empiric/handlers/node/inner/writer.h"
 #include "cmd/empiric/inner/attr/body_builder.h"
@@ -75,8 +77,10 @@ inline CLI::App* Ch(CLI::App& node) {
         if (!comment->empty() && *uncomment) {
             throw CLI::ValidationError("--comment and --rm-comment: one or the other");
         }
-        const Reader reader;
         const ::empiric::inner::op::Registry registry;
+        const AreaExtractor areas;
+        const OutputFormatter outputs(registry);
+        const Reader reader(areas, outputs);
         const inner::attr::OpDefReader op_defs(registry);
         const inner::attr::BodyBuilder bodies(op_defs);
         const inner::attr::Parser parser;

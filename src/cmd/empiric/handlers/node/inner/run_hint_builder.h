@@ -10,12 +10,19 @@
 #include <string>
 #include <vector>
 
+#include "cmd/empiric/handlers/node/inner/feed_builder.h"
+#include "cmd/empiric/handlers/node/inner/output_formatter.h"
 #include "tensorflow/core/framework/graph.pb.h"
 
 namespace empiric::cmd::empiric::handlers::node {
 
 class RunHintBuilder {
 public:
+    // `feeds` and `outputs` must outlive the builder.
+    RunHintBuilder(const FeedBuilder& feeds, const OutputFormatter& outputs)
+        : feeds_(feeds)
+        , outputs_(outputs) {}
+
     // The hint of `message` for a run of `starts` of `def` with `fed` given;
     // "" for an error it has none for.
     std::string Build(
@@ -37,6 +44,9 @@ private:
     // The value of a placeholder as --input wants it: x=<float>, with its
     // shape when it is known, x=<float [? 3]>.
     std::string InputOf(const tensorflow::NodeDef& node) const;
+
+    const FeedBuilder& feeds_;
+    const OutputFormatter& outputs_;
 };
 
 } // namespace empiric::cmd::empiric::handlers::node

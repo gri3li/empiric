@@ -15,7 +15,7 @@ std::vector<TreeBuilder::Line> TreeBuilder::Build(
 ) const {
     std::vector<Line> lines;
     if (part == "feeds") {
-        const std::vector<const tensorflow::NodeDef*> feeds = walk::Feeds(area.Def(), {name}, fed);
+        const std::vector<const tensorflow::NodeDef*> feeds = feeds_.Build(area.Def(), {name}, fed);
         for (size_t i = 0; i < feeds.size(); ++i) {
             lines.push_back({i + 1 == feeds.size() ? "└─ " : "├─ ", {feeds[i]->name(), "", ""}});
         }
@@ -24,7 +24,7 @@ std::vector<TreeBuilder::Line> TreeBuilder::Build(
     const bool consumers = part == "consumers";
     std::set<std::string> opened = {name};
     Draw(
-        walk::Edges(area.Def(), consumers),
+        edges_.Build(area.Def(), consumers),
         name,
         consumers ? std::set<std::string>() : fed,
         depth,
@@ -46,7 +46,7 @@ void TreeBuilder::Draw(
     std::set<std::string>& opened,
     std::vector<TreeBuilder::Line>& lines
 ) {
-    const std::vector<walk::Edge>& below = edges.at(name);
+    const std::vector<EdgeBuilder::Edge>& below = edges.at(name);
     for (size_t i = 0; i < below.size(); ++i) {
         const bool last = i + 1 == below.size();
         TreeBuilder::Line line{lead + (last ? "└─ " : "├─ "), below[i]};

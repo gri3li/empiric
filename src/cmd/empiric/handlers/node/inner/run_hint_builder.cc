@@ -2,7 +2,6 @@
 
 #include "definition/definition.h"
 #include "layout/layout.h"
-#include "walk/walk.h"
 
 namespace empiric::cmd::empiric::handlers::node {
 
@@ -16,7 +15,7 @@ std::string RunHintBuilder::Build(
     if (!placeholder.empty()) {
         std::string inputs;
         bool named = false;
-        for (const tensorflow::NodeDef* node : walk::Feeds(def, starts, fed)) {
+        for (const tensorflow::NodeDef* node : feeds_.Build(def, starts, fed)) {
             inputs += (inputs.empty() ? "" : " ") + InputOf(*node);
             named = named || node->name() == placeholder;
         }
@@ -60,8 +59,8 @@ std::string RunHintBuilder::Build(
 }
 
 std::string RunHintBuilder::InputOf(const tensorflow::NodeDef& node) const {
-    const std::string type = walk::TypeOf(node);
-    const std::string shape = walk::ShapeOf(node);
+    const std::string type = outputs_.Type(node);
+    const std::string shape = outputs_.Shape(node);
     return "--input " + node.name() + "=<" + (type.empty() ? "?" : type) +
         (shape.empty() || shape == "?" ? "" : " " + shape) + ">";
 }
