@@ -153,6 +153,19 @@ PY
         fail "on_server $*: $(tail -n 3 "$WORK/on_server.log")"
 }
 
+# wait_marks <n> <pid> <file>: waits until <n> runs of w of
+# tests/data/queue.pbtxt have their step on the server, waiting for q; <pid> is
+# the last run, <file> its output.
+wait_marks() {
+    tries=0
+    until [ "$("$EMPIRIC" node run "$VFS/nodes/marks.pbtxt" 2>/dev/null)" = "$1" ]; do
+        kill -0 "$2" 2>/dev/null || fail "the run of w ended: $(cat "$3")"
+        tries=$((tries + 1))
+        [ $tries -lt 100 ] || fail "the step of w did not start"
+        sleep 0.1
+    done
+}
+
 # listening <port>: the local addresses that listen on the port, one per line,
 # as /proc/net/tcp and tcp6 write them: in hex, each word of 32 bits in the
 # order of the host, so ::ffff:127.0.0.1 is 0000000000000000FFFF00000100007F.

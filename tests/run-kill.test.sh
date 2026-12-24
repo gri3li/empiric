@@ -5,14 +5,7 @@
 start tests/data/queue.pbtxt -v
 timeout 60 "$EMPIRIC" node run "$VFS/nodes/w.pbtxt" >"$WORK/w.out" 2>&1 &
 W=$!
-# The step is on the server and waits for q: it has marked that it started.
-tries=0
-until [ "$("$EMPIRIC" node run "$VFS/nodes/marks.pbtxt" 2>/dev/null)" = 1 ]; do
-    kill -0 "$W" 2>/dev/null || fail "the run of w ended: $(cat "$WORK/w.out")"
-    tries=$((tries + 1))
-    [ $tries -lt 100 ] || fail "the step of w did not start"
-    sleep 0.1
-done
+wait_marks 1 $W "$WORK/w.out"
 # timeout is the parent of the run: the signal goes to the run itself.
 kill -KILL "$(pgrep -P $W)"
 wait $W || true

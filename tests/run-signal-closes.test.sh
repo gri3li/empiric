@@ -5,19 +5,21 @@
 start tests/data/queue.pbtxt
 rss() { echo $(($(ps -o rss= -p "$PID") / 1024)); }
 
-# end <signal> <code>: runs d with m, which waits on the empty queue, and ends
-# it with the signal; the run dies of it, with the code of the shell.
+# end <signal> <code>: runs w with m, which waits on the empty queue, and ends
+# it with the signal once its step is on the server; the run dies of it, with the code of the shell.
+runs=0
 end() {
     python3 -c 'import os, signal, sys; signal.signal(signal.SIGINT, signal.SIG_DFL); os.execvp(sys.argv[1], sys.argv[1:])' \
-        timeout 60 "$EMPIRIC" node run "$VFS/nodes/d.pbtxt" --output m --input x=0 >"$WORK/d.out" 2>&1 &
-    D=$!
-    sleep 2 # the step waits on the server
+        timeout 60 "$EMPIRIC" node run "$VFS/nodes/w.pbtxt" --output m --input x=0 >"$WORK/w.out" 2>&1 &
+    W=$!
+    runs=$((runs + 1))
+    wait_marks $runs $W "$WORK/w.out"
     # timeout is the parent of the run: the signal goes to the run itself.
-    kill -s "$1" "$(pgrep -P $D)"
+    kill -s "$1" "$(pgrep -P $W)"
     code=0
-    wait $D || code=$?
+    wait $W || code=$?
     expect "$code" "$2" "the exit code for $1"
-    [ -s "$WORK/d.out" ] && fail "the run said: $(cat "$WORK/d.out")"
+    [ -s "$WORK/w.out" ] && fail "the run said: $(cat "$WORK/w.out")"
     true
 }
 
