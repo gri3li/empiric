@@ -1,6 +1,7 @@
 // empiric node: the commands on a node file of a mount, for what files alone
-// do not give: the nodes around it, a run. Without a command, it prints
-// its help.
+// do not give.
+//
+// docs/commands/node.md
 
 #pragma once
 
@@ -9,7 +10,6 @@
 
 namespace empiric::cmd::empiric::handlers::node {
 
-// The group: main() adds its commands to what it returns.
 inline CLI::App& Main(CLI::App& empiric) {
     CLI::App* group = empiric.add_subcommand(
         "node",

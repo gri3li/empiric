@@ -1,10 +1,6 @@
-// empiric mount ls [-o field]: the mounts of empiricd on this machine, a
-// line each: its graph, which names it to empiric mount show, or the fields
-// of --field of cmd/empiric/inner/process/status.h, apart by a tab. A mount whose empiricd
-// died is there too.
+// empiric mount ls: the mounts on this machine.
 //
-//   $ empiric mount ls --field graph,mount,state
-//   /g/graph.pbtxt	/mnt/graph	up
+// docs/commands/mount.md#mount-ls
 
 #pragma once
 

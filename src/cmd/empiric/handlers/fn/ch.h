@@ -1,10 +1,7 @@
-// empiric fn ch <function> [-i name:type]... [--rm-input name]... [-o
-// name:type]... [--rm-output name]... [--ret output=input]... [--dry-run]:
-// changes the signature and the ret of a function and keeps the rest, its
-// body too, checked as empiricd checks it: a refused change prints why and
-// writes nothing. Removed first, then added at the end; an output removed
-// takes its ret with it. An input of --ret is written as node mk reads it in
-// a body: mul is mul:z:0.
+// empiric fn ch: changes the signature and the ret of a function and keeps its
+// body, checked before anything is written.
+//
+// docs/commands/fn.md#fn-ch
 
 #pragma once
 

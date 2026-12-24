@@ -1,20 +1,15 @@
-// empiric mount up [--listen <host:port>] [--log-file <file>] [--log-level
-// <level>] [--mkdir] source target: starts empiricd in the background, in a
-// session of its own, with its output in a log, and returns once the graph
-// is mounted. If empiricd exits first, it prints what empiricd wrote and
-// exits 1. It prints the mount as empiric mount show does, --field too
-// (cmd/empiric/inner/process/status.h). As docker compose up, it is up once: the same
-// graph at the same target, mounted already, is left as it is, whatever the
-// options, and printed as by a start, with a note on stderr.
+// empiric mount up: starts empiricd in the background and returns once the
+// graph is mounted.
 //
 // The options of empiricd are declared here again, not shared: one line each.
-// tests/cli-mount-up-options.test.sh checks that every option of empiricd
-// is here, with its default. --verbose of empiricd is --log-level here, by
-// name, as --verbose here is of empiric itself.
+// tests/cli-mount-up-options.test.sh checks that every option of empiricd is
+// here, with its default. --verbose of empiricd is --log-level here, by name, as
+// --verbose here is of empiric itself.
 //
-// empiricd is the one next to empiric: make install puts them together, and
-// in a build both are in build/bin/. So an empiricd of PATH never runs with
-// an empiric of another version.
+// empiricd is the one next to empiric, so one of PATH never runs with an
+// empiric of another version.
+//
+// docs/commands/mount.md#mount-up
 
 #pragma once
 
@@ -49,7 +44,6 @@ Up(CLI::App& mount,
    const ::empiric::inner::log::Logger& logger) {
     CLI::App* command =
         mount.add_subcommand("up", "Start empiricd in the background with a graph at a directory");
-    // The values live as long as the command: its callback holds them.
     auto graph = std::make_shared<std::string>();
     auto dir = std::make_shared<std::string>();
     auto listen = std::make_shared<std::string>("127.0.0.1:1561");

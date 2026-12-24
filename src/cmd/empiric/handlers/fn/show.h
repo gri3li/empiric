@@ -1,5 +1,6 @@
-// empiric fn show <function>: one function of the graph, as op show tells an
-// op, in the form of fn/inner/details_printer.h.
+// empiric fn show: one function of the graph, as op show tells an op.
+//
+// docs/commands/fn.md#fn-show
 
 #pragma once
 

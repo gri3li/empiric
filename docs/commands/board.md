@@ -77,7 +77,8 @@ empiric board show [-o <field>]... <target|source>
 
 Prints the status of the board on the graph's logdir. `listen` is its URL,
 such as `http://127.0.0.1:6006`; `mount` is `-` when the graph is not mounted.
-No board is an error.
+Several boards on one logdir, such as a TensorBoard started by hand beside
+another, are separated by an empty line. No board is an error.
 
 ## board ls
 

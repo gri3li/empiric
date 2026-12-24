@@ -1,5 +1,6 @@
-// empiric op: the ops of TensorFlow, as empiric builds them in: the ops it
-// knows. It needs no mount. Without a command, it prints its help.
+// empiric op: the ops of TensorFlow that empiric builds in.
+//
+// docs/commands/op.md
 
 #pragma once
 
@@ -8,7 +9,6 @@
 
 namespace empiric::cmd::empiric::handlers::op {
 
-// The group: main() adds its commands to what it returns.
 inline CLI::App& Main(CLI::App& empiric) {
     CLI::App* group = empiric.add_subcommand(
         "op",

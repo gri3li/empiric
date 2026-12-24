@@ -1,15 +1,7 @@
-// empiric node run <node> [--input name=value]... [--output name[=@file]]...
-// [--debug[=<mode>]]: runs a node of a mount on its server and prints its
-// outputs, or writes one to a file, .npy or .pb (tensor/file.h), for
-// --output x:1=@x.npy: then it is not printed. --input x=@x.npy reads one
-// back, of the type x takes. A node file starts
-// with the shebang `#!/usr/bin/env -S empiric node run`, so
-// `./y.pbtxt --input x=3` is the same.
+// empiric node run: runs a node of a mount on its server. A run is this
+// process, so ps shows it and kill stops it.
 //
-// A run is this process: it reads graph.pbtxt once, opens its own session on
-// the server of the mount and runs there. ps shows it, kill stops it. On
-// SIGINT, SIGTERM or SIGHUP it closes its session first, as the server keeps
-// the session of a client that is gone; SIGKILL leaves it there.
+// docs/commands/node.md#node-run
 
 #pragma once
 
@@ -53,7 +45,6 @@ Run(CLI::App& node,
     const ::empiric::inner::log::Logger& logger) {
     CLI::App* command =
         node.add_subcommand("run", "Run a node on the server of its mount and print its outputs");
-    // The values live as long as the command: its callback holds them.
     auto file = std::make_shared<std::string>();
     auto inputs = std::make_shared<std::vector<std::string>>();
     auto outputs = std::make_shared<std::vector<std::string>>();

@@ -1,5 +1,6 @@
-// empiric itself: its help, version, -v and --color. Without a command, it
-// prints its help.
+// empiric itself: its help, version, -v and --color.
+//
+// docs/commands/README.md
 
 #pragma once
 
@@ -25,7 +26,6 @@ inline void Main(
     // As empiricd: a flag says what it does, from a capital letter, no period.
     // The commands take the help flag from here.
     empiric.set_help_flag("-h,--help", "Print this help and exit");
-    // -V: TensorFlow as loaded, then empiric, as empiricd -V.
     empiric.set_version_flag(
         "-V,--version",
         [] { return ::empiric::inner::version::Formatter().Format(); },

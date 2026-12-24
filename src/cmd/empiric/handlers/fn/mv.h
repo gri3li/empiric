@@ -1,7 +1,7 @@
-// empiric fn mv <function> <name>: renames a function, as mv of its
-// directory does, and what calls it follows: the op of a node, a function in
-// an attribute, a gradient. It tells why first: a name taken by a function
-// or by an op of TensorFlow.
+// empiric fn mv: renames a function and what calls it, as mv of its directory
+// does, but tells why first.
+//
+// docs/commands/fn.md#fn-mv
 
 #pragma once
 

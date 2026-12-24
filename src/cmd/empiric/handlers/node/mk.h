@@ -1,10 +1,6 @@
-// empiric node mk <node> <op> [-i input]... [--attr name=value]...
-// [--device device] [-c line]... [--dry-run] [--mkdir]: makes a node file of a
-// mount, of nodes/ or of the body of a function, library/<f>/nodes/, without
-// writing its text by hand. The op may be a function of the graph too. It builds the NodeDef, checks it as empiricd does, against
-// one version of graph.pbtxt, and prints why it is refused, before it writes
-// anything. Then it writes the file, as cp would; --dry-run prints the text
-// instead.
+// empiric node mk: a new node file, checked before anything is written.
+//
+// docs/commands/node.md#node-mk
 
 #pragma once
 

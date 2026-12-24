@@ -1,5 +1,6 @@
-// empiric mount: the mounts of empiricd on this machine: start one, stop one,
-// see them. Without a command, it prints its help.
+// empiric mount: the mounts of empiricd on this machine.
+//
+// docs/commands/mount.md
 
 #pragma once
 
@@ -8,7 +9,6 @@
 
 namespace empiric::cmd::empiric::handlers::mount {
 
-// The group: main() adds its commands to what it returns.
 inline CLI::App& Main(CLI::App& empiric) {
     CLI::App* group = empiric.add_subcommand(
         "mount",

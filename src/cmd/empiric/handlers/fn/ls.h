@@ -1,5 +1,6 @@
-// empiric fn ls: the functions of the graph, a line each, in the form of
-// fn/inner/list_printer.h.
+// empiric fn ls: the functions of the graph.
+//
+// docs/commands/fn.md#fn-ls
 
 #pragma once
 

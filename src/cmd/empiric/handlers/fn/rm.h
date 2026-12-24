@@ -1,10 +1,7 @@
-// empiric fn rm [-r] [--dry-run] <function>...: removes functions with their
-// bodies, which rm -r of their directories cannot do: the nodes of a body go
-// in an order where each goes after those that take it, and a node in the
-// ret goes once the outputs are dropped. A function that a node calls stays,
-// and the error names their files; --recursive removes those too, as empiric
-// node rm -r does. A gradient of the library is changed in graph.pbtxt only.
-// --dry-run prints the files that would go, in order.
+// empiric fn rm: removes functions with their bodies, which rm -r of their
+// directories cannot do, as the nodes must go in order.
+//
+// docs/commands/fn.md#fn-rm
 
 #pragma once
 

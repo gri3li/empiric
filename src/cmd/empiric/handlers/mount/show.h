@@ -1,8 +1,7 @@
-// empiric mount show [-o field] <target|source>: the mount of a directory
-// or a graph, in the format of cmd/empiric/inner/process/status.h, as empiric board show:
-// its state, pid, listen, graph, mount, logdir and log, a line each. A
-// mount whose empiricd died shows too, dead, so that it is seen and
-// stopped. All the mounts are of empiric mount ls.
+// empiric mount show: the status of one mount, a dead one too, so that it is
+// seen and stopped.
+//
+// docs/commands/mount.md#mount-show
 
 #pragma once
 
@@ -33,7 +32,6 @@ inline CLI::App* Show(
         "show",
         "Print the state, pid, listen and paths of the mount of a graph"
     );
-    // The values live as long as the command: its callback holds them.
     auto dir = std::make_shared<std::string>();
     command->add_option("graph", *dir, "The target of a mount, or its source: a graph")
         ->type_name("<target|source>")

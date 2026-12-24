@@ -1,10 +1,7 @@
-// empiric node ch <node> [-i n=input]... [--add-input input]...
-// [--rm-input n]... [--attr name=value]... [--rm-attr name]...
-// [--device device] [-c line... | --rm-comment] [--dry-run]: changes some fields of a node file and
-// leaves the rest, checked as empiric node mk checks a new node: a refused
-// change prints why and writes nothing. A node of nodes/ or of the body of a
-// function, library/<f>/nodes/, whose inputs are written as node mk reads
-// them there.
+// empiric node ch: changes some fields of a node file and leaves the rest,
+// checked before anything is written.
+//
+// docs/commands/node.md#node-ch
 
 #pragma once
 

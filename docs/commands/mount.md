@@ -45,7 +45,8 @@ log     /home/me/graph.logs/empiricd.log
 | `-o, --field <field>` | Print only these status fields. |
 
 `mount up` is idempotent: if the same graph is already mounted at the same
-target, it is left as it is and printed, with a note and exit code 0. A
+target, it is left as it is, whatever the options, and printed, with a note
+and exit code 0. A
 different graph at the target, or the same graph mounted elsewhere, is an
 error: two daemons would each save their own copy of the graph and lose each
 other's edits. To work on a graph twice, make a copy of it.

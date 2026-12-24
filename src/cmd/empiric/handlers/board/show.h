@@ -1,8 +1,6 @@
-// empiric board show [-o field] <target|source>: the board on the logdir of
-// a graph, in the format of cmd/empiric/inner/process/status.h, as empiric mount show: its
-// state, pid, listen, graph, mount, logdir and log, a line each. None is an
-// error; more, of TensorBoard by hand, are apart by an empty line. All the
-// boards are of empiric board ls.
+// empiric board show: the status of the board on the logdir of a graph.
+//
+// docs/commands/board.md#board-show
 
 #pragma once
 
@@ -28,7 +26,6 @@ inline CLI::App* Show(CLI::App& board, const ::empiric::inner::text::ColorMode& 
         "show",
         "Print the state, pid, listen and paths of the board of a graph"
     );
-    // The values live as long as the command: its callback holds them.
     auto dir = std::make_shared<std::string>();
     command->add_option("graph", *dir, "The target of a mount, or its source: a graph")
         ->type_name("<target|source>")

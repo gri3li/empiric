@@ -1,6 +1,6 @@
-// empiric tensor: tensors in files of .npy or .pb, such as node run --output
-// x=@file writes them. It needs no mount. Without a command, it prints its
-// help.
+// empiric tensor: tensors in files of .npy or .pb.
+//
+// docs/commands/tensor.md
 
 #pragma once
 
@@ -9,7 +9,6 @@
 
 namespace empiric::cmd::empiric::handlers::tensor {
 
-// The group: main() adds its commands to what it returns.
 inline CLI::App& Main(CLI::App& empiric) {
     CLI::App* group = empiric.add_subcommand(
         "tensor",

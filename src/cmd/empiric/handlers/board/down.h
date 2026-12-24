@@ -1,6 +1,7 @@
-// empiric board down target|source: stops the boards on the logdir of a
-// graph, named as a mount is, and waits for their end. The graph need not
-// be mounted, nor be: its logdir is found by its path.
+// empiric board down: stops the boards on the logdir of a graph, which need
+// not be mounted, as its logdir is found by its path.
+//
+// docs/commands/board.md#board-down
 
 #pragma once
 
@@ -22,7 +23,6 @@ inline CLI::App* Down(CLI::App& board, const ::empiric::inner::text::ColorMode& 
         "down",
         "Stop the boards on the logdir of a graph and wait for their end"
     );
-    // The values live as long as the command: its callback holds them.
     auto what = std::make_shared<std::string>();
     command->add_option("graph", *what, "The target of a mount, or its source: a graph")
         ->type_name("<target|source>")

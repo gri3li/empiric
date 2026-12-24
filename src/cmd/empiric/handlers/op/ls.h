@@ -1,13 +1,7 @@
-// empiric op ls [-a] [-k]: the ops of TensorFlow, one per line, by
-// name, as `name<TAB>summary`, the summary when TensorFlow has one. Made for
-// pipes, so it has no filter of its own:
+// empiric op ls: the ops of TensorFlow. It has no filter of its own: it is made
+// for pipes.
 //
-//   empiric op ls | grep -i matmul
-//   empiric op ls | cut -f1
-//
-// The internal ops, _Send and the like, are left out unless --all.
-// --kernel keeps the ops that a server of empiricd runs: those with a kernel
-// for CPU.
+// docs/commands/op.md#op-ls
 
 #pragma once
 
@@ -22,7 +16,6 @@ namespace empiric::cmd::empiric::handlers::op {
 inline CLI::App* Ls(CLI::App& group) {
     CLI::App* command =
         group.add_subcommand("ls", "List the ops of TensorFlow, one per line: name<TAB>summary");
-    // The values live as long as the command: its callback holds them.
     auto all = std::make_shared<bool>(false);
     auto kernel = std::make_shared<bool>(false);
     command->add_flag("-a,--all", *all, "List the internal ops too, those of _, such as _Send");

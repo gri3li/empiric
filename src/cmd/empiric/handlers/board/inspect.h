@@ -1,20 +1,7 @@
-// empiric board inspect [-o field]... [--run run]... [--tag tag]...
-// target|source: the tags of the events in the logdir of a graph, a line each,
-// read from their files: all their points, not the sample of TensorBoard, and
-// no board, nor HTTP. So a script, or an agent, sees what a run wrote:
+// empiric board inspect: the tags in the logdir of a graph, read from the files
+// of events: all their points, with no board.
 //
-//   run      tag    kind     points  steps  from  to    last      min       max       disorder
-//   graph    -      graph    3       3      0     2     -         -         -         0
-//   minutes  price  scalars  1440    1440   0     1439  94598.95  93000.48  95106.81  0
-//
-// steps are the steps apart: TensorBoard shows a point a step, so fewer steps
-// than points are points it does not show. from and to are the least and the
-// greatest step; last, min and max the values of a scalar, NaN left out of
-// min and max; disorder the points whose step is below that of the point
-// before, as a writer that starts again writes them. --field prints the values of
-// fields, apart by a tab, without the header, for a script, never painted;
-// --run and --tag keep those only. With --color, the table is painted by
-// what each value is (inner::text::Colorizer).
+// docs/commands/board.md#board-inspect
 
 #pragma once
 

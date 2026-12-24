@@ -1,7 +1,6 @@
-// empiric board: the processes of TensorBoard on this machine: start one on
-// the logdir of a graph, stop one, see them. A board is named as a mount is,
-// by the target or the source (inner/registry.h). Without a command, it prints
-// its help.
+// empiric board: the processes of TensorBoard on the logdirs of graphs.
+//
+// docs/commands/board.md
 
 #pragma once
 
@@ -10,7 +9,6 @@
 
 namespace empiric::cmd::empiric::handlers::board {
 
-// The group: main() adds its commands to what it returns.
 inline CLI::App& Main(CLI::App& empiric) {
     CLI::App* group = empiric.add_subcommand(
         "board",

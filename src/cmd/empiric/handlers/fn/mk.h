@@ -1,22 +1,7 @@
-// empiric fn mk <function> [-i name:type]... [-o name:type]... [--ret
-// output=input]... [--dry-run]: makes a function of the library: its
-// directory, library/<f>, and its file, with the arguments and outputs given.
-// Its body is empty: its nodes come by empiric node mk, so an output is
-// returned from an argument here, --ret y=x, or added later by empiric fn ch.
-// It is checked as empiricd checks it before anything is made; --dry-run
-// prints the file instead.
+// empiric fn mk: a new function, empty, from a scope or from a loop, checked
+// before anything is written.
 //
-// empiric fn mk <function> --from <scope> [--call name] [--dry-run] makes it
-// of the nodes of a scope of nodes/ instead, with a node that calls it in
-// their place (fn/inner/scope_extractor.h): the new graph is checked whole, then
-// written at once, as graph.pbtxt; --dry-run prints the files it makes,
-// changes and removes.
-//
-// empiric fn mk <function> --from-loop <scope> [--cond name] [--call name]
-// [--dry-run] makes it of the body of a loop of control flow v1 in a scope,
-// as tf.while_loop makes it, with its condition as the function of --cond,
-// <function>_cond by default, and a While in its place (fn/inner/loop_extractor.h);
-// written as with --from.
+// docs/commands/fn.md#fn-mk
 
 #pragma once
 

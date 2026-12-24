@@ -1,23 +1,6 @@
-// empiric tensor diff [--atol x] [--rtol x] [--axis n] [-a] [-o field]... a b:
-// two tensors in files of .npy or .pb compared a column at a time, b the
-// reference, as numpy.isclose(a, b) compares them:
+// empiric tensor diff: two tensors in files compared a column at a time.
 //
-//   shape   [1000 4]
-//   type    float
-//   differ  2 of 4 columns, 37 of 4000 values; atol 1e-08, rtol 1e-05
-//
-//   column  max      at   mean     rel      differ  nan
-//   1       0.0031   417  2e-05    0.012    35      0
-//   3       5e-06    12   1e-08    4.1e-05  2       0
-//
-// max is the greatest |a - b| of the column and at where it is, in the axes
-// but the column; mean the mean |a - b|; rel the greatest |a - b| / |b|;
-// differ the values not close; nan those NaN in one file only. The columns are
-// those that differ, every one with --all. --field prints the values of
-// fields, apart by a tab, without the header, for a script, never painted.
-//
-// It exits as cmp(1): 0 for tensors that are close, 1 for ones that differ,
-// 2 for trouble, such as shapes that differ or a file it cannot read.
+// docs/commands/tensor.md#tensor-diff
 
 #pragma once
 

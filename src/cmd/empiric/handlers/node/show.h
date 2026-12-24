@@ -1,32 +1,7 @@
-// empiric node show [-L <n> | -R] [--inputs] [--consumers] [--feeds]
-// [-i name[=value]]... [-o field]... <node>...: a node and the nodes around
-// it, from one version of graph.pbtxt. Its fields, a field a line, as a
-// status, then its inputs, its consumers and the placeholders a run of it
-// needs, each drawn as a tree, with the op, type and shape of each node:
+// empiric node show: a node and the nodes around it, all from one version of
+// graph.pbtxt.
 //
-//   name    y
-//   op      Mul
-//   type    float
-//   shape   -
-//   device  -
-//   comment y is x times w.
-//
-//   inputs
-//   ├─ nodes/x.pbtxt  Placeholder float
-//   └─ ^nodes/w.pbtxt  Const float
-//
-//   consumers
-//   -
-//
-//   feeds
-//   └─ nodes/x.pbtxt  Placeholder float
-//
-// --inputs, --consumers and --feeds show only those parts. --level gives the
-// levels of inputs and consumers, 1 by default, --recursive all of them. --field prints
-// the values of fields, a line per node, for a script, never painted. The
-// block has no file: it is the one given, and --field file gives it. With --color,
-// the labels and parts are as they are, the values painted, - faint
-// (inner::text::Colorizer).
+// docs/commands/node.md#node-show
 
 #pragma once
 
@@ -61,7 +36,6 @@ inline CLI::App* Show(CLI::App& node, const ::empiric::inner::text::ColorMode& c
         "show",
         "Print a node with its inputs, consumers and feeds, each drawn as a tree"
     );
-    // The values live as long as the command: its callback holds them.
     auto files = std::make_shared<std::vector<std::string>>();
     auto level = std::make_shared<int>(1);
     auto recursive = std::make_shared<bool>(false);

@@ -1,22 +1,7 @@
-// empiric board up [--listen <host:port>] [--samples plugin=n]...
-// [--purge <bool>] [--reload seconds] [--title title] target|source: starts
-// TensorBoard in the background on a logdir, in a session of its own, with its
-// output in a log, and returns once it answers. It prints the board as
-// empiric board show does, --field too (cmd/empiric/inner/process/status.h); its address
-// alone, for a pipe:
-// `xdg-open "$(empiric board up --field listen /mnt/g)"`.
+// empiric board up: starts TensorBoard on the logdir of a graph in the
+// background and returns once it answers.
 //
-// The board shows the logdir of the graph, <graph>.events next to it: a
-// mount names it by its target or its source, and a graph file, mounted or
-// not, by itself. A board on that logdir already is not started again: it
-// is printed, and a note on stderr. --samples, --purge, --reload and --title
-// go to TensorBoard as samples_per_plugin, purge_orphaned_data,
-// reload_interval and window_title, with its defaults, but the title: the
-// file of the graph, graph.pbtxt, so a tab tells which graph it shows.
-// --listen is as that of empiric mount up (inner::endpoint::Endpoint), at
-// 127.0.0.1:6006 by default; a port in use is an error with a free one in its
-// hint. If TensorBoard exits first, it prints what TensorBoard wrote and exits
-// 1.
+// docs/commands/board.md#board-up
 
 #pragma once
 
@@ -51,7 +36,6 @@ Up(CLI::App& board,
    const ::empiric::inner::log::Logger& logger) {
     CLI::App* command =
         board.add_subcommand("up", "Start TensorBoard in the background on the logdir of a graph");
-    // The values live as long as the command: its callback holds them.
     auto dir = std::make_shared<std::string>();
     auto listen = std::make_shared<std::string>("127.0.0.1:6006");
     auto log = std::make_shared<std::string>();
@@ -68,7 +52,6 @@ Up(CLI::App& board,
         )
         ->type_name("<target|source>")
         ->required();
-    // As --listen of empiric mount up, with the port of TensorBoard.
     command
         ->add_option(
             "-l,--listen",
@@ -80,7 +63,6 @@ Up(CLI::App& board,
     command->add_option("-f,--log-file", *log, "Where TensorBoard writes, appended")
         ->type_name("<file>")
         ->default_str("<graph>.logs/tensorboard.log");
-    // As --log-level of empiric mount up.
     command
         ->add_option(
             "-e,--log-level",

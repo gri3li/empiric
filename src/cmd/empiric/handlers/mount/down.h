@@ -1,12 +1,7 @@
-// empiric mount down [--lazy] target|source: stops the empiricd of a mount,
-// which unmounts and exits, and waits for its end: then the graph is saved
-// and its port free. A mount whose empiricd died ("Transport endpoint is not
-// connected") is unmounted with fusermount3 -u.
+// empiric mount down: stops the empiricd of a mount and waits for its end, so
+// that on return the graph is saved and the port free.
 //
-// As umount(8), a busy mount is not stopped: a process has its current
-// directory in it, or a file of it open. The error lists them. --lazy stops
-// it all the same, as umount --lazy: the mount leaves the tree at once, and
-// those processes keep what they had, a directory of no mount.
+// docs/commands/mount.md#mount-down
 
 #pragma once
 

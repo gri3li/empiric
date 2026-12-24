@@ -1,24 +1,6 @@
-// empiric op show [--raw] <Op>: one op of TensorFlow, as `node mk`
-// needs it: its signature, its summary and description when TensorFlow has
-// them, its attributes with their types, allowed values and defaults, the
-// devices of its kernels, and an example of `empiric node mk`:
+// empiric op show: one op of TensorFlow, as node mk needs it.
 //
-//   MatMul(a: T, b: T) -> product: T
-//
-//   kernels CPU
-//
-//   attrs
-//     T           type, one of bfloat16 half float ...
-//     transpose_a bool = false
-//
-//   example
-//     empiric node mk nodes/matmul.pbtxt MatMul --input a --input b
-//
-// The same form as node show: its fields, a name and a value, then its
-// parts, each a heading on a line of its own.
-//
-// An op TensorFlow does not know is an error with the names near it, as of
-// `node mk`. --raw prints its OpDef in the text format instead.
+// docs/commands/op.md#op-show
 
 #pragma once
 
@@ -43,7 +25,6 @@ inline CLI::App* Show(CLI::App& group, const ::empiric::inner::text::ColorMode& 
         "Print one op of TensorFlow: its inputs, outputs, attributes, kernels and an example of "
         "node mk"
     );
-    // The values live as long as the command: its callback holds them.
     auto op = std::make_shared<std::string>();
     auto raw = std::make_shared<bool>(false);
     command->add_option("op", *op, "The name of the op, such as MatMul")
