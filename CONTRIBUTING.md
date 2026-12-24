@@ -9,7 +9,7 @@ the [README](README.md). Each directory has its own rules in its `README.md`.
   the plans
 - [Security](docs/security.md): the threat model and how to report a
   vulnerability
-- [Code](src/README.md): how the code is organized, and its rules
+- [Code](src/README.md): how the code is organized, its rules, how to add
 - [Programs](src/cmd/README.md): `empiric`, `empiricd` and their command line
 - [Packages](src/inner/README.md): the classes shared by the programs
 - [Tests](tests/README.md): one file per behavior
@@ -143,6 +143,40 @@ make check
 
 It builds with warnings as errors (`WERROR=1`), then runs
 `scripts/format.sh --check`, `scripts/lint.sh` and the tests.
+
+Some tests check the project rather than one behavior, so they fail until what
+you added is complete:
+
+- `docs-commands`: every command and long option is described in
+  `docs/commands/`;
+- `cli-help-descriptions` and `cli-help-layout`: the form of `--help`;
+- `scripts-help`: every script has `--help` and a target of the `Makefile`.
+
+## Debugging
+
+Run empiricd by hand to watch its log in the terminal: it stays in the
+foreground until Ctrl-C. `-vv` shows what it does, `-vvv` every FUSE request
+and the debug log of TensorFlow:
+
+```bash
+cp docs/examples/mul.pbtxt /tmp/mul.pbtxt
+mkdir -p /tmp/graph
+empiricd /tmp/mul.pbtxt /tmp/graph -vvv
+```
+
+The graph is a copy, as empiricd saves changes to its file and writes next to
+it. A second shell works on the mount: see
+[In Docker](#in-docker-on-any-system). A mount of `empiric mount up` writes to
+`<graph>.logs/empiricd.log`; `--log-level debug` makes it say more. A test
+that fails prints the log of its empiricd.
+
+## Commits
+
+A commit message follows
+[Conventional Commits](https://www.conventionalcommits.org/) without a scope,
+`<type>: <summary>`: the summary in the imperative, from a small letter, with
+no final period. The types are `feat`, `fix`, `refactor`, `docs`, `test`,
+`build`, `ci`, `perf`, `style` and `chore`.
 
 ## Code
 

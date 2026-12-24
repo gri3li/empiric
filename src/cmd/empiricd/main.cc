@@ -57,7 +57,7 @@ int main(int argc, char* argv[]) {
     );
     app.formatter(std::make_shared<empiric::inner::cli11::Formatter>());
     // A flag says what it does; an option names its value. Both start with a
-    // small letter and have no period, as in mount -h.
+    // capital letter and have no period.
     app.set_help_flag("-h,--help", "Print this help and exit");
     // -V: TensorFlow as loaded, then empiric, as empiric -V.
     app.set_version_flag(

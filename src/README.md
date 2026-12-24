@@ -81,3 +81,36 @@ inner/<package>/          the classes both programs use
   `Container` of empiricd. So a class is a dependency to be given, neither a
   singleton nor a set of `static` methods.
 - An interface comes with its second implementation.
+
+## How to add
+
+`make` finds new `.cc` files by their directory, so the `Makefile` stays as it
+is. Every change in behavior comes with a test: a new file of
+[tests/](../tests/README.md).
+
+### A command of empiric
+
+1. Write `cmd/empiric/handlers/<group>/<command>.h`: a function named as the
+   command, which adds it to its parent, declares its options and, in the
+   callback, puts its objects together.
+2. Include it in `cmd/empiric/main.cc` and call it there.
+3. Put its classes in the `inner/` that [Layers](#layers) names.
+4. Describe it in `docs/commands/<group>.md`, under `## <group> <command>`,
+   with every long option.
+
+A new group also has `handlers/<group>/main.h` with `Main()`, and its file in
+`docs/commands/`, linked from the `README.md` there.
+
+### A FUSE operation of empiricd
+
+1. Write `cmd/empiricd/handlers/<operation>.h`: a function that takes what it
+   needs from the `Container` and returns 0 or `-errno`.
+2. Set it in the table of `handlers/main.h`.
+3. Give a new class to `container.h`, after what it depends on.
+4. Describe what a user sees in [docs/concepts.md](../docs/concepts.md), and a
+   new error in [docs/commands/empiricd.md](../docs/commands/empiricd.md).
+
+### A package
+
+Make `inner/<package>/` where [Layers](#layers) says, with a header per class,
+and add its line to the list in the `README.md` of that directory.

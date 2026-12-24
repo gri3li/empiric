@@ -22,7 +22,7 @@ inline void Main(
     ::empiric::inner::log::Logger& logger,
     ::empiric::inner::log::TensorFlowSink& tensorflow_sink
 ) {
-    // As empiricd: a flag says what it does, from a small letter, no period.
+    // As empiricd: a flag says what it does, from a capital letter, no period.
     // The commands take the help flag from here.
     empiric.set_help_flag("-h,--help", "Print this help and exit");
     // -V: TensorFlow as loaded, then empiric, as empiricd -V.

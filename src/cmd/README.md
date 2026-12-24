@@ -35,8 +35,8 @@ The rules of the code are in [src/](../README.md); here are those of a program.
   [Formatter](../inner/cli11/formatter.h), and `--version` exit with 0, an
   invalid command line with 2 and an ERROR on stderr. A value is checked by a
   CLI11 `check()` or after parsing.
-- Option descriptions are written as in `mount -h`: lowercase, with no final
-  period. A flag says what it does (`print this help and exit`), an option
+- A description of a command or an option is one line, from a capital letter,
+  with no final period. A flag says what it does (`print this help and exit`), an option
   names its value (`the graph to mount: a .pbtxt or .pb file`). Arguments
   follow well-known tools: `empiricd source target`, as `mount`.
 - An option has a long name, and a short alias if it is typed often:
