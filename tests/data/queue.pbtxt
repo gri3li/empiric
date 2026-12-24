@@ -18,6 +18,34 @@ node {
   attr { key: "dtype" value { type: DT_FLOAT } }
   attr { key: "value" value { tensor { dtype: DT_FLOAT tensor_shape {} float_val: 1 } } }
 }
+# The same, but first puts 1 into started: a run of w tells that its step is on
+# the server.
+node {
+  name: "started"
+  op: "FIFOQueueV2"
+  attr { key: "component_types" value { list { type: DT_FLOAT } } }
+  attr { key: "shared_name" value { s: "started" } }
+}
+node {
+  name: "mark"
+  op: "QueueEnqueueV2"
+  input: "started"
+  input: "one"
+  attr { key: "Tcomponents" value { list { type: DT_FLOAT } } }
+}
+node {
+  name: "w"
+  op: "QueueDequeueV2"
+  input: "q"
+  input: "^mark"
+  attr { key: "component_types" value { list { type: DT_FLOAT } } }
+}
+# The number of elements in started.
+node {
+  name: "marks"
+  op: "QueueSizeV2"
+  input: "started"
+}
 # Puts 1 into q.
 node {
   name: "e"

@@ -3,13 +3,19 @@
 # log of the cancel is a warning of TensorFlow: -v.
 . "$(dirname "$0")/lib/lib.sh"
 start tests/data/queue.pbtxt -v
-timeout 60 "$EMPIRIC" node run "$VFS/nodes/d.pbtxt" >"$WORK/d.out" 2>&1 &
-D=$!
-sleep 1 # the step waits on the server
+timeout 60 "$EMPIRIC" node run "$VFS/nodes/w.pbtxt" >"$WORK/w.out" 2>&1 &
+W=$!
+# The step is on the server and waits for q: it has marked that it started.
+tries=0
+until [ "$("$EMPIRIC" node run "$VFS/nodes/marks.pbtxt" 2>/dev/null)" = 1 ]; do
+    kill -0 "$W" 2>/dev/null || fail "the run of w ended: $(cat "$WORK/w.out")"
+    tries=$((tries + 1))
+    [ $tries -lt 100 ] || fail "the step of w did not start"
+    sleep 0.1
+done
 # timeout is the parent of the run: the signal goes to the run itself.
-kill -0 "$(pgrep -P $D)" 2>/dev/null || fail "the run of d ended: $(cat "$WORK/d.out")"
-kill -KILL "$(pgrep -P $D)"
-wait $D || true
+kill -KILL "$(pgrep -P $W)"
+wait $W || true
 tries=0
 until grep -q 'cancelled' "$LOG" || [ $tries -ge 100 ]; do
     tries=$((tries + 1))
