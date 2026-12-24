@@ -94,8 +94,9 @@ GraphDef TextParser::Graph(const std::string& text) const {
     const FieldDescriptor* library_field = GraphDef::descriptor()->FindFieldByName("library");
     const FieldDescriptor* function_field =
         tensorflow::FunctionDefLibrary::descriptor()->FindFieldByName("function");
-    const FieldDescriptor* node_def_field =
-        tensorflow::FunctionDef::descriptor()->FindFieldByName("node_def");
+    const FieldDescriptor* node_def_field = tensorflow::FunctionDef::descriptor()->FindFieldByName(
+        "node_def"
+    );
     const TextFormat::ParseInfoTree* library = locations.GetTreeForNested(library_field, -1);
     for (int f = 0; library != nullptr && f < def.library().function_size(); ++f) {
         const TextFormat::ParseInfoTree* function = library->GetTreeForNested(function_field, f);

@@ -31,8 +31,10 @@ inline CLI::App* Show(CLI::App& board, const ::empiric::inner::text::ColorMode& 
         ->type_name("<target|source>")
         ->required();
     const inner::process::StatusFieldOption field_option;
-    const inner::process::StatusFieldOption::Selection fields =
-        field_option.AddTo(command, inner::process::Status::Kind::kBoard);
+    const inner::process::StatusFieldOption::Selection fields = field_option.AddTo(
+        command,
+        inner::process::Status::Kind::kBoard
+    );
     command->callback([dir, fields, &color_mode] {
         const ::empiric::inner::mounts::Registry mounts;
         const ::empiric::inner::mounts::ProcessReader processes;

@@ -19,8 +19,8 @@ bool KeepRemover::Remove(
     bool removed = false;
     for (size_t slash = name.find('/'); slash != std::string::npos;
          slash = name.find('/', slash + 1)) {
-        const std::string keep =
-            name.substr(0, slash + 1) + ::empiric::inner::layout::Location::kKeep;
+        const std::string keep = name.substr(0, slash + 1) +
+            ::empiric::inner::layout::Location::kKeep;
         try {
             node_editor_.Remove(def, keep, function);
             removed = true;

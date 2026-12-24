@@ -78,8 +78,11 @@ inline CLI::App* Ch(CLI::App& node) {
     const CommentOption comment_option;
     comment_option.AddTo(command, *comment, "in place of the one of the node");
     command->add_flag("--rm-comment", *uncomment, "Remove the comment of the node");
-    command
-        ->add_flag("-n,--dry-run", *dry_run, "Check the change and print the node, write nothing");
+    command->add_flag(
+        "-n,--dry-run",
+        *dry_run,
+        "Check the change and print the node, write nothing"
+    );
     command->callback([=] {
         const ::empiric::inner::definition::Validator validator;
         const ::empiric::inner::definition::NodeEditor node_editor(validator);

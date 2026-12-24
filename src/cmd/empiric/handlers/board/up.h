@@ -34,8 +34,10 @@ inline CLI::App*
 Up(CLI::App& board,
    const ::empiric::inner::text::ColorMode& color_mode,
    const ::empiric::inner::log::Logger& logger) {
-    CLI::App* command =
-        board.add_subcommand("up", "Start TensorBoard in the background on the logdir of a graph");
+    CLI::App* command = board.add_subcommand(
+        "up",
+        "Start TensorBoard in the background on the logdir of a graph"
+    );
     auto dir = std::make_shared<std::string>();
     auto listen = std::make_shared<std::string>("127.0.0.1:6006");
     auto log = std::make_shared<std::string>();
@@ -73,8 +75,10 @@ Up(CLI::App& board,
         ->check(CLI::IsMember(inner::process::Launcher::kLevels).description(""))
         ->capture_default_str();
     const inner::process::StatusFieldOption field_option;
-    const inner::process::StatusFieldOption::Selection fields =
-        field_option.AddTo(command, inner::process::Status::Kind::kBoard);
+    const inner::process::StatusFieldOption::Selection fields = field_option.AddTo(
+        command,
+        inner::process::Status::Kind::kBoard
+    );
     // The options of TensorBoard, rarely given: no short names. With its
     // defaults but the title.
     command

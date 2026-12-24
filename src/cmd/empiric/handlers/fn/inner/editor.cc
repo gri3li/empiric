@@ -53,8 +53,8 @@ void Editor::SetRet(
             message += ": no output " + output;
             throw CLI::ValidationError("--ret", message);
         }
-        (*function.mutable_ret())[output] =
-            bodies_.Input(graph, function.signature().name(), pair.substr(eq + 1));
+        auto& ret = *function.mutable_ret();
+        ret[output] = bodies_.Input(graph, function.signature().name(), pair.substr(eq + 1));
     }
 }
 

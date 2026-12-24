@@ -33,8 +33,9 @@ inline int Unlink(const char* path) {
         if (entry && S_ISDIR(entry->mode)) {
             return -EISDIR;
         }
-        const std::optional<tensorflow::NodeDef> declaration =
-            container.reader().Declaration(location->name);
+        const std::optional<tensorflow::NodeDef> declaration = container.reader().Declaration(
+            location->name
+        );
         if (!entry || !declaration) {
             return -ENOENT;
         }

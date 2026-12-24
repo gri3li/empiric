@@ -20,17 +20,21 @@ Functionalizer::Functionalize(const tensorflow::GraphDef& def, const std::string
     tensorflow::GraphConstructorOptions options;
     options.allow_internal_ops = true;
     const std::string prefix = scope.empty() ? "" : scope + "/";
-    absl::Status status =
-        tensorflow::ConvertGraphDefToGraph(options, EntersInOrder(def, prefix), &graph);
+    absl::Status status = tensorflow::ConvertGraphDefToGraph(
+        options,
+        EntersInOrder(def, prefix),
+        &graph
+    );
     if (!status.ok()) {
         throw ::empiric::inner::tf::Error(
             "the graph: " + ::empiric::inner::tf::Status::Clean(std::string(status.message()))
         );
     }
-    status =
-        tensorflow::FunctionalizeControlFlow(&graph, &library, [&](const tensorflow::Node* node) {
-            return node->name().starts_with(prefix);
-        });
+    status = tensorflow::FunctionalizeControlFlow(
+        &graph,
+        &library,
+        [&](const tensorflow::Node* node) { return node->name().starts_with(prefix); }
+    );
     if (!status.ok()) {
         throw ::empiric::inner::tf::Error(
             "the loop of " + scope + ": " +

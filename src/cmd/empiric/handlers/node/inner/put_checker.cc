@@ -10,8 +10,11 @@ tensorflow::NodeDef PutChecker::Check(
     const std::string& function
 ) const {
     tensorflow::GraphDef next = def;
-    node_editor_
-        .Put(next, node, function); // the structure first: names, inputs of nodes that exist
+    node_editor_.Put(
+        next,
+        node,
+        function
+    ); // the structure first: names, inputs of nodes that exist
     if (!function.empty()) {
         const ::empiric::inner::definition::Checked checked(next);
         function_checker_.Check(next, function);

@@ -24,11 +24,15 @@ inline CLI::App*
 Ls(CLI::App& mount,
    const ::empiric::inner::text::ColorMode& color_mode,
    const ::empiric::inner::log::Logger& logger) {
-    CLI::App* command =
-        mount.add_subcommand("ls", "List the mounts of empiricd on this machine, a line each");
+    CLI::App* command = mount.add_subcommand(
+        "ls",
+        "List the mounts of empiricd on this machine, a line each"
+    );
     const inner::process::StatusFieldOption field_option;
-    const inner::process::StatusFieldOption::Selection fields =
-        field_option.AddTo(command, inner::process::Status::Kind::kMount);
+    const inner::process::StatusFieldOption::Selection fields = field_option.AddTo(
+        command,
+        inner::process::Status::Kind::kMount
+    );
     command->callback([fields, &color_mode, &logger] {
         const ::empiric::inner::definition::TextParser text_parser;
         const ::empiric::inner::mounts::Registry mounts;

@@ -75,8 +75,10 @@ inline CLI::App* Show(CLI::App& node, const ::empiric::inner::text::ColorMode& c
         // One value an --input, so that the next argument is a node.
         ->allow_extra_args(false);
     const FieldOption field_option;
-    const FieldOption::Selection fields =
-        field_option.AddTo(command, "a line per node of the parts given or the node");
+    const FieldOption::Selection fields = field_option.AddTo(
+        command,
+        "a line per node of the parts given or the node"
+    );
     command->callback([files, level, levels, recursive, parts, inputs, fields, &color_mode] {
         const ::empiric::inner::definition::TextParser text_parser;
         // Not CLI11's excludes(), which --help would print.

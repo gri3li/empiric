@@ -84,8 +84,11 @@ inline CLI::App* Mk(CLI::App& group) {
             "The name of the call with --from or --from-loop; the scope by default"
         )
         ->type_name("<name>");
-    command
-        ->add_flag("-n,--dry-run", *dry_run, "Check the function and print its file, make nothing");
+    command->add_flag(
+        "-n,--dry-run",
+        *dry_run,
+        "Check the function and print its file, make nothing"
+    );
     command->callback([=] {
         const ::empiric::inner::definition::FunctionChecker function_checker;
         const ::empiric::inner::definition::Validator validator;

@@ -28,8 +28,10 @@ std::vector<Holder> ProcessReader::Holders(const std::string& dir) const {
             continue;
         }
         std::string what;
-        const std::filesystem::path cwd =
-            std::filesystem::read_symlink(entry.path() / "cwd", error);
+        const std::filesystem::path cwd = std::filesystem::read_symlink(
+            entry.path() / "cwd",
+            error
+        );
         if (!error && in(cwd)) {
             what = "its current directory is " + cwd.string();
         }
@@ -69,14 +71,17 @@ std::optional<pid_t> ProcessReader::Daemon(const std::string& dir) const {
         if (name.empty() || name.find_first_not_of("0123456789") != std::string::npos) {
             continue;
         }
-        const std::filesystem::path exe =
-            Program(std::filesystem::read_symlink(entry.path() / "exe", error));
+        const std::filesystem::path exe = Program(
+            std::filesystem::read_symlink(entry.path() / "exe", error)
+        );
         if (error || exe.filename() != "empiricd" || IsZombie(entry.path())) {
             error.clear();
             continue;
         }
-        const std::filesystem::path cwd =
-            std::filesystem::read_symlink(entry.path() / "cwd", error);
+        const std::filesystem::path cwd = std::filesystem::read_symlink(
+            entry.path() / "cwd",
+            error
+        );
         if (error) {
             error.clear();
             continue;
@@ -97,8 +102,10 @@ std::optional<pid_t> ProcessReader::Daemon(const std::string& dir) const {
 
 std::string ProcessReader::Stderr(pid_t pid) const {
     std::error_code error;
-    const std::filesystem::path file =
-        std::filesystem::read_symlink("/proc/" + std::to_string(pid) + "/fd/2", error);
+    const std::filesystem::path file = std::filesystem::read_symlink(
+        "/proc/" + std::to_string(pid) + "/fd/2",
+        error
+    );
     return error ? "" : file.string();
 }
 

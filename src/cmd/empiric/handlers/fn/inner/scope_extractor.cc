@@ -155,8 +155,9 @@ Extraction ScopeExtractor::Extract(
             auto it = arguments.find(key);
             if (it == arguments.end()) {
                 const std::string arg = ArgName(key, taken);
-                const tensorflow::DataType type =
-                    checked.OutputTypes(from.node).at(static_cast<size_t>(from.index));
+                const tensorflow::DataType type = checked.OutputTypes(from.node).at(
+                    static_cast<size_t>(from.index)
+                );
                 auto* added = signature.add_input_arg();
                 added->set_name(arg);
                 added->set_type(static_cast<tensorflow::DataType>(type > 100 ? type - 100 : type));
@@ -189,8 +190,9 @@ Extraction ScopeExtractor::Extract(
             if (outputs.contains(key)) {
                 continue;
             }
-            const tensorflow::DataType type =
-                checked.OutputTypes(from.node).at(static_cast<size_t>(from.index));
+            const tensorflow::DataType type = checked.OutputTypes(from.node).at(
+                static_cast<size_t>(from.index)
+            );
             auto* added = signature.add_output_arg();
             added->set_name(ArgName(InputOf(strip(from.node), from.index), output_names));
             added->set_type(static_cast<tensorflow::DataType>(type > 100 ? type - 100 : type));
@@ -248,10 +250,13 @@ Extraction ScopeExtractor::Extract(
         const auto colocation = kept.mutable_attr()->find("_class");
         if (colocation != kept.mutable_attr()->end()) {
             auto* values = colocation->second.mutable_list()->mutable_s();
-            const auto gone =
-                std::remove_if(values->begin(), values->end(), [&](const std::string& v) {
+            const auto gone = std::remove_if(
+                values->begin(),
+                values->end(),
+                [&](const std::string& v) {
                     return v.starts_with("loc:@") && members.contains(v.substr(5));
-                });
+                }
+            );
             if (gone != values->end()) {
                 values->erase(gone, values->end());
                 changed = true;
@@ -270,8 +275,9 @@ Extraction ScopeExtractor::Extract(
     *out.def.mutable_library()->add_function() = made;
     // The inputs and the ret of the body in its own form, mul:z:0, now that
     // the function is there to tell the outputs of its nodes.
-    tensorflow::FunctionDef& f =
-        *out.def.mutable_library()->mutable_function(out.def.library().function_size() - 1);
+    tensorflow::FunctionDef& f = *out.def.mutable_library()->mutable_function(
+        out.def.library().function_size() - 1
+    );
     for (tensorflow::NodeDef& node : *f.mutable_node_def()) {
         for (std::string& input : *node.mutable_input()) {
             input = bodies_.Input(out.def, function, input);
@@ -279,8 +285,11 @@ Extraction ScopeExtractor::Extract(
     }
     for (const auto& [key, index] : outputs) {
         const Output from = OutputOf(key);
-        (*f.mutable_ret())[signature.output_arg(index).name()] =
-            bodies_.Input(out.def, function, InputOf(strip(from.node), from.index));
+        (*f.mutable_ret())[signature.output_arg(index).name()] = bodies_.Input(
+            out.def,
+            function,
+            InputOf(strip(from.node), from.index)
+        );
     }
     std::vector<std::string> made_files = {
         "mk " + ::empiric::inner::layout::Location::FunctionPath(function) + "/" +

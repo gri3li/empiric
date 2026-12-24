@@ -18,8 +18,11 @@ void Remover::Remove(
     TF_Operation* resource = action.Declare(name);
     tensorflow::AttrValue ignore;
     ignore.set_b(true);
-    TF_Operation* destroy =
-        action.Add("DestroyResourceOp", {{resource, 0}}, {{"ignore_lookup_error", ignore}});
+    TF_Operation* destroy = action.Add(
+        "DestroyResourceOp",
+        {{resource, 0}},
+        {{"ignore_lookup_error", ignore}}
+    );
     action.Run(target, {}, {destroy});
 }
 

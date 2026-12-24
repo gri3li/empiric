@@ -108,8 +108,9 @@ void Area::Rename(const Renaming& rename) {
         if (it != node.mutable_attr()->end()) {
             for (std::string& value : *it->second.mutable_list()->mutable_s()) {
                 if (value.starts_with(kColocation)) {
-                    const std::string target =
-                        rename(value.substr(std::string(kColocation).size()));
+                    const std::string target = rename(
+                        value.substr(std::string(kColocation).size())
+                    );
                     if (!target.empty()) {
                         value = std::string(kColocation) + target;
                     }

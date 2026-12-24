@@ -43,9 +43,12 @@ AllowShortCaseLabelsOnASingleLine: false
 
 # Wrapping: no alignment columns. Alignment is the main cause of
 # re-reads: renaming one variable shifts every aligned line around it.
-# Penalty* options also tend to bring alignment back (e.g. a high
-# PenaltyBreakAssignment aligns call chains to the column after "="), so
-# keep the defaults.
+# Penalty* options can bring alignment back, so change one only after
+# looking at what it does to the whole of src/.
+# A long initializer breaks inside the parentheses of its call, not after
+# "=", and not before a "." of a member.
+PenaltyBreakAssignment: 200
+PenaltyBreakBeforeMemberAccess: 500
 # Too long for one line: one argument per line, ")" on its own line. Simple
 # to predict, and adding or removing an argument changes only its own line.
 BinPackArguments: false

@@ -49,8 +49,8 @@ tensorflow::AttrValue Parser::Parse(
         value.mutable_func()->set_name(text);
     } else if (type == "tensor") {
         const auto dtype = node.attr().find("dtype");
-        const tensorflow::DataType t =
-            dtype != node.attr().end() ? dtype->second.type() : GuessedType(text);
+        const tensorflow::DataType t = dtype != node.attr().end() ? dtype->second.type()
+                                                                  : GuessedType(text);
         try {
             *value.mutable_tensor() = TensorOf(text, t);
         } catch (const std::invalid_argument& error) {
@@ -228,8 +228,10 @@ tensorflow::DataType Parser::GuessedType(const std::string& text) {
 }
 
 tensorflow::TensorProto Parser::TensorOf(const std::string& text, tensorflow::DataType type) const {
-    const ::empiric::inner::tensor::Tensor parsed =
-        tensor_parser_.Parse(text, static_cast<TF_DataType>(type));
+    const ::empiric::inner::tensor::Tensor parsed = tensor_parser_.Parse(
+        text,
+        static_cast<TF_DataType>(type)
+    );
     const TF_Tensor* t = parsed.get();
     tensorflow::TensorProto proto;
     proto.set_dtype(type);

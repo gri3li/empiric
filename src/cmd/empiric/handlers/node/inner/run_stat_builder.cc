@@ -16,8 +16,9 @@ RunFetches RunStatBuilder::Build(
     RunFetches result;
     std::vector<TF_Output> fetched = outputs.fetches;
     result.untaken.assign(outputs.fetches.size(), false);
-    result.summing =
-        mode.empty() ? 0 : ::empiric::inner::probe::Mode::ValueOf(mode, RunStatFormatter::Modes());
+    result.summing = mode.empty()
+        ? 0
+        : ::empiric::inner::probe::Mode::ValueOf(mode, RunStatFormatter::Modes());
     if (result.summing != 0) {
         std::map<std::string, TF_Output> sums;
         for (size_t i = 0; i < outputs.fetches.size(); ++i) {

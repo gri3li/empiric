@@ -31,10 +31,14 @@ void Stamper::StampArea(Next& nodes, const Before& before, int64_t now) {
             Set(node, ::empiric::inner::definition::Times::kChangeTime, now);
             continue;
         }
-        const tensorflow::AttrValue* modify =
-            Find(node, ::empiric::inner::definition::Times::kModifyTime);
-        const tensorflow::AttrValue* was_modify =
-            Find(was, ::empiric::inner::definition::Times::kModifyTime);
+        const tensorflow::AttrValue* modify = Find(
+            node,
+            ::empiric::inner::definition::Times::kModifyTime
+        );
+        const tensorflow::AttrValue* was_modify = Find(
+            was,
+            ::empiric::inner::definition::Times::kModifyTime
+        );
         const bool touched = modify && (!was_modify || modify->i() != was_modify->i());
         Copy(node, was, ::empiric::inner::definition::Times::kBirthTime);
         if (!touched) {

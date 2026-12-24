@@ -22,8 +22,10 @@ namespace empiric::cmd::empiric::handlers::board {
 inline CLI::App* Ls(CLI::App& board, const ::empiric::inner::text::ColorMode& color_mode) {
     CLI::App* command = board.add_subcommand("ls", "List the boards of this machine, a line each");
     const inner::process::StatusFieldOption field_option;
-    const inner::process::StatusFieldOption::Selection fields =
-        field_option.AddTo(command, inner::process::Status::Kind::kBoard);
+    const inner::process::StatusFieldOption::Selection fields = field_option.AddTo(
+        command,
+        inner::process::Status::Kind::kBoard
+    );
     command->callback([fields, &color_mode] {
         const ::empiric::inner::mounts::Registry mounts;
         const ::empiric::inner::mounts::ProcessReader processes;

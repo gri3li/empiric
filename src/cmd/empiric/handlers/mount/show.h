@@ -37,8 +37,10 @@ inline CLI::App* Show(
         ->type_name("<target|source>")
         ->required();
     const inner::process::StatusFieldOption field_option;
-    const inner::process::StatusFieldOption::Selection fields =
-        field_option.AddTo(command, inner::process::Status::Kind::kMount);
+    const inner::process::StatusFieldOption::Selection fields = field_option.AddTo(
+        command,
+        inner::process::Status::Kind::kMount
+    );
     command->callback([dir, fields, &color_mode, &logger] {
         const ::empiric::inner::definition::TextParser text_parser;
         const ::empiric::inner::mounts::Registry mounts;

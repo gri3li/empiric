@@ -21,8 +21,9 @@ void Changer::Change(const std::string& file, const Settings& settings) const {
     if (!fs::exists(path)) {
         throw std::runtime_error(file + ": no node; empiric node mk makes it");
     }
-    tensorflow::NodeDef def =
-        text_parser_.Node(mount_reader_.ReadFile(path.parent_path(), path.filename().string()));
+    tensorflow::NodeDef def = text_parser_.Node(
+        mount_reader_.ReadFile(path.parent_path(), path.filename().string())
+    );
     def.set_name(located.location.name); // the path is the name
     const tensorflow::OpDef op_def = op_defs_.Read(def.op(), graph);
     ChangeFields(def, op_def, settings);

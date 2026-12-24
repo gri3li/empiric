@@ -173,8 +173,9 @@ tensorflow::DataType BodyBuilder::InputType(
             if (arg.type() != tensorflow::DT_INVALID) {
                 return arg.type();
             }
-            const auto it =
-                node.attr().find(arg.type_attr().empty() ? arg.type_list_attr() : arg.type_attr());
+            const auto it = node.attr().find(
+                arg.type_attr().empty() ? arg.type_list_attr() : arg.type_attr()
+            );
             if (it == node.attr().end()) {
                 return tensorflow::DT_INVALID;
             }

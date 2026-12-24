@@ -162,8 +162,8 @@ void Reader::ReadFile(const fs::path& path, const std::string& run, std::map<Key
                 scalar = true;
             } else if (value.value_case() == tensorflow::Summary::Value::kTensor) {
                 const auto it = tags.find({run, value.tag()});
-                const bool scalars =
-                    kind == "scalars" || (it != tags.end() && it->second.tag.kind == "scalars");
+                const bool scalars = kind == "scalars" ||
+                    (it != tags.end() && it->second.tag.kind == "scalars");
                 scalar = scalars && ScalarOf(value.tensor(), number, single);
             }
             Add(tags, {run, value.tag()}, kind, event.step(), scalar ? &number : nullptr, single);

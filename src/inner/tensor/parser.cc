@@ -122,8 +122,8 @@ Tensor Parser::Parse(const std::string& text, TF_DataType type) const {
     std::vector<int64_t> dims;
     std::vector<std::string> atoms;
     const size_t first = text.find_first_not_of(" \t\n");
-    const bool plain_string =
-        type == TF_STRING && first != std::string::npos && text[first] != '[' && text[first] != '"';
+    const bool plain_string = type == TF_STRING && first != std::string::npos &&
+        text[first] != '[' && text[first] != '"';
     if (plain_string) {
         atoms.push_back(text);
     } else {

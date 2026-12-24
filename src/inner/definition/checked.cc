@@ -71,8 +71,11 @@ tensorflow::NodeDef Checked::Complete(const tensorflow::NodeDef& node) const {
             TF_GraphGetTensorShape(graph_, output, dims.data(), rank, status.get());
         }
         const std::string name = "input" + std::to_string(k++);
-        TF_OperationDescription* placeholder =
-            TF_NewOperation(scratch.get(), "Placeholder", name.c_str());
+        TF_OperationDescription* placeholder = TF_NewOperation(
+            scratch.get(),
+            "Placeholder",
+            name.c_str()
+        );
         TF_SetAttrType(placeholder, "dtype", TF_OperationOutputType(output));
         TF_SetAttrShape(placeholder, "shape", dims.data(), rank);
         TF_Operation* made = TF_FinishOperation(placeholder, status.get());
@@ -146,8 +149,8 @@ Checked::ArgumentSizes(const tensorflow::OpDef& def, const tensorflow::NodeDef& 
     int unknown = -1;
     for (int i = 0; i < def.input_arg_size(); ++i) {
         const tensorflow::OpDef::ArgDef& arg = def.input_arg(i);
-        const std::string& attr =
-            !arg.number_attr().empty() ? arg.number_attr() : arg.type_list_attr();
+        const std::string& attr = !arg.number_attr().empty() ? arg.number_attr()
+                                                             : arg.type_list_attr();
         if (attr.empty()) {
             known += 1;
             continue;
@@ -325,8 +328,11 @@ Checked::Add(TF_Graph* graph, const tensorflow::NodeDef& node, const Real& real)
 
     CheckTypes(def, node, arguments, real);
 
-    TF_OperationDescription* description =
-        TF_NewOperation(graph, node.op().c_str(), node.name().c_str());
+    TF_OperationDescription* description = TF_NewOperation(
+        graph,
+        node.op().c_str(),
+        node.name().c_str()
+    );
     for (int i = 0; i < def.input_arg_size(); ++i) {
         const tensorflow::OpDef::ArgDef& arg = def.input_arg(i);
         if (!arg.number_attr().empty() || !arg.type_list_attr().empty()) {

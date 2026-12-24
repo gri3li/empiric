@@ -102,8 +102,11 @@ Builder::Add(TF_Graph* graph, TF_Output output, int mode, int id, const std::str
     if (mode == Mode::kNumericsValue) {
         return Numerics(graph, output, id, name);
     }
-    TF_OperationDescription* description =
-        TF_NewOperation(graph, "DebugNumericSummaryV2", name.c_str());
+    TF_OperationDescription* description = TF_NewOperation(
+        graph,
+        "DebugNumericSummaryV2",
+        name.c_str()
+    );
     TF_AddInput(description, output);
     TF_SetAttrType(description, "output_dtype", TF_DOUBLE);
     TF_SetAttrInt(description, "tensor_debug_mode", mode);
@@ -127,18 +130,27 @@ TF_Output Builder::Numerics(TF_Graph* graph, TF_Output output, int id, const std
         return b.Op("Sum", label, {input, axis});
     };
     const double inf = std::numeric_limits<double>::infinity();
-    const TF_Output least =
-        b.Op("SelectV2", "but_nan_least", {nan, b.Const<double>("inf", TF_DOUBLE, {}, inf), flat});
+    const TF_Output least = b.Op(
+        "SelectV2",
+        "but_nan_least",
+        {nan, b.Const<double>("inf", TF_DOUBLE, {}, inf), flat}
+    );
     const TF_Output greatest = b.Op(
         "SelectV2",
         "but_nan_greatest",
         {nan, b.Const<double>("minus_inf", TF_DOUBLE, {}, -inf), flat}
     );
-    const TF_Output values =
-        b.Op("SelectV2", "but_nan", {nan, b.Const<double>("zero", TF_DOUBLE, {}, 0.0), flat});
+    const TF_Output values = b.Op(
+        "SelectV2",
+        "but_nan",
+        {nan, b.Const<double>("zero", TF_DOUBLE, {}, 0.0), flat}
+    );
     const TF_Output nans = sum("nans", b.Cast("nan_count", nan));
-    const TF_Output counted =
-        b.Op("Sub", "counted", {b.Cast("size", b.Op("Size", "size_int", {flat})), nans});
+    const TF_Output counted = b.Op(
+        "Sub",
+        "counted",
+        {b.Cast("size", b.Op("Size", "size_int", {flat})), nans}
+    );
     const TF_Output stats = b.ListOp(
         "Pack",
         "stats",

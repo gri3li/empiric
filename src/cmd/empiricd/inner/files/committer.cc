@@ -33,8 +33,9 @@ int Committer::Commit(Handle& handle, bool written_only) const {
         }
         // The path is the name: a name in the text, if any, is not.
         if (handle.location.kind == ::empiric::inner::layout::Kind::kFunction) {
-            tensorflow::FunctionDef function =
-                Parsed([&] { return text_parser_.Function(handle.text); });
+            tensorflow::FunctionDef function = Parsed([&] {
+                return text_parser_.Function(handle.text);
+            });
             function.mutable_signature()->set_name(handle.location.function);
             functions_.Put(function);
             return;

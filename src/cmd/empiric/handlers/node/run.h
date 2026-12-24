@@ -43,8 +43,10 @@ inline CLI::App*
 Run(CLI::App& node,
     const ::empiric::inner::text::ColorMode& color_mode,
     const ::empiric::inner::log::Logger& logger) {
-    CLI::App* command =
-        node.add_subcommand("run", "Run a node on the server of its mount and print its outputs");
+    CLI::App* command = node.add_subcommand(
+        "run",
+        "Run a node on the server of its mount and print its outputs"
+    );
     auto file = std::make_shared<std::string>();
     auto inputs = std::make_shared<std::vector<std::string>>();
     auto outputs = std::make_shared<std::vector<std::string>>();

@@ -14,8 +14,8 @@ tensorflow::DataType Editor::Set(
     tensorflow::DataType guessed = tensorflow::DT_INVALID;
     // The type a tensor had, to see whether --attr dtype changes it.
     const auto before = node.attr().find("dtype");
-    const tensorflow::DataType had =
-        before != node.attr().end() ? before->second.type() : tensorflow::DT_INVALID;
+    const tensorflow::DataType had = before != node.attr().end() ? before->second.type()
+                                                                 : tensorflow::DT_INVALID;
     // A tensor comes after the others, so that its dtype is known.
     std::vector<std::pair<const tensorflow::OpDef::AttrDef*, std::string>> tensors;
     for (const std::string& pair : pairs) {

@@ -14,8 +14,10 @@
 namespace empiric::cmd::empiric::handlers::op {
 
 inline CLI::App* Ls(CLI::App& group) {
-    CLI::App* command =
-        group.add_subcommand("ls", "List the ops of TensorFlow, one per line: name<TAB>summary");
+    CLI::App* command = group.add_subcommand(
+        "ls",
+        "List the ops of TensorFlow, one per line: name<TAB>summary"
+    );
     auto all = std::make_shared<bool>(false);
     auto kernel = std::make_shared<bool>(false);
     command->add_flag("-a,--all", *all, "List the internal ops too, those of _, such as _Send");

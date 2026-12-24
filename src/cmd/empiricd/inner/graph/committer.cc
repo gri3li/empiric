@@ -77,8 +77,9 @@ void Committer::PutNode(const tensorflow::NodeDef& node) {
             canonical = checked_->Extend(node);
         } catch (const ::empiric::inner::tf::Error& error) {
             if (checked_->Has(node.name())) {
-                checked_ =
-                    std::make_unique<::empiric::inner::definition::Checked>(store_.graph().def);
+                checked_ = std::make_unique<::empiric::inner::definition::Checked>(
+                    store_.graph().def
+                );
             }
             throw ChangeError(EINVAL, error.what());
         }

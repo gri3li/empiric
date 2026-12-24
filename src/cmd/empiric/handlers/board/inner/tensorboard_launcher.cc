@@ -23,8 +23,11 @@ Board TensorBoardLauncher::Launch(
         throw std::runtime_error(at.InUse());
     }
 
-    const std::filesystem::path log =
-        launcher_.LogFile(settings.log, settings.graph, "tensorboard");
+    const std::filesystem::path log = launcher_.LogFile(
+        settings.log,
+        settings.graph,
+        "tensorboard"
+    );
     std::vector<std::string> argv = {
         program.string(),
         "--logdir",
@@ -55,10 +58,10 @@ Board TensorBoardLauncher::Launch(
     // not tell.
     const char* min_log = settings.level == "error" ? "2" : settings.level == "warning" ? "1" : "0";
     setenv("TF_CPP_MIN_LOG_LEVEL", min_log, 1);
-    const pid_t pid =
-        launcher_.Launch({.name = "tensorboard", .argv = argv, .log = log, .wait = kWait}, [&at] {
-            return at.Answers();
-        });
+    const pid_t pid = launcher_.Launch(
+        {.name = "tensorboard", .argv = argv, .log = log, .wait = kWait},
+        [&at] { return at.Answers(); }
+    );
     return {
         .pid = pid,
         .logdir = settings.logdir,
@@ -83,8 +86,8 @@ std::filesystem::path TensorBoardLauncher::Program() {
     size_t start = 0;
     while (start <= dirs.size()) {
         const size_t end = std::min(dirs.find(':', start), dirs.size());
-        const std::filesystem::path program =
-            std::filesystem::path(dirs.substr(start, end - start)) / "tensorboard";
+        const std::filesystem::path dir = dirs.substr(start, end - start);
+        const std::filesystem::path program = dir / "tensorboard";
         if (access(program.c_str(), X_OK) == 0) {
             return program;
         }

@@ -42,8 +42,10 @@ inline CLI::App*
 Up(CLI::App& mount,
    const ::empiric::inner::text::ColorMode& color_mode,
    const ::empiric::inner::log::Logger& logger) {
-    CLI::App* command =
-        mount.add_subcommand("up", "Start empiricd in the background with a graph at a directory");
+    CLI::App* command = mount.add_subcommand(
+        "up",
+        "Start empiricd in the background with a graph at a directory"
+    );
     auto graph = std::make_shared<std::string>();
     auto dir = std::make_shared<std::string>();
     auto listen = std::make_shared<std::string>("127.0.0.1:1561");
@@ -83,8 +85,10 @@ Up(CLI::App& mount,
     // target is an error, not a new directory.
     command->add_flag("-m,--mkdir", *mkdir, "Create the target directory if it is missing");
     const inner::process::StatusFieldOption field_option;
-    const inner::process::StatusFieldOption::Selection fields =
-        field_option.AddTo(command, inner::process::Status::Kind::kMount);
+    const inner::process::StatusFieldOption::Selection fields = field_option.AddTo(
+        command,
+        inner::process::Status::Kind::kMount
+    );
     command->callback([graph, dir, listen, log, level, mkdir, fields, &color_mode, &logger] {
         const ::empiric::inner::definition::TextParser text_parser;
         const ::empiric::inner::mounts::Registry mounts;
@@ -98,8 +102,10 @@ Up(CLI::App& mount,
         const EmpiricdLauncher launcher(process_launcher, mounts);
         const Starter starter(launcher, logger, mounts, processes);
 
-        if (const std::optional<::empiric::inner::mounts::Mount> there =
-                starter.AlreadyUp(*graph, *dir)) {
+        if (const std::optional<::empiric::inner::mounts::Mount> there = starter.AlreadyUp(
+                *graph,
+                *dir
+            )) {
             printer.Print({reader.Read(*there)}, *fields);
             return;
         }

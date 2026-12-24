@@ -72,8 +72,11 @@ void Maker::Make(const std::string& name, const Settings& settings) const {
             return;
         }
         try {
-            mount_writer_
-                .Write(located.root / "graph.pbtxt", text_formatter_.Graph(extracted.def), false);
+            mount_writer_.Write(
+                located.root / "graph.pbtxt",
+                text_formatter_.Graph(extracted.def),
+                false
+            );
         } catch (const std::runtime_error& error) {
             throw std::runtime_error(
                 std::string(error.what()) +

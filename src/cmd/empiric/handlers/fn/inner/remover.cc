@@ -103,8 +103,8 @@ void Remover::Remove(
         };
         for (const std::string& name :
              builder_.Build(body.node_def(), arguments, names, true, display)) {
-            const fs::path path =
-                root / ::empiric::inner::layout::Location::NodePath(function, name);
+            const fs::path path = root /
+                ::empiric::inner::layout::Location::NodePath(function, name);
             if (settings.dry_run) {
                 std::printf("%s\n", display(name).c_str());
             } else if (::unlink(path.c_str()) != 0) {

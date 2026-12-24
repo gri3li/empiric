@@ -43,8 +43,9 @@ void Changer::Change(const std::string& name, const Settings& settings) const {
 
 template <class Args>
 void Changer::RemoveArg(Args& args, const std::string& option, const std::string& name) {
-    const auto it =
-        std::find_if(args.begin(), args.end(), [&](const auto& arg) { return arg.name() == name; });
+    const auto it = std::find_if(args.begin(), args.end(), [&](const auto& arg) {
+        return arg.name() == name;
+    });
     if (it == args.end()) {
         throw CLI::ValidationError(option, name + ": the function has none");
     }

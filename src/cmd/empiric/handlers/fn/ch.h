@@ -53,8 +53,11 @@ inline CLI::App* Ch(CLI::App& group) {
         ->type_name("<name>");
     command->add_option("--ret", *ret, "Set what an output returns: y=mul, y=x")
         ->type_name("<output=input>");
-    command
-        ->add_flag("-n,--dry-run", *dry_run, "Check the change and print the file, write nothing");
+    command->add_flag(
+        "-n,--dry-run",
+        *dry_run,
+        "Check the change and print the file, write nothing"
+    );
     command->callback([=] {
         const ::empiric::inner::definition::FunctionChecker function_checker;
         const ::empiric::inner::definition::Validator validator;

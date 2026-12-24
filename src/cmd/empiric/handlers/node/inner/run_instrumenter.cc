@@ -65,8 +65,11 @@ RunInstrumenter::Instrumented RunInstrumenter::Instrument(
             const TF_Output tensor =
                 probes_.Add(graph, output, mode, result.tensors, prefix + "/summary");
             const std::string identity = prefix + "/identity";
-            TF_OperationDescription* d =
-                TF_NewOperation(graph, "DebugIdentityV2", identity.c_str());
+            TF_OperationDescription* d = TF_NewOperation(
+                graph,
+                "DebugIdentityV2",
+                identity.c_str()
+            );
             TF_AddInput(d, tensor);
             TF_SetAttrString(d, "tfdbg_context_id", context.data(), context.size());
             TF_SetAttrString(d, "op_name", name.data(), name.size());

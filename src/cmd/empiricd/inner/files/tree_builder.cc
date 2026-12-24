@@ -138,8 +138,10 @@ std::optional<Entry> TreeBuilder::Untimed(
         // A node of a function is not run alone.
         Entry entry = location.function.empty() ? Runnable(*it->second)
                                                 : File(true, text_formatter_.Node(*it->second));
-        const ::empiric::inner::definition::Times times =
-            ::empiric::inner::definition::Times::Of(*it->second, graph.loaded);
+        const ::empiric::inner::definition::Times times = ::empiric::inner::definition::Times::Of(
+            *it->second,
+            graph.loaded
+        );
         entry.mtime = times.modify;
         entry.ctime = times.change;
         return entry;
@@ -147,8 +149,8 @@ std::optional<Entry> TreeBuilder::Untimed(
     // nodes/tmp/, of the temporary nodes, is always there, with no node to
     // keep it: the structure of the tree tells that they can be.
     const bool graph_area = location.function.empty();
-    const bool temporary =
-        graph_area && location.name == ::empiric::inner::layout::Location::kTemporary;
+    const bool temporary = graph_area &&
+        location.name == ::empiric::inner::layout::Location::kTemporary;
     if (!temporary && !Graph::IsScope(*nodes, location.name)) {
         return std::nullopt;
     }

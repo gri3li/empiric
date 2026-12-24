@@ -34,8 +34,11 @@ inline CLI::App* Rm(CLI::App& group) {
     auto names = std::make_shared<std::vector<std::string>>();
     auto recursive = std::make_shared<bool>(false);
     auto dry_run = std::make_shared<bool>(false);
-    command
-        ->add_flag("-r,--recursive", *recursive, "Remove the nodes that call one too, and theirs");
+    command->add_flag(
+        "-r,--recursive",
+        *recursive,
+        "Remove the nodes that call one too, and theirs"
+    );
     command->add_flag("-n,--dry-run", *dry_run, "Print the files it would remove, remove nothing");
     command->add_option("function", *names, "A function, such as SquareOf or library/SquareOf")
         ->type_name("<function>")
