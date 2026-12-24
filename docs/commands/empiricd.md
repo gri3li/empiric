@@ -4,7 +4,7 @@ The daemon: it mounts a graph as a file system and runs a TensorFlow server for
 it, in the foreground.
 
 ```
-empiricd [-l <host:port>] [-v...] <source> <target>
+empiricd [-l <host:port>] [--op-library <path>]... [-v...] <source> <target>
 ```
 
 Usually you start it with [`empiric mount up`](mount.md#mount-up), which runs
@@ -17,6 +17,7 @@ container.
 | `<source>` | The graph: a `.pbtxt` (text) or `.pb` (binary) `GraphDef`. Changes are saved to it. |
 | `<target>` | The directory to mount it at; it must exist. |
 | `-l, --listen <host:port>` | Where the TensorFlow server listens; `127.0.0.1:1561` by default. See [Addresses](mount.md#addresses). |
+| `--op-library <path>` | Load a library of [custom ops](../concepts.md#custom-ops); repeatable. One that cannot be loaded makes empiricd exit with 1. |
 | `-v, --verbose` | Log more: `-v` warnings, `-vv` what it does, `-vvv` every FUSE request and TensorFlow's debug log. |
 | `-h, --help` | Print the help and exit. |
 | `-V, --version` | Print the versions and exit. |

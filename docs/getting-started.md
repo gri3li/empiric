@@ -9,7 +9,7 @@ macOS and Windows empiric runs in a container. On Linux you can also
 ## 1. Start the container
 
 ```bash
-git clone https://github.com/<owner>/empiric.git
+git clone https://github.com/gri3li/empiric.git
 cd empiric
 docker build --tag empiric-dev --target dev .
 docker run --rm --interactive --tty --init --name empiric-dev \

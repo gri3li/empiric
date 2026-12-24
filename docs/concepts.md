@@ -38,6 +38,7 @@ For the graph `y = x * w` mounted at `/mnt/graph`:
 ├── resources/             values on the server: variables, tables, iterators
 └── .empiric/              information about the mount
     ├── server             grpc://127.0.0.1:1561
+    ├── op-libraries       libraries of custom ops, one path a line
     └── logdir             /home/me/graph.events
 ```
 
@@ -111,6 +112,26 @@ nodes changed. Rewriting a node with the same text keeps its times.
 
 **Consistent reads.** A file opened for reading keeps the text it had at
 `open()`, even if the graph changes while it is read.
+
+## Custom ops
+
+A graph may use ops that are not built into TensorFlow, such as those of
+[binance-history-dataset](https://github.com/gri3li/binance-history-dataset).
+They come in a library, a `.so` file as
+`tf.load_op_library` takes it. Name it when you mount the graph, once for each
+library:
+
+```bash
+empiric mount up --op-library ./binance_history_dataset.so graph.pbtxt /mnt/graph
+```
+
+The mount lists the libraries in `.empiric/op-libraries`, and every `empiric`
+command on the mount loads them from there, so nothing else needs the option.
+[`empiric op`](commands/op.md) needs no mount and takes `--op-library` itself.
+
+A library must be built for the same TensorFlow version and machine as
+empiric. It is not saved in the graph file: give `--op-library` at every mount.
+Without it, a graph that uses its ops is mounted read-only.
 
 ## Temporary nodes
 

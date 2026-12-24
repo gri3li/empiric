@@ -12,7 +12,7 @@ A ready-to-use image is not published yet. Until it is, use the development
 image, the `dev` stage of the `Dockerfile`, and build empiric in it:
 
 ```bash
-git clone https://github.com/<owner>/empiric.git
+git clone https://github.com/gri3li/empiric.git
 cd empiric
 docker build --tag empiric-dev --target dev .
 docker run --rm --interactive --tty --init --name empiric-dev \

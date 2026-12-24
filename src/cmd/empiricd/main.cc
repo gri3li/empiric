@@ -19,6 +19,7 @@
 #include <memory>
 #include <stdexcept>
 #include <string>
+#include <vector>
 
 #include "cmd/empiricd/container.h"
 #include "cmd/empiricd/inner/daemon/debug_flusher.h"
@@ -35,6 +36,7 @@
 #include "inner/log/tensorflow_sink.h"
 #include "inner/mounts/mount.h"
 #include "inner/mounts/registry.h"
+#include "inner/op/library_loader.h"
 #include "inner/version/formatter.h"
 
 // Not `daemon`, which is a function of libc.
@@ -68,6 +70,7 @@ int main(int argc, char* argv[]) {
     std::string graph;
     std::string mountpoint;
     std::string listen = "127.0.0.1:1561";
+    std::vector<std::string> libraries;
     int verbosity = 0;
     app.add_option("source", graph, "The graph to mount: a .pbtxt or .pb file")
         ->type_name("<path>")
@@ -80,6 +83,14 @@ int main(int argc, char* argv[]) {
     )
         ->type_name("<host:port>")
         ->capture_default_str();
+    app.add_option(
+           "--op-library",
+           libraries,
+           "A library of custom ops to load, a .so as of tf.load_op_library"
+    )
+        ->type_name("<path>")
+        // One value an --op-library, so that the next argument is not one.
+        ->allow_extra_args(false);
     app.add_flag(
            "-v,--verbose",
            verbosity,
@@ -132,9 +143,23 @@ int main(int argc, char* argv[]) {
     if (!locker.Lock(events, graph)) {
         return 1;
     }
+    // Before the graph is read, which may have their ops. Absolute, for the
+    // clients, which load them too.
+    const empiric::inner::op::LibraryLoader library_loader;
+    for (std::string& library : libraries) {
+        library = std::filesystem::absolute(library).lexically_normal().string();
+        try {
+            library_loader.Load(library);
+        } catch (const std::exception& error) {
+            logger.Error(std::string("--op-library: ") + error.what());
+
+            return 1;
+        }
+    }
     const empiric::cmd::empiricd::inner::files::Info info{
         .server = "grpc://" + address,
         .logdir = events.string(),
+        .op_libraries = libraries,
     };
     // Lives until the unmount. The server is never freed: see inner/daemon/tf_server.h.
     std::unique_ptr<empiric::cmd::empiricd::Container> container;

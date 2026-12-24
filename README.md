@@ -51,7 +51,7 @@ Want to change empiric itself? Start with [Contributing](CONTRIBUTING.md).
 empiric runs on Linux (FUSE); on macOS and Windows, use Docker:
 
 ```bash
-git clone https://github.com/<owner>/empiric.git
+git clone https://github.com/gri3li/empiric.git
 cd empiric
 docker build --tag empiric-dev --target dev .
 docker run --rm --interactive --tty --init --name empiric-dev \

@@ -25,6 +25,8 @@
 #include "cmd/empiric/inner/client/path_formatter.h"
 #include "cmd/empiric/inner/client/reader.h"
 #include "inner/definition/text_parser.h"
+#include "inner/mounts/registry.h"
+#include "inner/op/library_loader.h"
 #include "inner/op/registry.h"
 #include "inner/text/color_mode.h"
 #include "inner/text/colorizer.h"
@@ -101,7 +103,9 @@ namespace empiric::cmd::empiric::handlers::node {
             const AreaExtractor areas;
             const OutputFormatter outputs(registry);
             const inner::client::Locator locator;
-            const inner::client::Reader mount_reader(text_parser);
+            const ::empiric::inner::mounts::Registry mounts;
+            const ::empiric::inner::op::LibraryLoader library_loader;
+            const inner::client::Reader mount_reader(text_parser, mounts, library_loader);
             const inner::client::PathFormatter paths;
             Reader reader(areas, outputs, locator, mount_reader, paths);
             const EdgeBuilder edges;

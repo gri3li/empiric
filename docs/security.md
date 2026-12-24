@@ -49,6 +49,13 @@ shebang) runs its ops on the server, and ops can read and write files. Treat a
 graph from an untrusted source like an untrusted script: read it before you run
 anything from it.
 
+### A library of custom ops is code
+
+`--op-library` loads a `.so` into empiricd and into each `empiric` command on
+the mount, where it runs with your rights. Load only libraries you trust.
+`empiric` loads those of `.empiric/op-libraries` only from a mount of empiricd
+in the table of mounts, never from a directory that merely looks like one.
+
 ### The development container is not a sandbox
 
 The development container of [CONTRIBUTING.md](../CONTRIBUTING.md) gets

@@ -7,11 +7,13 @@
 #include <CLI/CLI.hpp>
 #include <memory>
 #include <string>
+#include <vector>
 
 #include "cmd/empiric/handlers/op/inner/attr_formatter.h"
 #include "cmd/empiric/handlers/op/inner/details_printer.h"
 #include "cmd/empiric/handlers/op/inner/example_builder.h"
 #include "inner/definition/text_formatter.h"
+#include "inner/op/library_loader.h"
 #include "inner/op/registry.h"
 #include "inner/op/signature_formatter.h"
 #include "inner/text/color_mode.h"
@@ -32,8 +34,21 @@ namespace empiric::cmd::empiric::handlers::op {
             ->type_name("<Op>")
             ->required();
         command->add_flag("--raw", *raw, "Print its OpDef in the text format of protobuf instead");
-        command->callback([op, raw, &color_mode] {
+        const auto libraries = std::make_shared<std::vector<std::string>>();
+        command
+            ->add_option(
+                "--op-library",
+                *libraries,
+                "A library of custom ops to load too, a .so as of tf.load_op_library"
+            )
+            ->type_name("<path>")
+            ->allow_extra_args(false);
+        command->callback([libraries, op, raw, &color_mode] {
             const ::empiric::inner::definition::TextFormatter text_formatter;
+            const ::empiric::inner::op::LibraryLoader library_loader;
+            for (const std::string& library : *libraries) {
+                library_loader.Load(library);
+            }
             const ::empiric::inner::op::Registry registry;
             const ::empiric::inner::text::Colorizer colorizer(color_mode.Out());
             const ::empiric::inner::op::SignatureFormatter formatter(colorizer);

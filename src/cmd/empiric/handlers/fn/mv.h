@@ -21,6 +21,8 @@
 #include "inner/definition/function_editor.h"
 #include "inner/definition/text_parser.h"
 #include "inner/definition/validator.h"
+#include "inner/mounts/registry.h"
+#include "inner/op/library_loader.h"
 #include "inner/op/registry.h"
 
 namespace empiric::cmd::empiric::handlers::fn {
@@ -46,7 +48,9 @@ namespace empiric::cmd::empiric::handlers::fn {
             const inner::attr::BodyBuilder bodies(op_defs);
             const Editor editor(bodies, function_checker);
             const inner::client::Locator locator;
-            const inner::client::Reader mount_reader(text_parser);
+            const ::empiric::inner::mounts::Registry mounts;
+            const ::empiric::inner::op::LibraryLoader library_loader;
+            const inner::client::Reader mount_reader(text_parser, mounts, library_loader);
             const inner::client::PathFormatter paths;
             const Reader reader(paths);
             const Renamer renamer(reader, editor, locator, mount_reader, function_editor, registry);

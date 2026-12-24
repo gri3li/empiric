@@ -17,7 +17,7 @@ Mounts are found through `/proc`: there are no pid files that can go stale.
 ## mount up
 
 ```
-empiric mount up [-l <host:port>] [-f <file>] [-e <level>] [-m] [-o <field>]... <source> <target>
+empiric mount up [-l <host:port>] [-f <file>] [-e <level>] [-m] [--op-library <path>]... [-o <field>]... <source> <target>
 ```
 
 Starts empiricd in the background, waits until the graph is mounted, and
@@ -41,6 +41,7 @@ log     /home/me/graph.logs/empiricd.log
 | `-l, --listen <host:port>` | Where the TensorFlow server listens; `127.0.0.1:1561` by default. See [Addresses](#addresses). |
 | `-f, --log-file <file>` | The log, appended to; `<graph>.logs/empiricd.log` by default. |
 | `-e, --log-level <level>` | What empiricd logs: `error`, `warning` (default), `info` or `debug`. |
+| `--op-library <path>` | Load a library of [custom ops](../concepts.md#custom-ops); repeatable. |
 | `-m, --mkdir` | Create the target directory, with its parents, if it is missing. |
 | `-o, --field <field>` | Print only these status fields. |
 

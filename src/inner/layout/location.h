@@ -5,6 +5,7 @@
 //   graph.pbtxt                  the whole GraphDef
 //   .empiric/server              the address of the server, grpc://localhost:<port>
 //   .empiric/logdir              the directory of the events of TensorBoard
+//   .empiric/op-libraries        the libraries of custom ops, a path a line
 //   nodes/<scope>/<name>.pbtxt   the node <scope>/<name>; a directory is a scope
 //   nodes/<scope>/.keep.pbtxt    the NoOp that mkdir makes, so the scope exists
 //   nodes/tmp/<name>.pbtxt       a temporary node tmp/<name>: never saved
@@ -35,6 +36,7 @@ namespace empiric::inner::layout {
         kInfo, // .empiric/: what the mount is, one value per file
         kServer, // .empiric/server
         kLogdir, // .empiric/logdir
+        kOpLibraries, // .empiric/op-libraries
         kLibrary, // library/
         kFunctionDir, // library/<f>/
         kFunction, // library/<f>/function.pbtxt
@@ -47,7 +49,7 @@ namespace empiric::inner::layout {
     // a function.
     struct Location {
         // The hidden directory at the root of a mount with what the mount is, one
-        // value per file, as .git/: server and logdir.
+        // value per file, as .git/: server, logdir and op-libraries.
         static constexpr char kInfo[] = ".empiric";
         // The last part of the name of the NoOp that keeps a scope: "<scope>/.keep".
         static constexpr char kKeep[] = ".keep";

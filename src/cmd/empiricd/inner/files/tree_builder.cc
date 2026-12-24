@@ -95,11 +95,19 @@ namespace empiric::cmd::empiricd::inner::files {
             case Kind::kGraph:
                 return File(true, text_formatter_.Graph(graph.def));
             case Kind::kInfo:
-                return Dir(false, {"logdir", "server"});
+                return Dir(false, {"logdir", "op-libraries", "server"});
             case Kind::kServer:
                 return File(false, info_.server + "\n");
             case Kind::kLogdir:
                 return File(false, info_.logdir + "\n");
+            case Kind::kOpLibraries: {
+                std::string text;
+                for (const std::string& library : info_.op_libraries) {
+                    text += library + "\n";
+                }
+
+                return File(false, std::move(text));
+            }
             case Kind::kLibrary: {
                 std::set<std::string> names;
                 for (const auto& [name, function] : graph.functions) {

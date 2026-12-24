@@ -20,7 +20,7 @@ codes.
   tests/
   ├── <area>-<what>.test.sh   the tests
   ├── lib/lib.sh              the helpers every test sources
-  └── data/                   the graphs of the tests
+  └── data/                   the graphs of the tests, and a custom op
   ```
 - Each test is atomic: one file, one behavior, named `<area>-<what>.test.sh`,
   such as `rm-busy.test.sh`. The comment at its top says what it checks.

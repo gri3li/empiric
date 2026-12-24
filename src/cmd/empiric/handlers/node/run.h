@@ -26,6 +26,8 @@
 #include "cmd/empiric/inner/client/reader.h"
 #include "inner/definition/text_parser.h"
 #include "inner/log/logger.h"
+#include "inner/mounts/registry.h"
+#include "inner/op/library_loader.h"
 #include "inner/op/registry.h"
 #include "inner/probe/builder.h"
 #include "inner/probe/converter.h"
@@ -130,7 +132,9 @@ namespace empiric::cmd::empiric::handlers::node {
             const RunSignalWatcher signals;
             const RunOutputParser output_parser;
             const inner::client::Locator locator;
-            const inner::client::Reader mount_reader(text_parser);
+            const ::empiric::inner::mounts::Registry mounts;
+            const ::empiric::inner::op::LibraryLoader library_loader;
+            const inner::client::Reader mount_reader(text_parser, mounts, library_loader);
             const RunInputReader input_reader(mount_reader, tensor_reader, tensor_parser);
             const ::empiric::inner::probe::Builder probes;
             const RunInstrumenter instrumenter(probes);

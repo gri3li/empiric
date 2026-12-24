@@ -6,6 +6,7 @@
 
 #include "inner/definition/text_parser.h"
 #include "inner/layout/location.h"
+#include "inner/mounts/mount.h"
 
 namespace empiric::cmd::empiric::inner::client {
 
@@ -22,6 +23,7 @@ namespace empiric::cmd::empiric::inner::client {
     }
 
     tensorflow::GraphDef Reader::ReadGraph(const std::filesystem::path& root) const {
+        LoadLibraries(root);
         try {
             return text_parser_.Graph(ReadFile(root, "graph.pbtxt"));
         } catch (const std::invalid_argument& error) {
@@ -37,6 +39,19 @@ namespace empiric::cmd::empiric::inner::client {
 
     std::string Reader::Logdir(const std::filesystem::path& root) const {
         return InfoOf(root, "logdir");
+    }
+
+    void Reader::LoadLibraries(const std::filesystem::path& root) const {
+        if (!mounts_.Find(::empiric::inner::mounts::Mount::Path(root.string()))) {
+            return;
+        }
+        std::istringstream lines(
+            ReadFile(root / ::empiric::inner::layout::Location::kInfo, "op-libraries")
+        );
+        std::string library;
+        while (std::getline(lines, library)) {
+            library_loader_.Load(library);
+        }
     }
 
     std::string Reader::InfoOf(const std::filesystem::path& root, const std::string& name) const {

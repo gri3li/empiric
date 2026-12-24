@@ -1,0 +1,11 @@
+# t = EmpiricTestTimesTwo(x), an op of the library of times_two.cc
+node {
+  name: "x"
+  op: "Placeholder"
+  attr { key: "dtype" value { type: DT_FLOAT } }
+}
+node {
+  name: "t"
+  op: "EmpiricTestTimesTwo"
+  input: "x"
+}

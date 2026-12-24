@@ -4,6 +4,7 @@
 #pragma once
 
 #include <string>
+#include <vector>
 
 #include "cmd/empiric/inner/process/launcher.h"
 #include "inner/endpoint/endpoint.h"
@@ -26,6 +27,7 @@ namespace empiric::cmd::empiric::handlers::mount {
         struct Settings {
             std::string log{}; // the log file, "" for <graph>.logs/empiricd.log
             std::string level; // of inner::process::Launcher::kLevels: what it writes
+            std::vector<std::string> op_libraries{}; // --op-library of empiricd
         };
 
         // Starts the empiricd next to this program, which mounts the graph

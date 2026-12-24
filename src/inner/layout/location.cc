@@ -22,6 +22,9 @@ namespace empiric::inner::layout {
             if (parts.size() == 2 && parts[1] == "logdir") {
                 return Location{.kind = Kind::kLogdir};
             }
+            if (parts.size() == 2 && parts[1] == "op-libraries") {
+                return Location{.kind = Kind::kOpLibraries};
+            }
 
             return std::nullopt;
         }

@@ -12,6 +12,8 @@
 #include "inner/definition/function_editor.h"
 #include "inner/definition/text_parser.h"
 #include "inner/definition/validator.h"
+#include "inner/mounts/registry.h"
+#include "inner/op/library_loader.h"
 #include "inner/op/signature_formatter.h"
 #include "inner/text/color_mode.h"
 #include "inner/text/colorizer.h"
@@ -30,7 +32,9 @@ namespace empiric::cmd::empiric::handlers::fn {
             const ::empiric::inner::text::Colorizer colorizer(color_mode.Out());
             const ::empiric::inner::op::SignatureFormatter formatter(colorizer);
             const inner::client::Locator locator;
-            const inner::client::Reader mount_reader(text_parser);
+            const ::empiric::inner::mounts::Registry mounts;
+            const ::empiric::inner::op::LibraryLoader library_loader;
+            const inner::client::Reader mount_reader(text_parser, mounts, library_loader);
             const ListPrinter printer(formatter, locator, mount_reader, function_editor);
 
             printer.Print();

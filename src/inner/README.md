@@ -13,7 +13,7 @@ layout/     the paths of the tree of a mount
 log/        the messages on stderr
 mounts/     the mounts of empiricd on this machine
 probe/      the probes of the outputs of a run
-op/         the ops of TensorFlow
+op/         the ops of TensorFlow and of libraries of custom ops
 tensor/     a tensor as text and in a file, and two compared
 tf/         the errors of the C API of TensorFlow
 text/       text on a terminal: colors, tables
