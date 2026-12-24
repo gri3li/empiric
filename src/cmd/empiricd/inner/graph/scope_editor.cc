@@ -85,8 +85,10 @@ void ScopeEditor::KeepTemporary(const std::string& scope) {
     }
 }
 
-const google::protobuf::RepeatedPtrField<tensorflow::NodeDef>&
-ScopeEditor::NodesOf(const tensorflow::GraphDef& def, const std::string& function) {
+const google::protobuf::RepeatedPtrField<tensorflow::NodeDef>& ScopeEditor::NodesOf(
+    const tensorflow::GraphDef& def,
+    const std::string& function
+) {
     if (function.empty()) {
         return def.node();
     }

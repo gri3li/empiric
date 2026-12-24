@@ -37,8 +37,10 @@ private:
     // The names of the nodes that refer to each node of `nodes`, as empiricd
     // counts them for a removal: an input, a control input, a colocation. In the
     // order of the area, each once. An input of `arguments`, in a body, is none.
-    static std::map<std::string, std::vector<std::string>>
-    Users(const RemovalOrderBuilder::Nodes& nodes, const std::set<std::string>& arguments);
+    static std::map<std::string, std::vector<std::string>> Users(
+        const RemovalOrderBuilder::Nodes& nodes,
+        const std::set<std::string>& arguments
+    );
 };
 
 } // namespace empiric::cmd::empiric::inner::node

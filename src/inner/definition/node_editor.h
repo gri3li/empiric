@@ -25,10 +25,11 @@ public:
     // Adds `node`, or replaces the node of its name. Its inputs are of nodes
     // that exist, or of arguments in a body, and the functions its attributes
     // name exist (Validator::CheckCalled()).
-    void
-    Put(tensorflow::GraphDef& def,
+    void Put(
+        tensorflow::GraphDef& def,
         const tensorflow::NodeDef& node,
-        const std::string& function = "") const;
+        const std::string& function = ""
+    ) const;
 
     // Removes a node that is no input of another, nor in the ret of its
     // function.

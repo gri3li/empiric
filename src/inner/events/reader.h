@@ -43,13 +43,14 @@ private:
 
     // Adds a point of `step` to the tag `key`, of `kind`, with a value if it
     // is a scalar.
-    static void
-    Add(std::map<Key, Reading>& tags,
+    static void Add(
+        std::map<Key, Reading>& tags,
         const Key& key,
         const std::string& kind,
         int64_t step,
         const double* value,
-        bool single);
+        bool single
+    );
 
     // The kind of a value of a summary: its plugin, or what its field says.
     static std::string KindOf(const tensorflow::Summary::Value& value);

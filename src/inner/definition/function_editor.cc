@@ -109,8 +109,10 @@ void FunctionEditor::Rename(GraphDef& def, const std::string& from, const std::s
     }
 }
 
-std::vector<std::string>
-FunctionEditor::Callers(const GraphDef& def, const std::string& name) const {
+std::vector<std::string> FunctionEditor::Callers(
+    const GraphDef& def,
+    const std::string& name
+) const {
     std::vector<std::string> callers;
     for (const NodeDef& node : def.node()) {
         if (Calls(node, name)) {

@@ -29,14 +29,17 @@ public:
     // A dtype that changes, with no tensor given, converts the tensors of the
     // node to it (Converter), so a Const does not say one type and hold another.
     // Returns the type it guessed for a tensor, DT_INVALID if none.
-    tensorflow::DataType
-    Set(tensorflow::NodeDef& node,
+    tensorflow::DataType Set(
+        tensorflow::NodeDef& node,
         const tensorflow::OpDef& def,
-        const std::vector<std::string>& pairs) const;
+        const std::vector<std::string>& pairs
+    ) const;
 
 private:
-    static const tensorflow::OpDef::AttrDef*
-    Find(const tensorflow::OpDef& def, const std::string& name);
+    static const tensorflow::OpDef::AttrDef* Find(
+        const tensorflow::OpDef& def,
+        const std::string& name
+    );
 
     const Parser& parser_;
     const Converter& converter_;

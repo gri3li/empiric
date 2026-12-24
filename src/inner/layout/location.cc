@@ -105,8 +105,11 @@ std::string Location::Join(const std::vector<std::string>& parts, size_t from) {
     return text;
 }
 
-Location
-Location::InArea(const std::string& function, std::vector<std::string> parts, size_t from) {
+Location Location::InArea(
+    const std::string& function,
+    std::vector<std::string> parts,
+    size_t from
+) {
     if (parts.size() > from && IsNodeFile(parts.back())) {
         parts.back().resize(parts.back().size() - std::string_view(kExtension).size());
         return {.kind = Kind::kNode, .function = function, .name = Join(parts, from)};

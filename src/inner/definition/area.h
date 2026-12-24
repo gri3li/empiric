@@ -25,11 +25,14 @@ struct Area {
     static Area Of(tensorflow::GraphDef& def, const std::string& function);
 
     // The function `name` of the library of `def`; none if it has not.
-    static tensorflow::FunctionDef*
-    FindFunction(tensorflow::GraphDef& def, const std::string& name);
+    static tensorflow::FunctionDef* FindFunction(
+        tensorflow::GraphDef& def,
+        const std::string& name
+    );
 
-    static std::set<std::string>
-    Names(const google::protobuf::RepeatedPtrField<tensorflow::NodeDef>& nodes);
+    static std::set<std::string> Names(
+        const google::protobuf::RepeatedPtrField<tensorflow::NodeDef>& nodes
+    );
 
     // The index of the node `name`, -1 for none.
     int Find(const std::string& name) const;

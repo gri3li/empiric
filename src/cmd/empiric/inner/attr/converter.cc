@@ -11,8 +11,10 @@
 
 namespace empiric::cmd::empiric::inner::attr {
 
-tensorflow::TensorProto
-Converter::Convert(const tensorflow::TensorProto& tensor, tensorflow::DataType type) const {
+tensorflow::TensorProto Converter::Convert(
+    const tensorflow::TensorProto& tensor,
+    tensorflow::DataType type
+) const {
     using tensorflow::DataType;
     const std::string from = tensorflow::DataTypeString(tensor.dtype());
     const std::string to = tensorflow::DataTypeString(type);

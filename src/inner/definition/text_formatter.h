@@ -89,8 +89,11 @@ private:
     // The fields of `message`, one per line at `indent`. A message field is on
     // one line if it fits; if not, it is open, and the same holds for its
     // fields. A node, such as one of a body, is as in a graph.
-    static void
-    AppendFields(const google::protobuf::Message& message, std::size_t indent, std::string& text);
+    static void AppendFields(
+        const google::protobuf::Message& message,
+        std::size_t indent,
+        std::string& text
+    );
 
     // A node, always open: "node {", its fields, "}".
     static std::string NodeBlock(const tensorflow::NodeDef& node, bool times = false);

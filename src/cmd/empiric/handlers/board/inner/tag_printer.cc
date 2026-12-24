@@ -88,8 +88,10 @@ std::string TagPrinter::Value(const ::empiric::inner::events::Tag& tag, const st
     return Number(value, tag.single);
 }
 
-::empiric::inner::text::Colorizer::Role
-TagPrinter::RoleOf(const std::string& field, const std::string& value) {
+::empiric::inner::text::Colorizer::Role TagPrinter::RoleOf(
+    const std::string& field,
+    const std::string& value
+) {
     if (value == "-") {
         return ::empiric::inner::text::Colorizer::Role::kNone;
     }

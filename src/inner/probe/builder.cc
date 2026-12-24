@@ -16,11 +16,12 @@ public:
         , prefix_(std::move(prefix)) {}
 
     // An op of `inputs`, its attributes set by `set`; its output 0.
-    TF_Output
-    Op(const char* type,
-       const char* name,
-       const std::vector<TF_Output>& inputs,
-       const std::function<void(TF_OperationDescription*)>& set = {}) const {
+    TF_Output Op(
+        const char* type,
+        const char* name,
+        const std::vector<TF_Output>& inputs,
+        const std::function<void(TF_OperationDescription*)>& set = {}
+    ) const {
         const std::string full = prefix_ + "/" + name;
         TF_OperationDescription* description = TF_NewOperation(graph_, type, full.c_str());
         for (const TF_Output input : inputs) {
@@ -52,8 +53,12 @@ public:
     // A Const of `type` and `dims`, all of whose one element is `value`: a
     // scalar when `dims` is empty, or {1}.
     template <typename T>
-    TF_Output
-    Const(const char* name, TF_DataType type, const std::vector<int64_t>& dims, T value) const {
+    TF_Output Const(
+        const char* name,
+        TF_DataType type,
+        const std::vector<int64_t>& dims,
+        T value
+    ) const {
         TF_Tensor* tensor =
             TF_AllocateTensor(type, dims.data(), static_cast<int>(dims.size()), sizeof(T));
         *static_cast<T*>(TF_TensorData(tensor)) = value;
@@ -94,8 +99,13 @@ bool Builder::Takes(int mode, TF_Output output) const {
     return Floating(type);
 }
 
-TF_Output
-Builder::Add(TF_Graph* graph, TF_Output output, int mode, int id, const std::string& name) const {
+TF_Output Builder::Add(
+    TF_Graph* graph,
+    TF_Output output,
+    int mode,
+    int id,
+    const std::string& name
+) const {
     if (mode == Mode::kNoTensor) {
         return output;
     }

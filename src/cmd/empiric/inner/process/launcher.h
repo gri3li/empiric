@@ -43,8 +43,11 @@ public:
     // if it names one, else <graph>.logs/<name>.log (Mount::Logs). Its
     // directory is created; an error of it, std::runtime_error, has --log-file
     // in its hint, as for a graph in a directory only for reading.
-    std::filesystem::path
-    LogFile(const std::string& log, const std::string& graph, const std::string& name) const;
+    std::filesystem::path LogFile(
+        const std::string& log,
+        const std::string& graph,
+        const std::string& name
+    ) const;
 
 private:
     // Starts `argv` in a session of its own, so the end of this terminal does

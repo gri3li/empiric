@@ -20,10 +20,11 @@
 
 namespace empiric::cmd::empiric::handlers::mount {
 
-inline CLI::App*
-Ls(CLI::App& mount,
-   const ::empiric::inner::text::ColorMode& color_mode,
-   const ::empiric::inner::log::Logger& logger) {
+inline CLI::App* Ls(
+    CLI::App& mount,
+    const ::empiric::inner::text::ColorMode& color_mode,
+    const ::empiric::inner::log::Logger& logger
+) {
     CLI::App* command = mount.add_subcommand(
         "ls",
         "List the mounts of empiricd on this machine, a line each"

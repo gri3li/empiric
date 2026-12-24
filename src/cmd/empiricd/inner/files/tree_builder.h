@@ -49,12 +49,17 @@ private:
 
     // What is right in the scope: "mul.pbtxt" for a node, "layer" for a scope.
     // A node and a scope may have one name: "dense.pbtxt" and "dense".
-    static std::vector<std::string>
-    ScopeNames(const graph::NodeIndex& nodes, const std::string& scope);
+    static std::vector<std::string> ScopeNames(
+        const graph::NodeIndex& nodes,
+        const std::string& scope
+    );
 
     // An entry of resources/: a scope of resources, or a resource.
-    static std::optional<Entry>
-    Resource(const graph::Graph& graph, const std::string& name, bool list);
+    static std::optional<Entry> Resource(
+        const graph::Graph& graph,
+        const std::string& name,
+        bool list
+    );
 
     // The entry of `location`, without its times; a node gets its own.
     std::optional<Entry> Untimed(

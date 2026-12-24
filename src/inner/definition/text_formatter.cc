@@ -19,13 +19,17 @@ using tensorflow::NodeDef;
 // would come back here.
 class TextFormatter::Utf8ValuePrinter : public TextFormat::FastFieldValuePrinter {
 public:
-    void
-    PrintString(const std::string& value, TextFormat::BaseTextGenerator* generator) const override {
+    void PrintString(
+        const std::string& value,
+        TextFormat::BaseTextGenerator* generator
+    ) const override {
         generator->PrintString(Quoted(value));
     }
 
-    void
-    PrintBytes(const std::string& value, TextFormat::BaseTextGenerator* generator) const override {
+    void PrintBytes(
+        const std::string& value,
+        TextFormat::BaseTextGenerator* generator
+    ) const override {
         generator->PrintString(Quoted(value));
     }
 

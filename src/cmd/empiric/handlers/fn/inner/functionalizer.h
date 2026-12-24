@@ -22,8 +22,10 @@ public:
     // nodes in `def`, which is the order of the loop_vars of tf.while_loop.
     // Throws tf::Error with why TensorFlow cannot, such as a loop with a node
     // out of the scope.
-    tensorflow::GraphDef
-    Functionalize(const tensorflow::GraphDef& def, const std::string& scope) const;
+    tensorflow::GraphDef Functionalize(
+        const tensorflow::GraphDef& def,
+        const std::string& scope
+    ) const;
 
 private:
     // `def` with the Enter nodes of the loops of `prefix` renamed so that their
@@ -31,8 +33,10 @@ private:
     // pass orders the variables of a loop by the names of their Enter nodes, so
     // loop/Enter_10 came before loop/Enter_2. It removes the Enter nodes, so
     // their names do not stay.
-    static tensorflow::GraphDef
-    EntersInOrder(const tensorflow::GraphDef& def, const std::string& prefix);
+    static tensorflow::GraphDef EntersInOrder(
+        const tensorflow::GraphDef& def,
+        const std::string& prefix
+    );
 };
 
 } // namespace empiric::cmd::empiric::handlers::fn

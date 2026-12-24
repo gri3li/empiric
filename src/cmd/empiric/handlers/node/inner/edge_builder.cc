@@ -6,8 +6,10 @@
 
 namespace empiric::cmd::empiric::handlers::node {
 
-std::map<std::string, std::vector<EdgeBuilder::Edge>>
-EdgeBuilder::Build(const tensorflow::GraphDef& def, bool consumers) const {
+std::map<std::string, std::vector<EdgeBuilder::Edge>> EdgeBuilder::Build(
+    const tensorflow::GraphDef& def,
+    bool consumers
+) const {
     std::map<std::string, std::vector<Edge>> edges;
     for (const tensorflow::NodeDef& node : def.node()) {
         edges[node.name()];

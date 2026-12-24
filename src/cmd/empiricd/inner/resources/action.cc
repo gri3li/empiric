@@ -34,8 +34,11 @@ TF_Operation* Action::Declare(const std::string& name) {
     return Add(declaration_.op(), {}, attrs);
 }
 
-TF_Operation*
-Action::Add(const std::string& op, const std::vector<TF_Output>& inputs, const Attrs& attrs) {
+TF_Operation* Action::Add(
+    const std::string& op,
+    const std::vector<TF_Output>& inputs,
+    const Attrs& attrs
+) {
     const std::string name = op + std::to_string(count_++);
     TF_OperationDescription* description = TF_NewOperation(graph_, op.c_str(), name.c_str());
     for (const TF_Output& input : inputs) {

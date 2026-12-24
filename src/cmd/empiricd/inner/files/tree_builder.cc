@@ -171,8 +171,11 @@ std::optional<Entry> TreeBuilder::Untimed(
     return Dir(true, names);
 }
 
-std::optional<Entry>
-TreeBuilder::Build(const Graph& graph, const std::string& path, bool list) const {
+std::optional<Entry> TreeBuilder::Build(
+    const Graph& graph,
+    const std::string& path,
+    bool list
+) const {
     const std::optional<::empiric::inner::layout::Location> location =
         ::empiric::inner::layout::Location::Parse(path);
     if (!location) {

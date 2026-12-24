@@ -31,8 +31,10 @@ public:
         : colorizer_(colorizer) {}
 
     // The line of the output `name` from the fields of its sum.
-    std::string
-    Line(const std::string& name, const std::vector<::empiric::inner::probe::Field>& fields) const;
+    std::string Line(
+        const std::string& name,
+        const std::vector<::empiric::inner::probe::Field>& fields
+    ) const;
 
     // The line of an output that `mode` does not take, a string for numerics:
     // its type, told by the graph, and why there is no sum.

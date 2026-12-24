@@ -48,8 +48,10 @@ public:
     // The node file `file`, there or not, of nodes/ or of the body of a
     // function of `graph`. Throws std::runtime_error for a file that is not
     // one, or of a function the graph has not.
-    inner::client::NodeFile
-    Locate(const std::string& file, const tensorflow::GraphDef& graph) const;
+    inner::client::NodeFile Locate(
+        const std::string& file,
+        const tensorflow::GraphDef& graph
+    ) const;
 
     // The nodes of `area` that the values of --input name, x, x:0 or x=3: a
     // node whose output has a value; x:1 counts as x. Throws

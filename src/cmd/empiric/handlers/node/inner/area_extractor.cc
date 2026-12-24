@@ -6,8 +6,10 @@
 
 namespace empiric::cmd::empiric::handlers::node {
 
-tensorflow::GraphDef
-AreaExtractor::Extract(const tensorflow::GraphDef& def, const std::string& function) const {
+tensorflow::GraphDef AreaExtractor::Extract(
+    const tensorflow::GraphDef& def,
+    const std::string& function
+) const {
     if (function.empty()) {
         return def;
     }

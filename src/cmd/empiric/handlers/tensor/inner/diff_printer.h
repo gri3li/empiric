@@ -50,13 +50,17 @@ private:
     static std::string Number(double value);
 
     // The value of `field` of `column`, "-" for none.
-    static std::string
-    Value(const ::empiric::inner::tensor::Column& column, const std::string& field);
+    static std::string Value(
+        const ::empiric::inner::tensor::Column& column,
+        const std::string& field
+    );
 
     // The role of a value of `field` in the table: a value, but a count of values
     // that differ, red, and -, faint.
-    static ::empiric::inner::text::Colorizer::Role
-    RoleOf(const std::string& field, const std::string& value);
+    static ::empiric::inner::text::Colorizer::Role RoleOf(
+        const std::string& field,
+        const std::string& value
+    );
 
     // A type as TensorFlow names it: float, int32.
     static std::string TypeName(TF_DataType type);

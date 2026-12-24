@@ -60,8 +60,10 @@ private:
     static std::string InputOf(const std::string& node, int index);
 
     // Whether `node` stays in the graph: a function cannot hold it.
-    static bool
-    StaysOut(const tensorflow::NodeDef& node, const ::empiric::inner::definition::Checked& checked);
+    static bool StaysOut(
+        const tensorflow::NodeDef& node,
+        const ::empiric::inner::definition::Checked& checked
+    );
 
     const inner::attr::BodyBuilder& bodies_;
 };

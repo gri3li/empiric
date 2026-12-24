@@ -58,16 +58,20 @@ public:
 
     // Adds a node of `op` with `inputs` and `attrs`, on the device of the
     // declaration. Throws tf::Error.
-    TF_Operation*
-    Add(const std::string& op, const std::vector<TF_Output>& inputs, const Attrs& attrs);
+    TF_Operation* Add(
+        const std::string& op,
+        const std::vector<TF_Output>& inputs,
+        const Attrs& attrs
+    );
 
     // Runs the graph on `target`: the values of `fetches`, after `targets` are
     // run. Throws NotReady for a resource that has no value yet, tf::Error for
     // another error.
-    std::vector<Tensor>
-    Run(const std::string& target,
+    std::vector<Tensor> Run(
+        const std::string& target,
         const std::vector<TF_Output>& fetches,
-        const std::vector<TF_Operation*>& targets = {});
+        const std::vector<TF_Operation*>& targets = {}
+    );
 
 private:
     static Kind KindOf(const tensorflow::NodeDef& declaration);

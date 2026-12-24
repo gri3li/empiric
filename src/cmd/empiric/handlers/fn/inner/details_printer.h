@@ -73,12 +73,14 @@ private:
 
     // The arguments as lines: the name, its type painted, then its
     // description, if it has one, the lines of a long one under its first.
-    std::vector<std::string>
-    ArgLines(const google::protobuf::RepeatedPtrField<tensorflow::OpDef::ArgDef>& args) const;
+    std::vector<std::string> ArgLines(
+        const google::protobuf::RepeatedPtrField<tensorflow::OpDef::ArgDef>& args
+    ) const;
 
     // Pairs as lines of two columns, the first as wide as the longest.
-    std::vector<std::string>
-    Columns(const std::vector<std::pair<std::string, std::string>>& pairs) const;
+    std::vector<std::string> Columns(
+        const std::vector<std::pair<std::string, std::string>>& pairs
+    ) const;
 
     const Reader& reader_;
     const ::empiric::inner::op::SignatureFormatter& formatter_;

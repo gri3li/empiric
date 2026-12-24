@@ -35,8 +35,9 @@ private:
     static std::string Indented(const std::string& text, const std::string& indent);
 
     // The arguments as `a: T, b: T`.
-    std::string
-    Args(const google::protobuf::RepeatedPtrField<tensorflow::OpDef::ArgDef>& args) const;
+    std::string Args(
+        const google::protobuf::RepeatedPtrField<tensorflow::OpDef::ArgDef>& args
+    ) const;
 
     const text::Colorizer& colorizer_;
 };

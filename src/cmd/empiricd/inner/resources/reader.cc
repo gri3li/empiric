@@ -21,8 +21,11 @@ std::optional<std::string> Reader::Read(
                                                  : Variable(action, target, resource);
 }
 
-std::optional<std::string>
-Reader::Table(Action& action, const std::string& target, TF_Operation* table) const {
+std::optional<std::string> Reader::Table(
+    Action& action,
+    const std::string& target,
+    TF_Operation* table
+) const {
     TF_Operation* exported = action.Add(
         "LookupTableExportV2",
         {{table, 0}},
@@ -48,8 +51,11 @@ Reader::Table(Action& action, const std::string& target, TF_Operation* table) co
     return text;
 }
 
-std::optional<std::string>
-Reader::Variable(Action& action, const std::string& target, TF_Operation* variable) const {
+std::optional<std::string> Reader::Variable(
+    Action& action,
+    const std::string& target,
+    TF_Operation* variable
+) const {
     const tensorflow::AttrValue dtype = action.Attr("dtype");
     const bool handle = action.kind() == Action::Kind::kVariable;
     TF_Operation* initialized = handle

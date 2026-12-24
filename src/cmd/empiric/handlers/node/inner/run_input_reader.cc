@@ -12,8 +12,10 @@
 
 namespace empiric::cmd::empiric::handlers::node {
 
-RunInputs
-RunInputReader::Read(const RunSession& session, const std::vector<std::string>& inputs) const {
+RunInputs RunInputReader::Read(
+    const RunSession& session,
+    const std::vector<std::string>& inputs
+) const {
     RunInputs result;
     for (const std::string& input : inputs) {
         const size_t equal = input.find('=');

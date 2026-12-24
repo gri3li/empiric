@@ -32,8 +32,11 @@ public:
     void Remove(const std::string& name, const std::string& function = "") const;
     // A rename removes the NoOps .keep of the scopes above `to`: the node
     // moved there keeps them.
-    void
-    Rename(const std::string& from, const std::string& to, const std::string& function = "") const;
+    void Rename(
+        const std::string& from,
+        const std::string& to,
+        const std::string& function = ""
+    ) const;
     // Sets the _mtime of a node, as utimens does, in nanoseconds since the
     // epoch; its _ctime becomes now. Nothing else of the node changes, so
     // TensorFlow does not check it again.

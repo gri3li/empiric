@@ -40,13 +40,14 @@ public:
     // Adds them to the graph of `session`, `def`, of the mount at `root`, for
     // the tensors of the nodes the run needs, and their targets to `outputs`.
     // `mode` is of probe::Mode::kModes.
-    void
-    Add(const RunSession& session,
+    void Add(
+        const RunSession& session,
         const tensorflow::GraphDef& def,
         const std::filesystem::path& root,
         const RunInputs& inputs,
         const std::string& mode,
-        RunOutputs& outputs) const;
+        RunOutputs& outputs
+    ) const;
 
 private:
     // FNV-1a: the same in each build, as std::hash is not.

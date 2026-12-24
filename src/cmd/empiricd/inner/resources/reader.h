@@ -34,12 +34,18 @@ public:
 
 private:
     // None if it was never initialized.
-    std::optional<std::string>
-    Table(Action& action, const std::string& target, TF_Operation* table) const;
+    std::optional<std::string> Table(
+        Action& action,
+        const std::string& target,
+        TF_Operation* table
+    ) const;
 
     // Whether it has a value, then the value: two runs of one session.
-    std::optional<std::string>
-    Variable(Action& action, const std::string& target, TF_Operation* variable) const;
+    std::optional<std::string> Variable(
+        Action& action,
+        const std::string& target,
+        TF_Operation* variable
+    ) const;
     const ::empiric::inner::tensor::Formatter& tensor_formatter_;
 };
 

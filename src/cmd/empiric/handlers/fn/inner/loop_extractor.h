@@ -60,8 +60,10 @@ public:
 private:
     // `input` of a node of the graph or of a body, ^n, n, n:1 or n:z:0, with its
     // node renamed by `rename`, a node it has not left as it is.
-    static std::string
-    Renamed(const std::string& input, const std::map<std::string, std::string>& rename);
+    static std::string Renamed(
+        const std::string& input,
+        const std::map<std::string, std::string>& rename
+    );
 
     // Renames the nodes and the arguments of the body of `function` by `rename`,
     // and its outputs by `outputs`: their names, the inputs that name them and

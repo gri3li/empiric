@@ -142,8 +142,11 @@ TF_Output Checked::Output(TF_Graph* graph, const std::string& node_name, const s
     return {op, index};
 }
 
-std::vector<int>
-Checked::ArgumentSizes(const tensorflow::OpDef& def, const tensorflow::NodeDef& node, int inputs) {
+std::vector<int> Checked::ArgumentSizes(
+    const tensorflow::OpDef& def,
+    const tensorflow::NodeDef& node,
+    int inputs
+) {
     std::vector<int> sizes(def.input_arg_size(), 1);
     int known = 0;
     int unknown = -1;
@@ -280,8 +283,11 @@ void Checked::CheckTypes(
     }
 }
 
-tensorflow::NodeDef
-Checked::Add(TF_Graph* graph, const tensorflow::NodeDef& node, const Real& real) {
+tensorflow::NodeDef Checked::Add(
+    TF_Graph* graph,
+    const tensorflow::NodeDef& node,
+    const Real& real
+) {
     // Every check of ours comes before TF_NewOperation: a description is freed
     // only by TF_FinishOperation, which may add the node.
     tf::Status status;

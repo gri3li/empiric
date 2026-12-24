@@ -58,8 +58,11 @@ pid_t Launcher::Launch(const Program& program, const std::function<bool()>& read
     return pid;
 }
 
-std::filesystem::path
-Launcher::LogFile(const std::string& log, const std::string& graph, const std::string& name) const {
+std::filesystem::path Launcher::LogFile(
+    const std::string& log,
+    const std::string& graph,
+    const std::string& name
+) const {
     const std::filesystem::path file = log.empty()
         ? std::filesystem::path(::empiric::inner::mounts::Mount::Logs(graph)) / (name + ".log")
         : std::filesystem::absolute(log);

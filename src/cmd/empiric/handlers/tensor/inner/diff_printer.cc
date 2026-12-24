@@ -49,8 +49,10 @@ void DiffPrinter::Print(const ::empiric::inner::tensor::Diff& diff, const Option
     }
 }
 
-std::string
-DiffPrinter::Head(const ::empiric::inner::tensor::Diff& diff, const Options& options) const {
+std::string DiffPrinter::Head(
+    const ::empiric::inner::tensor::Diff& diff,
+    const Options& options
+) const {
     std::string shape = "[";
     for (size_t i = 0; i < diff.shape.size(); ++i) {
         shape += (i > 0 ? " " : "") + std::to_string(diff.shape[i]);
@@ -89,8 +91,10 @@ std::string DiffPrinter::Number(double value) {
     return text;
 }
 
-std::string
-DiffPrinter::Value(const ::empiric::inner::tensor::Column& column, const std::string& field) {
+std::string DiffPrinter::Value(
+    const ::empiric::inner::tensor::Column& column,
+    const std::string& field
+) {
     if (field == "column") {
         return std::to_string(column.index);
     }
@@ -122,8 +126,10 @@ DiffPrinter::Value(const ::empiric::inner::tensor::Column& column, const std::st
     return std::to_string(column.nan);
 }
 
-::empiric::inner::text::Colorizer::Role
-DiffPrinter::RoleOf(const std::string& field, const std::string& value) {
+::empiric::inner::text::Colorizer::Role DiffPrinter::RoleOf(
+    const std::string& field,
+    const std::string& value
+) {
     if (value == "-") {
         return ::empiric::inner::text::Colorizer::Role::kNone;
     }

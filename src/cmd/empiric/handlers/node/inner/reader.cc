@@ -29,8 +29,10 @@ Reader::Node Reader::Read(const std::string& file) {
     return node;
 }
 
-inner::client::NodeFile
-Reader::Locate(const std::string& file, const tensorflow::GraphDef& graph) const {
+inner::client::NodeFile Reader::Locate(
+    const std::string& file,
+    const tensorflow::GraphDef& graph
+) const {
     inner::client::NodeFile located = locator_.Locate(file);
     const std::string& function = located.location.function;
     if (!function.empty()) {

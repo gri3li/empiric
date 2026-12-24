@@ -30,8 +30,10 @@ public:
         : table_(table) {}
 
     // Prints `tags` to stdout.
-    void
-    Print(const std::vector<::empiric::inner::events::Tag>& tags, const Options& options) const;
+    void Print(
+        const std::vector<::empiric::inner::events::Tag>& tags,
+        const Options& options
+    ) const;
 
 private:
     // A value as the shortest text that reads back as it, of float32 for a
@@ -43,8 +45,10 @@ private:
 
     // The role of a value of `field` in the table: a value, but a disorder, red,
     // and -, faint.
-    static ::empiric::inner::text::Colorizer::Role
-    RoleOf(const std::string& field, const std::string& value);
+    static ::empiric::inner::text::Colorizer::Role RoleOf(
+        const std::string& field,
+        const std::string& value
+    );
 
     const ::empiric::inner::text::TablePrinter& table_;
 };

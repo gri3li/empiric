@@ -6,8 +6,10 @@
 
 namespace empiric::cmd::empiric::handlers::fn {
 
-const tensorflow::FunctionDef*
-Reader::Find(const tensorflow::GraphDef& def, const std::string& name) const {
+const tensorflow::FunctionDef* Reader::Find(
+    const tensorflow::GraphDef& def,
+    const std::string& name
+) const {
     for (const tensorflow::FunctionDef& function : def.library().function()) {
         if (function.signature().name() == name) {
             return &function;

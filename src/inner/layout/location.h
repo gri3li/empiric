@@ -101,8 +101,11 @@ private:
     static std::string Join(const std::vector<std::string>& parts, std::size_t from);
 
     // A scope or a node of an area: parts[from], ... is its path there.
-    static Location
-    InArea(const std::string& function, std::vector<std::string> parts, std::size_t from);
+    static Location InArea(
+        const std::string& function,
+        std::vector<std::string> parts,
+        std::size_t from
+    );
 };
 
 } // namespace empiric::inner::layout

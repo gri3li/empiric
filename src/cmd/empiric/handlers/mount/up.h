@@ -38,10 +38,11 @@
 
 namespace empiric::cmd::empiric::handlers::mount {
 
-inline CLI::App*
-Up(CLI::App& mount,
-   const ::empiric::inner::text::ColorMode& color_mode,
-   const ::empiric::inner::log::Logger& logger) {
+inline CLI::App* Up(
+    CLI::App& mount,
+    const ::empiric::inner::text::ColorMode& color_mode,
+    const ::empiric::inner::log::Logger& logger
+) {
     CLI::App* command = mount.add_subcommand(
         "up",
         "Start empiricd in the background with a graph at a directory"

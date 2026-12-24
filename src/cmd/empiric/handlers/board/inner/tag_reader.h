@@ -28,8 +28,10 @@ public:
     // The tags that `filter` keeps of the graph `name`, the target of a mount
     // or its source. Throws std::runtime_error when the graph has no events,
     // or `filter` keeps none of them.
-    std::vector<::empiric::inner::events::Tag>
-    Read(const std::string& name, const Filter& filter) const;
+    std::vector<::empiric::inner::events::Tag> Read(
+        const std::string& name,
+        const Filter& filter
+    ) const;
 
 private:
     const GraphReader& graphs_;

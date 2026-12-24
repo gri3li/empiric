@@ -9,8 +9,10 @@
 
 namespace empiric::cmd::empiric::handlers::mount {
 
-std::optional<::empiric::inner::mounts::Mount>
-Starter::AlreadyUp(const std::string& graph, const std::string& dir) const {
+std::optional<::empiric::inner::mounts::Mount> Starter::AlreadyUp(
+    const std::string& graph,
+    const std::string& dir
+) const {
     const std::string target = ::empiric::inner::mounts::Mount::Path(dir);
     const std::string source = ::empiric::inner::mounts::Mount::Path(graph);
     if (const std::optional<::empiric::inner::mounts::Mount> there = mounts_.Find(target)) {

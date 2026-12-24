@@ -245,8 +245,10 @@ Extraction LoopExtractor::Extract(
     return out;
 }
 
-std::string
-LoopExtractor::Renamed(const std::string& input, const std::map<std::string, std::string>& rename) {
+std::string LoopExtractor::Renamed(
+    const std::string& input,
+    const std::map<std::string, std::string>& rename
+) {
     const bool control = input.starts_with('^');
     const std::string core = control ? input.substr(1) : input;
     const size_t colon = core.find(':');

@@ -39,10 +39,11 @@
 
 namespace empiric::cmd::empiric::handlers::node {
 
-inline CLI::App*
-Run(CLI::App& node,
+inline CLI::App* Run(
+    CLI::App& node,
     const ::empiric::inner::text::ColorMode& color_mode,
-    const ::empiric::inner::log::Logger& logger) {
+    const ::empiric::inner::log::Logger& logger
+) {
     CLI::App* command = node.add_subcommand(
         "run",
         "Run a node on the server of its mount and print its outputs"

@@ -152,8 +152,11 @@ public:
         return desc;
     }
 
-    std::string
-    make_help(const CLI::App* app, std::string name, CLI::AppFormatMode mode) const override {
+    std::string make_help(
+        const CLI::App* app,
+        std::string name,
+        CLI::AppFormatMode mode
+    ) const override {
         if (mode == CLI::AppFormatMode::Sub) {
             return make_expanded(app, mode);
         }

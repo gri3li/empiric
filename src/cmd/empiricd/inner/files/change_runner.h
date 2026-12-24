@@ -17,10 +17,11 @@ public:
         : logger_(logger) {}
 
     // Runs `change`. Returns 0, or -errno and logs why.
-    int
-    Run(const std::string& what,
+    int Run(
+        const std::string& what,
         const std::string& path,
-        const std::function<void()>& change) const;
+        const std::function<void()>& change
+    ) const;
 
 private:
     const ::empiric::inner::log::Logger& logger_;

@@ -40,18 +40,26 @@ public:
 
     // What calls the function `name`: "y" for a node of the graph, "f:mul" for
     // a node of the body of f, "gradient of f" for the library.
-    std::vector<std::string>
-    Callers(const tensorflow::GraphDef& def, const std::string& name) const;
+    std::vector<std::string> Callers(
+        const tensorflow::GraphDef& def,
+        const std::string& name
+    ) const;
 
 private:
     // Whether `node` calls the function `name`.
     static bool Calls(const tensorflow::NodeDef& node, const std::string& name);
 
-    static void
-    RenameFunctions(tensorflow::AttrValue& value, const std::string& from, const std::string& to);
+    static void RenameFunctions(
+        tensorflow::AttrValue& value,
+        const std::string& from,
+        const std::string& to
+    );
 
-    static void
-    RenameCalls(tensorflow::NodeDef& node, const std::string& from, const std::string& to);
+    static void RenameCalls(
+        tensorflow::NodeDef& node,
+        const std::string& from,
+        const std::string& to
+    );
 
     const Validator& validator_;
 };

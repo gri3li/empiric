@@ -83,8 +83,10 @@ tensorflow::DataType Editor::Set(
     return guessed;
 }
 
-const tensorflow::OpDef::AttrDef*
-Editor::Find(const tensorflow::OpDef& def, const std::string& name) {
+const tensorflow::OpDef::AttrDef* Editor::Find(
+    const tensorflow::OpDef& def,
+    const std::string& name
+) {
     for (const tensorflow::OpDef::AttrDef& attr : def.attr()) {
         if (attr.name() == name) {
             return &attr;

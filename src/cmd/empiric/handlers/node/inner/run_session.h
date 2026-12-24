@@ -73,11 +73,12 @@ public:
     ) const;
 
     // One step: `values` fed to `inputs`; the tensors of `outputs`.
-    std::vector<::empiric::inner::tensor::Tensor>
-    Run(const std::vector<TF_Output>& inputs,
+    std::vector<::empiric::inner::tensor::Tensor> Run(
+        const std::vector<TF_Output>& inputs,
         const std::vector<TF_Tensor*>& values,
         const std::vector<TF_Output>& outputs,
-        const std::vector<TF_Operation*>& targets) const;
+        const std::vector<TF_Operation*>& targets
+    ) const;
 
 private:
     TF_Graph* graph_;

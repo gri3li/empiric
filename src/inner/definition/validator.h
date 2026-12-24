@@ -53,8 +53,10 @@ public:
     ) const;
 
     // The names of functions in an attribute: `func`, and those of a list.
-    static void
-    Functions(const tensorflow::AttrValue& value, const std::function<void(const std::string&)>& f);
+    static void Functions(
+        const tensorflow::AttrValue& value,
+        const std::function<void(const std::string&)>& f
+    );
 };
 
 } // namespace empiric::inner::definition

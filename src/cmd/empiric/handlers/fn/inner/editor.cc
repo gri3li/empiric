@@ -11,8 +11,10 @@
 
 namespace empiric::cmd::empiric::handlers::fn {
 
-tensorflow::OpDef::ArgDef
-Editor::ParseArg(const std::string& option, const std::string& text) const {
+tensorflow::OpDef::ArgDef Editor::ParseArg(
+    const std::string& option,
+    const std::string& text
+) const {
     const size_t colon = text.find(':');
     if (colon == std::string::npos || colon == 0) {
         throw CLI::ValidationError(option, text + ": not name:type, such as x:float");

@@ -67,8 +67,10 @@ private:
     // Sets the times of the nodes of `def` (inner::definition::Times), saves it,
     // then puts it and `next` in place. No `next`: checked_ took the change
     // itself, by Extend().
-    void
-    Finish(tensorflow::GraphDef& def, std::unique_ptr<::empiric::inner::definition::Checked> next);
+    void Finish(
+        tensorflow::GraphDef& def,
+        std::unique_ptr<::empiric::inner::definition::Checked> next
+    );
     void RequireChecked() const;
     // Runs a structural edit; its refusal becomes a ChangeError.
     static void Structural(const std::function<void()>& edit);

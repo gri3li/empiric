@@ -30,10 +30,11 @@
 
 namespace empiric::cmd::empiric::handlers::board {
 
-inline CLI::App*
-Up(CLI::App& board,
-   const ::empiric::inner::text::ColorMode& color_mode,
-   const ::empiric::inner::log::Logger& logger) {
+inline CLI::App* Up(
+    CLI::App& board,
+    const ::empiric::inner::text::ColorMode& color_mode,
+    const ::empiric::inner::log::Logger& logger
+) {
     CLI::App* command = board.add_subcommand(
         "up",
         "Start TensorBoard in the background on the logdir of a graph"

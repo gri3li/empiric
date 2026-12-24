@@ -37,8 +37,10 @@ private:
     static constexpr std::chrono::seconds kWait{10};
 
     // The error of a busy mount: who holds it, and how to free it.
-    static std::string
-    Busy(const std::string& dir, const std::vector<::empiric::inner::mounts::Holder>& holders);
+    static std::string Busy(
+        const std::string& dir,
+        const std::vector<::empiric::inner::mounts::Holder>& holders
+    );
 
     // Unmounts `dir` with fusermount3 -u, as a user may, not only root; with -z
     // if `lazy`.

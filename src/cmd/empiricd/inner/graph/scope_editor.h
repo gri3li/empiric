@@ -28,8 +28,11 @@ public:
         , keeps_(keeps)
         , node_editor_(node_editor) {}
 
-    void
-    Rename(const std::string& from, const std::string& to, const std::string& function = "") const;
+    void Rename(
+        const std::string& from,
+        const std::string& to,
+        const std::string& function = ""
+    ) const;
     // Makes a scope with a NoOp "<scope>/.keep", as mkdir does. EEXIST when
     // the scope has nodes.
     void Make(const std::string& scope, const std::string& function = "") const;
@@ -43,8 +46,10 @@ private:
     static void KeepTemporary(const std::string& scope);
     // The nodes of an area: of the graph, or of the body of `function`; ENOENT
     // for no such function.
-    static const google::protobuf::RepeatedPtrField<tensorflow::NodeDef>&
-    NodesOf(const tensorflow::GraphDef& def, const std::string& function);
+    static const google::protobuf::RepeatedPtrField<tensorflow::NodeDef>& NodesOf(
+        const tensorflow::GraphDef& def,
+        const std::string& function
+    );
 
     const Store& store_;
     Committer& committer_;

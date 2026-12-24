@@ -13,8 +13,10 @@
 
 namespace empiric::cmd::empiric::handlers::fn {
 
-tensorflow::GraphDef
-Functionalizer::Functionalize(const tensorflow::GraphDef& def, const std::string& scope) const {
+tensorflow::GraphDef Functionalizer::Functionalize(
+    const tensorflow::GraphDef& def,
+    const std::string& scope
+) const {
     tensorflow::FunctionLibraryDefinition library(tensorflow::OpRegistry::Global(), def.library());
     tensorflow::Graph graph(library);
     tensorflow::GraphConstructorOptions options;
@@ -50,8 +52,10 @@ Functionalizer::Functionalize(const tensorflow::GraphDef& def, const std::string
     return out;
 }
 
-tensorflow::GraphDef
-Functionalizer::EntersInOrder(const tensorflow::GraphDef& def, const std::string& prefix) {
+tensorflow::GraphDef Functionalizer::EntersInOrder(
+    const tensorflow::GraphDef& def,
+    const std::string& prefix
+) {
     std::set<std::string> names;
     for (const tensorflow::NodeDef& node : def.node()) {
         names.insert(node.name());

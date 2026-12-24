@@ -23,8 +23,10 @@ public:
     // The edges of each node of `def`: its inputs, in their order, or with
     // `consumers` the nodes that take it, a control input too, each once, in
     // the order of the graph. Every node is there, with none too.
-    std::map<std::string, std::vector<Edge>>
-    Build(const tensorflow::GraphDef& def, bool consumers) const;
+    std::map<std::string, std::vector<Edge>> Build(
+        const tensorflow::GraphDef& def,
+        bool consumers
+    ) const;
 };
 
 } // namespace empiric::cmd::empiric::handlers::node

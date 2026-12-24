@@ -55,8 +55,10 @@ void DetailsPrinter::Print(const std::string& name) const {
     std::fputs(text.c_str(), stdout);
 }
 
-std::string
-DetailsPrinter::Part(const std::string& heading, const std::vector<std::string>& lines) const {
+std::string DetailsPrinter::Part(
+    const std::string& heading,
+    const std::vector<std::string>& lines
+) const {
     std::string text = "\n" + heading + "\n";
     for (const std::string& line : lines) {
         text += "  " + line + "\n";
@@ -103,8 +105,9 @@ std::vector<std::string> DetailsPrinter::ArgLines(
     return lines;
 }
 
-std::vector<std::string>
-DetailsPrinter::Columns(const std::vector<std::pair<std::string, std::string>>& pairs) const {
+std::vector<std::string> DetailsPrinter::Columns(
+    const std::vector<std::pair<std::string, std::string>>& pairs
+) const {
     size_t width = 0;
     for (const auto& [first, second] : pairs) {
         width = std::max(width, first.size());

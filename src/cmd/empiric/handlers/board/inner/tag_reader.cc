@@ -10,8 +10,10 @@
 
 namespace empiric::cmd::empiric::handlers::board {
 
-std::vector<::empiric::inner::events::Tag>
-TagReader::Read(const std::string& name, const Filter& filter) const {
+std::vector<::empiric::inner::events::Tag> TagReader::Read(
+    const std::string& name,
+    const Filter& filter
+) const {
     namespace fs = std::filesystem;
     const std::string logdir = graphs_.Logdir(name);
     std::error_code error;

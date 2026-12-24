@@ -49,8 +49,10 @@ std::string SignatureFormatter::Args(
     return text;
 }
 
-std::string
-SignatureFormatter::Head(const std::string& name, const tensorflow::OpDef& signature) const {
+std::string SignatureFormatter::Head(
+    const std::string& name,
+    const tensorflow::OpDef& signature
+) const {
     std::string text = colorizer_.Colorize(text::Colorizer::Role::kTitle, name) +
         colorizer_.Colorize(text::Colorizer::Role::kNone, "(") + Args(signature.input_arg()) +
         colorizer_.Colorize(text::Colorizer::Role::kNone, ")") + " " +

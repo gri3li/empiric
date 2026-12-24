@@ -62,14 +62,20 @@ private:
 
     // The output of `input`, "x" or "x:1"; throws when there is no node x or
     // the number is not one.
-    static TF_Output
-    Output(TF_Graph* graph, const std::string& node_name, const std::string& input);
+    static TF_Output Output(
+        TF_Graph* graph,
+        const std::string& node_name,
+        const std::string& input
+    );
 
     // How many of the inputs of `node` each argument of `def` takes: 1, the
     // size of a list by its attribute, or the rest of the inputs for the one
     // list without its attribute, as in AddN(x, y, z); two such are refused.
-    static std::vector<int>
-    ArgumentSizes(const tensorflow::OpDef& def, const tensorflow::NodeDef& node, int inputs);
+    static std::vector<int> ArgumentSizes(
+        const tensorflow::OpDef& def,
+        const tensorflow::NodeDef& node,
+        int inputs
+    );
 
     static tensorflow::NodeDef CanonicalOf(TF_Graph* graph, const std::string& name);
 
@@ -96,8 +102,11 @@ private:
     // Adds `node` to `graph` with TF_NewOperation and returns it as TensorFlow
     // keeps it. An attribute the op does not have is refused, but the internal
     // ones, such as _class. Throws tf::Error.
-    static tensorflow::NodeDef
-    Add(TF_Graph* graph, const tensorflow::NodeDef& node, const Real& real = {});
+    static tensorflow::NodeDef Add(
+        TF_Graph* graph,
+        const tensorflow::NodeDef& node,
+        const Real& real = {}
+    );
 
     TF_Graph* graph_;
 };

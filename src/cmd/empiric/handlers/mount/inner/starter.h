@@ -32,8 +32,10 @@ public:
     // The mount of the graph `graph` at `dir`, when it is up already, with a
     // note on stderr; none when nothing is mounted at `dir`. Throws
     // std::runtime_error when another graph is there, or its empiricd is gone.
-    std::optional<::empiric::inner::mounts::Mount>
-    AlreadyUp(const std::string& graph, const std::string& dir) const;
+    std::optional<::empiric::inner::mounts::Mount> AlreadyUp(
+        const std::string& graph,
+        const std::string& dir
+    ) const;
 
     // Mounts the graph `graph` at `dir`, launching empiricd at `at`; creates
     // `dir` with `mkdir`. Throws std::runtime_error when the graph is mounted

@@ -95,8 +95,10 @@ RunInstrumenter::Instrumented RunInstrumenter::Instrument(
     return result;
 }
 
-TF_Operation*
-RunInstrumenter::Finish(TF_OperationDescription* description, const std::string& name) {
+TF_Operation* RunInstrumenter::Finish(
+    TF_OperationDescription* description,
+    const std::string& name
+) {
     ::empiric::inner::tf::Status status;
     TF_Operation* op = TF_FinishOperation(description, status.get());
     status.Check(name);

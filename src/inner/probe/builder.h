@@ -24,8 +24,13 @@ public:
     // Adds the probe of `mode` after `output`, named `name`, with `id` as its
     // tensor_id, and returns its output: a vector of doubles, as the mode lays
     // it out. For no-tensor, `output` itself. Throws tf::Error.
-    TF_Output
-    Add(TF_Graph* graph, TF_Output output, int mode, int id, const std::string& name) const;
+    TF_Output Add(
+        TF_Graph* graph,
+        TF_Output output,
+        int mode,
+        int id,
+        const std::string& name
+    ) const;
 
 private:
     // The ops of the probe numerics, each named <prefix>/<name>.
