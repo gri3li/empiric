@@ -171,48 +171,6 @@ kernel serves with a single superblock. So a graph can be mounted only once:
 logdir until it exits. A copy of the graph is a separate graph, with its own
 logdir.
 
-**Names.** A mount is identified by its target or its source, as in
-umount(8): one graph has at most one mount, so the source is unambiguous. A
-board is identified the same way and shows the graph's logdir. No command
-looks at the current directory, just as the system commands do not.
-
-**Up and down.** `up` brings a mount or a board to a desired state, like
-`docker compose up`, so it is idempotent: the same graph at the same target,
-or a board on the same logdir, is left as it is and reported as if just
-started, with exit code 0. A script can safely run it again. `down` on
-something that is not up is an error, as in umount(8), so a typo does not
-pass silently.
-
-**Unmounting.** As with umount(8), a busy mount (a process has its current
-directory or an open file in it) is not stopped, and the error lists the
-processes. `--lazy` stops it anyway: the mount leaves the tree, and those
-processes are left with a directory that belongs to no mount.
-
-**A board.** `empiric board up /mnt/g` starts `tensorboard` on the logdir of
-the mounted graph as a separate process: it outlives the mount, and empiricd
-knows nothing about it. The link goes one way, graph → board, by path. Which
-boards exist is read from `/proc`, as for mounts: there is no pid file to go
-stale.
-
-**The files of a mount.** Information about the mount itself, apart from its
-graph, is in the hidden `.empiric/` directory, one value per file, readable
-with `cat`: `server`, the address of its server, and `logdir`. A client finds
-the root of a mount the way git finds `.git/`: the nearest parent directory
-that contains `.empiric/`. A copy of `graph.pbtxt` and `nodes/` is not a
-mount.
-
-**Addresses.** A mount and a board each listen on one address, set with
-`--listen` in one syntax: `<host>:<port>`, `<host>` or
-`:<port>`, with the missing part taken from the default: `127.0.0.1:1561` for
-a mount's server and `127.0.0.1:6006` for a board. The default is loopback
-because a client of the server can run any op, file operations included;
-listening on all interfaces (`--listen 0.0.0.0`) happens only on request, for
-example to reach it from outside a container. A port in use is an error
-before anything starts, reporting the process that holds it and suggesting a
-free port in its `hint:`. The address is never changed silently, so a restart
-gets the same one. A client does not remember the address: it reads it from
-`.empiric/server`.
-
 **A run.** `./y.pbtxt --input x=3`: the kernel starts
 `empiric node run ./y.pbtxt --input x=3` through the shebang. The client finds
 the root of the mount, reads `graph.pbtxt` once and the address from
@@ -254,10 +212,39 @@ node run` prints.
   to print is up to `empiric node run`, and what a run adds to the graph, such
   as debug ops, goes into its own copy.
 - **TensorBoard is a separate process.** It outlives a mount, can show many
-  logdirs and fails on its own.
-- **`/proc` tells what is running**, so there is no state of its own to go
-  stale.
-- **A graph has one logdir and one mount**, both found from its path.
+  logdirs and fails on its own. The link goes one way, graph → board, by path.
+- **`/proc` tells what is running**, mounts and boards, so there is no state of
+  its own, such as a pid file, to go stale.
+- **A graph has one logdir and one mount**, both found from its path. So a
+  mount or a board is named by its target or its source, as in `umount(8)`.
+- **The system tools set the manners.** A busy mount stays, as with
+  `umount(8)`; `up` is idempotent, like `docker compose up`, so a script can
+  run it again; `down` of what is not up is an error, so a typo does not pass
+  silently.
+- **An address is never changed silently.** A port in use is an error, so a
+  restart gets the same address. The default is loopback, as a client of the
+  server can run any op: see [Security](security.md).
+
+What a user sees of each is in [Concepts](concepts.md) and
+[Commands](commands/README.md).
+
+## Where it is in the code
+
+| Idea | Classes |
+|---|---|
+| the definition with its indexes | `graph::Graph`, `graph::Store`; `graph::Loader` and `graph::Saver` for its file |
+| a commit | `graph::Committer`, with `inner::definition::Checked` for the TensorFlow check and `graph::Stamper` for the node times |
+| an edit, the same for empiricd and a client | `inner::definition::NodeEditor`, `FunctionEditor`, `Validator` |
+| the files of a mount | `files::TreeReader` and `TreeBuilder` to read, `files::Committer` for what is written |
+| resources | `resources::Reader`, `resources::Remover` |
+| a mount, found by a client | `client::Locator`, `client::Reader` |
+| a run | `handlers::node::Runner` |
+| what is running | `inner::mounts::Registry` |
+
+`graph`, `files` and `resources` are packages of
+[empiricd](../src/cmd/empiricd/README.md), `client` and `handlers::node` are of
+[empiric](../src/cmd/empiric/README.md), `inner` is
+[src/inner/](../src/inner/README.md).
 
 ## Plans
 
