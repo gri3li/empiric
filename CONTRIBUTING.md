@@ -195,6 +195,7 @@ there is no other style to maintain by hand. `.clang-tidy` lists the checks
 run by `make lint`, and each disabled check comes with its reason;
 `scripts/lint.sh --fix` applies the fixes it can, and `scripts/lint.sh <file>`
 checks one file. A warning that is wrong in a specific place is silenced on
-that line with `// NOLINTNEXTLINE(<check>)` and an explanation. Both tools are
-version 21, pinned in `requirements-dev.txt`; an editor with another version
-may format differently. `make check` runs both before the tests.
+that line with `// NOLINTNEXTLINE(<check>)` and an explanation.
+Both tools are version 23, pinned in
+`requirements-dev.txt`; an editor with another version may format differently.
+`make check` runs both before the tests.

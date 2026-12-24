@@ -43,16 +43,16 @@ inline CLI::App* Ch(CLI::App& node) {
         "ch",
         "Change fields of a node file and keep the rest, checked as empiricd checks it"
     );
-    auto file = std::make_shared<std::string>();
-    auto replaced = std::make_shared<std::vector<std::string>>();
-    auto added = std::make_shared<std::vector<std::string>>();
-    auto removed = std::make_shared<std::vector<std::string>>();
-    auto attrs = std::make_shared<std::vector<std::string>>();
-    auto dropped = std::make_shared<std::vector<std::string>>();
-    auto device = std::make_shared<std::string>();
-    auto comment = std::make_shared<std::vector<std::string>>();
-    auto uncomment = std::make_shared<bool>(false);
-    auto dry_run = std::make_shared<bool>(false);
+    const auto file = std::make_shared<std::string>();
+    const auto replaced = std::make_shared<std::vector<std::string>>();
+    const auto added = std::make_shared<std::vector<std::string>>();
+    const auto removed = std::make_shared<std::vector<std::string>>();
+    const auto attrs = std::make_shared<std::vector<std::string>>();
+    const auto dropped = std::make_shared<std::vector<std::string>>();
+    const auto device = std::make_shared<std::string>();
+    const auto comment = std::make_shared<std::vector<std::string>>();
+    const auto uncomment = std::make_shared<bool>(false);
+    const auto dry_run = std::make_shared<bool>(false);
     command->add_option("node", *file, "The node file to change, such as nodes/y.pbtxt")
         ->type_name("<node>")
         ->required();

@@ -8,11 +8,12 @@ namespace empiric::cmd::empiric::inner::client {
 
 NodeFile Locator::LocateFunction(const std::string& function) const {
     if (function.find('/') != std::string::npos) {
-        if (const std::optional<NodeFile> found = Find(
-                function,
-                {::empiric::inner::layout::Kind::kFunctionDir,
-                 ::empiric::inner::layout::Kind::kFunction}
-            )) {
+        const std::optional<NodeFile> found = Find(
+            function,
+            {::empiric::inner::layout::Kind::kFunctionDir,
+             ::empiric::inner::layout::Kind::kFunction}
+        );
+        if (found) {
             return {
                 found->root,
                 {.kind = ::empiric::inner::layout::Kind::kFunctionDir,
@@ -47,10 +48,11 @@ NodeFile Locator::Locate(const std::filesystem::path& file) const {
 }
 
 NodeFile Locator::LocateNodes(const std::filesystem::path& path) const {
-    if (const std::optional<NodeFile> node = Find(
-            path,
-            {::empiric::inner::layout::Kind::kNode, ::empiric::inner::layout::Kind::kScope}
-        )) {
+    const std::optional<NodeFile> node = Find(
+        path,
+        {::empiric::inner::layout::Kind::kNode, ::empiric::inner::layout::Kind::kScope}
+    );
+    if (node) {
         return *node;
     }
     throw std::runtime_error(

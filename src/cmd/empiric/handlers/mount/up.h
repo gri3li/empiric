@@ -46,12 +46,12 @@ Up(CLI::App& mount,
         "up",
         "Start empiricd in the background with a graph at a directory"
     );
-    auto graph = std::make_shared<std::string>();
-    auto dir = std::make_shared<std::string>();
-    auto listen = std::make_shared<std::string>("127.0.0.1:1561");
-    auto log = std::make_shared<std::string>();
-    auto level = std::make_shared<std::string>(inner::process::Launcher::kLevel);
-    auto mkdir = std::make_shared<bool>(false);
+    const auto graph = std::make_shared<std::string>();
+    const auto dir = std::make_shared<std::string>();
+    const auto listen = std::make_shared<std::string>("127.0.0.1:1561");
+    const auto log = std::make_shared<std::string>();
+    const auto level = std::make_shared<std::string>(inner::process::Launcher::kLevel);
+    const auto mkdir = std::make_shared<bool>(false);
     // As those of empiricd: source and target, as in mount(8).
     command->add_option("source", *graph, "The graph to mount: a .pbtxt or .pb file")
         ->type_name("<path>")
@@ -102,10 +102,11 @@ Up(CLI::App& mount,
         const EmpiricdLauncher launcher(process_launcher, mounts);
         const Starter starter(launcher, logger, mounts, processes);
 
-        if (const std::optional<::empiric::inner::mounts::Mount> there = starter.AlreadyUp(
-                *graph,
-                *dir
-            )) {
+        const std::optional<::empiric::inner::mounts::Mount> there = starter.AlreadyUp(
+            *graph,
+            *dir
+        );
+        if (there) {
             printer.Print({reader.Read(*there)}, *fields);
             return;
         }

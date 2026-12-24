@@ -31,9 +31,8 @@ void Graph::Reindex() {
     // The first node wins when two declare one resource.
     declarations.clear();
     for (const tensorflow::NodeDef& node : def.node()) {
-        if (const std::optional<std::string> name = ::empiric::inner::definition::Resource::Name(
-                node
-            )) {
+        const std::optional<std::string> name = ::empiric::inner::definition::Resource::Name(node);
+        if (name) {
             declarations.emplace(*name, &node);
         }
     }

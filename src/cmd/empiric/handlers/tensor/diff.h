@@ -32,13 +32,13 @@ inline CLI::App* Diff(
         "diff",
         "Compare two tensors in files a column at a time, as numpy.isclose; exit 1 if they differ"
     );
-    auto a = std::make_shared<std::string>();
-    auto b = std::make_shared<std::string>();
-    auto atol = std::make_shared<double>(1e-8);
-    auto rtol = std::make_shared<double>(1e-5);
-    auto axis = std::make_shared<int>(-1);
-    auto all = std::make_shared<bool>(false);
-    auto fields = std::make_shared<std::vector<std::string>>();
+    const auto a = std::make_shared<std::string>();
+    const auto b = std::make_shared<std::string>();
+    const auto atol = std::make_shared<double>(1e-8);
+    const auto rtol = std::make_shared<double>(1e-5);
+    const auto axis = std::make_shared<int>(-1);
+    const auto all = std::make_shared<bool>(false);
+    const auto fields = std::make_shared<std::vector<std::string>>();
     command->add_option("tensor", *a, "The tensor to check, a: a file of .npy or .pb")
         ->type_name("<a.npy|a.pb>")
         ->required();

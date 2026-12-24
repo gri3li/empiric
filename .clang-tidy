@@ -12,6 +12,7 @@ Checks: >
   bugprone-*,
   -bugprone-easily-swappable-parameters,
   -bugprone-exception-escape,
+  -bugprone-signed-bitwise,
   -bugprone-unused-local-non-trivial-variable,
   -bugprone-throwing-static-initialization,
   cppcoreguidelines-init-variables,
@@ -41,6 +42,8 @@ Checks: >
 # Off, on purpose:
 #   bugprone-easily-swappable-parameters: fires on any f(int, int).
 #   bugprone-exception-escape: main() and callbacks catch on purpose.
+#   bugprone-signed-bitwise: flags of POSIX and FUSE and shifts of bytes are
+#     signed ints by their types.
 #   bugprone-unused-local-non-trivial-variable: misses use through a
 #     reference (CLI11 options, lambda captures): false alarms only.
 #   bugprone-throwing-static-initialization: fires on any static object with a

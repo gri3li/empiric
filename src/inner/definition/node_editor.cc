@@ -13,7 +13,7 @@ using tensorflow::NodeDef;
 
 void NodeEditor::Put(GraphDef& def, const NodeDef& node, const std::string& function) const {
     validator_.CheckName(node.name());
-    Area area = Area::Of(def, function);
+    const Area area = Area::Of(def, function);
     const std::set<std::string> names = Area::Names(*area.nodes);
     for (const std::string& name : area.Referred(node)) {
         if (!names.contains(name) && name != node.name()) {
@@ -31,7 +31,7 @@ void NodeEditor::Put(GraphDef& def, const NodeDef& node, const std::string& func
 }
 
 void NodeEditor::Remove(GraphDef& def, const std::string& name, const std::string& function) const {
-    Area area = Area::Of(def, function);
+    const Area area = Area::Of(def, function);
     const int i = area.Find(name);
     if (i < 0) {
         throw EditError(Fault::kNotFound, "no node " + name);

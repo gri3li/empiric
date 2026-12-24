@@ -18,8 +18,8 @@ inline CLI::App* Ls(CLI::App& group) {
         "ls",
         "List the ops of TensorFlow, one per line: name<TAB>summary"
     );
-    auto all = std::make_shared<bool>(false);
-    auto kernel = std::make_shared<bool>(false);
+    const auto all = std::make_shared<bool>(false);
+    const auto kernel = std::make_shared<bool>(false);
     command->add_flag("-a,--all", *all, "List the internal ops too, those of _, such as _Send");
     command->add_flag(
         "-k,--kernel",

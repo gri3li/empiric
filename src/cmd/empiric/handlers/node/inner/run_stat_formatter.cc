@@ -30,7 +30,7 @@ std::string RunStatFormatter::Line(
     for (const ::empiric::inner::probe::Field& field : fields) {
         line += "  ";
         line += field.name;
-        line += " ";
+        line += ' ';
         line += Value(field.value);
     }
     return line;

@@ -55,10 +55,19 @@ BinPackArguments: false
 BinPackParameters: OnePerLine
 AllowAllArgumentsOnNextLine: false
 AllowAllParametersOfDeclarationOnNextLine: false
-# BlockIndent: break after "(" and before ")". clang-format 22 replaces it
-# with a bool plus BreakAfterOpenBracket*/BreakBeforeCloseBracket* options;
-# clang-format 21 of requirements-dev.txt knows only this form.
-AlignAfterOpenBracket: BlockIndent
+# The options of if do not work while ContinuationIndentWidth is 4, a bug
+# of clang-format: https://github.com/llvm/llvm-project/issues/181293
+AlignAfterOpenBracket: true
+BreakAfterOpenBracketBracedList: true
+BreakAfterOpenBracketFunction: true
+BreakAfterOpenBracketIf: true
+BreakAfterOpenBracketLoop: false
+BreakAfterOpenBracketSwitch: false
+BreakBeforeCloseBracketBracedList: true
+BreakBeforeCloseBracketFunction: true
+BreakBeforeCloseBracketIf: true
+BreakBeforeCloseBracketLoop: false
+BreakBeforeCloseBracketSwitch: false
 AlignOperands: DontAlign
 AlignTrailingComments: false
 AlignConsecutiveAssignments: false

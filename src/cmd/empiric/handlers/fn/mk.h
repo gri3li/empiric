@@ -37,15 +37,15 @@ inline CLI::App* Mk(CLI::App& group) {
         "mk",
         "Make a function with its arguments and outputs, checked as empiricd checks it"
     );
-    auto name = std::make_shared<std::string>();
-    auto inputs = std::make_shared<std::vector<std::string>>();
-    auto outputs = std::make_shared<std::vector<std::string>>();
-    auto ret = std::make_shared<std::vector<std::string>>();
-    auto dry_run = std::make_shared<bool>(false);
-    auto from = std::make_shared<std::string>();
-    auto call = std::make_shared<std::string>();
-    auto from_loop = std::make_shared<std::string>();
-    auto cond = std::make_shared<std::string>();
+    const auto name = std::make_shared<std::string>();
+    const auto inputs = std::make_shared<std::vector<std::string>>();
+    const auto outputs = std::make_shared<std::vector<std::string>>();
+    const auto ret = std::make_shared<std::vector<std::string>>();
+    const auto dry_run = std::make_shared<bool>(false);
+    const auto from = std::make_shared<std::string>();
+    const auto call = std::make_shared<std::string>();
+    const auto from_loop = std::make_shared<std::string>();
+    const auto cond = std::make_shared<std::string>();
     command->add_option("function", *name, "The function to make, such as Twice or library/Twice")
         ->type_name("<function>")
         ->required();

@@ -42,14 +42,14 @@ inline CLI::App* Mk(CLI::App& node, const ::empiric::inner::log::Logger& logger)
         "mk",
         "Make a node file from its op, inputs and attributes, checked as empiricd checks it"
     );
-    auto file = std::make_shared<std::string>();
-    auto op = std::make_shared<std::string>();
-    auto inputs = std::make_shared<std::vector<std::string>>();
-    auto attrs = std::make_shared<std::vector<std::string>>();
-    auto device = std::make_shared<std::string>();
-    auto comment = std::make_shared<std::vector<std::string>>();
-    auto dry_run = std::make_shared<bool>(false);
-    auto mkdir = std::make_shared<bool>(false);
+    const auto file = std::make_shared<std::string>();
+    const auto op = std::make_shared<std::string>();
+    const auto inputs = std::make_shared<std::vector<std::string>>();
+    const auto attrs = std::make_shared<std::vector<std::string>>();
+    const auto device = std::make_shared<std::string>();
+    const auto comment = std::make_shared<std::vector<std::string>>();
+    const auto dry_run = std::make_shared<bool>(false);
+    const auto mkdir = std::make_shared<bool>(false);
     command
         ->add_option(
             "node",

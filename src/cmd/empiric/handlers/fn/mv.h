@@ -27,8 +27,8 @@ namespace empiric::cmd::empiric::handlers::fn {
 
 inline CLI::App* Mv(CLI::App& group) {
     CLI::App* command = group.add_subcommand("mv", "Rename a function, and what calls it follows");
-    auto from = std::make_shared<std::string>();
-    auto to = std::make_shared<std::string>();
+    const auto from = std::make_shared<std::string>();
+    const auto to = std::make_shared<std::string>();
     command->add_option("function", *from, "The function, such as SquareOf or library/SquareOf")
         ->type_name("<function>")
         ->required();

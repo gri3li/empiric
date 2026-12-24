@@ -34,7 +34,7 @@ inline void Main(
     // -v anywhere, after a command too: a command passes on what it does not
     // know (fallthrough). The level is set once the line is parsed, before
     // the command runs and TensorFlow logs anything.
-    auto verbosity = std::make_shared<int>(0);
+    const auto verbosity = std::make_shared<int>(0);
     empiric
         .add_flag(
             "-v,--verbose",
@@ -44,7 +44,7 @@ inline void Main(
         ->default_str(""); // a count: its default 0 says nothing
     // --color anywhere too, as -v: auto when not given, always when given
     // without a value, as git.
-    auto color = std::make_shared<std::string>("auto");
+    const auto color = std::make_shared<std::string>("auto");
     empiric
         .add_flag(
             "--color{always}",

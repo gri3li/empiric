@@ -26,10 +26,10 @@ inline CLI::App* Inspect(CLI::App& board, const ::empiric::inner::text::ColorMod
         "inspect",
         "Print the tags of the events of a graph, from their files: points, steps and values"
     );
-    auto dir = std::make_shared<std::string>();
-    auto fields = std::make_shared<std::vector<std::string>>();
-    auto runs = std::make_shared<std::vector<std::string>>();
-    auto tags = std::make_shared<std::vector<std::string>>();
+    const auto dir = std::make_shared<std::string>();
+    const auto fields = std::make_shared<std::vector<std::string>>();
+    const auto runs = std::make_shared<std::vector<std::string>>();
+    const auto tags = std::make_shared<std::vector<std::string>>();
     command
         ->add_option(
             "graph",

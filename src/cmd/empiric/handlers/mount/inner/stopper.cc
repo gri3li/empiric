@@ -28,10 +28,8 @@ void Stopper::Stop(const std::string& name, bool lazy) const {
     }
     const std::string target = mount->dir;
     if (!lazy) {
-        if (const std::vector<::empiric::inner::mounts::Holder> holders = processes_.Holders(
-                target
-            );
-            !holders.empty()) {
+        const std::vector<::empiric::inner::mounts::Holder> holders = processes_.Holders(target);
+        if (!holders.empty()) {
             throw std::runtime_error(Busy(target, holders));
         }
     }

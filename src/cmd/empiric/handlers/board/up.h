@@ -38,14 +38,14 @@ Up(CLI::App& board,
         "up",
         "Start TensorBoard in the background on the logdir of a graph"
     );
-    auto dir = std::make_shared<std::string>();
-    auto listen = std::make_shared<std::string>("127.0.0.1:6006");
-    auto log = std::make_shared<std::string>();
-    auto level = std::make_shared<std::string>(inner::process::Launcher::kLevel);
-    auto samples = std::make_shared<std::vector<std::string>>();
-    auto purge = std::make_shared<bool>(true);
-    auto reload = std::make_shared<double>(5);
-    auto title = std::make_shared<std::string>();
+    const auto dir = std::make_shared<std::string>();
+    const auto listen = std::make_shared<std::string>("127.0.0.1:6006");
+    const auto log = std::make_shared<std::string>();
+    const auto level = std::make_shared<std::string>(inner::process::Launcher::kLevel);
+    const auto samples = std::make_shared<std::vector<std::string>>();
+    const auto purge = std::make_shared<bool>(true);
+    const auto reload = std::make_shared<double>(5);
+    const auto title = std::make_shared<std::string>();
     command
         ->add_option(
             "graph",

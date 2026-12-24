@@ -23,7 +23,7 @@ inline CLI::App* Down(CLI::App& board, const ::empiric::inner::text::ColorMode& 
         "down",
         "Stop the boards on the logdir of a graph and wait for their end"
     );
-    auto what = std::make_shared<std::string>();
+    const auto what = std::make_shared<std::string>();
     command->add_option("graph", *what, "The target of a mount, or its source: a graph")
         ->type_name("<target|source>")
         ->required();

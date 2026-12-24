@@ -2,9 +2,11 @@
 
 #include <algorithm>
 #include <cctype>
+#include <charconv>
 #include <cstdlib>
 #include <fstream>
 #include <iterator>
+#include <string>
 #include <system_error>
 
 namespace empiric::cmd::empiric::handlers::board {
@@ -18,7 +20,7 @@ std::vector<Board> Registry::List() const {
         if (name.empty() || !std::all_of(name.begin(), name.end(), ::isdigit)) {
             continue;
         }
-        if (const std::optional<Board> board = BoardOf(std::atoi(name.c_str()))) {
+        if (const std::optional<Board> board = BoardOf(std::stoi(name))) {
             boards.push_back(*board);
         }
     }
@@ -98,7 +100,7 @@ std::optional<Board> Registry::BoardOf(pid_t pid) {
             path = path.lexically_normal();
             board.logdir = (path.has_filename() ? path : path.parent_path()).string();
         } else if (const auto port = value(i, "--port")) {
-            board.port = std::atoi(port->c_str());
+            std::from_chars(port->data(), port->data() + port->size(), board.port);
         } else if (const auto host = value(i, "--host")) {
             board.host = *host;
         } else if ((*args)[i] == "--bind_all") {

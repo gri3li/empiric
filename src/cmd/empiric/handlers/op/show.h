@@ -25,8 +25,8 @@ inline CLI::App* Show(CLI::App& group, const ::empiric::inner::text::ColorMode& 
         "Print one op of TensorFlow: its inputs, outputs, attributes, kernels and an example of "
         "node mk"
     );
-    auto op = std::make_shared<std::string>();
-    auto raw = std::make_shared<bool>(false);
+    const auto op = std::make_shared<std::string>();
+    const auto raw = std::make_shared<bool>(false);
     command->add_option("op", *op, "The name of the op, such as MatMul")
         ->type_name("<Op>")
         ->required();

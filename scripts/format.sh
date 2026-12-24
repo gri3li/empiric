@@ -5,7 +5,7 @@
 #
 #   --check   only report: exit 1 if a file needs formatting
 #
-# Needs clang-format 21, of requirements-dev.txt, in PATH.
+# Needs clang-format 23, of requirements-dev.txt, in PATH.
 set -eu
 case "${1:-}" in -h | --help) awk 'NR > 1 { if (!/^#/) exit; sub(/^# ?/, ""); print }' "$0"; exit 0 ;; esac
 cd "$(dirname "$0")/.."

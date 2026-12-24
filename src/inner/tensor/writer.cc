@@ -84,7 +84,7 @@ std::string Writer::Npy(const TF_Tensor* tensor) const {
         shape += std::to_string(TF_Dim(tensor, d));
         shape += dims == 1 ? "," : (d + 1 < dims ? ", " : "");
     }
-    shape += ")";
+    shape += ')';
     std::string header = "{'descr': '";
     header += type;
     header += "', 'fortran_order': False, 'shape': ";

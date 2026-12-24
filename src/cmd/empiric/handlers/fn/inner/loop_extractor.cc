@@ -84,7 +84,7 @@ Extraction LoopExtractor::Extract(
             if (name.starts_with(kMade)) {
                 ours += name.substr(kMade.size());
             } else {
-                ours += "_";
+                ours += '_';
                 ours += name;
             }
         }
@@ -293,7 +293,7 @@ void LoopExtractor::RenameIn(
         const auto it = rename.find(node);
         control_ret[output] = it == rename.end() ? node : it->second;
     }
-    *function.mutable_control_ret() = control_ret;
+    *function.mutable_control_ret() = std::move(control_ret);
 }
 
 } // namespace empiric::cmd::empiric::handlers::fn

@@ -9,7 +9,7 @@
 #   file.cc   the files to check: every src/**/*.cc by default
 #
 # clang-tidy reads the flags of compile_flags.txt, as clangd does. A warning in
-# a header shows once, not once per file that includes it. Needs clang-tidy 21,
+# a header shows once, not once per file that includes it. Needs clang-tidy 23,
 # of requirements-dev.txt, in PATH, and the headers of TensorFlow at
 # build/tensorflow, as make build or make lint links them.
 set -eu

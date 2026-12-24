@@ -24,9 +24,9 @@ inline CLI::App* Rm(CLI::App& node) {
         "rm",
         "Remove node files, or say which nodes still take them as inputs"
     );
-    auto files = std::make_shared<std::vector<std::string>>();
-    auto recursive = std::make_shared<bool>(false);
-    auto dry_run = std::make_shared<bool>(false);
+    const auto files = std::make_shared<std::vector<std::string>>();
+    const auto recursive = std::make_shared<bool>(false);
+    const auto dry_run = std::make_shared<bool>(false);
     command->add_flag(
         "-r,--recursive",
         *recursive,

@@ -55,7 +55,7 @@ DiffPrinter::Head(const ::empiric::inner::tensor::Diff& diff, const Options& opt
     for (size_t i = 0; i < diff.shape.size(); ++i) {
         shape += (i > 0 ? " " : "") + std::to_string(diff.shape[i]);
     }
-    shape += "]";
+    shape += ']';
     std::string type = TypeName(diff.a_type);
     if (diff.b_type != diff.a_type) {
         type += " and " + TypeName(diff.b_type);

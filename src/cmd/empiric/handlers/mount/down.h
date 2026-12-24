@@ -22,8 +22,8 @@ inline CLI::App* Down(CLI::App& mount, const ::empiric::inner::text::ColorMode& 
         "down",
         "Stop the empiricd of a mount and wait for its end"
     );
-    auto dir = std::make_shared<std::string>();
-    auto lazy = std::make_shared<bool>(false);
+    const auto dir = std::make_shared<std::string>();
+    const auto lazy = std::make_shared<bool>(false);
     command->add_option("mount", *dir, "The target of the mount, or its source: the graph")
         ->type_name("<target|source>")
         ->required();

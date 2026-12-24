@@ -36,13 +36,13 @@ inline CLI::App* Show(CLI::App& node, const ::empiric::inner::text::ColorMode& c
         "show",
         "Print a node with its inputs, consumers and feeds, each drawn as a tree"
     );
-    auto files = std::make_shared<std::vector<std::string>>();
-    auto level = std::make_shared<int>(1);
-    auto recursive = std::make_shared<bool>(false);
-    auto parts = std::make_shared<std::map<std::string, bool>>(
+    const auto files = std::make_shared<std::vector<std::string>>();
+    const auto level = std::make_shared<int>(1);
+    const auto recursive = std::make_shared<bool>(false);
+    const auto parts = std::make_shared<std::map<std::string, bool>>(
         std::map<std::string, bool>{{"inputs", false}, {"consumers", false}, {"feeds", false}}
     );
-    auto inputs = std::make_shared<std::vector<std::string>>();
+    const auto inputs = std::make_shared<std::vector<std::string>>();
     command->add_option("node", *files, "A node file of a mount")->type_name("<node>")->required();
     CLI::Option* levels =
         command

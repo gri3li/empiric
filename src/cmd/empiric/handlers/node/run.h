@@ -47,10 +47,10 @@ Run(CLI::App& node,
         "run",
         "Run a node on the server of its mount and print its outputs"
     );
-    auto file = std::make_shared<std::string>();
-    auto inputs = std::make_shared<std::vector<std::string>>();
-    auto outputs = std::make_shared<std::vector<std::string>>();
-    auto mode = std::make_shared<std::string>();
+    const auto file = std::make_shared<std::string>();
+    const auto inputs = std::make_shared<std::vector<std::string>>();
+    const auto outputs = std::make_shared<std::vector<std::string>>();
+    const auto mode = std::make_shared<std::string>();
     command->add_option("node", *file, "A node file of nodes/ of a mount")
         ->type_name("<node>")
         ->required();
@@ -98,7 +98,7 @@ Run(CLI::App& node,
     for (const ::empiric::inner::probe::Mode& each : RunStatFormatter::Modes()) {
         stats += std::string(stats.empty() ? "" : ", ") + each.name;
     }
-    auto summed = std::make_shared<std::string>();
+    const auto summed = std::make_shared<std::string>();
     command
         ->add_flag(
             std::string("--stat{") + RunStatFormatter::kDefault + "}",

@@ -34,13 +34,13 @@ inline CLI::App* Ch(CLI::App& group) {
         "ch",
         "Change the arguments, outputs and ret of a function, checked as empiricd checks it"
     );
-    auto name = std::make_shared<std::string>();
-    auto inputs = std::make_shared<std::vector<std::string>>();
-    auto rm_inputs = std::make_shared<std::vector<std::string>>();
-    auto outputs = std::make_shared<std::vector<std::string>>();
-    auto rm_outputs = std::make_shared<std::vector<std::string>>();
-    auto ret = std::make_shared<std::vector<std::string>>();
-    auto dry_run = std::make_shared<bool>(false);
+    const auto name = std::make_shared<std::string>();
+    const auto inputs = std::make_shared<std::vector<std::string>>();
+    const auto rm_inputs = std::make_shared<std::vector<std::string>>();
+    const auto outputs = std::make_shared<std::vector<std::string>>();
+    const auto rm_outputs = std::make_shared<std::vector<std::string>>();
+    const auto ret = std::make_shared<std::vector<std::string>>();
+    const auto dry_run = std::make_shared<bool>(false);
     command->add_option("function", *name, "The function, such as SquareOf or library/SquareOf")
         ->type_name("<function>")
         ->required();

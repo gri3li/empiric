@@ -251,7 +251,7 @@ tensorflow::TensorProto Parser::TensorOf(const std::string& text, tensorflow::Da
     // The values one by one, as text, not the bytes of tensor_content.
     const void* data = TF_TensorData(t);
     const int64_t count = TF_TensorElementCount(t);
-    auto each = [&](auto* values, auto add) {
+    const auto each = [&](auto* values, auto add) {
         for (int64_t i = 0; i < count; ++i) {
             add(values[i]);
         }

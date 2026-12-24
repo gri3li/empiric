@@ -1,6 +1,7 @@
 #include "cmd/empiric/handlers/node/inner/run_output_parser.h"
 
 #include <CLI/CLI.hpp>
+#include <algorithm>
 #include <cstddef>
 
 #include "inner/tensor/writer.h"
@@ -43,12 +44,11 @@ RunOutputs RunOutputParser::Parse(
             message += path;
             throw CLI::ValidationError(message);
         }
-        size_t at = 0;
-        while (at < result.fetches.size() &&
-               (result.fetches[at].oper != one[0].oper ||
-                result.fetches[at].index != one[0].index)) {
-            ++at;
-        }
+        const auto same = [&one](const TF_Output& fetch) {
+            return fetch.oper == one[0].oper && fetch.index == one[0].index;
+        };
+        const auto found = std::find_if(result.fetches.begin(), result.fetches.end(), same);
+        const auto at = static_cast<size_t>(found - result.fetches.begin());
         if (at == result.fetches.size()) {
             result.fetches.push_back(one[0]);
             result.files.emplace_back();

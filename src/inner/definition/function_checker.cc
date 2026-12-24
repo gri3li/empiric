@@ -41,7 +41,7 @@ void FunctionChecker::Check(const tensorflow::GraphDef& def, const std::string& 
         (*placeholder->mutable_attr())["dtype"].set_type(type);
         call.add_input(placeholder->name());
     }
-    *scratch.add_node() = call;
+    *scratch.add_node() = std::move(call);
     try {
         const Checked checked(scratch);
     } catch (const tf::Error& error) {

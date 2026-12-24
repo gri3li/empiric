@@ -31,9 +31,9 @@ inline CLI::App* Rm(CLI::App& group) {
         "rm",
         "Remove functions with their bodies, or say which nodes still call them"
     );
-    auto names = std::make_shared<std::vector<std::string>>();
-    auto recursive = std::make_shared<bool>(false);
-    auto dry_run = std::make_shared<bool>(false);
+    const auto names = std::make_shared<std::vector<std::string>>();
+    const auto recursive = std::make_shared<bool>(false);
+    const auto dry_run = std::make_shared<bool>(false);
     command->add_flag(
         "-r,--recursive",
         *recursive,
