@@ -16,36 +16,36 @@
 
 namespace empiric::cmd::empiric::handlers::board {
 
-class StatusReader {
-public:
-    // What it takes must outlive it.
-    StatusReader(
-        const Registry& registry,
-        const GraphReader& graphs,
-        const ::empiric::inner::mounts::Registry& mounts,
-        const ::empiric::inner::mounts::ProcessReader& processes
-    )
-        : registry_(registry)
-        , graphs_(graphs)
-        , mounts_(mounts)
-        , processes_(processes) {}
+    class StatusReader {
+      public:
+        // What it takes must outlive it.
+        StatusReader(
+            const Registry& registry,
+            const GraphReader& graphs,
+            const ::empiric::inner::mounts::Registry& mounts,
+            const ::empiric::inner::mounts::ProcessReader& processes
+        )
+            : registry_(registry)
+            , graphs_(graphs)
+            , mounts_(mounts)
+            , processes_(processes) {}
 
-    inner::process::Status Read(const Board& board) const;
+        inner::process::Status Read(const Board& board) const;
 
-    // The boards on the logdir of the graph `name`, the target of a mount or
-    // its source. Throws std::runtime_error when there is none.
-    std::vector<inner::process::Status> Read(const std::string& name) const;
+        // The boards on the logdir of the graph `name`, the target of a mount or
+        // its source. Throws std::runtime_error when there is none.
+        std::vector<inner::process::Status> Read(const std::string& name) const;
 
-    // All the boards of this machine.
-    std::vector<inner::process::Status> ReadAll() const;
+        // All the boards of this machine.
+        std::vector<inner::process::Status> ReadAll() const;
 
-private:
-    static std::string Or(const std::string& value);
+      private:
+        static std::string Or(const std::string& value);
 
-    const Registry& registry_;
-    const GraphReader& graphs_;
-    const ::empiric::inner::mounts::Registry& mounts_;
-    const ::empiric::inner::mounts::ProcessReader& processes_;
-};
+        const Registry& registry_;
+        const GraphReader& graphs_;
+        const ::empiric::inner::mounts::Registry& mounts_;
+        const ::empiric::inner::mounts::ProcessReader& processes_;
+    };
 
-} // namespace empiric::cmd::empiric::handlers::board
+}

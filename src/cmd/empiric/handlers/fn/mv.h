@@ -25,32 +25,36 @@
 
 namespace empiric::cmd::empiric::handlers::fn {
 
-inline CLI::App* Mv(CLI::App& group) {
-    CLI::App* command = group.add_subcommand("mv", "Rename a function, and what calls it follows");
-    const auto from = std::make_shared<std::string>();
-    const auto to = std::make_shared<std::string>();
-    command->add_option("function", *from, "The function, such as SquareOf or library/SquareOf")
-        ->type_name("<function>")
-        ->required();
-    command->add_option("name", *to, "Its new name")->type_name("<name>")->required();
-    command->callback([from, to] {
-        const ::empiric::inner::definition::FunctionChecker function_checker;
-        const ::empiric::inner::definition::Validator validator;
-        const ::empiric::inner::definition::FunctionEditor function_editor(validator);
-        const ::empiric::inner::definition::TextParser text_parser;
-        const ::empiric::inner::op::Registry registry;
-        const inner::attr::OpDefReader op_defs(registry);
-        const inner::attr::BodyBuilder bodies(op_defs);
-        const Editor editor(bodies, function_checker);
-        const inner::client::Locator locator;
-        const inner::client::Reader mount_reader(text_parser);
-        const inner::client::PathFormatter paths;
-        const Reader reader(paths);
-        const Renamer renamer(reader, editor, locator, mount_reader, function_editor, registry);
+    inline CLI::App* Mv(CLI::App& group) {
+        CLI::App* command = group.add_subcommand(
+            "mv",
+            "Rename a function, and what calls it follows"
+        );
+        const auto from = std::make_shared<std::string>();
+        const auto to = std::make_shared<std::string>();
+        command->add_option("function", *from, "The function, such as SquareOf or library/SquareOf")
+            ->type_name("<function>")
+            ->required();
+        command->add_option("name", *to, "Its new name")->type_name("<name>")->required();
+        command->callback([from, to] {
+            const ::empiric::inner::definition::FunctionChecker function_checker;
+            const ::empiric::inner::definition::Validator validator;
+            const ::empiric::inner::definition::FunctionEditor function_editor(validator);
+            const ::empiric::inner::definition::TextParser text_parser;
+            const ::empiric::inner::op::Registry registry;
+            const inner::attr::OpDefReader op_defs(registry);
+            const inner::attr::BodyBuilder bodies(op_defs);
+            const Editor editor(bodies, function_checker);
+            const inner::client::Locator locator;
+            const inner::client::Reader mount_reader(text_parser);
+            const inner::client::PathFormatter paths;
+            const Reader reader(paths);
+            const Renamer renamer(reader, editor, locator, mount_reader, function_editor, registry);
 
-        renamer.Rename(*from, *to);
-    });
-    return command;
+            renamer.Rename(*from, *to);
+        });
+
+        return command;
+    }
+
 }
-
-} // namespace empiric::cmd::empiric::handlers::fn

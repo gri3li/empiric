@@ -16,48 +16,48 @@
 
 namespace empiric::cmd::empiric::handlers::node {
 
-class Writer {
-public:
-    // What it takes must outlive it.
-    Writer(
-        const inner::client::Writer& mount_writer,
-        const ::empiric::inner::definition::TextFormatter& text_formatter,
-        const PutChecker& put_checker
-    )
-        : mount_writer_(mount_writer)
-        , text_formatter_(text_formatter)
-        , put_checker_(put_checker) {}
+    class Writer {
+      public:
+        // What it takes must outlive it.
+        Writer(
+            const inner::client::Writer& mount_writer,
+            const ::empiric::inner::definition::TextFormatter& text_formatter,
+            const PutChecker& put_checker
+        )
+            : mount_writer_(mount_writer)
+            , text_formatter_(text_formatter)
+            , put_checker_(put_checker) {}
 
-    // The text of `node` checked against `graph`: as TensorFlow completes it,
-    // as the file reads after (tree/), so --dry-run prints what cat will: with
-    // the shebang and an empty line in nodes/, as it is in a body. Throws for a
-    // node that is refused.
-    std::string Text(
-        const inner::client::NodeFile& located,
-        const tensorflow::GraphDef& graph,
-        const tensorflow::NodeDef& node
-    ) const;
+        // The text of `node` checked against `graph`: as TensorFlow completes it,
+        // as the file reads after (tree/), so --dry-run prints what cat will: with
+        // the shebang and an empty line in nodes/, as it is in a body. Throws for a
+        // node that is refused.
+        std::string Text(
+            const inner::client::NodeFile& located,
+            const tensorflow::GraphDef& graph,
+            const tensorflow::NodeDef& node
+        ) const;
 
-    // Writes the checked `text` to `path`, a new file when `create`.
-    void Write(const std::filesystem::path& path, const std::string& text, bool create) const;
+        // Writes the checked `text` to `path`, a new file when `create`.
+        void Write(const std::filesystem::path& path, const std::string& text, bool create) const;
 
-    // The directories above `path` that are not there, the deepest first, up
-    // to nodes/ of the graph or of a body, which has to be there.
-    std::vector<std::filesystem::path> MissingScopes(const std::filesystem::path& path) const;
+        // The directories above `path` that are not there, the deepest first, up
+        // to nodes/ of the graph or of a body, which has to be there.
+        std::vector<std::filesystem::path> MissingScopes(const std::filesystem::path& path) const;
 
-    // Makes `scopes`, as MissingScopes() gives them, and writes `text` to the
-    // new file `path`. empiricd removes the NoOps .keep that mkdir made in
-    // them: the node keeps the scopes. If the write fails, the scopes go again.
-    void WriteInScopes(
-        const std::vector<std::filesystem::path>& scopes,
-        const std::filesystem::path& path,
-        const std::string& text
-    ) const;
+        // Makes `scopes`, as MissingScopes() gives them, and writes `text` to the
+        // new file `path`. empiricd removes the NoOps .keep that mkdir made in
+        // them: the node keeps the scopes. If the write fails, the scopes go again.
+        void WriteInScopes(
+            const std::vector<std::filesystem::path>& scopes,
+            const std::filesystem::path& path,
+            const std::string& text
+        ) const;
 
-private:
-    const inner::client::Writer& mount_writer_;
-    const ::empiric::inner::definition::TextFormatter& text_formatter_;
-    const PutChecker& put_checker_;
-};
+      private:
+        const inner::client::Writer& mount_writer_;
+        const ::empiric::inner::definition::TextFormatter& text_formatter_;
+        const PutChecker& put_checker_;
+    };
 
-} // namespace empiric::cmd::empiric::handlers::node
+}

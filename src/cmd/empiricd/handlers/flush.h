@@ -7,17 +7,19 @@
 
 namespace empiric::cmd::empiricd::handlers {
 
-// At each close(): its error is the one close() gives. Only what was written
-// to is committed here; see handle.h.
-inline int Flush(const char*, fuse_file_info* info) {
-    inner::files::Handle* handle = inner::files::Handle::Of(info);
-    return handle ? Container::Current().committer().Commit(*handle, true) : 0;
-}
+    // At each close(): its error is the one close() gives. Only what was written
+    // to is committed here; see handle.h.
+    inline int Flush(const char*, fuse_file_info* info) {
+        inner::files::Handle* handle = inner::files::Handle::Of(info);
 
-// As editors do before close(): the change is saved once committed.
-inline int FSync(const char*, int, fuse_file_info* info) {
-    inner::files::Handle* handle = inner::files::Handle::Of(info);
-    return handle ? Container::Current().committer().Commit(*handle) : 0;
-}
+        return handle ? Container::Current().committer().Commit(*handle, true) : 0;
+    }
 
-} // namespace empiric::cmd::empiricd::handlers
+    // As editors do before close(): the change is saved once committed.
+    inline int FSync(const char*, int, fuse_file_info* info) {
+        inner::files::Handle* handle = inner::files::Handle::Of(info);
+
+        return handle ? Container::Current().committer().Commit(*handle) : 0;
+    }
+
+}

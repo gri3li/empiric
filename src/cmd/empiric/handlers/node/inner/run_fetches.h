@@ -10,11 +10,11 @@
 
 namespace empiric::cmd::empiric::handlers::node {
 
-struct RunFetches {
-    std::vector<TF_Output> asked;
-    std::vector<size_t> at; // of each output, its place in asked
-    std::vector<bool> untaken; // of each output: the mode of --stat does not take it
-    int summing = 0; // the mode of --stat, 0 without it
-};
+    struct RunFetches {
+        std::vector<TF_Output> asked;
+        std::vector<size_t> at; // of each output, its place in asked
+        std::vector<bool> untaken; // of each output: the mode of --stat does not take it
+        int summing = 0; // the mode of --stat, 0 without it
+    };
 
-} // namespace empiric::cmd::empiric::handlers::node
+}

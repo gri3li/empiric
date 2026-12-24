@@ -18,33 +18,33 @@
 
 namespace empiric::cmd::empiricd::inner::daemon {
 
-class ListenBinder {
-public:
-    // Has the server listen at `address`, "<host>:<port>": 127.0.0.1:1561,
-    // [::1]:1561, an address of this machine, or 0.0.0.0:1561 and [::]:1561 for
-    // all the interfaces. The host is numeric, and one of IPv6 is in brackets.
-    // Call it before the server starts. Returns the address by which the server
-    // reaches itself, as gRPC writes it: "127.0.0.1:1561", "[::1]:1561", and
-    // "localhost:1561" for all the interfaces. Throws std::invalid_argument, the
-    // address first, for one that is not such.
-    std::string At(const std::string& address) const;
+    class ListenBinder {
+      public:
+        // Has the server listen at `address`, "<host>:<port>": 127.0.0.1:1561,
+        // [::1]:1561, an address of this machine, or 0.0.0.0:1561 and [::]:1561 for
+        // all the interfaces. The host is numeric, and one of IPv6 is in brackets.
+        // Call it before the server starts. Returns the address by which the server
+        // reaches itself, as gRPC writes it: "127.0.0.1:1561", "[::1]:1561", and
+        // "localhost:1561" for all the interfaces. Throws std::invalid_argument, the
+        // address first, for one that is not such.
+        std::string At(const std::string& address) const;
 
-    // What the bind() of the process does.
-    static int Bind(int socket, const sockaddr* address, socklen_t length);
+        // What the bind() of the process does.
+        static int Bind(int socket, const sockaddr* address, socklen_t length);
 
-private:
-    // What bind() puts in place of "all the interfaces" on the port.
-    struct Place {
-        bool set = false; // false: all the interfaces, as TensorFlow binds them
-        int port = 0;
-        bool v4 = false; // the host is of IPv4: `ipv4`, and `ipv6` mapped
-        in_addr ipv4{};
-        in6_addr ipv6{};
+      private:
+        // What bind() puts in place of "all the interfaces" on the port.
+        struct Place {
+            bool set = false; // false: all the interfaces, as TensorFlow binds them
+            int port = 0;
+            bool v4 = false; // the host is of IPv4: `ipv4`, and `ipv6` mapped
+            in_addr ipv4{};
+            in6_addr ipv6{};
+        };
+
+        // Of the process, as bind() is: set once by At(), before the server starts
+        // and makes threads; only read after.
+        static Place place_;
     };
 
-    // Of the process, as bind() is: set once by At(), before the server starts
-    // and makes threads; only read after.
-    static Place place_;
-};
-
-} // namespace empiric::cmd::empiricd::inner::daemon
+}

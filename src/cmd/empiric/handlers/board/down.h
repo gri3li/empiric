@@ -18,25 +18,26 @@
 
 namespace empiric::cmd::empiric::handlers::board {
 
-inline CLI::App* Down(CLI::App& board, const ::empiric::inner::text::ColorMode& color_mode) {
-    CLI::App* command = board.add_subcommand(
-        "down",
-        "Stop the boards on the logdir of a graph and wait for their end"
-    );
-    const auto what = std::make_shared<std::string>();
-    command->add_option("graph", *what, "The target of a mount, or its source: a graph")
-        ->type_name("<target|source>")
-        ->required();
-    command->callback([what, &color_mode] {
-        const ::empiric::inner::mounts::Registry mounts;
-        const ::empiric::inner::text::Colorizer colorizer(color_mode.Out());
-        const Registry registry;
-        const GraphReader graphs(mounts);
-        const Stopper stopper(colorizer, registry, graphs);
+    inline CLI::App* Down(CLI::App& board, const ::empiric::inner::text::ColorMode& color_mode) {
+        CLI::App* command = board.add_subcommand(
+            "down",
+            "Stop the boards on the logdir of a graph and wait for their end"
+        );
+        const auto what = std::make_shared<std::string>();
+        command->add_option("graph", *what, "The target of a mount, or its source: a graph")
+            ->type_name("<target|source>")
+            ->required();
+        command->callback([what, &color_mode] {
+            const ::empiric::inner::mounts::Registry mounts;
+            const ::empiric::inner::text::Colorizer colorizer(color_mode.Out());
+            const Registry registry;
+            const GraphReader graphs(mounts);
+            const Stopper stopper(colorizer, registry, graphs);
 
-        stopper.Stop(*what);
-    });
-    return command;
+            stopper.Stop(*what);
+        });
+
+        return command;
+    }
+
 }
-
-} // namespace empiric::cmd::empiric::handlers::board

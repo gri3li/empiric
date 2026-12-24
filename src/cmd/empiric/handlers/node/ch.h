@@ -38,104 +38,106 @@
 
 namespace empiric::cmd::empiric::handlers::node {
 
-inline CLI::App* Ch(CLI::App& node) {
-    CLI::App* command = node.add_subcommand(
-        "ch",
-        "Change fields of a node file and keep the rest, checked as empiricd checks it"
-    );
-    const auto file = std::make_shared<std::string>();
-    const auto replaced = std::make_shared<std::vector<std::string>>();
-    const auto added = std::make_shared<std::vector<std::string>>();
-    const auto removed = std::make_shared<std::vector<std::string>>();
-    const auto attrs = std::make_shared<std::vector<std::string>>();
-    const auto dropped = std::make_shared<std::vector<std::string>>();
-    const auto device = std::make_shared<std::string>();
-    const auto comment = std::make_shared<std::vector<std::string>>();
-    const auto uncomment = std::make_shared<bool>(false);
-    const auto dry_run = std::make_shared<bool>(false);
-    command->add_option("node", *file, "The node file to change, such as nodes/y.pbtxt")
-        ->type_name("<node>")
-        ->required();
-    command->add_option("-i,--input", *replaced, "Replace the input n, 0 the first: 1=z")
-        ->type_name("<n=input>");
-    command->add_option("--add-input", *added, "Add an input at the end: x, x:1 or ^x")
-        ->type_name("<input>");
-    command->add_option("--rm-input", *removed, "Remove the input n, 0 the first")
-        ->type_name("<n>");
-    command
-        ->add_option(
-            "-a,--attr",
-            *attrs,
-            "Set an attribute, as node mk reads it; a change of the inputs infers T and the like "
-            "anew"
-        )
-        ->type_name("<name=value>");
-    command->add_option("--rm-attr", *dropped, "Remove an attribute, back to its default")
-        ->type_name("<name>");
-    CLI::Option* device_option =
-        command->add_option("-d,--device", *device, "The device of the node, '' for none")
-            ->type_name("<device>");
-    const CommentOption comment_option;
-    comment_option.AddTo(command, *comment, "in place of the one of the node");
-    command->add_flag("--rm-comment", *uncomment, "Remove the comment of the node");
-    command->add_flag(
-        "-n,--dry-run",
-        *dry_run,
-        "Check the change and print the node, write nothing"
-    );
-    command->callback([=] {
-        const ::empiric::inner::definition::Validator validator;
-        const ::empiric::inner::definition::NodeEditor node_editor(validator);
-        const ::empiric::inner::definition::FunctionChecker function_checker;
-        const PutChecker put_checker(node_editor, function_checker);
-        const ::empiric::inner::definition::TextFormatter text_formatter;
-        const ::empiric::inner::definition::TextParser text_parser;
-        const ::empiric::inner::tensor::Parser tensor_parser;
-        // Here, not by excludes(), which --help would print.
-        if (!comment->empty() && *uncomment) {
-            throw CLI::ValidationError("--comment and --rm-comment: one or the other");
-        }
-        const ::empiric::inner::op::Registry registry;
-        const AreaExtractor areas;
-        const OutputFormatter outputs(registry);
-        const inner::client::Locator locator;
-        const inner::client::Reader mount_reader(text_parser);
-        const inner::client::Writer mount_writer;
-        const inner::client::PathFormatter paths;
-        const Reader reader(areas, outputs, locator, mount_reader, paths);
-        const inner::attr::OpDefReader op_defs(registry);
-        const inner::attr::BodyBuilder bodies(op_defs);
-        const inner::attr::Parser parser(tensor_parser, text_parser);
-        const inner::attr::Converter converter;
-        const inner::attr::Editor attr_editor(parser, converter);
-        const Editor editor(bodies);
-        const Writer writer(mount_writer, text_formatter, put_checker);
-        const Changer changer(
-            reader,
-            editor,
-            writer,
-            op_defs,
-            attr_editor,
-            bodies,
-            locator,
-            mount_reader,
-            text_parser
+    inline CLI::App* Ch(CLI::App& node) {
+        CLI::App* command = node.add_subcommand(
+            "ch",
+            "Change fields of a node file and keep the rest, checked as empiricd checks it"
         );
+        const auto file = std::make_shared<std::string>();
+        const auto replaced = std::make_shared<std::vector<std::string>>();
+        const auto added = std::make_shared<std::vector<std::string>>();
+        const auto removed = std::make_shared<std::vector<std::string>>();
+        const auto attrs = std::make_shared<std::vector<std::string>>();
+        const auto dropped = std::make_shared<std::vector<std::string>>();
+        const auto device = std::make_shared<std::string>();
+        const auto comment = std::make_shared<std::vector<std::string>>();
+        const auto uncomment = std::make_shared<bool>(false);
+        const auto dry_run = std::make_shared<bool>(false);
+        command->add_option("node", *file, "The node file to change, such as nodes/y.pbtxt")
+            ->type_name("<node>")
+            ->required();
+        command->add_option("-i,--input", *replaced, "Replace the input n, 0 the first: 1=z")
+            ->type_name("<n=input>");
+        command->add_option("--add-input", *added, "Add an input at the end: x, x:1 or ^x")
+            ->type_name("<input>");
+        command->add_option("--rm-input", *removed, "Remove the input n, 0 the first")
+            ->type_name("<n>");
+        command
+            ->add_option(
+                "-a,--attr",
+                *attrs,
+                "Set an attribute, as node mk reads it; a change of the inputs infers T and the "
+                "like "
+                "anew"
+            )
+            ->type_name("<name=value>");
+        command->add_option("--rm-attr", *dropped, "Remove an attribute, back to its default")
+            ->type_name("<name>");
+        CLI::Option* device_option =
+            command->add_option("-d,--device", *device, "The device of the node, '' for none")
+                ->type_name("<device>");
+        const CommentOption comment_option;
+        comment_option.AddTo(command, *comment, "in place of the one of the node");
+        command->add_flag("--rm-comment", *uncomment, "Remove the comment of the node");
+        command->add_flag(
+            "-n,--dry-run",
+            *dry_run,
+            "Check the change and print the node, write nothing"
+        );
+        command->callback([=] {
+            const ::empiric::inner::definition::Validator validator;
+            const ::empiric::inner::definition::NodeEditor node_editor(validator);
+            const ::empiric::inner::definition::FunctionChecker function_checker;
+            const PutChecker put_checker(node_editor, function_checker);
+            const ::empiric::inner::definition::TextFormatter text_formatter;
+            const ::empiric::inner::definition::TextParser text_parser;
+            const ::empiric::inner::tensor::Parser tensor_parser;
+            // Here, not by excludes(), which --help would print.
+            if (!comment->empty() && *uncomment) {
+                throw CLI::ValidationError("--comment and --rm-comment: one or the other");
+            }
+            const ::empiric::inner::op::Registry registry;
+            const AreaExtractor areas;
+            const OutputFormatter outputs(registry);
+            const inner::client::Locator locator;
+            const inner::client::Reader mount_reader(text_parser);
+            const inner::client::Writer mount_writer;
+            const inner::client::PathFormatter paths;
+            const Reader reader(areas, outputs, locator, mount_reader, paths);
+            const inner::attr::OpDefReader op_defs(registry);
+            const inner::attr::BodyBuilder bodies(op_defs);
+            const inner::attr::Parser parser(tensor_parser, text_parser);
+            const inner::attr::Converter converter;
+            const inner::attr::Editor attr_editor(parser, converter);
+            const Editor editor(bodies);
+            const Writer writer(mount_writer, text_formatter, put_checker);
+            const Changer changer(
+                reader,
+                editor,
+                writer,
+                op_defs,
+                attr_editor,
+                bodies,
+                locator,
+                mount_reader,
+                text_parser
+            );
 
-        changer.Change(
-            *file,
-            {.replaced = *replaced,
-             .added = *added,
-             .removed = *removed,
-             .attrs = *attrs,
-             .dropped = *dropped,
-             .device = device_option->count() > 0 ? std::optional(*device) : std::nullopt,
-             .comment = *comment,
-             .uncomment = *uncomment,
-             .dry_run = *dry_run}
-        );
-    });
-    return command;
+            changer.Change(
+                *file,
+                {.replaced = *replaced,
+                 .added = *added,
+                 .removed = *removed,
+                 .attrs = *attrs,
+                 .dropped = *dropped,
+                 .device = device_option->count() > 0 ? std::optional(*device) : std::nullopt,
+                 .comment = *comment,
+                 .uncomment = *uncomment,
+                 .dry_run = *dry_run}
+            );
+        });
+
+        return command;
+    }
+
 }
-
-} // namespace empiric::cmd::empiric::handlers::node

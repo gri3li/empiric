@@ -12,22 +12,22 @@
 
 namespace empiric::inner::text {
 
-class TablePrinter {
-public:
-    // The role of `value` in the column of the header `name`.
-    using RoleOf =
-        std::function<Colorizer::Role(const std::string& name, const std::string& value)>;
+    class TablePrinter {
+      public:
+        // The role of `value` in the column of the header `name`.
+        using RoleOf =
+            std::function<Colorizer::Role(const std::string& name, const std::string& value)>;
 
-    // `colorizer` must outlive the printer.
-    explicit TablePrinter(const Colorizer& colorizer)
-        : colorizer_(colorizer) {}
+        // `colorizer` must outlive the printer.
+        explicit TablePrinter(const Colorizer& colorizer)
+            : colorizer_(colorizer) {}
 
-    // Prints `rows`, the header first, all of one size. The header is as it is;
-    // each value is painted by `role_of`, once padded: the codes have no width.
-    void Print(const std::vector<std::vector<std::string>>& rows, const RoleOf& role_of) const;
+        // Prints `rows`, the header first, all of one size. The header is as it is;
+        // each value is painted by `role_of`, once padded: the codes have no width.
+        void Print(const std::vector<std::vector<std::string>>& rows, const RoleOf& role_of) const;
 
-private:
-    const Colorizer& colorizer_;
-};
+      private:
+        const Colorizer& colorizer_;
+    };
 
-} // namespace empiric::inner::text
+}

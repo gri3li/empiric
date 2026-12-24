@@ -19,42 +19,42 @@
 
 namespace empiric::cmd::empiric::handlers::node {
 
-class RunGraphWriter {
-public:
-    // Writes to `logdir` a DebuggedGraph `context` and a GraphOpCreation for
-    // each node of `def`, of the run `run`. Throws std::runtime_error that
-    // names logdir.
-    void Write(
-        const std::string& logdir,
-        const std::string& run,
-        const std::string& context,
-        const tensorflow::GraphDef& def,
-        TF_Graph* graph,
-        const std::vector<std::string>& instrumented
-    ) const;
+    class RunGraphWriter {
+      public:
+        // Writes to `logdir` a DebuggedGraph `context` and a GraphOpCreation for
+        // each node of `def`, of the run `run`. Throws std::runtime_error that
+        // names logdir.
+        void Write(
+            const std::string& logdir,
+            const std::string& run,
+            const std::string& context,
+            const tensorflow::GraphDef& def,
+            TF_Graph* graph,
+            const std::vector<std::string>& instrumented
+        ) const;
 
-private:
-    // An flock on a file, made if there is none.
-    class Lock;
+      private:
+        // An flock on a file, made if there is none.
+        class Lock;
 
-    // The file of the lock of the writers of the main set, in the logdir.
-    static constexpr const char* kLock = ".tfdbg.lock";
+        // The file of the lock of the writers of the main set, in the logdir.
+        static constexpr const char* kLock = ".tfdbg.lock";
 
-    // The end of the prefix of the main set.
-    static constexpr const char* kMain = ".empiric";
+        // The end of the prefix of the main set.
+        static constexpr const char* kMain = ".empiric";
 
-    // The prefix of the main set of `logdir`, "" when there is none yet.
-    static std::string MainSet(const std::string& logdir);
+        // The prefix of the main set of `logdir`, "" when there is none yet.
+        static std::string MainSet(const std::string& logdir);
 
-    // Appends `events` to the file of records `path`, made if there is none.
-    static void Append(
-        const std::string& logdir,
-        const std::string& path,
-        const std::vector<tensorflow::DebugEvent>& events
-    );
+        // Appends `events` to the file of records `path`, made if there is none.
+        static void Append(
+            const std::string& logdir,
+            const std::string& path,
+            const std::vector<tensorflow::DebugEvent>& events
+        );
 
-    // Throws std::runtime_error that names `logdir` for a status not ok.
-    static void Check(const std::string& logdir, const absl::Status& status);
-};
+        // Throws std::runtime_error that names `logdir` for a status not ok.
+        static void Check(const std::string& logdir, const absl::Status& status);
+    };
 
-} // namespace empiric::cmd::empiric::handlers::node
+}

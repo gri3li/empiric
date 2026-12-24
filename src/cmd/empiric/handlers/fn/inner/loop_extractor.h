@@ -30,55 +30,55 @@
 
 namespace empiric::cmd::empiric::handlers::fn {
 
-class LoopExtractor {
-public:
-    // What it takes must outlive it.
-    LoopExtractor(
-        const ScopeExtractor& names,
-        const ::empiric::inner::definition::Validator& validator,
-        const ::empiric::inner::definition::FunctionEditor& function_editor,
-        const ::empiric::inner::op::Registry& registry,
-        const Functionalizer& functionalizer
-    )
-        : names_(names)
-        , validator_(validator)
-        , function_editor_(function_editor)
-        , registry_(registry)
-        , functionalizer_(functionalizer) {}
+    class LoopExtractor {
+      public:
+        // What it takes must outlive it.
+        LoopExtractor(
+            const ScopeExtractor& names,
+            const ::empiric::inner::definition::Validator& validator,
+            const ::empiric::inner::definition::FunctionEditor& function_editor,
+            const ::empiric::inner::op::Registry& registry,
+            const Functionalizer& functionalizer
+        )
+            : names_(names)
+            , validator_(validator)
+            , function_editor_(function_editor)
+            , registry_(registry)
+            , functionalizer_(functionalizer) {}
 
-    // The loop of `scope` of `def` made into a While named `call`, with the body
-    // `function` and the condition `cond`. Throws std::runtime_error with why it
-    // cannot be: no loop in the scope, more than one, a name taken.
-    Extraction Extract(
-        const tensorflow::GraphDef& def,
-        const std::string& scope,
-        const std::string& function,
-        const std::string& cond,
-        const std::string& call
-    ) const;
+        // The loop of `scope` of `def` made into a While named `call`, with the body
+        // `function` and the condition `cond`. Throws std::runtime_error with why it
+        // cannot be: no loop in the scope, more than one, a name taken.
+        Extraction Extract(
+            const tensorflow::GraphDef& def,
+            const std::string& scope,
+            const std::string& function,
+            const std::string& cond,
+            const std::string& call
+        ) const;
 
-private:
-    // `input` of a node of the graph or of a body, ^n, n, n:1 or n:z:0, with its
-    // node renamed by `rename`, a node it has not left as it is.
-    static std::string Renamed(
-        const std::string& input,
-        const std::map<std::string, std::string>& rename
-    );
+      private:
+        // `input` of a node of the graph or of a body, ^n, n, n:1 or n:z:0, with its
+        // node renamed by `rename`, a node it has not left as it is.
+        static std::string Renamed(
+            const std::string& input,
+            const std::map<std::string, std::string>& rename
+        );
 
-    // Renames the nodes and the arguments of the body of `function` by `rename`,
-    // and its outputs by `outputs`: their names, the inputs that name them and
-    // the ret.
-    static void RenameIn(
-        tensorflow::FunctionDef& function,
-        const std::map<std::string, std::string>& rename,
-        const std::map<std::string, std::string>& outputs
-    );
+        // Renames the nodes and the arguments of the body of `function` by `rename`,
+        // and its outputs by `outputs`: their names, the inputs that name them and
+        // the ret.
+        static void RenameIn(
+            tensorflow::FunctionDef& function,
+            const std::map<std::string, std::string>& rename,
+            const std::map<std::string, std::string>& outputs
+        );
 
-    const ScopeExtractor& names_;
-    const ::empiric::inner::definition::Validator& validator_;
-    const ::empiric::inner::definition::FunctionEditor& function_editor_;
-    const ::empiric::inner::op::Registry& registry_;
-    const Functionalizer& functionalizer_;
-};
+        const ScopeExtractor& names_;
+        const ::empiric::inner::definition::Validator& validator_;
+        const ::empiric::inner::definition::FunctionEditor& function_editor_;
+        const ::empiric::inner::op::Registry& registry_;
+        const Functionalizer& functionalizer_;
+    };
 
-} // namespace empiric::cmd::empiric::handlers::fn
+}

@@ -24,55 +24,55 @@
 
 namespace empiric::cmd::empiric::handlers::node {
 
-class Area {
-public:
-    // The fields of a node, in the order of its block.
-    static const std::vector<std::string> kFields;
+    class Area {
+      public:
+        // The fields of a node, in the order of its block.
+        static const std::vector<std::string> kFields;
 
-    // `def` is the area, as of AreaExtractor::Extract(); `relative` prints paths relative to
-    // the current directory, as inner::client::PathFormatter.
-    Area(
-        tensorflow::GraphDef def,
-        std::filesystem::path root,
-        std::string function,
-        bool relative,
-        const OutputFormatter& outputs,
-        const inner::client::PathFormatter& paths
-    );
-    // `outputs` and `paths` must outlive the area.
+        // `def` is the area, as of AreaExtractor::Extract(); `relative` prints paths relative to
+        // the current directory, as inner::client::PathFormatter.
+        Area(
+            tensorflow::GraphDef def,
+            std::filesystem::path root,
+            std::string function,
+            bool relative,
+            const OutputFormatter& outputs,
+            const inner::client::PathFormatter& paths
+        );
+        // `outputs` and `paths` must outlive the area.
 
-    // Not copied: it points into its own graph.
-    Area(const Area&) = delete;
-    Area(Area&&) = default;
-    Area& operator=(const Area&) = delete;
-    Area& operator=(Area&&) = default;
-    ~Area() = default;
+        // Not copied: it points into its own graph.
+        Area(const Area&) = delete;
+        Area(Area&&) = default;
+        Area& operator=(const Area&) = delete;
+        Area& operator=(Area&&) = default;
+        ~Area() = default;
 
-    const tensorflow::GraphDef& Def() const { return def_; }
+        const tensorflow::GraphDef& Def() const { return def_; }
 
-    bool Has(const std::string& name) const { return nodes_.contains(name); }
+        bool Has(const std::string& name) const { return nodes_.contains(name); }
 
-    const tensorflow::NodeDef& Node(const std::string& name) const { return *nodes_.at(name); }
+        const tensorflow::NodeDef& Node(const std::string& name) const { return *nodes_.at(name); }
 
-    // The file of the node `name`: nodes/y.pbtxt.
-    std::string File(const std::string& name) const;
+        // The file of the node `name`: nodes/y.pbtxt.
+        std::string File(const std::string& name) const;
 
-    // The value of `field` of the node `name`, "-" for none. A comment may
-    // have many lines.
-    std::string Value(const std::string& name, const std::string& field) const;
+        // The value of `field` of the node `name`, "-" for none. A comment may
+        // have many lines.
+        std::string Value(const std::string& name, const std::string& field) const;
 
-    // The values of `fields` of the node `name`, apart by a tab, as --field prints
-    // them: a line, with the first line of a comment.
-    std::string Values(const std::string& name, const std::vector<std::string>& fields) const;
+        // The values of `fields` of the node `name`, apart by a tab, as --field prints
+        // them: a line, with the first line of a comment.
+        std::string Values(const std::string& name, const std::vector<std::string>& fields) const;
 
-private:
-    tensorflow::GraphDef def_;
-    std::filesystem::path root_;
-    std::string function_;
-    bool relative_;
-    const OutputFormatter* outputs_;
-    const inner::client::PathFormatter* paths_;
-    std::map<std::string, const tensorflow::NodeDef*> nodes_;
-};
+      private:
+        tensorflow::GraphDef def_;
+        std::filesystem::path root_;
+        std::string function_;
+        bool relative_;
+        const OutputFormatter* outputs_;
+        const inner::client::PathFormatter* paths_;
+        std::map<std::string, const tensorflow::NodeDef*> nodes_;
+    };
 
-} // namespace empiric::cmd::empiric::handlers::node
+}

@@ -16,37 +16,37 @@
 
 namespace empiric::cmd::empiric::handlers::fn {
 
-class Renamer {
-public:
-    // What it takes must outlive it.
-    Renamer(
-        const Reader& reader,
-        const Editor& editor,
-        const inner::client::Locator& locator,
-        const inner::client::Reader& mount_reader,
-        const ::empiric::inner::definition::FunctionEditor& function_editor,
-        const ::empiric::inner::op::Registry& registry
-    )
-        : reader_(reader)
-        , editor_(editor)
-        , locator_(locator)
-        , mount_reader_(mount_reader)
-        , function_editor_(function_editor)
-        , registry_(registry) {}
+    class Renamer {
+      public:
+        // What it takes must outlive it.
+        Renamer(
+            const Reader& reader,
+            const Editor& editor,
+            const inner::client::Locator& locator,
+            const inner::client::Reader& mount_reader,
+            const ::empiric::inner::definition::FunctionEditor& function_editor,
+            const ::empiric::inner::op::Registry& registry
+        )
+            : reader_(reader)
+            , editor_(editor)
+            , locator_(locator)
+            , mount_reader_(mount_reader)
+            , function_editor_(function_editor)
+            , registry_(registry) {}
 
-    // Renames the function `name`, its name in the mount of the current
-    // directory or its path, library/<f>, to `to`. Throws std::runtime_error
-    // when it is not there, `to` is taken by a function or by an op of
-    // TensorFlow, or the graph with the change is refused.
-    void Rename(const std::string& name, const std::string& to) const;
+        // Renames the function `name`, its name in the mount of the current
+        // directory or its path, library/<f>, to `to`. Throws std::runtime_error
+        // when it is not there, `to` is taken by a function or by an op of
+        // TensorFlow, or the graph with the change is refused.
+        void Rename(const std::string& name, const std::string& to) const;
 
-private:
-    const Reader& reader_;
-    const Editor& editor_;
-    const inner::client::Locator& locator_;
-    const inner::client::Reader& mount_reader_;
-    const ::empiric::inner::definition::FunctionEditor& function_editor_;
-    const ::empiric::inner::op::Registry& registry_;
-};
+      private:
+        const Reader& reader_;
+        const Editor& editor_;
+        const inner::client::Locator& locator_;
+        const inner::client::Reader& mount_reader_;
+        const ::empiric::inner::definition::FunctionEditor& function_editor_;
+        const ::empiric::inner::op::Registry& registry_;
+    };
 
-} // namespace empiric::cmd::empiric::handlers::fn
+}

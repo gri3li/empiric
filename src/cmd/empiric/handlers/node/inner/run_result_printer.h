@@ -16,36 +16,36 @@
 
 namespace empiric::cmd::empiric::handlers::node {
 
-class RunResultPrinter {
-public:
-    // What it takes must outlive it.
-    RunResultPrinter(
-        const RunStatFormatter& formatter,
-        const ::empiric::inner::tensor::Formatter& tensor_formatter,
-        const ::empiric::inner::tensor::Writer& tensor_writer,
-        const ::empiric::inner::probe::Converter& converter
-    )
-        : formatter_(formatter)
-        , tensor_formatter_(tensor_formatter)
-        , tensor_writer_(tensor_writer)
-        , converter_(converter) {}
+    class RunResultPrinter {
+      public:
+        // What it takes must outlive it.
+        RunResultPrinter(
+            const RunStatFormatter& formatter,
+            const ::empiric::inner::tensor::Formatter& tensor_formatter,
+            const ::empiric::inner::tensor::Writer& tensor_writer,
+            const ::empiric::inner::probe::Converter& converter
+        )
+            : formatter_(formatter)
+            , tensor_formatter_(tensor_formatter)
+            , tensor_writer_(tensor_writer)
+            , converter_(converter) {}
 
-    // `results` are the tensors of fetches.asked; `mode` is that of --stat.
-    // Throws std::runtime_error for a file that cannot be written.
-    void Print(
-        const RunOutputs& outputs,
-        const RunFetches& fetches,
-        const std::vector<::empiric::inner::tensor::Tensor>& results,
-        const std::string& mode
-    ) const;
+        // `results` are the tensors of fetches.asked; `mode` is that of --stat.
+        // Throws std::runtime_error for a file that cannot be written.
+        void Print(
+            const RunOutputs& outputs,
+            const RunFetches& fetches,
+            const std::vector<::empiric::inner::tensor::Tensor>& results,
+            const std::string& mode
+        ) const;
 
-private:
-    std::string OutputName(TF_Output output) const;
+      private:
+        std::string OutputName(TF_Output output) const;
 
-    const RunStatFormatter& formatter_;
-    const ::empiric::inner::tensor::Formatter& tensor_formatter_;
-    const ::empiric::inner::tensor::Writer& tensor_writer_;
-    const ::empiric::inner::probe::Converter& converter_;
-};
+        const RunStatFormatter& formatter_;
+        const ::empiric::inner::tensor::Formatter& tensor_formatter_;
+        const ::empiric::inner::tensor::Writer& tensor_writer_;
+        const ::empiric::inner::probe::Converter& converter_;
+    };
 
-} // namespace empiric::cmd::empiric::handlers::node
+}

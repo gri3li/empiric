@@ -13,30 +13,31 @@
 
 namespace empiric::cmd::empiricd::handlers {
 
-// Sets the _mtime of a node, of nodes/ or of a body (inner::definition::Times): UTIME_NOW is now,
-// UTIME_OMIT leaves it. The access time is not kept. The rest has the times
-// of the graph and says yes, so that touch and cp -p work on what exists.
-inline int UTimeNs(const char* path, const timespec times[2], fuse_file_info*) {
-    Container& container = Container::Current();
-    if (!container.reader().Find(path)) {
-        return container.creating().Size(path) ? 0 : -ENOENT;
-    }
-    const std::optional<::empiric::inner::layout::Location> location =
-        ::empiric::inner::layout::Location::Parse(path);
-    if (!location || location->kind != ::empiric::inner::layout::Kind::kNode) {
-        return 0;
-    }
-    // No times is now, as for touch.
-    const timespec modify = times ? times[1] : timespec{0, UTIME_NOW};
-    if (modify.tv_nsec == UTIME_OMIT) {
-        return 0;
-    }
-    const int64_t time = modify.tv_nsec == UTIME_NOW
-        ? ::empiric::inner::definition::Times::Now()
-        : static_cast<int64_t>(modify.tv_sec) * 1'000'000'000 + modify.tv_nsec;
-    return container.runner().Run("touch", path, [&] {
-        container.nodes().Touch(location->name, time, location->function);
-    });
-}
+    // Sets the _mtime of a node, of nodes/ or of a body (inner::definition::Times): UTIME_NOW is now,
+    // UTIME_OMIT leaves it. The access time is not kept. The rest has the times
+    // of the graph and says yes, so that touch and cp -p work on what exists.
+    inline int UTimeNs(const char* path, const timespec times[2], fuse_file_info*) {
+        Container& container = Container::Current();
+        if (!container.reader().Find(path)) {
+            return container.creating().Size(path) ? 0 : -ENOENT;
+        }
+        const std::optional<::empiric::inner::layout::Location> location =
+            ::empiric::inner::layout::Location::Parse(path);
+        if (!location || location->kind != ::empiric::inner::layout::Kind::kNode) {
+            return 0;
+        }
+        // No times is now, as for touch.
+        const timespec modify = times ? times[1] : timespec{0, UTIME_NOW};
+        if (modify.tv_nsec == UTIME_OMIT) {
+            return 0;
+        }
+        const int64_t time = modify.tv_nsec == UTIME_NOW
+            ? ::empiric::inner::definition::Times::Now()
+            : static_cast<int64_t>(modify.tv_sec) * 1'000'000'000 + modify.tv_nsec;
 
-} // namespace empiric::cmd::empiricd::handlers
+        return container.runner().Run("touch", path, [&] {
+            container.nodes().Touch(location->name, time, location->function);
+        });
+    }
+
+}

@@ -17,47 +17,47 @@
 
 namespace empiric::cmd::empiric::inner::node {
 
-class Remover {
-public:
-    struct Settings {
-        bool recursive = false; // those that refer to them too
-        bool dry_run = false; // print the files, remove nothing
+    class Remover {
+      public:
+        struct Settings {
+            bool recursive = false; // those that refer to them too
+            bool dry_run = false; // print the files, remove nothing
+        };
+
+        // What it takes must outlive it.
+        Remover(
+            const RemovalOrderBuilder& builder,
+            const inner::client::Locator& locator,
+            const inner::client::Reader& mount_reader,
+            const inner::client::PathFormatter& paths
+        )
+            : builder_(builder)
+            , locator_(locator)
+            , mount_reader_(mount_reader)
+            , paths_(paths) {}
+
+        // Removes the node files `files`. Throws std::runtime_error when they are
+        // not of one area of one mount, or as below.
+        void Remove(const std::vector<std::string>& files, const Settings& settings) const;
+
+        // Removes the nodes `names` of the area of `function`, "" for nodes/, of
+        // the mount at `root`. `files` are their files as the user named them, for
+        // the errors; `relative` prints paths relative to the current directory.
+        // Throws std::runtime_error for a node that is not there or cannot go.
+        void Remove(
+            const std::filesystem::path& root,
+            const std::string& function,
+            const std::vector<std::string>& names,
+            const std::vector<std::string>& files,
+            bool relative,
+            const Settings& settings
+        ) const;
+
+      private:
+        const RemovalOrderBuilder& builder_;
+        const inner::client::Locator& locator_;
+        const inner::client::Reader& mount_reader_;
+        const inner::client::PathFormatter& paths_;
     };
 
-    // What it takes must outlive it.
-    Remover(
-        const RemovalOrderBuilder& builder,
-        const inner::client::Locator& locator,
-        const inner::client::Reader& mount_reader,
-        const inner::client::PathFormatter& paths
-    )
-        : builder_(builder)
-        , locator_(locator)
-        , mount_reader_(mount_reader)
-        , paths_(paths) {}
-
-    // Removes the node files `files`. Throws std::runtime_error when they are
-    // not of one area of one mount, or as below.
-    void Remove(const std::vector<std::string>& files, const Settings& settings) const;
-
-    // Removes the nodes `names` of the area of `function`, "" for nodes/, of
-    // the mount at `root`. `files` are their files as the user named them, for
-    // the errors; `relative` prints paths relative to the current directory.
-    // Throws std::runtime_error for a node that is not there or cannot go.
-    void Remove(
-        const std::filesystem::path& root,
-        const std::string& function,
-        const std::vector<std::string>& names,
-        const std::vector<std::string>& files,
-        bool relative,
-        const Settings& settings
-    ) const;
-
-private:
-    const RemovalOrderBuilder& builder_;
-    const inner::client::Locator& locator_;
-    const inner::client::Reader& mount_reader_;
-    const inner::client::PathFormatter& paths_;
-};
-
-} // namespace empiric::cmd::empiric::inner::node
+}

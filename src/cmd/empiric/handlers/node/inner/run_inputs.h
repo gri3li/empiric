@@ -9,9 +9,9 @@
 
 namespace empiric::cmd::empiric::handlers::node {
 
-struct RunInputs {
-    std::vector<TF_Output> fed;
-    std::vector<::empiric::inner::tensor::Tensor> values; // a value for each of fed
-};
+    struct RunInputs {
+        std::vector<TF_Output> fed;
+        std::vector<::empiric::inner::tensor::Tensor> values; // a value for each of fed
+    };
 
-} // namespace empiric::cmd::empiric::handlers::node
+}

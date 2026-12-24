@@ -13,33 +13,33 @@
 
 namespace empiric::cmd::empiricd::inner::graph {
 
-class FunctionEditor {
-public:
-    // What it takes must outlive it.
-    FunctionEditor(
-        Committer& committer,
-        const ::empiric::inner::definition::FunctionEditor& function_editor,
-        const ::empiric::inner::op::Registry& registry
-    )
-        : committer_(committer)
-        , function_editor_(function_editor)
-        , registry_(registry) {}
+    class FunctionEditor {
+      public:
+        // What it takes must outlive it.
+        FunctionEditor(
+            Committer& committer,
+            const ::empiric::inner::definition::FunctionEditor& function_editor,
+            const ::empiric::inner::op::Registry& registry
+        )
+            : committer_(committer)
+            , function_editor_(function_editor)
+            , registry_(registry) {}
 
-    void Make(const std::string& name) const;
-    void Put(const tensorflow::FunctionDef& function) const;
-    // ENOTEMPTY for the removal of a function with a body, EBUSY of one that
-    // is called.
-    void Remove(const std::string& name) const;
-    void Rename(const std::string& from, const std::string& to) const;
+        void Make(const std::string& name) const;
+        void Put(const tensorflow::FunctionDef& function) const;
+        // ENOTEMPTY for the removal of a function with a body, EBUSY of one that
+        // is called.
+        void Remove(const std::string& name) const;
+        void Rename(const std::string& from, const std::string& to) const;
 
-private:
-    // A function cannot take the name of an op: TensorFlow would refuse the
-    // graph, and the name is taken, as by a function.
-    void NotAnOp(const std::string& name) const;
+      private:
+        // A function cannot take the name of an op: TensorFlow would refuse the
+        // graph, and the name is taken, as by a function.
+        void NotAnOp(const std::string& name) const;
 
-    Committer& committer_;
-    const ::empiric::inner::definition::FunctionEditor& function_editor_;
-    const ::empiric::inner::op::Registry& registry_;
-};
+        Committer& committer_;
+        const ::empiric::inner::definition::FunctionEditor& function_editor_;
+        const ::empiric::inner::op::Registry& registry_;
+    };
 
-} // namespace empiric::cmd::empiricd::inner::graph
+}

@@ -10,9 +10,9 @@
 
 namespace empiric::cmd::empiric::handlers::op {
 
-class ExampleBuilder {
-public:
-    std::string Build(const tensorflow::OpDef& def) const;
-};
+    class ExampleBuilder {
+      public:
+        std::string Build(const tensorflow::OpDef& def) const;
+    };
 
-} // namespace empiric::cmd::empiric::handlers::op
+}

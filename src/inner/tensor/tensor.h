@@ -8,7 +8,7 @@
 
 namespace empiric::inner::tensor {
 
-// Freed with TF_DeleteTensor.
-using Tensor = std::unique_ptr<TF_Tensor, decltype(&TF_DeleteTensor)>;
+    // Freed with TF_DeleteTensor.
+    using Tensor = std::unique_ptr<TF_Tensor, decltype(&TF_DeleteTensor)>;
 
-} // namespace empiric::inner::tensor
+}

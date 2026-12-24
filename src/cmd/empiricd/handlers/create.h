@@ -11,21 +11,22 @@
 
 namespace empiric::cmd::empiricd::handlers {
 
-// Only a node is made: a .pbtxt in nodes/, of the graph or of the body of a
-// function. Any other file is refused, as the graph has no place for it.
-inline int Create(const char* path, mode_t, fuse_file_info* info) {
-    const std::optional<::empiric::inner::layout::Location> location =
-        ::empiric::inner::layout::Location::Parse(path);
-    if (!location || location->kind != ::empiric::inner::layout::Kind::kNode) {
-        return -EPERM;
-    }
-    inner::files::Handle* handle = new inner::files::Handle;
-    handle->path = path;
-    handle->location = *location;
-    handle->dirty = true;
-    Container::Current().creating().Add(path, handle);
-    handle->Keep(info);
-    return 0;
-}
+    // Only a node is made: a .pbtxt in nodes/, of the graph or of the body of a
+    // function. Any other file is refused, as the graph has no place for it.
+    inline int Create(const char* path, mode_t, fuse_file_info* info) {
+        const std::optional<::empiric::inner::layout::Location> location =
+            ::empiric::inner::layout::Location::Parse(path);
+        if (!location || location->kind != ::empiric::inner::layout::Kind::kNode) {
+            return -EPERM;
+        }
+        inner::files::Handle* handle = new inner::files::Handle;
+        handle->path = path;
+        handle->location = *location;
+        handle->dirty = true;
+        Container::Current().creating().Add(path, handle);
+        handle->Keep(info);
 
-} // namespace empiric::cmd::empiricd::handlers
+        return 0;
+    }
+
+}

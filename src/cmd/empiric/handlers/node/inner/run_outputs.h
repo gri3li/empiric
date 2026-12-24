@@ -9,11 +9,11 @@
 
 namespace empiric::cmd::empiric::handlers::node {
 
-struct RunOutputs {
-    std::vector<TF_Output> fetches;
-    std::vector<TF_Operation*> targets; // run, not fetched
-    // The files of each fetch, none for one printed.
-    std::vector<std::vector<std::string>> files;
-};
+    struct RunOutputs {
+        std::vector<TF_Output> fetches;
+        std::vector<TF_Operation*> targets; // run, not fetched
+        // The files of each fetch, none for one printed.
+        std::vector<std::vector<std::string>> files;
+    };
 
-} // namespace empiric::cmd::empiric::handlers::node
+}

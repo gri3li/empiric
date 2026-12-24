@@ -17,41 +17,41 @@
 
 namespace empiric::cmd::empiric::handlers::op {
 
-class DetailsPrinter {
-public:
-    struct Options {
-        bool raw = false; // the OpDef in the text format of protobuf instead
+    class DetailsPrinter {
+      public:
+        struct Options {
+            bool raw = false; // the OpDef in the text format of protobuf instead
+        };
+
+        // What it takes must outlive it.
+        DetailsPrinter(
+            const ::empiric::inner::op::Registry& registry,
+            const ::empiric::inner::op::SignatureFormatter& formatter,
+            const ::empiric::inner::text::Colorizer& colorizer,
+            const AttrFormatter& attrs,
+            const ExampleBuilder& examples,
+            const ::empiric::inner::definition::TextFormatter& text_formatter
+        )
+            : registry_(registry)
+            , formatter_(formatter)
+            , colorizer_(colorizer)
+            , attrs_(attrs)
+            , examples_(examples)
+            , text_formatter_(text_formatter) {}
+
+        // Prints the op `name` to stdout. Throws std::runtime_error for an op
+        // that TensorFlow does not know, with the names near it.
+        void Print(const std::string& name, const Options& options) const;
+
+      private:
+        std::string Text(const tensorflow::OpDef& def) const;
+
+        const ::empiric::inner::op::Registry& registry_;
+        const ::empiric::inner::op::SignatureFormatter& formatter_;
+        const ::empiric::inner::text::Colorizer& colorizer_;
+        const AttrFormatter& attrs_;
+        const ExampleBuilder& examples_;
+        const ::empiric::inner::definition::TextFormatter& text_formatter_;
     };
 
-    // What it takes must outlive it.
-    DetailsPrinter(
-        const ::empiric::inner::op::Registry& registry,
-        const ::empiric::inner::op::SignatureFormatter& formatter,
-        const ::empiric::inner::text::Colorizer& colorizer,
-        const AttrFormatter& attrs,
-        const ExampleBuilder& examples,
-        const ::empiric::inner::definition::TextFormatter& text_formatter
-    )
-        : registry_(registry)
-        , formatter_(formatter)
-        , colorizer_(colorizer)
-        , attrs_(attrs)
-        , examples_(examples)
-        , text_formatter_(text_formatter) {}
-
-    // Prints the op `name` to stdout. Throws std::runtime_error for an op
-    // that TensorFlow does not know, with the names near it.
-    void Print(const std::string& name, const Options& options) const;
-
-private:
-    std::string Text(const tensorflow::OpDef& def) const;
-
-    const ::empiric::inner::op::Registry& registry_;
-    const ::empiric::inner::op::SignatureFormatter& formatter_;
-    const ::empiric::inner::text::Colorizer& colorizer_;
-    const AttrFormatter& attrs_;
-    const ExampleBuilder& examples_;
-    const ::empiric::inner::definition::TextFormatter& text_formatter_;
-};
-
-} // namespace empiric::cmd::empiric::handlers::op
+}

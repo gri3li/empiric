@@ -20,44 +20,44 @@
 
 namespace empiric::cmd::empiric::handlers::node {
 
-class RunInstrumenter {
-public:
-    // The debug ops of a run, added to its graph.
-    struct Instrumented {
-        std::vector<TF_Operation*> targets; // to run with the run
-        std::vector<std::string> ops; // the nodes of the tensors written
-        int tensors = 0;
+    class RunInstrumenter {
+      public:
+        // The debug ops of a run, added to its graph.
+        struct Instrumented {
+            std::vector<TF_Operation*> targets; // to run with the run
+            std::vector<std::string> ops; // the nodes of the tensors written
+            int tensors = 0;
+        };
+
+        // `probes` must outlive the instrumenter.
+        explicit RunInstrumenter(const ::empiric::inner::probe::Builder& probes)
+            : probes_(probes) {}
+
+        // The nodes that a run of `starts` runs: the starts and what they take,
+        // through inputs and control inputs; a node of `fed` is not gone through.
+        std::set<std::string> Needed(
+            const tensorflow::GraphDef& def,
+            const std::vector<std::string>& starts,
+            const std::set<std::string>& fed
+        ) const;
+
+        // Adds to `graph` the debug ops of each output of the nodes of `names` that
+        // `mode` takes, which write to `logdir` of the server, named
+        // empiric_debug/<node>/<n>/summary and .../identity. `run` and `context`
+        // are the ids of the run and of its graph. Throws tf::Error.
+        Instrumented Instrument(
+            TF_Graph* graph,
+            const std::set<std::string>& names,
+            int mode,
+            const std::string& logdir,
+            const std::string& run,
+            const std::string& context
+        ) const;
+
+      private:
+        static TF_Operation* Finish(TF_OperationDescription* description, const std::string& name);
+
+        const ::empiric::inner::probe::Builder& probes_;
     };
 
-    // `probes` must outlive the instrumenter.
-    explicit RunInstrumenter(const ::empiric::inner::probe::Builder& probes)
-        : probes_(probes) {}
-
-    // The nodes that a run of `starts` runs: the starts and what they take,
-    // through inputs and control inputs; a node of `fed` is not gone through.
-    std::set<std::string> Needed(
-        const tensorflow::GraphDef& def,
-        const std::vector<std::string>& starts,
-        const std::set<std::string>& fed
-    ) const;
-
-    // Adds to `graph` the debug ops of each output of the nodes of `names` that
-    // `mode` takes, which write to `logdir` of the server, named
-    // empiric_debug/<node>/<n>/summary and .../identity. `run` and `context`
-    // are the ids of the run and of its graph. Throws tf::Error.
-    Instrumented Instrument(
-        TF_Graph* graph,
-        const std::set<std::string>& names,
-        int mode,
-        const std::string& logdir,
-        const std::string& run,
-        const std::string& context
-    ) const;
-
-private:
-    static TF_Operation* Finish(TF_OperationDescription* description, const std::string& name);
-
-    const ::empiric::inner::probe::Builder& probes_;
-};
-
-} // namespace empiric::cmd::empiric::handlers::node
+}

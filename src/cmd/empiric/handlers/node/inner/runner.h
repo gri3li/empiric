@@ -20,55 +20,55 @@
 
 namespace empiric::cmd::empiric::handlers::node {
 
-class Runner {
-public:
-    struct Settings {
-        std::vector<std::string> inputs{}; // name=value
-        std::vector<std::string> outputs{}; // more than the node
-        std::string debug{}; // the mode of --debug, "" for none
-        std::string stat{}; // the mode of --stat, "" for none
+    class Runner {
+      public:
+        struct Settings {
+            std::vector<std::string> inputs{}; // name=value
+            std::vector<std::string> outputs{}; // more than the node
+            std::string debug{}; // the mode of --debug, "" for none
+            std::string stat{}; // the mode of --stat, "" for none
+        };
+
+        // What it takes must outlive it.
+        Runner(
+            const RunSignalWatcher& signals,
+            const RunOutputParser& outputs,
+            const RunInputReader& inputs,
+            const RunDebugger& debugger,
+            const RunStatBuilder& stats,
+            const RunHintBuilder& hints,
+            const RunResultPrinter& printer,
+            const inner::client::Locator& locator,
+            const inner::client::Reader& mount_reader,
+            const ::empiric::inner::log::Logger& logger
+        )
+            : signals_(signals)
+            , outputs_(outputs)
+            , inputs_(inputs)
+            , debugger_(debugger)
+            , stats_(stats)
+            , hints_(hints)
+            , printer_(printer)
+            , locator_(locator)
+            , mount_reader_(mount_reader)
+            , logger_(logger) {}
+
+        // Runs the node of the file `file`. Throws CLI::ValidationError for a
+        // wrong name or value, std::runtime_error, or tf::Error with a hint, for
+        // a run that fails.
+        void Run(const std::string& file, const Settings& settings) const;
+
+      private:
+        const RunSignalWatcher& signals_;
+        const RunOutputParser& outputs_;
+        const RunInputReader& inputs_;
+        const RunDebugger& debugger_;
+        const RunStatBuilder& stats_;
+        const RunHintBuilder& hints_;
+        const RunResultPrinter& printer_;
+        const inner::client::Locator& locator_;
+        const inner::client::Reader& mount_reader_;
+        const ::empiric::inner::log::Logger& logger_;
     };
 
-    // What it takes must outlive it.
-    Runner(
-        const RunSignalWatcher& signals,
-        const RunOutputParser& outputs,
-        const RunInputReader& inputs,
-        const RunDebugger& debugger,
-        const RunStatBuilder& stats,
-        const RunHintBuilder& hints,
-        const RunResultPrinter& printer,
-        const inner::client::Locator& locator,
-        const inner::client::Reader& mount_reader,
-        const ::empiric::inner::log::Logger& logger
-    )
-        : signals_(signals)
-        , outputs_(outputs)
-        , inputs_(inputs)
-        , debugger_(debugger)
-        , stats_(stats)
-        , hints_(hints)
-        , printer_(printer)
-        , locator_(locator)
-        , mount_reader_(mount_reader)
-        , logger_(logger) {}
-
-    // Runs the node of the file `file`. Throws CLI::ValidationError for a
-    // wrong name or value, std::runtime_error, or tf::Error with a hint, for
-    // a run that fails.
-    void Run(const std::string& file, const Settings& settings) const;
-
-private:
-    const RunSignalWatcher& signals_;
-    const RunOutputParser& outputs_;
-    const RunInputReader& inputs_;
-    const RunDebugger& debugger_;
-    const RunStatBuilder& stats_;
-    const RunHintBuilder& hints_;
-    const RunResultPrinter& printer_;
-    const inner::client::Locator& locator_;
-    const inner::client::Reader& mount_reader_;
-    const ::empiric::inner::log::Logger& logger_;
-};
-
-} // namespace empiric::cmd::empiric::handlers::node
+}

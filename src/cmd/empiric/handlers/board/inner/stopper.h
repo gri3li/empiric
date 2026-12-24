@@ -12,31 +12,31 @@
 
 namespace empiric::cmd::empiric::handlers::board {
 
-class Stopper {
-public:
-    // What it takes must outlive the stopper.
-    Stopper(
-        const ::empiric::inner::text::Colorizer& colorizer,
-        const Registry& registry,
-        const GraphReader& graphs
-    )
-        : colorizer_(colorizer)
-        , registry_(registry)
-        , graphs_(graphs) {}
+    class Stopper {
+      public:
+        // What it takes must outlive the stopper.
+        Stopper(
+            const ::empiric::inner::text::Colorizer& colorizer,
+            const Registry& registry,
+            const GraphReader& graphs
+        )
+            : colorizer_(colorizer)
+            , registry_(registry)
+            , graphs_(graphs) {}
 
-    // Stops the boards on the logdir of the graph `name`, the target of a
-    // mount or its source, with SIGTERM, and prints each to stdout once it
-    // has ended. Throws std::runtime_error when there is none, or one does
-    // not end in time.
-    void Stop(const std::string& name) const;
+        // Stops the boards on the logdir of the graph `name`, the target of a
+        // mount or its source, with SIGTERM, and prints each to stdout once it
+        // has ended. Throws std::runtime_error when there is none, or one does
+        // not end in time.
+        void Stop(const std::string& name) const;
 
-private:
-    // How long TensorBoard has to end after SIGTERM.
-    static constexpr std::chrono::seconds kWait{10};
+      private:
+        // How long TensorBoard has to end after SIGTERM.
+        static constexpr std::chrono::seconds kWait{10};
 
-    const ::empiric::inner::text::Colorizer& colorizer_;
-    const Registry& registry_;
-    const GraphReader& graphs_;
-};
+        const ::empiric::inner::text::Colorizer& colorizer_;
+        const Registry& registry_;
+        const GraphReader& graphs_;
+    };
 
-} // namespace empiric::cmd::empiric::handlers::board
+}

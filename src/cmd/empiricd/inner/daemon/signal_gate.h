@@ -9,16 +9,16 @@
 
 namespace empiric::cmd::empiricd::inner::daemon {
 
-class SignalGate {
-public:
-    // Blocks them in this thread and the threads it makes after.
-    void Block() const;
+    class SignalGate {
+      public:
+        // Blocks them in this thread and the threads it makes after.
+        void Block() const;
 
-    // Lets them come to this thread.
-    void Unblock() const;
+        // Lets them come to this thread.
+        void Unblock() const;
 
-private:
-    static sigset_t Ending();
-};
+      private:
+        static sigset_t Ending();
+    };
 
-} // namespace empiric::cmd::empiricd::inner::daemon
+}

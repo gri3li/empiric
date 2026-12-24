@@ -19,31 +19,33 @@
 
 namespace empiric::cmd::empiric::handlers::op {
 
-inline CLI::App* Show(CLI::App& group, const ::empiric::inner::text::ColorMode& color_mode) {
-    CLI::App* command = group.add_subcommand(
-        "show",
-        "Print one op of TensorFlow: its inputs, outputs, attributes, kernels and an example of "
-        "node mk"
-    );
-    const auto op = std::make_shared<std::string>();
-    const auto raw = std::make_shared<bool>(false);
-    command->add_option("op", *op, "The name of the op, such as MatMul")
-        ->type_name("<Op>")
-        ->required();
-    command->add_flag("--raw", *raw, "Print its OpDef in the text format of protobuf instead");
-    command->callback([op, raw, &color_mode] {
-        const ::empiric::inner::definition::TextFormatter text_formatter;
-        const ::empiric::inner::op::Registry registry;
-        const ::empiric::inner::text::Colorizer colorizer(color_mode.Out());
-        const ::empiric::inner::op::SignatureFormatter formatter(colorizer);
-        const AttrFormatter attrs(text_formatter);
-        const ExampleBuilder examples;
-        const DetailsPrinter
-            printer(registry, formatter, colorizer, attrs, examples, text_formatter);
+    inline CLI::App* Show(CLI::App& group, const ::empiric::inner::text::ColorMode& color_mode) {
+        CLI::App* command = group.add_subcommand(
+            "show",
+            "Print one op of TensorFlow: its inputs, outputs, attributes, kernels and an example "
+            "of "
+            "node mk"
+        );
+        const auto op = std::make_shared<std::string>();
+        const auto raw = std::make_shared<bool>(false);
+        command->add_option("op", *op, "The name of the op, such as MatMul")
+            ->type_name("<Op>")
+            ->required();
+        command->add_flag("--raw", *raw, "Print its OpDef in the text format of protobuf instead");
+        command->callback([op, raw, &color_mode] {
+            const ::empiric::inner::definition::TextFormatter text_formatter;
+            const ::empiric::inner::op::Registry registry;
+            const ::empiric::inner::text::Colorizer colorizer(color_mode.Out());
+            const ::empiric::inner::op::SignatureFormatter formatter(colorizer);
+            const AttrFormatter attrs(text_formatter);
+            const ExampleBuilder examples;
+            const DetailsPrinter
+                printer(registry, formatter, colorizer, attrs, examples, text_formatter);
 
-        printer.Print(*op, {.raw = *raw});
-    });
-    return command;
+            printer.Print(*op, {.raw = *raw});
+        });
+
+        return command;
+    }
+
 }
-
-} // namespace empiric::cmd::empiric::handlers::op

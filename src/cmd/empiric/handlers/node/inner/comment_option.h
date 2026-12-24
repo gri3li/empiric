@@ -8,11 +8,15 @@
 
 namespace empiric::cmd::empiric::handlers::node {
 
-class CommentOption {
-public:
-    // Adds -c, --comment to `command`, of `what`: "of the node" or such, which
-    // fills `lines`.
-    void AddTo(CLI::App* command, std::vector<std::string>& lines, const std::string& what) const;
-};
+    class CommentOption {
+      public:
+        // Adds -c, --comment to `command`, of `what`: "of the node" or such, which
+        // fills `lines`.
+        void AddTo(
+            CLI::App* command,
+            std::vector<std::string>& lines,
+            const std::string& what
+        ) const;
+    };
 
-} // namespace empiric::cmd::empiric::handlers::node
+}

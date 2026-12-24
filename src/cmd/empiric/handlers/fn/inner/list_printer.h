@@ -17,28 +17,28 @@
 
 namespace empiric::cmd::empiric::handlers::fn {
 
-class ListPrinter {
-public:
-    // What it takes must outlive it.
-    ListPrinter(
-        const ::empiric::inner::op::SignatureFormatter& formatter,
-        const inner::client::Locator& locator,
-        const inner::client::Reader& mount_reader,
-        const ::empiric::inner::definition::FunctionEditor& function_editor
-    )
-        : formatter_(formatter)
-        , locator_(locator)
-        , mount_reader_(mount_reader)
-        , function_editor_(function_editor) {}
+    class ListPrinter {
+      public:
+        // What it takes must outlive it.
+        ListPrinter(
+            const ::empiric::inner::op::SignatureFormatter& formatter,
+            const inner::client::Locator& locator,
+            const inner::client::Reader& mount_reader,
+            const ::empiric::inner::definition::FunctionEditor& function_editor
+        )
+            : formatter_(formatter)
+            , locator_(locator)
+            , mount_reader_(mount_reader)
+            , function_editor_(function_editor) {}
 
-    // Prints them. Throws std::runtime_error out of a mount.
-    void Print() const;
+        // Prints them. Throws std::runtime_error out of a mount.
+        void Print() const;
 
-private:
-    const ::empiric::inner::op::SignatureFormatter& formatter_;
-    const inner::client::Locator& locator_;
-    const inner::client::Reader& mount_reader_;
-    const ::empiric::inner::definition::FunctionEditor& function_editor_;
-};
+      private:
+        const ::empiric::inner::op::SignatureFormatter& formatter_;
+        const inner::client::Locator& locator_;
+        const inner::client::Reader& mount_reader_;
+        const ::empiric::inner::definition::FunctionEditor& function_editor_;
+    };
 
-} // namespace empiric::cmd::empiric::handlers::fn
+}

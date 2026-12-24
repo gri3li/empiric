@@ -12,24 +12,24 @@
 
 namespace empiric::cmd::empiricd::inner::graph {
 
-class Loader {
-public:
-    // `parser` must outlive the loader.
-    explicit Loader(const ::empiric::inner::definition::TextParser& parser)
-        : parser_(parser) {}
+    class Loader {
+      public:
+        // `parser` must outlive the loader.
+        explicit Loader(const ::empiric::inner::definition::TextParser& parser)
+            : parser_(parser) {}
 
-    // Whether the file at `path` is of text.
-    static bool IsText(const std::string& path);
+        // Whether the file at `path` is of text.
+        static bool IsText(const std::string& path);
 
-    // Reads the GraphDef in `path` into graph.def and makes its indexes;
-    // graph.loaded and graph.changed are the time of the file. Throws
-    // std::runtime_error that names the file, for text as
-    // <file>:<line>:<column>: <message>; a binary file that is not a GraphDef,
-    // such as a saved_model.pb, is refused.
-    void Load(Graph& graph, const std::string& path) const;
+        // Reads the GraphDef in `path` into graph.def and makes its indexes;
+        // graph.loaded and graph.changed are the time of the file. Throws
+        // std::runtime_error that names the file, for text as
+        // <file>:<line>:<column>: <message>; a binary file that is not a GraphDef,
+        // such as a saved_model.pb, is refused.
+        void Load(Graph& graph, const std::string& path) const;
 
-private:
-    const ::empiric::inner::definition::TextParser& parser_;
-};
+      private:
+        const ::empiric::inner::definition::TextParser& parser_;
+    };
 
-} // namespace empiric::cmd::empiricd::inner::graph
+}

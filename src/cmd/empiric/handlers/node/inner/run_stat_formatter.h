@@ -17,33 +17,37 @@
 
 namespace empiric::cmd::empiric::handlers::node {
 
-class RunStatFormatter {
-public:
-    // The mode of --stat when it has no value: numerics.
-    static const char kDefault[];
+    class RunStatFormatter {
+      public:
+        // The mode of --stat when it has no value: numerics.
+        static const char kDefault[];
 
-    // The modes of --stat: those of the probes but no-tensor, which sums
-    // nothing up, and numerics, ours, the default.
-    static const std::vector<::empiric::inner::probe::Mode>& Modes();
+        // The modes of --stat: those of the probes but no-tensor, which sums
+        // nothing up, and numerics, ours, the default.
+        static const std::vector<::empiric::inner::probe::Mode>& Modes();
 
-    // `colorizer` must outlive the formatter.
-    explicit RunStatFormatter(const ::empiric::inner::text::Colorizer& colorizer)
-        : colorizer_(colorizer) {}
+        // `colorizer` must outlive the formatter.
+        explicit RunStatFormatter(const ::empiric::inner::text::Colorizer& colorizer)
+            : colorizer_(colorizer) {}
 
-    // The line of the output `name` from the fields of its sum.
-    std::string Line(
-        const std::string& name,
-        const std::vector<::empiric::inner::probe::Field>& fields
-    ) const;
+        // The line of the output `name` from the fields of its sum.
+        std::string Line(
+            const std::string& name,
+            const std::vector<::empiric::inner::probe::Field>& fields
+        ) const;
 
-    // The line of an output that `mode` does not take, a string for numerics:
-    // its type, told by the graph, and why there is no sum.
-    std::string Untaken(const std::string& name, TF_DataType type, const std::string& mode) const;
+        // The line of an output that `mode` does not take, a string for numerics:
+        // its type, told by the graph, and why there is no sum.
+        std::string Untaken(
+            const std::string& name,
+            TF_DataType type,
+            const std::string& mode
+        ) const;
 
-private:
-    std::string Value(const std::string& value) const;
+      private:
+        std::string Value(const std::string& value) const;
 
-    const ::empiric::inner::text::Colorizer& colorizer_;
-};
+        const ::empiric::inner::text::Colorizer& colorizer_;
+    };
 
-} // namespace empiric::cmd::empiric::handlers::node
+}

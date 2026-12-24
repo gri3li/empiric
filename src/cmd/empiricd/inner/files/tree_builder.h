@@ -26,50 +26,57 @@
 
 namespace empiric::cmd::empiricd::inner::files {
 
-class TreeBuilder {
-public:
-    // What it takes must outlive it.
-    TreeBuilder(const Info& info, const ::empiric::inner::definition::TextFormatter& text_formatter)
-        : info_(info)
-        , text_formatter_(text_formatter) {}
+    class TreeBuilder {
+      public:
+        // What it takes must outlive it.
+        TreeBuilder(
+            const Info& info,
+            const ::empiric::inner::definition::TextFormatter& text_formatter
+        )
+            : info_(info)
+            , text_formatter_(text_formatter) {}
 
-    // The entry at `path`, such as "/nodes/y.pbtxt"; none if there is no such
-    // path. `list` asks for the names in a directory. The caller keeps `graph`
-    // from changing meanwhile.
-    std::optional<Entry> Build(const graph::Graph& graph, const std::string& path, bool list) const;
+        // The entry at `path`, such as "/nodes/y.pbtxt"; none if there is no such
+        // path. `list` asks for the names in a directory. The caller keeps `graph`
+        // from changing meanwhile.
+        std::optional<Entry> Build(
+            const graph::Graph& graph,
+            const std::string& path,
+            bool list
+        ) const;
 
-private:
-    static Entry Dir(bool writable, std::vector<std::string> names = {});
+      private:
+        static Entry Dir(bool writable, std::vector<std::string> names = {});
 
-    static Entry File(bool writable, std::string text);
+        static Entry File(bool writable, std::string text);
 
-    // A node of nodes/: writable, and run by its first line, the shebang, which
-    // a blank line parts from the rest.
-    Entry Runnable(const tensorflow::NodeDef& node) const;
+        // A node of nodes/: writable, and run by its first line, the shebang, which
+        // a blank line parts from the rest.
+        Entry Runnable(const tensorflow::NodeDef& node) const;
 
-    // What is right in the scope: "mul.pbtxt" for a node, "layer" for a scope.
-    // A node and a scope may have one name: "dense.pbtxt" and "dense".
-    static std::vector<std::string> ScopeNames(
-        const graph::NodeIndex& nodes,
-        const std::string& scope
-    );
+        // What is right in the scope: "mul.pbtxt" for a node, "layer" for a scope.
+        // A node and a scope may have one name: "dense.pbtxt" and "dense".
+        static std::vector<std::string> ScopeNames(
+            const graph::NodeIndex& nodes,
+            const std::string& scope
+        );
 
-    // An entry of resources/: a scope of resources, or a resource.
-    static std::optional<Entry> Resource(
-        const graph::Graph& graph,
-        const std::string& name,
-        bool list
-    );
+        // An entry of resources/: a scope of resources, or a resource.
+        static std::optional<Entry> Resource(
+            const graph::Graph& graph,
+            const std::string& name,
+            bool list
+        );
 
-    // The entry of `location`, without its times; a node gets its own.
-    std::optional<Entry> Untimed(
-        const graph::Graph& graph,
-        const ::empiric::inner::layout::Location& location,
-        bool list
-    ) const;
+        // The entry of `location`, without its times; a node gets its own.
+        std::optional<Entry> Untimed(
+            const graph::Graph& graph,
+            const ::empiric::inner::layout::Location& location,
+            bool list
+        ) const;
 
-    const Info& info_;
-    const ::empiric::inner::definition::TextFormatter& text_formatter_;
-};
+        const Info& info_;
+        const ::empiric::inner::definition::TextFormatter& text_formatter_;
+    };
 
-} // namespace empiric::cmd::empiricd::inner::files
+}

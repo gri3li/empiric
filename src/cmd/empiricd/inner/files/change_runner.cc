@@ -8,26 +8,30 @@
 
 namespace empiric::cmd::empiricd::inner::files {
 
-int ChangeRunner::Run(
-    const std::string& what,
-    const std::string& path,
-    const std::function<void()>& change
-) const {
-    const std::string done = what + " " + path;
-    try {
-        change();
-        logger_.Info(done);
-        return 0;
-    } catch (const graph::ChangeError& error) {
-        logger_.Error(done + ": " + error.what());
-        return -error.code;
-    } catch (const resources::Refused& error) {
-        logger_.Error(done + ": " + error.what());
-        return -EPERM;
-    } catch (const std::exception& error) {
-        logger_.Error(done + ": " + error.what());
-        return -EIO;
-    }
-}
+    int ChangeRunner::Run(
+        const std::string& what,
+        const std::string& path,
+        const std::function<void()>& change
+    ) const {
+        const std::string done = what + " " + path;
+        try {
+            change();
+            logger_.Info(done);
 
-} // namespace empiric::cmd::empiricd::inner::files
+            return 0;
+        } catch (const graph::ChangeError& error) {
+            logger_.Error(done + ": " + error.what());
+
+            return -error.code;
+        } catch (const resources::Refused& error) {
+            logger_.Error(done + ": " + error.what());
+
+            return -EPERM;
+        } catch (const std::exception& error) {
+            logger_.Error(done + ": " + error.what());
+
+            return -EIO;
+        }
+    }
+
+}

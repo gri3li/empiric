@@ -12,24 +12,24 @@
 
 namespace empiric::cmd::empiricd::inner::daemon {
 
-class GraphLocker {
-public:
-    // What it takes must outlive it.
-    GraphLocker(
-        const ::empiric::inner::log::Logger& logger,
-        const ::empiric::inner::mounts::Registry& mounts
-    )
-        : logger_(logger)
-        , mounts_(mounts) {}
+    class GraphLocker {
+      public:
+        // What it takes must outlive it.
+        GraphLocker(
+            const ::empiric::inner::log::Logger& logger,
+            const ::empiric::inner::mounts::Registry& mounts
+        )
+            : logger_(logger)
+            , mounts_(mounts) {}
 
-    // False, logged, if another empiricd holds it; a logdir that cannot be
-    // made, as in a directory only for reading, is only a warning: such a
-    // graph is not saved either.
-    bool Lock(const std::filesystem::path& logdir, const std::string& graph) const;
+        // False, logged, if another empiricd holds it; a logdir that cannot be
+        // made, as in a directory only for reading, is only a warning: such a
+        // graph is not saved either.
+        bool Lock(const std::filesystem::path& logdir, const std::string& graph) const;
 
-private:
-    const ::empiric::inner::log::Logger& logger_;
-    const ::empiric::inner::mounts::Registry& mounts_;
-};
+      private:
+        const ::empiric::inner::log::Logger& logger_;
+        const ::empiric::inner::mounts::Registry& mounts_;
+    };
 
-} // namespace empiric::cmd::empiricd::inner::daemon
+}

@@ -95,6 +95,7 @@ int main(int argc, char* argv[]) {
         }
         logger.Setup("EMPIRICD", 0, empiric::inner::log::Logger::Format::kDaemon);
         logger.Error(error.what());
+
         return 2;
     }
     // Before TensorFlow logs anything.
@@ -113,11 +114,13 @@ int main(int argc, char* argv[]) {
         address = binder.At(endpoint.Text());
     } catch (const std::invalid_argument& error) {
         logger.Error(std::string("--listen: ") + error.what());
+
         return 2;
     }
     // Here, not by gRPC, whose error says neither who holds it nor what is free.
     if (!endpoint.Free()) {
         logger.Error("--listen: " + endpoint.InUse());
+
         return 1;
     }
 
@@ -141,6 +144,7 @@ int main(int argc, char* argv[]) {
         tf_server.Start(address);
     } catch (const std::exception& error) {
         logger.Error(error.what());
+
         return 1;
     }
     const std::string& read_only = container->graph_committer().ReadOnly();
@@ -160,5 +164,6 @@ int main(int argc, char* argv[]) {
     // write on this server, to the disk each second.
     const startup::DebugFlusher dumps(events.string());
     const startup::FuseServer server(gate, logger);
+
     return server.Serve(handlers::Main(), container.get(), graph, info, mountpoint);
 }

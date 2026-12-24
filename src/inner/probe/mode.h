@@ -21,34 +21,34 @@
 
 namespace empiric::inner::probe {
 
-// A mode and its TensorDebugMode of TensorFlow
-// (tensorflow/core/protobuf/debug_event.proto).
-struct Mode {
-    // NO_TENSOR: no probe.
-    static constexpr int kNoTensor = 1;
-    static constexpr int kCurtHealth = 2;
-    static constexpr int kConciseHealth = 3;
-    static constexpr int kFullHealth = 4;
-    static constexpr int kShape = 5;
-    // The value of numerics, the one of FULL_NUMERICS.
-    static constexpr int kNumericsValue = 6;
+    // A mode and its TensorDebugMode of TensorFlow
+    // (tensorflow/core/protobuf/debug_event.proto).
+    struct Mode {
+        // NO_TENSOR: no probe.
+        static constexpr int kNoTensor = 1;
+        static constexpr int kCurtHealth = 2;
+        static constexpr int kConciseHealth = 3;
+        static constexpr int kFullHealth = 4;
+        static constexpr int kShape = 5;
+        // The value of numerics, the one of FULL_NUMERICS.
+        static constexpr int kNumericsValue = 6;
 
-    // The modes of DebugNumericSummaryV2. FULL_NUMERICS is not one: the kernel
-    // does not do it ("Unimplemented tensor debug mode: 6"). FULL_TENSOR
-    // neither: it is the tensor itself, not a sum of it.
-    static const std::vector<Mode> kModes;
+        // The modes of DebugNumericSummaryV2. FULL_NUMERICS is not one: the kernel
+        // does not do it ("Unimplemented tensor debug mode: 6"). FULL_TENSOR
+        // neither: it is the tensor itself, not a sum of it.
+        static const std::vector<Mode> kModes;
 
-    // numerics: what FULL_NUMERICS would be, of other ops; so of a client only,
-    // as Debugger V2 knows it not. TensorFlow's Min and Max give NaN for a
-    // tensor with a NaN, which would hide the rest.
-    static const Mode kNumerics;
+        // numerics: what FULL_NUMERICS would be, of other ops; so of a client only,
+        // as Debugger V2 knows it not. TensorFlow's Min and Max give NaN for a
+        // tensor with a NaN, which would hide the rest.
+        static const Mode kNumerics;
 
-    // The value of the mode `name` of `modes`. Throws std::invalid_argument
-    // that names them.
-    static int ValueOf(const std::string& name, const std::vector<Mode>& modes);
+        // The value of the mode `name` of `modes`. Throws std::invalid_argument
+        // that names them.
+        static int ValueOf(const std::string& name, const std::vector<Mode>& modes);
 
-    const char* name;
-    int value;
-};
+        const char* name;
+        int value;
+    };
 
-} // namespace empiric::inner::probe
+}

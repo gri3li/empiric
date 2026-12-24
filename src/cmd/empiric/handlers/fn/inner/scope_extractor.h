@@ -25,47 +25,47 @@
 
 namespace empiric::cmd::empiric::handlers::fn {
 
-class ScopeExtractor {
-public:
-    // `bodies` must outlive it.
-    explicit ScopeExtractor(const inner::attr::BodyBuilder& bodies)
-        : bodies_(bodies) {}
+    class ScopeExtractor {
+      public:
+        // `bodies` must outlive it.
+        explicit ScopeExtractor(const inner::attr::BodyBuilder& bodies)
+            : bodies_(bodies) {}
 
-    // The nodes of `scope` of `def` made into the function `function`, called
-    // by the node `call` in their place. Throws std::runtime_error with why it
-    // cannot be: no node to move, or a node out of the scope between two of it,
-    // which would make a cycle through the call.
-    Extraction Extract(
-        const tensorflow::GraphDef& def,
-        const std::string& scope,
-        const std::string& function,
-        const std::string& call
-    ) const;
+        // The nodes of `scope` of `def` made into the function `function`, called
+        // by the node `call` in their place. Throws std::runtime_error with why it
+        // cannot be: no node to move, or a node out of the scope between two of it,
+        // which would make a cycle through the call.
+        Extraction Extract(
+            const tensorflow::GraphDef& def,
+            const std::string& scope,
+            const std::string& function,
+            const std::string& call
+        ) const;
 
-    // A name of an argument or an output of a function, as TensorFlow takes
-    // it, [a-z][a-z0-9_]*, from `text`, and not one of `taken`, which it joins.
-    std::string ArgName(const std::string& text, std::set<std::string>& taken) const;
+        // A name of an argument or an output of a function, as TensorFlow takes
+        // it, [a-z][a-z0-9_]*, from `text`, and not one of `taken`, which it joins.
+        std::string ArgName(const std::string& text, std::set<std::string>& taken) const;
 
-private:
-    // An output of a node, as an input names it: the node and the index; a
-    // control input has none, -1.
-    struct Output {
-        std::string node;
-        int index;
+      private:
+        // An output of a node, as an input names it: the node and the index; a
+        // control input has none, -1.
+        struct Output {
+            std::string node;
+            int index;
+        };
+
+        static Output OutputOf(const std::string& input);
+
+        // An input of the graph to `node`, output `index`: x for 0, x:1 for others.
+        static std::string InputOf(const std::string& node, int index);
+
+        // Whether `node` stays in the graph: a function cannot hold it.
+        static bool StaysOut(
+            const tensorflow::NodeDef& node,
+            const ::empiric::inner::definition::Checked& checked
+        );
+
+        const inner::attr::BodyBuilder& bodies_;
     };
 
-    static Output OutputOf(const std::string& input);
-
-    // An input of the graph to `node`, output `index`: x for 0, x:1 for others.
-    static std::string InputOf(const std::string& node, int index);
-
-    // Whether `node` stays in the graph: a function cannot hold it.
-    static bool StaysOut(
-        const tensorflow::NodeDef& node,
-        const ::empiric::inner::definition::Checked& checked
-    );
-
-    const inner::attr::BodyBuilder& bodies_;
-};
-
-} // namespace empiric::cmd::empiric::handlers::fn
+}

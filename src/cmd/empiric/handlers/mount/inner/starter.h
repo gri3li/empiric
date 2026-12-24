@@ -15,44 +15,44 @@
 
 namespace empiric::cmd::empiric::handlers::mount {
 
-class Starter {
-public:
-    // What it takes must outlive it.
-    Starter(
-        const EmpiricdLauncher& launcher,
-        const ::empiric::inner::log::Logger& logger,
-        const ::empiric::inner::mounts::Registry& mounts,
-        const ::empiric::inner::mounts::ProcessReader& processes
-    )
-        : launcher_(launcher)
-        , logger_(logger)
-        , mounts_(mounts)
-        , processes_(processes) {}
+    class Starter {
+      public:
+        // What it takes must outlive it.
+        Starter(
+            const EmpiricdLauncher& launcher,
+            const ::empiric::inner::log::Logger& logger,
+            const ::empiric::inner::mounts::Registry& mounts,
+            const ::empiric::inner::mounts::ProcessReader& processes
+        )
+            : launcher_(launcher)
+            , logger_(logger)
+            , mounts_(mounts)
+            , processes_(processes) {}
 
-    // The mount of the graph `graph` at `dir`, when it is up already, with a
-    // note on stderr; none when nothing is mounted at `dir`. Throws
-    // std::runtime_error when another graph is there, or its empiricd is gone.
-    std::optional<::empiric::inner::mounts::Mount> AlreadyUp(
-        const std::string& graph,
-        const std::string& dir
-    ) const;
+        // The mount of the graph `graph` at `dir`, when it is up already, with a
+        // note on stderr; none when nothing is mounted at `dir`. Throws
+        // std::runtime_error when another graph is there, or its empiricd is gone.
+        std::optional<::empiric::inner::mounts::Mount> AlreadyUp(
+            const std::string& graph,
+            const std::string& dir
+        ) const;
 
-    // Mounts the graph `graph` at `dir`, launching empiricd at `at`; creates
-    // `dir` with `mkdir`. Throws std::runtime_error when the graph is mounted
-    // elsewhere, the port is in use, `dir` is no directory, or as Launch().
-    ::empiric::inner::mounts::Mount Start(
-        const std::string& graph,
-        const std::string& dir,
-        const ::empiric::inner::endpoint::Endpoint& at,
-        const EmpiricdLauncher::Settings& settings,
-        bool mkdir
-    ) const;
+        // Mounts the graph `graph` at `dir`, launching empiricd at `at`; creates
+        // `dir` with `mkdir`. Throws std::runtime_error when the graph is mounted
+        // elsewhere, the port is in use, `dir` is no directory, or as Launch().
+        ::empiric::inner::mounts::Mount Start(
+            const std::string& graph,
+            const std::string& dir,
+            const ::empiric::inner::endpoint::Endpoint& at,
+            const EmpiricdLauncher::Settings& settings,
+            bool mkdir
+        ) const;
 
-private:
-    const EmpiricdLauncher& launcher_;
-    const ::empiric::inner::log::Logger& logger_;
-    const ::empiric::inner::mounts::Registry& mounts_;
-    const ::empiric::inner::mounts::ProcessReader& processes_;
-};
+      private:
+        const EmpiricdLauncher& launcher_;
+        const ::empiric::inner::log::Logger& logger_;
+        const ::empiric::inner::mounts::Registry& mounts_;
+        const ::empiric::inner::mounts::ProcessReader& processes_;
+    };
 
-} // namespace empiric::cmd::empiric::handlers::mount
+}

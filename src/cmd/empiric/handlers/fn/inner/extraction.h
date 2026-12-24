@@ -10,11 +10,11 @@
 
 namespace empiric::cmd::empiric::handlers::fn {
 
-struct Extraction {
-    tensorflow::GraphDef def; // the graph with the function
-    // What changed in it, a line each: "mk <file>", "ch <file>", "rm <file>",
-    // relative to the root.
-    std::vector<std::string> changes;
-};
+    struct Extraction {
+        tensorflow::GraphDef def; // the graph with the function
+        // What changed in it, a line each: "mk <file>", "ch <file>", "rm <file>",
+        // relative to the root.
+        std::vector<std::string> changes;
+    };
 
-} // namespace empiric::cmd::empiric::handlers::fn
+}

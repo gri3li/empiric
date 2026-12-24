@@ -10,21 +10,21 @@
 
 namespace empiric::cmd::empiricd::inner::files {
 
-class ChangeRunner {
-public:
-    // `logger` must outlive it.
-    explicit ChangeRunner(const ::empiric::inner::log::Logger& logger)
-        : logger_(logger) {}
+    class ChangeRunner {
+      public:
+        // `logger` must outlive it.
+        explicit ChangeRunner(const ::empiric::inner::log::Logger& logger)
+            : logger_(logger) {}
 
-    // Runs `change`. Returns 0, or -errno and logs why.
-    int Run(
-        const std::string& what,
-        const std::string& path,
-        const std::function<void()>& change
-    ) const;
+        // Runs `change`. Returns 0, or -errno and logs why.
+        int Run(
+            const std::string& what,
+            const std::string& path,
+            const std::function<void()>& change
+        ) const;
 
-private:
-    const ::empiric::inner::log::Logger& logger_;
-};
+      private:
+        const ::empiric::inner::log::Logger& logger_;
+    };
 
-} // namespace empiric::cmd::empiricd::inner::files
+}

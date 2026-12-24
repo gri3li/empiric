@@ -22,34 +22,42 @@
 
 namespace empiric::cmd::empiric::handlers::fn {
 
-inline CLI::App* Show(CLI::App& group, const ::empiric::inner::text::ColorMode& color_mode) {
-    CLI::App* command = group.add_subcommand(
-        "show",
-        "Print a function: its signature, description, arguments, ret, what calls it and the "
-        "files of its body"
-    );
-    const auto name = std::make_shared<std::string>();
-    command->add_option("function", *name, "The function, such as SquareOf or library/SquareOf")
-        ->type_name("<function>")
-        ->required();
-    command->callback([name, &color_mode] {
-        const ::empiric::inner::definition::Validator validator;
-        const ::empiric::inner::definition::FunctionEditor function_editor(validator);
-        const ::empiric::inner::definition::TextParser text_parser;
-        const inner::client::Locator locator;
-        const inner::client::Reader mount_reader(text_parser);
-        const inner::client::PathFormatter paths;
-        const Reader reader(paths);
+    inline CLI::App* Show(CLI::App& group, const ::empiric::inner::text::ColorMode& color_mode) {
+        CLI::App* command = group.add_subcommand(
+            "show",
+            "Print a function: its signature, description, arguments, ret, what calls it and the "
+            "files of its body"
+        );
+        const auto name = std::make_shared<std::string>();
+        command->add_option("function", *name, "The function, such as SquareOf or library/SquareOf")
+            ->type_name("<function>")
+            ->required();
+        command->callback([name, &color_mode] {
+            const ::empiric::inner::definition::Validator validator;
+            const ::empiric::inner::definition::FunctionEditor function_editor(validator);
+            const ::empiric::inner::definition::TextParser text_parser;
+            const inner::client::Locator locator;
+            const inner::client::Reader mount_reader(text_parser);
+            const inner::client::PathFormatter paths;
+            const Reader reader(paths);
 
-        const ::empiric::inner::text::Colorizer colorizer(color_mode.Out());
-        const ::empiric::inner::op::SignatureFormatter formatter(colorizer);
+            const ::empiric::inner::text::Colorizer colorizer(color_mode.Out());
+            const ::empiric::inner::op::SignatureFormatter formatter(colorizer);
 
-        const DetailsPrinter
-            printer(reader, formatter, colorizer, locator, mount_reader, paths, function_editor);
+            const DetailsPrinter printer(
+                reader,
+                formatter,
+                colorizer,
+                locator,
+                mount_reader,
+                paths,
+                function_editor
+            );
 
-        printer.Print(*name);
-    });
-    return command;
+            printer.Print(*name);
+        });
+
+        return command;
+    }
+
 }
-
-} // namespace empiric::cmd::empiric::handlers::fn

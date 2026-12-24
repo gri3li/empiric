@@ -38,94 +38,96 @@
 
 namespace empiric::cmd::empiric::handlers::mount {
 
-inline CLI::App* Up(
-    CLI::App& mount,
-    const ::empiric::inner::text::ColorMode& color_mode,
-    const ::empiric::inner::log::Logger& logger
-) {
-    CLI::App* command = mount.add_subcommand(
-        "up",
-        "Start empiricd in the background with a graph at a directory"
-    );
-    const auto graph = std::make_shared<std::string>();
-    const auto dir = std::make_shared<std::string>();
-    const auto listen = std::make_shared<std::string>("127.0.0.1:1561");
-    const auto log = std::make_shared<std::string>();
-    const auto level = std::make_shared<std::string>(inner::process::Launcher::kLevel);
-    const auto mkdir = std::make_shared<bool>(false);
-    // As those of empiricd: source and target, as in mount(8).
-    command->add_option("source", *graph, "The graph to mount: a .pbtxt or .pb file")
-        ->type_name("<path>")
-        ->required();
-    command->add_option("target", *dir, "Where to mount it")->type_name("<dir>")->required();
-    // As --listen of empiricd, which checks it.
-    command
-        ->add_option(
-            "-l,--listen",
-            *listen,
-            "Where to listen: <host:port>, <host> or :<port>; 0.0.0.0 for all"
-        )
-        ->type_name("<host:port>")
-        ->capture_default_str();
-    command->add_option("-f,--log-file", *log, "Where empiricd writes, appended")
-        ->type_name("<file>")
-        ->default_str("<graph>.logs/empiricd.log");
-    // warning, not the error of empiricd: what goes wrong, as the terminal
-    // tells the rest, such as where it is mounted.
-    command
-        ->add_option(
-            "-e,--log-level",
-            *level,
-            "What empiricd writes: error, warning, info or debug"
-        )
-        ->type_name("<level>")
-        // The levels are in the description: not again after <level>.
-        ->check(CLI::IsMember(inner::process::Launcher::kLevels).description(""))
-        ->capture_default_str();
-    // As mount --mkdir of util-linux: only when asked, so that a typo in the
-    // target is an error, not a new directory.
-    command->add_flag("-m,--mkdir", *mkdir, "Create the target directory if it is missing");
-    const inner::process::StatusFieldOption field_option;
-    const inner::process::StatusFieldOption::Selection fields = field_option.AddTo(
-        command,
-        inner::process::Status::Kind::kMount
-    );
-    command->callback([graph, dir, listen, log, level, mkdir, fields, &color_mode, &logger] {
-        const ::empiric::inner::definition::TextParser text_parser;
-        const ::empiric::inner::mounts::Registry mounts;
-        const ::empiric::inner::mounts::ProcessReader processes;
-        const inner::client::Reader mount_reader(text_parser);
-        const StatusReader reader(mount_reader, logger, mounts, processes);
-        const ::empiric::inner::text::Colorizer colorizer(color_mode.Out());
-        const inner::process::StatusPrinter printer(colorizer);
-
-        const inner::process::Launcher process_launcher;
-        const EmpiricdLauncher launcher(process_launcher, mounts);
-        const Starter starter(launcher, logger, mounts, processes);
-
-        const std::optional<::empiric::inner::mounts::Mount> there = starter.AlreadyUp(
-            *graph,
-            *dir
+    inline CLI::App* Up(
+        CLI::App& mount,
+        const ::empiric::inner::text::ColorMode& color_mode,
+        const ::empiric::inner::log::Logger& logger
+    ) {
+        CLI::App* command = mount.add_subcommand(
+            "up",
+            "Start empiricd in the background with a graph at a directory"
         );
-        if (there) {
-            printer.Print({reader.Read(*there)}, *fields);
-            return;
-        }
-        // Here, as empiricd checks it, so that its error is not in the log only.
-        ::empiric::inner::endpoint::Endpoint at;
-        try {
-            at = ::empiric::inner::endpoint::Endpoint::Parse(
+        const auto graph = std::make_shared<std::string>();
+        const auto dir = std::make_shared<std::string>();
+        const auto listen = std::make_shared<std::string>("127.0.0.1:1561");
+        const auto log = std::make_shared<std::string>();
+        const auto level = std::make_shared<std::string>(inner::process::Launcher::kLevel);
+        const auto mkdir = std::make_shared<bool>(false);
+        // As those of empiricd: source and target, as in mount(8).
+        command->add_option("source", *graph, "The graph to mount: a .pbtxt or .pb file")
+            ->type_name("<path>")
+            ->required();
+        command->add_option("target", *dir, "Where to mount it")->type_name("<dir>")->required();
+        // As --listen of empiricd, which checks it.
+        command
+            ->add_option(
+                "-l,--listen",
                 *listen,
-                {.host = "127.0.0.1", .port = 1561}
-            );
-        } catch (const std::invalid_argument& error) {
-            throw CLI::ValidationError("--listen", error.what());
-        }
-        const ::empiric::inner::mounts::Mount mounted =
-            starter.Start(*graph, *dir, at, {.log = *log, .level = *level}, *mkdir);
-        printer.Print({reader.Read(mounted)}, *fields);
-    });
-    return command;
-}
+                "Where to listen: <host:port>, <host> or :<port>; 0.0.0.0 for all"
+            )
+            ->type_name("<host:port>")
+            ->capture_default_str();
+        command->add_option("-f,--log-file", *log, "Where empiricd writes, appended")
+            ->type_name("<file>")
+            ->default_str("<graph>.logs/empiricd.log");
+        // warning, not the error of empiricd: what goes wrong, as the terminal
+        // tells the rest, such as where it is mounted.
+        command
+            ->add_option(
+                "-e,--log-level",
+                *level,
+                "What empiricd writes: error, warning, info or debug"
+            )
+            ->type_name("<level>")
+            // The levels are in the description: not again after <level>.
+            ->check(CLI::IsMember(inner::process::Launcher::kLevels).description(""))
+            ->capture_default_str();
+        // As mount --mkdir of util-linux: only when asked, so that a typo in the
+        // target is an error, not a new directory.
+        command->add_flag("-m,--mkdir", *mkdir, "Create the target directory if it is missing");
+        const inner::process::StatusFieldOption field_option;
+        const inner::process::StatusFieldOption::Selection fields = field_option.AddTo(
+            command,
+            inner::process::Status::Kind::kMount
+        );
+        command->callback([graph, dir, listen, log, level, mkdir, fields, &color_mode, &logger] {
+            const ::empiric::inner::definition::TextParser text_parser;
+            const ::empiric::inner::mounts::Registry mounts;
+            const ::empiric::inner::mounts::ProcessReader processes;
+            const inner::client::Reader mount_reader(text_parser);
+            const StatusReader reader(mount_reader, logger, mounts, processes);
+            const ::empiric::inner::text::Colorizer colorizer(color_mode.Out());
+            const inner::process::StatusPrinter printer(colorizer);
 
-} // namespace empiric::cmd::empiric::handlers::mount
+            const inner::process::Launcher process_launcher;
+            const EmpiricdLauncher launcher(process_launcher, mounts);
+            const Starter starter(launcher, logger, mounts, processes);
+
+            const std::optional<::empiric::inner::mounts::Mount> there = starter.AlreadyUp(
+                *graph,
+                *dir
+            );
+            if (there) {
+                printer.Print({reader.Read(*there)}, *fields);
+
+                return;
+            }
+            // Here, as empiricd checks it, so that its error is not in the log only.
+            ::empiric::inner::endpoint::Endpoint at;
+            try {
+                at = ::empiric::inner::endpoint::Endpoint::Parse(
+                    *listen,
+                    {.host = "127.0.0.1", .port = 1561}
+                );
+            } catch (const std::invalid_argument& error) {
+                throw CLI::ValidationError("--listen", error.what());
+            }
+            const ::empiric::inner::mounts::Mount mounted =
+                starter.Start(*graph, *dir, at, {.log = *log, .level = *level}, *mkdir);
+            printer.Print({reader.Read(mounted)}, *fields);
+        });
+
+        return command;
+    }
+
+}

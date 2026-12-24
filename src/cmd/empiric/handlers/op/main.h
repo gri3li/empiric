@@ -9,17 +9,18 @@
 
 namespace empiric::cmd::empiric::handlers::op {
 
-inline CLI::App& Main(CLI::App& empiric) {
-    CLI::App* group = empiric.add_subcommand(
-        "op",
-        "Show the ops of TensorFlow, their inputs and attributes; no mount needed"
-    );
-    group->callback([group] {
-        if (group->get_subcommands().empty()) {
-            std::cout << group->help();
-        }
-    });
-    return *group;
-}
+    inline CLI::App& Main(CLI::App& empiric) {
+        CLI::App* group = empiric.add_subcommand(
+            "op",
+            "Show the ops of TensorFlow, their inputs and attributes; no mount needed"
+        );
+        group->callback([group] {
+            if (group->get_subcommands().empty()) {
+                std::cout << group->help();
+            }
+        });
 
-} // namespace empiric::cmd::empiric::handlers::op
+        return *group;
+    }
+
+}

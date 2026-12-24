@@ -16,30 +16,33 @@
 
 namespace empiric::cmd::empiric::inner::process {
 
-class StatusPrinter {
-public:
-    // `colorizer` must outlive the printer.
-    explicit StatusPrinter(const ::empiric::inner::text::Colorizer& colorizer)
-        : colorizer_(colorizer) {}
+    class StatusPrinter {
+      public:
+        // `colorizer` must outlive the printer.
+        explicit StatusPrinter(const ::empiric::inner::text::Colorizer& colorizer)
+            : colorizer_(colorizer) {}
 
-    // Prints `all` as show does: blocks, or with `fields` their values only.
-    void Print(const std::vector<Status>& all, const std::vector<std::string>& fields) const;
+        // Prints `all` as show does: blocks, or with `fields` their values only.
+        void Print(const std::vector<Status>& all, const std::vector<std::string>& fields) const;
 
-    // Prints `all` as ls does: a line each, its graph, which names it to show,
-    // or with `fields` their values.
-    void PrintList(const std::vector<Status>& all, const std::vector<std::string>& fields) const;
+        // Prints `all` as ls does: a line each, its graph, which names it to show,
+        // or with `fields` their values.
+        void PrintList(
+            const std::vector<Status>& all,
+            const std::vector<std::string>& fields
+        ) const;
 
-private:
-    // The values of `fields` of `one`, apart by a tab.
-    static std::string Line(const Status& one, const std::vector<std::string>& fields);
+      private:
+        // The values of `fields` of `one`, apart by a tab.
+        static std::string Line(const Status& one, const std::vector<std::string>& fields);
 
-    // The width of the names of a block: the longest, samples, and a space.
-    static constexpr size_t kNameWidth = 8;
+        // The width of the names of a block: the longest, samples, and a space.
+        static constexpr size_t kNameWidth = 8;
 
-    // A line of a block, "state   up".
-    std::string BlockLine(const std::string& name, const std::string& value) const;
+        // A line of a block, "state   up".
+        std::string BlockLine(const std::string& name, const std::string& value) const;
 
-    const ::empiric::inner::text::Colorizer& colorizer_;
-};
+        const ::empiric::inner::text::Colorizer& colorizer_;
+    };
 
-} // namespace empiric::cmd::empiric::inner::process
+}

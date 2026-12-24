@@ -16,52 +16,56 @@
 
 namespace empiric::inner::definition {
 
-class FunctionEditor {
-public:
-    // `validator` must outlive the editor.
-    explicit FunctionEditor(const Validator& validator)
-        : validator_(validator) {}
+    class FunctionEditor {
+      public:
+        // `validator` must outlive the editor.
+        explicit FunctionEditor(const Validator& validator)
+            : validator_(validator) {}
 
-    // Adds a function `name` with no arguments, outputs or body.
-    void Make(tensorflow::GraphDef& def, const std::string& name) const;
+        // Adds a function `name` with no arguments, outputs or body.
+        void Make(tensorflow::GraphDef& def, const std::string& name) const;
 
-    // Puts `function` in place of the function of its name, but its body: all
-    // else of it, such as its signature and ret, comes from `function`, which
-    // has no body of its own (kInvalid). Its ret names nodes of the body or
-    // arguments.
-    void Put(tensorflow::GraphDef& def, const tensorflow::FunctionDef& function) const;
+        // Puts `function` in place of the function of its name, but its body: all
+        // else of it, such as its signature and ret, comes from `function`, which
+        // has no body of its own (kInvalid). Its ret names nodes of the body or
+        // arguments.
+        void Put(tensorflow::GraphDef& def, const tensorflow::FunctionDef& function) const;
 
-    // Removes a function that nothing calls (kInUse) and whose body is empty
-    // (kNotEmpty).
-    void Remove(tensorflow::GraphDef& def, const std::string& name) const;
+        // Removes a function that nothing calls (kInUse) and whose body is empty
+        // (kNotEmpty).
+        void Remove(tensorflow::GraphDef& def, const std::string& name) const;
 
-    // Renames a function, and what calls it follows.
-    void Rename(tensorflow::GraphDef& def, const std::string& from, const std::string& to) const;
+        // Renames a function, and what calls it follows.
+        void Rename(
+            tensorflow::GraphDef& def,
+            const std::string& from,
+            const std::string& to
+        ) const;
 
-    // What calls the function `name`: "y" for a node of the graph, "f:mul" for
-    // a node of the body of f, "gradient of f" for the library.
-    std::vector<std::string> Callers(
-        const tensorflow::GraphDef& def,
-        const std::string& name
-    ) const;
+        // What calls the function `name`: "y" for a node of the graph, "f:mul" for
+        // a node of the body of f, "gradient of f" for the library.
+        std::vector<std::string> Callers(
+            const tensorflow::GraphDef& def,
+            const std::string& name
+        ) const;
 
-private:
-    // Whether `node` calls the function `name`.
-    static bool Calls(const tensorflow::NodeDef& node, const std::string& name);
+      private:
+        // Whether `node` calls the function `name`.
+        static bool Calls(const tensorflow::NodeDef& node, const std::string& name);
 
-    static void RenameFunctions(
-        tensorflow::AttrValue& value,
-        const std::string& from,
-        const std::string& to
-    );
+        static void RenameFunctions(
+            tensorflow::AttrValue& value,
+            const std::string& from,
+            const std::string& to
+        );
 
-    static void RenameCalls(
-        tensorflow::NodeDef& node,
-        const std::string& from,
-        const std::string& to
-    );
+        static void RenameCalls(
+            tensorflow::NodeDef& node,
+            const std::string& from,
+            const std::string& to
+        );
 
-    const Validator& validator_;
-};
+        const Validator& validator_;
+    };
 
-} // namespace empiric::inner::definition
+}

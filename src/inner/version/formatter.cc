@@ -13,8 +13,8 @@
 
 namespace empiric::inner::version {
 
-std::string Formatter::Format() const {
-    return std::string("tensorflow ") + TF_Version() + "\nempiric " EMPIRIC_VERSION;
-}
+    std::string Formatter::Format() const {
+        return std::string("tensorflow ") + TF_Version() + "\nempiric " EMPIRIC_VERSION;
+    }
 
-} // namespace empiric::inner::version
+}

@@ -30,144 +30,146 @@
 
 namespace empiric::cmd::empiric::handlers::board {
 
-inline CLI::App* Up(
-    CLI::App& board,
-    const ::empiric::inner::text::ColorMode& color_mode,
-    const ::empiric::inner::log::Logger& logger
-) {
-    CLI::App* command = board.add_subcommand(
-        "up",
-        "Start TensorBoard in the background on the logdir of a graph"
-    );
-    const auto dir = std::make_shared<std::string>();
-    const auto listen = std::make_shared<std::string>("127.0.0.1:6006");
-    const auto log = std::make_shared<std::string>();
-    const auto level = std::make_shared<std::string>(inner::process::Launcher::kLevel);
-    const auto samples = std::make_shared<std::vector<std::string>>();
-    const auto purge = std::make_shared<bool>(true);
-    const auto reload = std::make_shared<double>(5);
-    const auto title = std::make_shared<std::string>();
-    command
-        ->add_option(
-            "graph",
-            *dir,
-            "The target of a mount, or its source: a graph, whose <graph>.events it shows"
-        )
-        ->type_name("<target|source>")
-        ->required();
-    command
-        ->add_option(
-            "-l,--listen",
-            *listen,
-            "Where to listen: <host:port>, <host> or :<port>; 0.0.0.0 for all"
-        )
-        ->type_name("<host:port>")
-        ->capture_default_str();
-    command->add_option("-f,--log-file", *log, "Where TensorBoard writes, appended")
-        ->type_name("<file>")
-        ->default_str("<graph>.logs/tensorboard.log");
-    command
-        ->add_option(
-            "-e,--log-level",
-            *level,
-            "What TensorBoard writes: error, warning, info or debug"
-        )
-        ->type_name("<level>")
-        ->check(CLI::IsMember(inner::process::Launcher::kLevels).description(""))
-        ->capture_default_str();
-    const inner::process::StatusFieldOption field_option;
-    const inner::process::StatusFieldOption::Selection fields = field_option.AddTo(
-        command,
-        inner::process::Status::Kind::kBoard
-    );
-    // The options of TensorBoard, rarely given: no short names. With its
-    // defaults but the title.
-    command
-        ->add_option(
-            "--samples",
-            *samples,
-            "How many points a tag keeps, of a plugin: scalars=0 keeps all; TensorBoard has 1000 "
-            "for scalars"
-        )
-        ->type_name("<plugin=n>")
-        // One value a --samples, so that the next argument is not one; a,b
-        // as a and b.
-        ->allow_extra_args(false)
-        ->delimiter(',');
-    command
-        ->add_option(
-            "--purge",
-            *purge,
-            "Drop the points of a writer that starts again from an earlier step: true or false"
-        )
-        ->type_name("<bool>")
-        ->default_str("true");
-    command
-        ->add_option(
-            "--reload",
-            *reload,
-            "How often TensorBoard reads the logdir again, in seconds"
-        )
-        ->type_name("<seconds>")
-        ->check(CLI::NonNegativeNumber.description(""))
-        ->capture_default_str();
-    command->add_option("--title", *title, "The title of the page of TensorBoard")
-        ->type_name("<text>")
-        ->default_str("the file of the graph");
-    command->callback(
-        [dir, listen, log, level, samples, purge, reload, title, fields, &color_mode, &logger] {
-            const ::empiric::inner::mounts::Registry mounts;
-            const ::empiric::inner::mounts::ProcessReader processes;
-            // --samples_per_plugin of TensorBoard from the values of --samples,
-            // each plugin=n with n of 0 or more, 0 for all: "scalars=0,images=5".
-            std::string samples_per_plugin;
-            for (const std::string& sample : *samples) {
-                const size_t eq = sample.find('=');
-                const std::string n = eq == std::string::npos ? "" : sample.substr(eq + 1);
-                if (eq == 0 || n.empty() ||
-                    n.find_first_not_of("0123456789") != std::string::npos) {
-                    throw CLI::ValidationError(
-                        "--samples",
-                        sample + ": not plugin=n, such as scalars=0"
-                    );
-                }
-                samples_per_plugin += (samples_per_plugin.empty() ? "" : ",") + sample;
-            }
-            ::empiric::inner::endpoint::Endpoint at;
-            try {
-                at = ::empiric::inner::endpoint::Endpoint::Parse(
-                    *listen,
-                    {.host = "127.0.0.1", .port = Board::kPort}
-                );
-            } catch (const std::invalid_argument& error) {
-                throw CLI::ValidationError("--listen", error.what());
-            }
-
-            const inner::process::Launcher process_launcher;
-            const TensorBoardLauncher launcher(process_launcher);
-            const Registry registry;
-            const GraphReader graphs(mounts);
-            const Starter starter(launcher, registry, graphs, logger, mounts);
-
-            const Board shown = starter.Start(
+    inline CLI::App* Up(
+        CLI::App& board,
+        const ::empiric::inner::text::ColorMode& color_mode,
+        const ::empiric::inner::log::Logger& logger
+    ) {
+        CLI::App* command = board.add_subcommand(
+            "up",
+            "Start TensorBoard in the background on the logdir of a graph"
+        );
+        const auto dir = std::make_shared<std::string>();
+        const auto listen = std::make_shared<std::string>("127.0.0.1:6006");
+        const auto log = std::make_shared<std::string>();
+        const auto level = std::make_shared<std::string>(inner::process::Launcher::kLevel);
+        const auto samples = std::make_shared<std::vector<std::string>>();
+        const auto purge = std::make_shared<bool>(true);
+        const auto reload = std::make_shared<double>(5);
+        const auto title = std::make_shared<std::string>();
+        command
+            ->add_option(
+                "graph",
                 *dir,
-                at,
-                {.log = *log,
-                 .level = *level,
-                 .samples = samples_per_plugin,
-                 .purge = *purge,
-                 .reload = *reload,
-                 .title = *title}
-            );
+                "The target of a mount, or its source: a graph, whose <graph>.events it shows"
+            )
+            ->type_name("<target|source>")
+            ->required();
+        command
+            ->add_option(
+                "-l,--listen",
+                *listen,
+                "Where to listen: <host:port>, <host> or :<port>; 0.0.0.0 for all"
+            )
+            ->type_name("<host:port>")
+            ->capture_default_str();
+        command->add_option("-f,--log-file", *log, "Where TensorBoard writes, appended")
+            ->type_name("<file>")
+            ->default_str("<graph>.logs/tensorboard.log");
+        command
+            ->add_option(
+                "-e,--log-level",
+                *level,
+                "What TensorBoard writes: error, warning, info or debug"
+            )
+            ->type_name("<level>")
+            ->check(CLI::IsMember(inner::process::Launcher::kLevels).description(""))
+            ->capture_default_str();
+        const inner::process::StatusFieldOption field_option;
+        const inner::process::StatusFieldOption::Selection fields = field_option.AddTo(
+            command,
+            inner::process::Status::Kind::kBoard
+        );
+        // The options of TensorBoard, rarely given: no short names. With its
+        // defaults but the title.
+        command
+            ->add_option(
+                "--samples",
+                *samples,
+                "How many points a tag keeps, of a plugin: scalars=0 keeps all; TensorBoard has "
+                "1000 "
+                "for scalars"
+            )
+            ->type_name("<plugin=n>")
+            // One value a --samples, so that the next argument is not one; a,b
+            // as a and b.
+            ->allow_extra_args(false)
+            ->delimiter(',');
+        command
+            ->add_option(
+                "--purge",
+                *purge,
+                "Drop the points of a writer that starts again from an earlier step: true or false"
+            )
+            ->type_name("<bool>")
+            ->default_str("true");
+        command
+            ->add_option(
+                "--reload",
+                *reload,
+                "How often TensorBoard reads the logdir again, in seconds"
+            )
+            ->type_name("<seconds>")
+            ->check(CLI::NonNegativeNumber.description(""))
+            ->capture_default_str();
+        command->add_option("--title", *title, "The title of the page of TensorBoard")
+            ->type_name("<text>")
+            ->default_str("the file of the graph");
+        command->callback(
+            [dir, listen, log, level, samples, purge, reload, title, fields, &color_mode, &logger] {
+                const ::empiric::inner::mounts::Registry mounts;
+                const ::empiric::inner::mounts::ProcessReader processes;
+                // --samples_per_plugin of TensorBoard from the values of --samples,
+                // each plugin=n with n of 0 or more, 0 for all: "scalars=0,images=5".
+                std::string samples_per_plugin;
+                for (const std::string& sample : *samples) {
+                    const size_t eq = sample.find('=');
+                    const std::string n = eq == std::string::npos ? "" : sample.substr(eq + 1);
+                    if (eq == 0 || n.empty() ||
+                        n.find_first_not_of("0123456789") != std::string::npos) {
+                        throw CLI::ValidationError(
+                            "--samples",
+                            sample + ": not plugin=n, such as scalars=0"
+                        );
+                    }
+                    samples_per_plugin += (samples_per_plugin.empty() ? "" : ",") + sample;
+                }
+                ::empiric::inner::endpoint::Endpoint at;
+                try {
+                    at = ::empiric::inner::endpoint::Endpoint::Parse(
+                        *listen,
+                        {.host = "127.0.0.1", .port = Board::kPort}
+                    );
+                } catch (const std::invalid_argument& error) {
+                    throw CLI::ValidationError("--listen", error.what());
+                }
 
-            const StatusReader reader(registry, graphs, mounts, processes);
-            const ::empiric::inner::text::Colorizer colorizer(color_mode.Out());
-            const inner::process::StatusPrinter printer(colorizer);
+                const inner::process::Launcher process_launcher;
+                const TensorBoardLauncher launcher(process_launcher);
+                const Registry registry;
+                const GraphReader graphs(mounts);
+                const Starter starter(launcher, registry, graphs, logger, mounts);
 
-            printer.Print({reader.Read(shown)}, *fields);
-        }
-    );
-    return command;
+                const Board shown = starter.Start(
+                    *dir,
+                    at,
+                    {.log = *log,
+                     .level = *level,
+                     .samples = samples_per_plugin,
+                     .purge = *purge,
+                     .reload = *reload,
+                     .title = *title}
+                );
+
+                const StatusReader reader(registry, graphs, mounts, processes);
+                const ::empiric::inner::text::Colorizer colorizer(color_mode.Out());
+                const inner::process::StatusPrinter printer(colorizer);
+
+                printer.Print({reader.Read(shown)}, *fields);
+            }
+        );
+
+        return command;
+    }
+
 }
-
-} // namespace empiric::cmd::empiric::handlers::board

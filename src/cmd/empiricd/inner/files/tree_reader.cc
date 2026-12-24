@@ -2,20 +2,21 @@
 
 namespace empiric::cmd::empiricd::inner::files {
 
-std::optional<Entry> TreeReader::Find(const char* path, bool list) const {
-    return store_.Read([&](const graph::Graph& graph) {
-        return builder_.Build(graph, path, list);
-    });
-}
+    std::optional<Entry> TreeReader::Find(const char* path, bool list) const {
+        return store_.Read([&](const graph::Graph& graph) {
+            return builder_.Build(graph, path, list);
+        });
+    }
 
-std::optional<tensorflow::NodeDef> TreeReader::Declaration(const std::string& name) const {
-    return store_.Read([&](const graph::Graph& graph) -> std::optional<tensorflow::NodeDef> {
-        const auto it = graph.declarations.find(name);
-        if (it == graph.declarations.end()) {
-            return std::nullopt;
-        }
-        return *it->second;
-    });
-}
+    std::optional<tensorflow::NodeDef> TreeReader::Declaration(const std::string& name) const {
+        return store_.Read([&](const graph::Graph& graph) -> std::optional<tensorflow::NodeDef> {
+            const auto it = graph.declarations.find(name);
+            if (it == graph.declarations.end()) {
+                return std::nullopt;
+            }
 
-} // namespace empiric::cmd::empiricd::inner::files
+            return *it->second;
+        });
+    }
+
+}

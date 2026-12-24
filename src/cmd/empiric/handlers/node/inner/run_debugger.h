@@ -18,53 +18,53 @@
 
 namespace empiric::cmd::empiric::handlers::node {
 
-class RunDebugger {
-public:
-    // The mode of --debug when it has no value, of probe::Mode::kModes, which
-    // are the modes of --debug. FULL_TENSOR is not one: the plugin of
-    // TensorBoard would deadlock on its traces.
-    static constexpr const char* kDefaultMode = "full-health";
+    class RunDebugger {
+      public:
+        // The mode of --debug when it has no value, of probe::Mode::kModes, which
+        // are the modes of --debug. FULL_TENSOR is not one: the plugin of
+        // TensorBoard would deadlock on its traces.
+        static constexpr const char* kDefaultMode = "full-health";
 
-    // What it takes must outlive it.
-    RunDebugger(
-        const inner::client::Reader& mount_reader,
-        const RunInstrumenter& instrumenter,
-        const RunGraphWriter& graph_writer,
-        const ::empiric::inner::log::Logger& logger
-    )
-        : mount_reader_(mount_reader)
-        , instrumenter_(instrumenter)
-        , graph_writer_(graph_writer)
-        , logger_(logger) {}
+        // What it takes must outlive it.
+        RunDebugger(
+            const inner::client::Reader& mount_reader,
+            const RunInstrumenter& instrumenter,
+            const RunGraphWriter& graph_writer,
+            const ::empiric::inner::log::Logger& logger
+        )
+            : mount_reader_(mount_reader)
+            , instrumenter_(instrumenter)
+            , graph_writer_(graph_writer)
+            , logger_(logger) {}
 
-    // Adds them to the graph of `session`, `def`, of the mount at `root`, for
-    // the tensors of the nodes the run needs, and their targets to `outputs`.
-    // `mode` is of probe::Mode::kModes.
-    void Add(
-        const RunSession& session,
-        const tensorflow::GraphDef& def,
-        const std::filesystem::path& root,
-        const RunInputs& inputs,
-        const std::string& mode,
-        RunOutputs& outputs
-    ) const;
+        // Adds them to the graph of `session`, `def`, of the mount at `root`, for
+        // the tensors of the nodes the run needs, and their targets to `outputs`.
+        // `mode` is of probe::Mode::kModes.
+        void Add(
+            const RunSession& session,
+            const tensorflow::GraphDef& def,
+            const std::filesystem::path& root,
+            const RunInputs& inputs,
+            const std::string& mode,
+            RunOutputs& outputs
+        ) const;
 
-private:
-    // FNV-1a: the same in each build, as std::hash is not.
-    static std::string Hash(const std::string& text);
+      private:
+        // FNV-1a: the same in each build, as std::hash is not.
+        static std::string Hash(const std::string& text);
 
-    // The id of the run of Debugger V2 of a logdir: the same for each run and
-    // each empiricd of the graph.
-    static std::string RunId(const std::string& logdir);
+        // The id of the run of Debugger V2 of a logdir: the same for each run and
+        // each empiricd of the graph.
+        static std::string RunId(const std::string& logdir);
 
-    // A new id of the graph of a run, its "context", so that each run is a
-    // graph of its own in the plugin.
-    static std::string ContextId();
+        // A new id of the graph of a run, its "context", so that each run is a
+        // graph of its own in the plugin.
+        static std::string ContextId();
 
-    const inner::client::Reader& mount_reader_;
-    const RunInstrumenter& instrumenter_;
-    const RunGraphWriter& graph_writer_;
-    const ::empiric::inner::log::Logger& logger_;
-};
+        const inner::client::Reader& mount_reader_;
+        const RunInstrumenter& instrumenter_;
+        const RunGraphWriter& graph_writer_;
+        const ::empiric::inner::log::Logger& logger_;
+    };
 
-} // namespace empiric::cmd::empiric::handlers::node
+}

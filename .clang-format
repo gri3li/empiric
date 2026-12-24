@@ -23,8 +23,9 @@ IndentWidth: 4
 ContinuationIndentWidth: 4
 ColumnLimit: 100
 UseTab: Never
-NamespaceIndentation: None
-AccessModifierOffset: -4
+NamespaceIndentation: All
+IndentAccessModifiers: false
+AccessModifierOffset: -2
 IndentCaseLabels: true
 
 # Braces: always attached, always present. One layout, and adding a second
@@ -57,8 +58,9 @@ BinPackArguments: false
 BinPackParameters: OnePerLine
 AllowAllArgumentsOnNextLine: false
 AllowAllParametersOfDeclarationOnNextLine: false
-# The options of if do not work while ContinuationIndentWidth is 4, a bug
-# of clang-format: https://github.com/llvm/llvm-project/issues/181293
+# A long condition of if breaks after "(" too. clang-format does it only with
+# a ContinuationIndentWidth below 4, a bug:
+# https://github.com/llvm/llvm-project/issues/181293
 AlignAfterOpenBracket: true
 BreakAfterOpenBracketBracedList: true
 BreakAfterOpenBracketFunction: true
@@ -103,7 +105,7 @@ IncludeCategories:
   - Regex: '.*'
     Priority: 2
 
-FixNamespaceComments: true
+FixNamespaceComments: false
 InsertNewlineAtEOF: true
 ---
 Language: Proto

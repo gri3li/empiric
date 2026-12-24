@@ -26,44 +26,57 @@
 
 namespace empiric::cmd::empiric::handlers::fn {
 
-inline CLI::App* Rm(CLI::App& group) {
-    CLI::App* command = group.add_subcommand(
-        "rm",
-        "Remove functions with their bodies, or say which nodes still call them"
-    );
-    const auto names = std::make_shared<std::vector<std::string>>();
-    const auto recursive = std::make_shared<bool>(false);
-    const auto dry_run = std::make_shared<bool>(false);
-    command->add_flag(
-        "-r,--recursive",
-        *recursive,
-        "Remove the nodes that call one too, and theirs"
-    );
-    command->add_flag("-n,--dry-run", *dry_run, "Print the files it would remove, remove nothing");
-    command->add_option("function", *names, "A function, such as SquareOf or library/SquareOf")
-        ->type_name("<function>")
-        ->required();
-    command->callback([names, recursive, dry_run] {
-        const ::empiric::inner::definition::Validator validator;
-        const ::empiric::inner::definition::FunctionEditor function_editor(validator);
-        const ::empiric::inner::definition::TextFormatter text_formatter;
-        const ::empiric::inner::definition::TextParser text_parser;
-        const inner::client::Locator locator;
-        const inner::client::Reader mount_reader(text_parser);
-        const inner::client::Writer mount_writer;
-        const inner::client::PathFormatter paths;
-        const Reader reader(paths);
-        const Writer writer(mount_writer, text_formatter);
-        const inner::node::RemovalOrderBuilder builder;
-        const inner::node::Remover nodes(builder, locator, mount_reader, paths);
-        const Remover
-            remover(reader, writer, builder, nodes, locator, mount_reader, paths, function_editor);
+    inline CLI::App* Rm(CLI::App& group) {
+        CLI::App* command = group.add_subcommand(
+            "rm",
+            "Remove functions with their bodies, or say which nodes still call them"
+        );
+        const auto names = std::make_shared<std::vector<std::string>>();
+        const auto recursive = std::make_shared<bool>(false);
+        const auto dry_run = std::make_shared<bool>(false);
+        command->add_flag(
+            "-r,--recursive",
+            *recursive,
+            "Remove the nodes that call one too, and theirs"
+        );
+        command->add_flag(
+            "-n,--dry-run",
+            *dry_run,
+            "Print the files it would remove, remove nothing"
+        );
+        command->add_option("function", *names, "A function, such as SquareOf or library/SquareOf")
+            ->type_name("<function>")
+            ->required();
+        command->callback([names, recursive, dry_run] {
+            const ::empiric::inner::definition::Validator validator;
+            const ::empiric::inner::definition::FunctionEditor function_editor(validator);
+            const ::empiric::inner::definition::TextFormatter text_formatter;
+            const ::empiric::inner::definition::TextParser text_parser;
+            const inner::client::Locator locator;
+            const inner::client::Reader mount_reader(text_parser);
+            const inner::client::Writer mount_writer;
+            const inner::client::PathFormatter paths;
+            const Reader reader(paths);
+            const Writer writer(mount_writer, text_formatter);
+            const inner::node::RemovalOrderBuilder builder;
+            const inner::node::Remover nodes(builder, locator, mount_reader, paths);
+            const Remover remover(
+                reader,
+                writer,
+                builder,
+                nodes,
+                locator,
+                mount_reader,
+                paths,
+                function_editor
+            );
 
-        for (const std::string& name : *names) {
-            remover.Remove(name, {.recursive = *recursive, .dry_run = *dry_run});
-        }
-    });
-    return command;
+            for (const std::string& name : *names) {
+                remover.Remove(name, {.recursive = *recursive, .dry_run = *dry_run});
+            }
+        });
+
+        return command;
+    }
+
 }
-
-} // namespace empiric::cmd::empiric::handlers::fn

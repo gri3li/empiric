@@ -16,22 +16,22 @@
 
 namespace empiric::cmd::empiricd::inner::daemon {
 
-class DebugFlusher {
-public:
-    explicit DebugFlusher(std::string logdir);
-    ~DebugFlusher();
+    class DebugFlusher {
+      public:
+        explicit DebugFlusher(std::string logdir);
+        ~DebugFlusher();
 
-    DebugFlusher(const DebugFlusher&) = delete;
-    DebugFlusher& operator=(const DebugFlusher&) = delete;
+        DebugFlusher(const DebugFlusher&) = delete;
+        DebugFlusher& operator=(const DebugFlusher&) = delete;
 
-private:
-    void Flush() const;
+      private:
+        void Flush() const;
 
-    const std::string logdir_;
-    std::mutex mutex_;
-    std::condition_variable stop_;
-    bool stopped_ = false;
-    std::thread thread_;
-};
+        const std::string logdir_;
+        std::mutex mutex_;
+        std::condition_variable stop_;
+        bool stopped_ = false;
+        std::thread thread_;
+    };
 
-} // namespace empiric::cmd::empiricd::inner::daemon
+}

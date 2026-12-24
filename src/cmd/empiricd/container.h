@@ -42,102 +42,102 @@
 
 namespace empiric::cmd::empiricd {
 
-class Container {
-public:
-    // Reads the graph in `graph`, as graph::Store does, and throws as it.
-    // `logger` must outlive the container.
-    Container(
-        const std::string& graph,
-        inner::files::Info info,
-        const ::empiric::inner::log::Logger& logger
-    )
-        : info_(std::move(info))
-        , publisher_(std::filesystem::path(info_.logdir), events_, logger)
-        , store_(graph, loader_)
-        , graph_committer_(
-              store_,
-              keeps_,
-              graph,
-              text_formatter_,
-              node_editor_,
-              validator_,
-              function_checker_,
-              saver_,
-              stamper_,
-              [this](const tensorflow::GraphDef& def) { publisher_.Publish(def); }
-          )
-        , nodes_(graph_committer_, keeps_, node_editor_)
-        , scopes_(store_, graph_committer_, nodes_, keeps_, node_editor_)
-        , functions_(graph_committer_, function_editor_, op_registry_)
-        , runner_(logger)
-        , tree_(info_, text_formatter_)
-        , reader_(store_, tree_)
-        , committer_(graph_committer_, nodes_, functions_, runner_, text_parser_)
-        , resources_(tensor_formatter_)
-        , opener_(reader_, runner_, resources_, info_) {}
+    class Container {
+      public:
+        // Reads the graph in `graph`, as graph::Store does, and throws as it.
+        // `logger` must outlive the container.
+        Container(
+            const std::string& graph,
+            inner::files::Info info,
+            const ::empiric::inner::log::Logger& logger
+        )
+            : info_(std::move(info))
+            , publisher_(std::filesystem::path(info_.logdir), events_, logger)
+            , store_(graph, loader_)
+            , graph_committer_(
+                  store_,
+                  keeps_,
+                  graph,
+                  text_formatter_,
+                  node_editor_,
+                  validator_,
+                  function_checker_,
+                  saver_,
+                  stamper_,
+                  [this](const tensorflow::GraphDef& def) { publisher_.Publish(def); }
+              )
+            , nodes_(graph_committer_, keeps_, node_editor_)
+            , scopes_(store_, graph_committer_, nodes_, keeps_, node_editor_)
+            , functions_(graph_committer_, function_editor_, op_registry_)
+            , runner_(logger)
+            , tree_(info_, text_formatter_)
+            , reader_(store_, tree_)
+            , committer_(graph_committer_, nodes_, functions_, runner_, text_parser_)
+            , resources_(tensor_formatter_)
+            , opener_(reader_, runner_, resources_, info_) {}
 
-    // The container of the request of FUSE that the thread serves.
-    static Container& Current() {
-        return *static_cast<Container*>(fuse_get_context()->private_data);
-    }
+        // The container of the request of FUSE that the thread serves.
+        static Container& Current() {
+            return *static_cast<Container*>(fuse_get_context()->private_data);
+        }
 
-    // The files of .empiric/: info().server is the server of the resources,
-    // "grpc://localhost:<port>".
-    const inner::files::Info& info() const { return info_; }
+        // The files of .empiric/: info().server is the server of the resources,
+        // "grpc://localhost:<port>".
+        const inner::files::Info& info() const { return info_; }
 
-    inner::daemon::GraphPublisher& publisher() { return publisher_; }
+        inner::daemon::GraphPublisher& publisher() { return publisher_; }
 
-    const inner::graph::Store& store() const { return store_; }
+        const inner::graph::Store& store() const { return store_; }
 
-    const inner::graph::Committer& graph_committer() const { return graph_committer_; }
+        const inner::graph::Committer& graph_committer() const { return graph_committer_; }
 
-    const inner::graph::NodeEditor& nodes() const { return nodes_; }
+        const inner::graph::NodeEditor& nodes() const { return nodes_; }
 
-    const inner::graph::ScopeEditor& scopes() const { return scopes_; }
+        const inner::graph::ScopeEditor& scopes() const { return scopes_; }
 
-    const inner::graph::FunctionEditor& functions() const { return functions_; }
+        const inner::graph::FunctionEditor& functions() const { return functions_; }
 
-    const inner::files::ChangeRunner& runner() const { return runner_; }
+        const inner::files::ChangeRunner& runner() const { return runner_; }
 
-    const inner::files::TreeReader& reader() const { return reader_; }
+        const inner::files::TreeReader& reader() const { return reader_; }
 
-    inner::files::CreatingRegistry& creating() { return creating_; }
+        inner::files::CreatingRegistry& creating() { return creating_; }
 
-    const inner::files::Committer& committer() const { return committer_; }
+        const inner::files::Committer& committer() const { return committer_; }
 
-    const inner::resources::Remover& remover() const { return remover_; }
+        const inner::resources::Remover& remover() const { return remover_; }
 
-    const inner::files::Opener& opener() const { return opener_; }
+        const inner::files::Opener& opener() const { return opener_; }
 
-private:
-    const inner::files::Info info_;
-    ::empiric::inner::definition::TextFormatter text_formatter_;
-    ::empiric::inner::definition::Validator validator_;
-    ::empiric::inner::definition::NodeEditor node_editor_{validator_};
-    ::empiric::inner::definition::FunctionEditor function_editor_{validator_};
-    ::empiric::inner::definition::TextParser text_parser_;
-    ::empiric::inner::definition::FunctionChecker function_checker_;
-    ::empiric::inner::op::Registry op_registry_;
-    ::empiric::inner::events::Reader events_;
-    inner::daemon::GraphPublisher publisher_;
-    inner::graph::Loader loader_{text_parser_};
-    inner::graph::Saver saver_{text_formatter_};
-    inner::graph::Stamper stamper_;
-    inner::graph::Store store_;
-    inner::graph::KeepRemover keeps_{node_editor_};
-    inner::graph::Committer graph_committer_;
-    inner::graph::NodeEditor nodes_;
-    inner::graph::ScopeEditor scopes_;
-    inner::graph::FunctionEditor functions_;
-    inner::files::ChangeRunner runner_;
-    inner::files::TreeBuilder tree_;
-    inner::files::TreeReader reader_;
-    inner::files::CreatingRegistry creating_;
-    inner::files::Committer committer_;
-    ::empiric::inner::tensor::Formatter tensor_formatter_;
-    inner::resources::Reader resources_;
-    inner::resources::Remover remover_;
-    inner::files::Opener opener_;
-};
+      private:
+        const inner::files::Info info_;
+        ::empiric::inner::definition::TextFormatter text_formatter_;
+        ::empiric::inner::definition::Validator validator_;
+        ::empiric::inner::definition::NodeEditor node_editor_{validator_};
+        ::empiric::inner::definition::FunctionEditor function_editor_{validator_};
+        ::empiric::inner::definition::TextParser text_parser_;
+        ::empiric::inner::definition::FunctionChecker function_checker_;
+        ::empiric::inner::op::Registry op_registry_;
+        ::empiric::inner::events::Reader events_;
+        inner::daemon::GraphPublisher publisher_;
+        inner::graph::Loader loader_{text_parser_};
+        inner::graph::Saver saver_{text_formatter_};
+        inner::graph::Stamper stamper_;
+        inner::graph::Store store_;
+        inner::graph::KeepRemover keeps_{node_editor_};
+        inner::graph::Committer graph_committer_;
+        inner::graph::NodeEditor nodes_;
+        inner::graph::ScopeEditor scopes_;
+        inner::graph::FunctionEditor functions_;
+        inner::files::ChangeRunner runner_;
+        inner::files::TreeBuilder tree_;
+        inner::files::TreeReader reader_;
+        inner::files::CreatingRegistry creating_;
+        inner::files::Committer committer_;
+        ::empiric::inner::tensor::Formatter tensor_formatter_;
+        inner::resources::Reader resources_;
+        inner::resources::Remover remover_;
+        inner::files::Opener opener_;
+    };
 
-} // namespace empiric::cmd::empiricd
+}

@@ -9,41 +9,43 @@
 
 namespace empiric::cmd::empiric::inner::client {
 
-std::string Reader::ReadFile(const std::filesystem::path& root, const std::string& name) const {
-    const std::filesystem::path path = root / name;
-    const std::ifstream in(path);
-    std::stringstream text;
-    text << in.rdbuf();
-    if (!in) {
-        throw std::runtime_error(path.string() + ": cannot read it");
+    std::string Reader::ReadFile(const std::filesystem::path& root, const std::string& name) const {
+        const std::filesystem::path path = root / name;
+        const std::ifstream in(path);
+        std::stringstream text;
+        text << in.rdbuf();
+        if (!in) {
+            throw std::runtime_error(path.string() + ": cannot read it");
+        }
+
+        return text.str();
     }
-    return text.str();
-}
 
-tensorflow::GraphDef Reader::ReadGraph(const std::filesystem::path& root) const {
-    try {
-        return text_parser_.Graph(ReadFile(root, "graph.pbtxt"));
-    } catch (const std::invalid_argument& error) {
-        throw std::runtime_error(
-            (root / "graph.pbtxt").string() + ": not a GraphDef: " + error.what()
-        );
+    tensorflow::GraphDef Reader::ReadGraph(const std::filesystem::path& root) const {
+        try {
+            return text_parser_.Graph(ReadFile(root, "graph.pbtxt"));
+        } catch (const std::invalid_argument& error) {
+            throw std::runtime_error(
+                (root / "graph.pbtxt").string() + ": not a GraphDef: " + error.what()
+            );
+        }
     }
-}
 
-std::string Reader::Server(const std::filesystem::path& root) const {
-    return InfoOf(root, "server");
-}
-
-std::string Reader::Logdir(const std::filesystem::path& root) const {
-    return InfoOf(root, "logdir");
-}
-
-std::string Reader::InfoOf(const std::filesystem::path& root, const std::string& name) const {
-    std::string text = ReadFile(root / ::empiric::inner::layout::Location::kInfo, name);
-    while (!text.empty() && (text.back() == '\n' || text.back() == ' ')) {
-        text.pop_back();
+    std::string Reader::Server(const std::filesystem::path& root) const {
+        return InfoOf(root, "server");
     }
-    return text;
-}
 
-} // namespace empiric::cmd::empiric::inner::client
+    std::string Reader::Logdir(const std::filesystem::path& root) const {
+        return InfoOf(root, "logdir");
+    }
+
+    std::string Reader::InfoOf(const std::filesystem::path& root, const std::string& name) const {
+        std::string text = ReadFile(root / ::empiric::inner::layout::Location::kInfo, name);
+        while (!text.empty() && (text.back() == '\n' || text.back() == ' ')) {
+            text.pop_back();
+        }
+
+        return text;
+    }
+
+}

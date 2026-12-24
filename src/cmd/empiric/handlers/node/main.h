@@ -10,17 +10,18 @@
 
 namespace empiric::cmd::empiric::handlers::node {
 
-inline CLI::App& Main(CLI::App& empiric) {
-    CLI::App* group = empiric.add_subcommand(
-        "node",
-        "Work with the node files of a mount, such as nodes/y.pbtxt"
-    );
-    group->callback([group] {
-        if (group->get_subcommands().empty()) {
-            std::cout << group->help();
-        }
-    });
-    return *group;
-}
+    inline CLI::App& Main(CLI::App& empiric) {
+        CLI::App* group = empiric.add_subcommand(
+            "node",
+            "Work with the node files of a mount, such as nodes/y.pbtxt"
+        );
+        group->callback([group] {
+            if (group->get_subcommands().empty()) {
+                std::cout << group->help();
+            }
+        });
 
-} // namespace empiric::cmd::empiric::handlers::node
+        return *group;
+    }
+
+}

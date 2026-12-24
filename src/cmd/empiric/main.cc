@@ -120,11 +120,14 @@ int main(int argc, char* argv[]) {
             return app.exit(error);
         }
         logger.Error(error.what());
+
         return 2;
     } catch (const std::exception& error) {
         // An error of a command, such as a file that is not a node.
         logger.Error(error.what());
+
         return 1;
     }
+
     return 0;
 }

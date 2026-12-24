@@ -26,15 +26,15 @@
 
 namespace empiric::cmd::empiric::inner::process {
 
-struct Status {
-    // What a status is of.
-    enum class Kind { kMount, kBoard };
+    struct Status {
+        // What a status is of.
+        enum class Kind { kMount, kBoard };
 
-    // The fields of a mount, or of a board, in the order of a block.
-    static const std::vector<std::string>& Fields(Kind kind);
+        // The fields of a mount, or of a board, in the order of a block.
+        static const std::vector<std::string>& Fields(Kind kind);
 
-    Kind kind;
-    std::vector<std::string> values; // a value per field, "-" for none
-};
+        Kind kind;
+        std::vector<std::string> values; // a value per field, "-" for none
+    };
 
-} // namespace empiric::cmd::empiric::inner::process
+}

@@ -13,26 +13,26 @@
 
 namespace empiric::cmd::empiric::handlers::node {
 
-class Editor {
-public:
-    // `bodies` must outlive it.
-    explicit Editor(const inner::attr::BodyBuilder& bodies)
-        : bodies_(bodies) {}
+    class Editor {
+      public:
+        // `bodies` must outlive it.
+        explicit Editor(const inner::attr::BodyBuilder& bodies)
+            : bodies_(bodies) {}
 
-    // Gives `node` the comment of `lines`, a line each, as --comment gives
-    // them; at least one.
-    void SetComment(tensorflow::NodeDef& node, const std::vector<std::string>& lines) const;
+        // Gives `node` the comment of `lines`, a line each, as --comment gives
+        // them; at least one.
+        void SetComment(tensorflow::NodeDef& node, const std::vector<std::string>& lines) const;
 
-    // The inputs of a node of a body as TensorFlow has them there: mul and
-    // mul:1 as mul:z:0 (inner::attr::BodyBuilder::Input()). Those of the graph stay.
-    void ResolveBodyInputs(
-        tensorflow::NodeDef& node,
-        const inner::client::NodeFile& located,
-        const tensorflow::GraphDef& graph
-    ) const;
+        // The inputs of a node of a body as TensorFlow has them there: mul and
+        // mul:1 as mul:z:0 (inner::attr::BodyBuilder::Input()). Those of the graph stay.
+        void ResolveBodyInputs(
+            tensorflow::NodeDef& node,
+            const inner::client::NodeFile& located,
+            const tensorflow::GraphDef& graph
+        ) const;
 
-private:
-    const inner::attr::BodyBuilder& bodies_;
-};
+      private:
+        const inner::attr::BodyBuilder& bodies_;
+    };
 
-} // namespace empiric::cmd::empiric::handlers::node
+}

@@ -14,40 +14,42 @@
 
 namespace empiric::cmd::empiricd::handlers {
 
-inline int Open(const char* path, fuse_file_info* info) {
-    const std::optional<inner::files::Entry> entry = Container::Current().reader().Find(path);
-    if (!entry) {
-        return -ENOENT;
-    }
-    info->fh = 0;
-    const std::optional<::empiric::inner::layout::Location> location =
-        ::empiric::inner::layout::Location::Parse(path);
-    if ((info->flags & O_ACCMODE) == O_RDONLY) {
-        if (location && location->kind == ::empiric::inner::layout::Kind::kResources &&
-            S_ISREG(entry->mode)) {
-            return Container::Current().opener().OpenResource(path, *location, info);
+    inline int Open(const char* path, fuse_file_info* info) {
+        const std::optional<inner::files::Entry> entry = Container::Current().reader().Find(path);
+        if (!entry) {
+            return -ENOENT;
         }
-        // A snapshot: a change of the graph while the file is read is not in it.
-        return Container::Current().opener().Open(
-            path,
-            location.value_or(::empiric::inner::layout::Location{}),
-            entry->content,
-            info
-        );
-    }
-    if (!location || !inner::files::Handle::IsWritable(*location)) {
-        return -EROFS;
-    }
-    inner::files::Handle* handle = new inner::files::Handle;
-    handle->path = path;
-    handle->location = *location;
-    if (info->flags & O_TRUNC) {
-        handle->dirty = true;
-    } else {
-        handle->text = entry->content;
-    }
-    handle->Keep(info);
-    return 0;
-}
+        info->fh = 0;
+        const std::optional<::empiric::inner::layout::Location> location =
+            ::empiric::inner::layout::Location::Parse(path);
+        if ((info->flags & O_ACCMODE) == O_RDONLY) {
+            if (location && location->kind == ::empiric::inner::layout::Kind::kResources &&
+                S_ISREG(entry->mode)) {
+                return Container::Current().opener().OpenResource(path, *location, info);
+            }
 
-} // namespace empiric::cmd::empiricd::handlers
+            // A snapshot: a change of the graph while the file is read is not in it.
+            return Container::Current().opener().Open(
+                path,
+                location.value_or(::empiric::inner::layout::Location{}),
+                entry->content,
+                info
+            );
+        }
+        if (!location || !inner::files::Handle::IsWritable(*location)) {
+            return -EROFS;
+        }
+        inner::files::Handle* handle = new inner::files::Handle;
+        handle->path = path;
+        handle->location = *location;
+        if (info->flags & O_TRUNC) {
+            handle->dirty = true;
+        } else {
+            handle->text = entry->content;
+        }
+        handle->Keep(info);
+
+        return 0;
+    }
+
+}

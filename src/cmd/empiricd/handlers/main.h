@@ -21,25 +21,26 @@
 
 namespace empiric::cmd::empiricd::handlers {
 
-inline fuse_operations Main() {
-    fuse_operations operations{};
-    operations.init = Init;
-    operations.getattr = GetAttr;
-    operations.read = Read;
-    operations.readdir = ReadDir;
-    operations.create = Create;
-    operations.open = Open;
-    operations.write = Write;
-    operations.truncate = Truncate;
-    operations.flush = Flush;
-    operations.fsync = FSync;
-    operations.release = Release;
-    operations.unlink = Unlink;
-    operations.mkdir = MkDir;
-    operations.rmdir = RmDir;
-    operations.rename = Rename;
-    operations.utimens = UTimeNs;
-    return operations;
-}
+    inline fuse_operations Main() {
+        fuse_operations operations{};
+        operations.init = Init;
+        operations.getattr = GetAttr;
+        operations.read = Read;
+        operations.readdir = ReadDir;
+        operations.create = Create;
+        operations.open = Open;
+        operations.write = Write;
+        operations.truncate = Truncate;
+        operations.flush = Flush;
+        operations.fsync = FSync;
+        operations.release = Release;
+        operations.unlink = Unlink;
+        operations.mkdir = MkDir;
+        operations.rmdir = RmDir;
+        operations.rename = Rename;
+        operations.utimens = UTimeNs;
 
-} // namespace empiric::cmd::empiricd::handlers
+        return operations;
+    }
+
+}

@@ -16,35 +16,35 @@
 
 namespace empiric::cmd::empiric::handlers::mount {
 
-class StatusReader {
-public:
-    // What it takes must outlive it.
-    StatusReader(
-        const inner::client::Reader& mount_reader,
-        const ::empiric::inner::log::Logger& logger,
-        const ::empiric::inner::mounts::Registry& mounts,
-        const ::empiric::inner::mounts::ProcessReader& processes
-    )
-        : mount_reader_(mount_reader)
-        , logger_(logger)
-        , mounts_(mounts)
-        , processes_(processes) {}
+    class StatusReader {
+      public:
+        // What it takes must outlive it.
+        StatusReader(
+            const inner::client::Reader& mount_reader,
+            const ::empiric::inner::log::Logger& logger,
+            const ::empiric::inner::mounts::Registry& mounts,
+            const ::empiric::inner::mounts::ProcessReader& processes
+        )
+            : mount_reader_(mount_reader)
+            , logger_(logger)
+            , mounts_(mounts)
+            , processes_(processes) {}
 
-    inner::process::Status Read(const ::empiric::inner::mounts::Mount& mount) const;
+        inner::process::Status Read(const ::empiric::inner::mounts::Mount& mount) const;
 
-    // The status of the mount that `name` names, its target or its source.
-    // Throws std::runtime_error when there is none.
-    inner::process::Status Read(const std::string& name) const;
+        // The status of the mount that `name` names, its target or its source.
+        // Throws std::runtime_error when there is none.
+        inner::process::Status Read(const std::string& name) const;
 
-    // All the mounts of this machine.
-    std::vector<inner::process::Status> ReadAll() const;
+        // All the mounts of this machine.
+        std::vector<inner::process::Status> ReadAll() const;
 
-private:
-    static std::string Or(const std::string& value);
-    const inner::client::Reader& mount_reader_;
-    const ::empiric::inner::log::Logger& logger_;
-    const ::empiric::inner::mounts::Registry& mounts_;
-    const ::empiric::inner::mounts::ProcessReader& processes_;
-};
+      private:
+        static std::string Or(const std::string& value);
+        const inner::client::Reader& mount_reader_;
+        const ::empiric::inner::log::Logger& logger_;
+        const ::empiric::inner::mounts::Registry& mounts_;
+        const ::empiric::inner::mounts::ProcessReader& processes_;
+    };
 
-} // namespace empiric::cmd::empiric::handlers::mount
+}

@@ -14,24 +14,24 @@
 
 namespace empiric::inner::definition {
 
-struct Times {
-    static constexpr const char* kBirthTime = "_btime";
-    static constexpr const char* kModifyTime = "_mtime";
-    static constexpr const char* kChangeTime = "_ctime";
+    struct Times {
+        static constexpr const char* kBirthTime = "_btime";
+        static constexpr const char* kModifyTime = "_mtime";
+        static constexpr const char* kChangeTime = "_ctime";
 
-    // The time now, in nanoseconds since the epoch.
-    static int64_t Now();
+        // The time now, in nanoseconds since the epoch.
+        static int64_t Now();
 
-    // Whether `name` is the name of one of the times.
-    static bool IsName(const std::string& name);
+        // Whether `name` is the name of one of the times.
+        static bool IsName(const std::string& name);
 
-    // The times of `node`; `fallback` for each it has not, such as a node of a
-    // graph made elsewhere.
-    static Times Of(const tensorflow::NodeDef& node, int64_t fallback);
+        // The times of `node`; `fallback` for each it has not, such as a node of a
+        // graph made elsewhere.
+        static Times Of(const tensorflow::NodeDef& node, int64_t fallback);
 
-    int64_t birth;
-    int64_t modify;
-    int64_t change;
-};
+        int64_t birth;
+        int64_t modify;
+        int64_t change;
+    };
 
-} // namespace empiric::inner::definition
+}

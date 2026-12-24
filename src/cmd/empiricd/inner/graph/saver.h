@@ -12,22 +12,22 @@
 
 namespace empiric::cmd::empiricd::inner::graph {
 
-class Saver {
-public:
-    // `formatter` must outlive the saver.
-    explicit Saver(const ::empiric::inner::definition::TextFormatter& formatter)
-        : formatter_(formatter) {}
+    class Saver {
+      public:
+        // `formatter` must outlive the saver.
+        explicit Saver(const ::empiric::inner::definition::TextFormatter& formatter)
+            : formatter_(formatter) {}
 
-    // `def` without its temporary nodes, those of nodes/tmp/: the graph as it
-    // is saved, and as TensorBoard shows it. No other node takes them
-    // (inner::definition::Validator).
-    static tensorflow::GraphDef Persistent(const tensorflow::GraphDef& def);
+        // `def` without its temporary nodes, those of nodes/tmp/: the graph as it
+        // is saved, and as TensorBoard shows it. No other node takes them
+        // (inner::definition::Validator).
+        static tensorflow::GraphDef Persistent(const tensorflow::GraphDef& def);
 
-    // Writes `def` to `path`. Throws std::runtime_error.
-    void Save(const tensorflow::GraphDef& def, const std::string& path) const;
+        // Writes `def` to `path`. Throws std::runtime_error.
+        void Save(const tensorflow::GraphDef& def, const std::string& path) const;
 
-private:
-    const ::empiric::inner::definition::TextFormatter& formatter_;
-};
+      private:
+        const ::empiric::inner::definition::TextFormatter& formatter_;
+    };
 
-} // namespace empiric::cmd::empiricd::inner::graph
+}

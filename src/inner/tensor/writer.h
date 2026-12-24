@@ -14,32 +14,32 @@
 
 namespace empiric::inner::tensor {
 
-class Writer {
-public:
-    // Whether `path` names a file of a tensor: it ends in .npy or .pb.
-    static bool IsFile(const std::string& path);
+    class Writer {
+      public:
+        // Whether `path` names a file of a tensor: it ends in .npy or .pb.
+        static bool IsFile(const std::string& path);
 
-    // The type of NumPy of a type of TensorFlow, little-endian as the machines
-    // TensorFlow runs on: "<f8" for DT_DOUBLE. "" for none.
-    static std::string_view NpyType(TF_DataType type);
+        // The type of NumPy of a type of TensorFlow, little-endian as the machines
+        // TensorFlow runs on: "<f8" for DT_DOUBLE. "" for none.
+        static std::string_view NpyType(TF_DataType type);
 
-    // Writes `tensor` to `path`, as Npy() or Proto() by the extension. Throws
-    // std::invalid_argument for another extension, or as Npy(), and
-    // std::runtime_error when the file cannot be written.
-    void Save(const TF_Tensor* tensor, const std::string& path) const;
+        // Writes `tensor` to `path`, as Npy() or Proto() by the extension. Throws
+        // std::invalid_argument for another extension, or as Npy(), and
+        // std::runtime_error when the file cannot be written.
+        void Save(const TF_Tensor* tensor, const std::string& path) const;
 
-    // The bytes of `tensor` in the format of NumPy, version 1.0: a header with
-    // its type, little-endian, and its shape, in the order of C, then its
-    // elements as they are. Throws std::invalid_argument for a type NumPy has
-    // no fixed size for, as a string, and for one it has not, as bfloat16.
-    std::string Npy(const TF_Tensor* tensor) const;
+        // The bytes of `tensor` in the format of NumPy, version 1.0: a header with
+        // its type, little-endian, and its shape, in the order of C, then its
+        // elements as they are. Throws std::invalid_argument for a type NumPy has
+        // no fixed size for, as a string, and for one it has not, as bfloat16.
+        std::string Npy(const TF_Tensor* tensor) const;
 
-    // The bytes of `tensor` as a TensorProto: its type, its shape, and its
-    // elements in tensor_content, or in string_val for strings. Any type.
-    std::string Proto(const TF_Tensor* tensor) const;
+        // The bytes of `tensor` as a TensorProto: its type, its shape, and its
+        // elements in tensor_content, or in string_val for strings. Any type.
+        std::string Proto(const TF_Tensor* tensor) const;
 
-private:
-    static std::string TypeName(const TF_Tensor* tensor);
-};
+      private:
+        static std::string TypeName(const TF_Tensor* tensor);
+    };
 
-} // namespace empiric::inner::tensor
+}

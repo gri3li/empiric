@@ -19,25 +19,29 @@
 
 namespace empiric::cmd::empiric::handlers::board {
 
-inline CLI::App* Ls(CLI::App& board, const ::empiric::inner::text::ColorMode& color_mode) {
-    CLI::App* command = board.add_subcommand("ls", "List the boards of this machine, a line each");
-    const inner::process::StatusFieldOption field_option;
-    const inner::process::StatusFieldOption::Selection fields = field_option.AddTo(
-        command,
-        inner::process::Status::Kind::kBoard
-    );
-    command->callback([fields, &color_mode] {
-        const ::empiric::inner::mounts::Registry mounts;
-        const ::empiric::inner::mounts::ProcessReader processes;
-        const Registry registry;
-        const GraphReader graphs(mounts);
-        const StatusReader reader(registry, graphs, mounts, processes);
-        const ::empiric::inner::text::Colorizer colorizer(color_mode.Out());
-        const inner::process::StatusPrinter printer(colorizer);
+    inline CLI::App* Ls(CLI::App& board, const ::empiric::inner::text::ColorMode& color_mode) {
+        CLI::App* command = board.add_subcommand(
+            "ls",
+            "List the boards of this machine, a line each"
+        );
+        const inner::process::StatusFieldOption field_option;
+        const inner::process::StatusFieldOption::Selection fields = field_option.AddTo(
+            command,
+            inner::process::Status::Kind::kBoard
+        );
+        command->callback([fields, &color_mode] {
+            const ::empiric::inner::mounts::Registry mounts;
+            const ::empiric::inner::mounts::ProcessReader processes;
+            const Registry registry;
+            const GraphReader graphs(mounts);
+            const StatusReader reader(registry, graphs, mounts, processes);
+            const ::empiric::inner::text::Colorizer colorizer(color_mode.Out());
+            const inner::process::StatusPrinter printer(colorizer);
 
-        printer.PrintList(reader.ReadAll(), *fields);
-    });
-    return command;
+            printer.PrintList(reader.ReadAll(), *fields);
+        });
+
+        return command;
+    }
+
 }
-
-} // namespace empiric::cmd::empiric::handlers::board
