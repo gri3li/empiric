@@ -1,6 +1,6 @@
 // empiric board: the processes of TensorBoard on this machine: start one on
 // the logdir of a graph, stop one, see them. A board is named as a mount is,
-// by the target or the source (src/lib/boards). Without a command, it prints
+// by the target or the source (inner/registry.h). Without a command, it prints
 // its help.
 
 #pragma once

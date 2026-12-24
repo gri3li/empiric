@@ -10,6 +10,8 @@
 #include <string>
 
 #include "cmd/empiricd/inner/graph/keep_remover.h"
+#include "cmd/empiricd/inner/graph/saver.h"
+#include "cmd/empiricd/inner/graph/stamper.h"
 #include "cmd/empiricd/inner/graph/store.h"
 #include "inner/definition/checked.h"
 #include "inner/definition/edit_error.h"
@@ -30,7 +32,7 @@ public:
 
     // Has TensorFlow check the graph of `store`; every change is saved to
     // `path`. `store`, `keeps` and `text_formatter`,
-    // `node_editor`, `validator` and `function_checker` must outlive the committer.
+    // `node_editor`, `validator`, `function_checker`, `saver` and `stamper` must outlive the committer.
     Committer(
         Store& store,
         const KeepRemover& keeps,
@@ -39,6 +41,8 @@ public:
         const ::empiric::inner::definition::NodeEditor& node_editor,
         const ::empiric::inner::definition::Validator& validator,
         const ::empiric::inner::definition::FunctionChecker& function_checker,
+        const Saver& saver,
+        const Stamper& stamper,
         Saved saved = {}
     );
 
@@ -79,6 +83,8 @@ private:
     const ::empiric::inner::definition::NodeEditor& node_editor_;
     const ::empiric::inner::definition::Validator& validator_;
     const ::empiric::inner::definition::FunctionChecker& function_checker_;
+    const Saver& saver_;
+    const Stamper& stamper_;
     const Saved saved_;
     std::string read_only_; // why there is no checked graph
 

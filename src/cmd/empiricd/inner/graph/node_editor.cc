@@ -4,7 +4,6 @@
 
 #include "cmd/empiricd/inner/graph/change_error.h"
 #include "cmd/empiricd/inner/graph/node_editor.h"
-#include "definition/times.h"
 #include "inner/definition/times.h"
 
 namespace empiric::cmd::empiricd::inner::graph {

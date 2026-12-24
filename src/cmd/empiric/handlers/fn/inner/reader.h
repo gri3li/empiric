@@ -27,7 +27,7 @@ public:
     const tensorflow::FunctionDef&
     Get(const tensorflow::GraphDef& def, const std::string& name, const std::string& given) const;
 
-    // The file of what calls a function, as definition::Callers() names it: y,
+    // The file of what calls a function, as inner::definition::FunctionEditor::Callers() names it: y,
     // g:mul; a gradient has none, "".
     std::string
     CallerFile(const std::filesystem::path& root, const std::string& caller, bool relative) const;

@@ -2,8 +2,7 @@
 
 ## Purpose
 
-The classes shared by both programs and by [src/lib/](../lib/README.md), in
-packages, a directory a subject:
+The classes shared by both programs, in packages, a directory a subject:
 
 ```
 cli11/      CLI11, compiled once, and the layout of --help
@@ -21,9 +20,7 @@ version/    the versions for --version
 text/       text on a terminal: colors, tables
 ```
 
-New code is written as classes in an `inner/`, and the code of
-[src/lib/](../lib/README.md) moves there. The rules here are for every `inner/`
-of the project.
+The rules here are for every `inner/` of the project.
 
 ## Rules
 
@@ -33,7 +30,7 @@ of the project.
   of a group of commands (`src/cmd/empiric/handlers/<group>/inner/`), of a
   program (`src/cmd/<program>/inner/`) or this one.
 - Dependencies go one way: a handler, its group, its program, `src/inner/`,
-  without cycles. A class may use `src/lib/` until that code moves here.
+  without cycles.
 
 ### Files and names
 
@@ -52,9 +49,9 @@ of the project.
 | Role | What it does |
 |---|---|
 | registry, store | tells what there is; holds data that others read and change |
-| reader, writer, parser | reads from files; writes files; reads text into values |
+| reader, writer, parser, loader, saver | reads from files; writes files; reads text into values; loads and saves a whole file |
 | printer, formatter, colorizer | prints to stdout; returns text; colors it |
-| builder, maker, converter | puts a value together; makes a new one as a command line says; turns one type into another |
+| builder, maker, converter, functionalizer, stamper | puts a value together; makes a new one as a command line says; turns one type into another; loops into While; sets the times |
 | editor, changer, renamer | changes a value it is given; changes one that is there; gives it another name |
 | remover, extractor | removes; takes a part out |
 | launcher, starter, stopper, server | starts a process; brings up what is not up; takes it down; serves until stopped |

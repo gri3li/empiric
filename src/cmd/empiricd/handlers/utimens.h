@@ -9,7 +9,7 @@
 #include <sys/stat.h>
 
 #include "cmd/empiricd/container.h"
-#include "definition/times.h"
+#include "inner/definition/times.h"
 
 namespace empiric::cmd::empiricd::handlers {
 
@@ -32,7 +32,7 @@ inline int UTimeNs(const char* path, const timespec times[2], fuse_file_info*) {
         return 0;
     }
     const int64_t time = modify.tv_nsec == UTIME_NOW
-        ? definition::Now()
+        ? ::empiric::inner::definition::Times::Now()
         : static_cast<int64_t>(modify.tv_sec) * 1'000'000'000 + modify.tv_nsec;
     return container.runner().Run("touch", path, [&] {
         container.nodes().Touch(location->name, time, location->function);

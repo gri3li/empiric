@@ -1,4 +1,4 @@
-// The fetches of a run: with --stat, a probe (src/lib/probe) sums up each
+// The fetches of a run: with --stat, a probe (inner/probe/) sums up each
 // output that is printed on the server, and only the sum comes to the client.
 
 #pragma once

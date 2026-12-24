@@ -23,8 +23,7 @@ inner/attr/          the attributes of a node from short text
 ```
 
 The packages of `inner/` are the classes several groups use. Those that
-`empiricd` or [src/lib/](../../lib/README.md) uses too are in
-[src/inner/](../../inner/README.md).
+`empiricd` uses too are in [src/inner/](../../inner/README.md).
 
 ## Rules
 
@@ -52,7 +51,7 @@ The layout of a program and the parsing of its command line are those of
 - `empiric` does what files and the usual tools cannot: understand what a graph
   means, or run it.
 - A command reads the files of the mount and takes names and paths from
-  `layout` and `definition` of [src/lib/](../../lib/README.md), as empiricd
+  `layout` and `definition` of [src/inner/](../../inner/README.md), as empiricd
   does.
 - A command that changes the graph checks the change on one snapshot of
   `graph.pbtxt` as empiricd checks it, explains a refusal with a `hint:`, and

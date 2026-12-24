@@ -1,6 +1,6 @@
 // A loop of control flow v1 in a scope of
 // the graph, as tf.while_loop makes it, made into a While node with a function
-// for its body and one for its condition (definition::Functionalize):
+// for its body and one for its condition (Functionalizer):
 //
 //   nodes/loop/Enter.pbtxt, Merge, Switch, ..., Exit   ->   nodes/loop.pbtxt, op: "While"
 //                                                           library/Loop/nodes/...
@@ -21,6 +21,7 @@
 #include <string>
 
 #include "cmd/empiric/handlers/fn/inner/extraction.h"
+#include "cmd/empiric/handlers/fn/inner/functionalizer.h"
 #include "cmd/empiric/handlers/fn/inner/scope_extractor.h"
 #include "inner/definition/function_editor.h"
 #include "inner/definition/validator.h"
@@ -36,12 +37,14 @@ public:
         const ScopeExtractor& names,
         const ::empiric::inner::definition::Validator& validator,
         const ::empiric::inner::definition::FunctionEditor& function_editor,
-        const ::empiric::inner::op::Registry& registry
+        const ::empiric::inner::op::Registry& registry,
+        const Functionalizer& functionalizer
     )
         : names_(names)
         , validator_(validator)
         , function_editor_(function_editor)
-        , registry_(registry) {}
+        , registry_(registry)
+        , functionalizer_(functionalizer) {}
 
     // The loop of `scope` of `def` made into a While named `call`, with the body
     // `function` and the condition `cond`. Throws std::runtime_error with why it
@@ -73,6 +76,7 @@ private:
     const ::empiric::inner::definition::Validator& validator_;
     const ::empiric::inner::definition::FunctionEditor& function_editor_;
     const ::empiric::inner::op::Registry& registry_;
+    const Functionalizer& functionalizer_;
 };
 
 } // namespace empiric::cmd::empiric::handlers::fn

@@ -26,6 +26,7 @@
 #include <vector>
 
 #include "cmd/empiric/handlers/fn/inner/editor.h"
+#include "cmd/empiric/handlers/fn/inner/functionalizer.h"
 #include "cmd/empiric/handlers/fn/inner/loop_extractor.h"
 #include "cmd/empiric/handlers/fn/inner/maker.h"
 #include "cmd/empiric/handlers/fn/inner/reader.h"
@@ -117,7 +118,8 @@ inline CLI::App* Mk(CLI::App& group) {
         const inner::attr::BodyBuilder bodies(op_defs);
         const Editor editor(bodies, function_checker);
         const ScopeExtractor scopes(bodies);
-        const LoopExtractor loops(scopes, validator, function_editor, registry);
+        const Functionalizer functionalizer;
+        const LoopExtractor loops(scopes, validator, function_editor, registry, functionalizer);
         const Maker maker(
             reader,
             writer,

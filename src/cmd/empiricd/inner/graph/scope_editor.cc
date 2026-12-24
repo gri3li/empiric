@@ -29,8 +29,8 @@ void ScopeEditor::Make(const std::string& scope, const std::string& function) co
     if (function.empty() && scope == ::empiric::inner::layout::Location::kTemporary) {
         throw ChangeError(EEXIST, "the scope " + scope + " exists: it is always there");
     }
-    store_.Read([&](const definition::Graph& graph) {
-        const definition::NodeIndex* nodes = &graph.nodes;
+    store_.Read([&](const Graph& graph) {
+        const NodeIndex* nodes = &graph.nodes;
         if (!function.empty()) {
             const auto it = graph.functions.find(function);
             if (it == graph.functions.end()) {
@@ -38,7 +38,7 @@ void ScopeEditor::Make(const std::string& scope, const std::string& function) co
             }
             nodes = &it->second.nodes;
         }
-        if (definition::IsScope(*nodes, scope)) {
+        if (Graph::IsScope(*nodes, scope)) {
             throw ChangeError(EEXIST, "the scope " + scope + " exists");
         }
     });

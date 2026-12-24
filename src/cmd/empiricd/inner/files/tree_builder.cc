@@ -3,15 +3,14 @@
 #include <algorithm>
 #include <set>
 
-#include "definition/times.h"
 #include "inner/definition/text_formatter.h"
 #include "inner/definition/times.h"
 
 namespace empiric::cmd::empiricd::inner::files {
 
-using definition::Graph;
-using definition::NodeIndex;
 using ::empiric::inner::layout::Kind;
+using graph::Graph;
+using graph::NodeIndex;
 
 Entry TreeBuilder::Dir(bool writable, std::vector<std::string> names) {
     return {static_cast<mode_t>(S_IFDIR | (writable ? 0755 : 0555)), "", std::move(names)};
@@ -46,7 +45,7 @@ std::vector<std::string> TreeBuilder::ScopeNames(const NodeIndex& nodes, const s
 }
 
 std::optional<Entry> TreeBuilder::Resource(const Graph& graph, const std::string& name, bool list) {
-    if (definition::IsScope(graph.declarations, name)) {
+    if (Graph::IsScope(graph.declarations, name)) {
         std::vector<std::string> names;
         if (list) {
             const std::string prefix = name.empty() ? "" : name + "/";
@@ -150,7 +149,7 @@ std::optional<Entry> TreeBuilder::Untimed(
     const bool graph_area = location.function.empty();
     const bool temporary =
         graph_area && location.name == ::empiric::inner::layout::Location::kTemporary;
-    if (!temporary && !definition::IsScope(*nodes, location.name)) {
+    if (!temporary && !Graph::IsScope(*nodes, location.name)) {
         return std::nullopt;
     }
     std::vector<std::string> names;

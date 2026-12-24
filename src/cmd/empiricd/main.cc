@@ -28,6 +28,7 @@
 #include "cmd/empiricd/inner/daemon/listen_binder.h"
 #include "cmd/empiricd/inner/daemon/signal_gate.h"
 #include "cmd/empiricd/inner/daemon/tf_server.h"
+#include "cmd/empiricd/inner/graph/saver.h"
 #include "inner/cli11/formatter.h"
 #include "inner/endpoint/endpoint.h"
 #include "inner/log/logger.h"
@@ -147,10 +148,14 @@ int main(int argc, char* argv[]) {
     if (!read_only.empty()) {
         logger.Warning("the graph is read-only: " + read_only);
     }
-    container->store().Read([&container](const empiric::definition::Graph& loaded) {
-        // As saved: no tmp/.
-        container->publisher().Publish(empiric::definition::Persistent(loaded.def));
-    });
+    container->store().Read(
+        [&container](const empiric::cmd::empiricd::inner::graph::Graph& loaded) {
+            // As saved: no tmp/.
+            container->publisher().Publish(
+                empiric::cmd::empiricd::inner::graph::Saver::Persistent(loaded.def)
+            );
+        }
+    );
     // The dumps of Debugger V2 that the runs of empiric node run --debug
     // write on this server, to the disk each second.
     const startup::DebugFlusher dumps(events.string());

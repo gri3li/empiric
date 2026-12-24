@@ -8,7 +8,8 @@
 #include <shared_mutex>
 #include <string>
 
-#include "definition/definition.h"
+#include "cmd/empiricd/inner/graph/graph.h"
+#include "cmd/empiricd/inner/graph/loader.h"
 
 namespace empiric::cmd::empiricd::inner::graph {
 
@@ -18,17 +19,18 @@ public:
     // read, or has a node of tmp/, the scope of the temporary nodes: they live
     // here only and are never saved. nodes/tmp/ is always there (tree.h): it
     // cannot be made, removed or moved, EEXIST and EBUSY.
-    explicit Store(const std::string& path);
+    // `loader` reads it.
+    Store(const std::string& path, const Loader& loader);
 
     // Calls f(graph) with the graph kept from changing.
-    template <std::invocable<const definition::Graph&> F>
+    template <std::invocable<const Graph&> F>
     auto Read(F&& f) const {
         const std::shared_lock lock(mutex_);
         return f(graph_);
     }
 
     // The graph with no lock: for the one writer, as only it changes it.
-    const definition::Graph& graph() const { return graph_; }
+    const Graph& graph() const { return graph_; }
 
     // Puts `def` in place of the graph, changed at `now`; `def` gets the old
     // one, to be freed after the lock.
@@ -37,7 +39,7 @@ public:
 private:
     // Readers take it shared; Swap() takes it alone.
     mutable std::shared_mutex mutex_;
-    definition::Graph graph_;
+    Graph graph_;
 };
 
 } // namespace empiric::cmd::empiricd::inner::graph

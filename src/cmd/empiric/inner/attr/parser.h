@@ -34,7 +34,7 @@ public:
     //   bool          true, false, 1, 0
     //   string        the text as it is
     //   shape         [2 3], [? 3] (? or -1: unknown), [] (a scalar), ? (no rank)
-    //   tensor        text of src/lib/tensor/: 5, [1 2], [[1 2] [3 4]]
+    //   tensor        text of inner/tensor/: 5, [1 2], [[1 2] [3 4]]
     //   func          the name of a function: f=Double
     //   list(...)     [a b] or a,b of the types above
     //   list(shape)   each shape in brackets or ?, all in brackets: [[] [? 3] ?]
@@ -68,7 +68,7 @@ private:
     // a quote is a string, true or false a bool, a dot or an exponent a float,
     // int32 otherwise.
     static tensorflow::DataType GuessedType(const std::string& text);
-    // The TensorProto of `text` in the format of src/lib/tensor/.
+    // The TensorProto of `text` in the format of inner/tensor/.
     tensorflow::TensorProto TensorOf(const std::string& text, tensorflow::DataType type) const;
     const ::empiric::inner::tensor::Parser& tensor_parser_;
     const ::empiric::inner::definition::TextParser& text_parser_;

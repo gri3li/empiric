@@ -1,6 +1,5 @@
-# Building the commands of src/cmd/ with the classes of src/inner/ and the
-# modules of src/lib/, in C++, and the tasks around it: install, test, format,
-# lint, check. Linux only: empiricd needs libfuse3 and its headers, and both
+# Building the commands of src/cmd/ with the classes of src/inner/, in C++, and
+# the tasks around it: install, test, format, lint, check. Linux only: empiricd needs libfuse3 and its headers, and both
 # commands need TensorFlow; see docs/install.md. The compiler flags are in
 # compile_flags.txt, which clangd reads too. make alone lists the targets.
 
@@ -19,15 +18,15 @@ TF := build/tensorflow
 
 # A command per directory of src/cmd/ with a main.cc. The shared code goes into one
 # static library, so a command gets only what it uses.
-# Only these are built, a .cc file deeper down is not: src/inner/<package>/*.cc and
-# src/lib/<module>/*.cc into the library, src/cmd/<command>/*.cc,
+# Only these are built, a .cc file deeper down is not: src/inner/<package>/*.cc
+# into the library, src/cmd/<command>/*.cc,
 # src/cmd/<command>/handlers/<group>/inner/*.cc and
 # src/cmd/<command>/inner/<package>/*.cc into the command.
 CMDS := $(patsubst src/cmd/%/main.cc,%,$(wildcard src/cmd/*/main.cc))
 BINS := $(CMDS:%=build/bin/%)
 LIB := build/libempiric.a
 obj = $(patsubst src/%.cc,build/obj/%.o,$(1))
-LIB_OBJ := $(call obj,$(wildcard src/inner/*/*.cc src/lib/*/*.cc))
+LIB_OBJ := $(call obj,$(wildcard src/inner/*/*.cc))
 
 .DEFAULT_GOAL := help
 
@@ -57,7 +56,7 @@ $(TF):
 		ln -sfn "$$dir" $@
 
 # The version of empiric, for -V: in the file VERSION for now, until CI/CD
-# gives it. Only lib/version gets it, so a new one rebuilds only that file.
+# gives it. Only inner/version gets it, so a new one rebuilds only that file.
 VERSION := $(shell cat VERSION)
 build/obj/inner/version/formatter.o: CXXFLAGS += -DEMPIRIC_VERSION='"$(VERSION)"'
 build/obj/inner/version/formatter.o: VERSION

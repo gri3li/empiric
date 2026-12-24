@@ -20,7 +20,7 @@
 
 #include "cmd/empiricd/inner/files/entry.h"
 #include "cmd/empiricd/inner/files/info.h"
-#include "definition/definition.h"
+#include "cmd/empiricd/inner/graph/graph.h"
 #include "inner/definition/text_formatter.h"
 #include "inner/layout/location.h"
 
@@ -36,8 +36,7 @@ public:
     // The entry at `path`, such as "/nodes/y.pbtxt"; none if there is no such
     // path. `list` asks for the names in a directory. The caller keeps `graph`
     // from changing meanwhile.
-    std::optional<Entry>
-    Build(const definition::Graph& graph, const std::string& path, bool list) const;
+    std::optional<Entry> Build(const graph::Graph& graph, const std::string& path, bool list) const;
 
 private:
     static Entry Dir(bool writable, std::vector<std::string> names = {});
@@ -51,15 +50,15 @@ private:
     // What is right in the scope: "mul.pbtxt" for a node, "layer" for a scope.
     // A node and a scope may have one name: "dense.pbtxt" and "dense".
     static std::vector<std::string>
-    ScopeNames(const definition::NodeIndex& nodes, const std::string& scope);
+    ScopeNames(const graph::NodeIndex& nodes, const std::string& scope);
 
     // An entry of resources/: a scope of resources, or a resource.
     static std::optional<Entry>
-    Resource(const definition::Graph& graph, const std::string& name, bool list);
+    Resource(const graph::Graph& graph, const std::string& name, bool list);
 
     // The entry of `location`, without its times; a node gets its own.
     std::optional<Entry> Untimed(
-        const definition::Graph& graph,
+        const graph::Graph& graph,
         const ::empiric::inner::layout::Location& location,
         bool list
     ) const;

@@ -7,8 +7,8 @@
 
 namespace empiric::cmd::empiricd::inner::graph {
 
-Store::Store(const std::string& path) {
-    definition::Load(graph_, path);
+Store::Store(const std::string& path, const Loader& loader) {
+    loader.Load(graph_, path);
     for (const tensorflow::NodeDef& node : graph_.def.node()) {
         if (::empiric::inner::layout::Location::IsTemporary(node.name())) {
             throw std::runtime_error(
@@ -23,7 +23,7 @@ Store::Store(const std::string& path) {
 void Store::Swap(tensorflow::GraphDef& def, int64_t now) {
     const std::unique_lock lock(mutex_);
     graph_.def.Swap(&def);
-    definition::Reindex(graph_);
+    graph_.Reindex();
     graph_.changed = now;
 }
 

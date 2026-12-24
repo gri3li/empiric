@@ -21,8 +21,11 @@
 #include "cmd/empiricd/inner/graph/committer.h"
 #include "cmd/empiricd/inner/graph/function_editor.h"
 #include "cmd/empiricd/inner/graph/keep_remover.h"
+#include "cmd/empiricd/inner/graph/loader.h"
 #include "cmd/empiricd/inner/graph/node_editor.h"
+#include "cmd/empiricd/inner/graph/saver.h"
 #include "cmd/empiricd/inner/graph/scope_editor.h"
+#include "cmd/empiricd/inner/graph/stamper.h"
 #include "cmd/empiricd/inner/graph/store.h"
 #include "cmd/empiricd/inner/resources/reader.h"
 #include "cmd/empiricd/inner/resources/remover.h"
@@ -50,7 +53,7 @@ public:
     )
         : info_(std::move(info))
         , publisher_(std::filesystem::path(info_.logdir), events_, logger)
-        , store_(graph)
+        , store_(graph, loader_)
         , graph_committer_(
               store_,
               keeps_,
@@ -59,6 +62,8 @@ public:
               node_editor_,
               validator_,
               function_checker_,
+              saver_,
+              stamper_,
               [this](const tensorflow::GraphDef& def) { publisher_.Publish(def); }
           )
         , nodes_(graph_committer_, keeps_, node_editor_)
@@ -115,6 +120,9 @@ private:
     ::empiric::inner::op::Registry op_registry_;
     ::empiric::inner::events::Reader events_;
     inner::daemon::GraphPublisher publisher_;
+    inner::graph::Loader loader_{text_parser_};
+    inner::graph::Saver saver_{text_formatter_};
+    inner::graph::Stamper stamper_;
     inner::graph::Store store_;
     inner::graph::KeepRemover keeps_{node_editor_};
     inner::graph::Committer graph_committer_;

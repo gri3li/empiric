@@ -7,7 +7,6 @@
 #include <string>
 #include <vector>
 
-#include "definition/loop.h"
 #include "inner/definition/function_editor.h"
 #include "inner/definition/validator.h"
 #include "inner/layout/location.h"
@@ -24,7 +23,7 @@ Extraction LoopExtractor::Extract(
     const std::string& cond,
     const std::string& call
 ) const {
-    const tensorflow::GraphDef made = definition::Functionalize(def, scope);
+    const tensorflow::GraphDef made = functionalizer_.Functionalize(def, scope);
     std::map<std::string, std::string> before; // node -> op
     for (const tensorflow::NodeDef& node : def.node()) {
         before[node.name()] = node.op();

@@ -7,7 +7,6 @@
 #include <stdexcept>
 #include <vector>
 
-#include "definition/definition.h"
 #include "inner/definition/checked.h"
 #include "inner/definition/resource.h"
 #include "inner/layout/location.h"

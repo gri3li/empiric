@@ -5,12 +5,12 @@
 #include <utility>
 
 #include "cmd/empiricd/inner/graph/change_error.h"
-#include "definition/times.h"
 #include "inner/definition/checked.h"
 #include "inner/definition/edit_error.h"
 #include "inner/definition/function_checker.h"
 #include "inner/definition/node_editor.h"
 #include "inner/definition/text_formatter.h"
+#include "inner/definition/times.h"
 #include "inner/definition/validator.h"
 #include "inner/tf/status.h"
 
@@ -24,6 +24,8 @@ Committer::Committer(
     const ::empiric::inner::definition::NodeEditor& node_editor,
     const ::empiric::inner::definition::Validator& validator,
     const ::empiric::inner::definition::FunctionChecker& function_checker,
+    const Saver& saver,
+    const Stamper& stamper,
     Saved saved
 )
     : store_(store)
@@ -33,6 +35,8 @@ Committer::Committer(
     , node_editor_(node_editor)
     , validator_(validator)
     , function_checker_(function_checker)
+    , saver_(saver)
+    , stamper_(stamper)
     , saved_(std::move(saved)) {
     try {
         checked_ = std::make_unique<::empiric::inner::definition::Checked>(store_.graph().def);
@@ -113,14 +117,14 @@ void Committer::Finish(
     tensorflow::GraphDef& def,
     std::unique_ptr<::empiric::inner::definition::Checked> next
 ) {
-    const int64_t now = definition::Now();
-    definition::Stamp(def, store_.graph().def, now);
+    const int64_t now = ::empiric::inner::definition::Times::Now();
+    stamper_.Stamp(def, store_.graph().def, now);
     // The file and TensorBoard get the graph without nodes/tmp/: a change of
     // temporary nodes alone saves nothing.
     const bool persistent = SavedText(def) != SavedText(store_.graph().def);
     try {
         if (persistent) {
-            definition::Save(definition::Persistent(def), path_);
+            saver_.Save(Saver::Persistent(def), path_);
         }
     } catch (const std::exception& error) {
         if (!next) {
@@ -135,7 +139,7 @@ void Committer::Finish(
     }
     // Under writer_, so in the order of the saves; the store changes only here.
     if (saved_ && persistent) {
-        saved_(definition::Persistent(store_.graph().def));
+        saved_(Saver::Persistent(store_.graph().def));
     }
 }
 
@@ -170,7 +174,7 @@ int Committer::Code(::empiric::inner::definition::Fault fault) {
 }
 
 std::string Committer::SavedText(const tensorflow::GraphDef& def) const {
-    return text_formatter_.Graph(definition::Persistent(def), true);
+    return text_formatter_.Graph(Saver::Persistent(def), true);
 }
 
 } // namespace empiric::cmd::empiricd::inner::graph

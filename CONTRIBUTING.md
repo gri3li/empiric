@@ -12,7 +12,6 @@ the [README](README.md). Each directory has its own rules in its `README.md`.
 - [Commands](src/cmd/README.md): one directory per command
 - [Packages](src/inner/README.md): the classes shared by the programs, and the
   rules for a class
-- [Modules](src/lib/README.md): the older shared code, moving to packages
 - [Tests](tests/README.md): one file per behavior
 - [Scripts](scripts/README.md): tests, formatting, lint
 - [Personal files](local/README.md): your own editors and scripts, not in git
@@ -157,9 +156,7 @@ classes that do the work: see [src/cmd/](src/cmd/README.md), and
 [src/inner/](src/inner/README.md#rules) for the rules of a class.
 [empiric](src/cmd/empiric/README.md) is put together by includes and the
 callbacks of its commands; [empiricd](src/cmd/empiricd/README.md), one long
-process, by a container of its objects. The code of
-[src/lib/](src/lib/README.md) is older: there a helper goes in an unnamed
-namespace.
+process, by a container of its objects.
 
 Code layout is defined by `.clang-format`, and `make format` applies it, so
 there is no other style to maintain by hand. `.clang-tidy` lists the checks

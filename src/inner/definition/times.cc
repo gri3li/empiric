@@ -1,6 +1,15 @@
 #include "inner/definition/times.h"
 
+#include <chrono>
+
 namespace empiric::inner::definition {
+
+int64_t Times::Now() {
+    return std::chrono::duration_cast<std::chrono::nanoseconds>(
+               std::chrono::system_clock::now().time_since_epoch()
+    )
+        .count();
+}
 
 bool Times::IsName(const std::string& name) {
     return name == kBirthTime || name == kModifyTime || name == kChangeTime;

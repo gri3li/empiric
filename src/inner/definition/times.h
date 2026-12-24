@@ -19,6 +19,9 @@ struct Times {
     static constexpr const char* kModifyTime = "_mtime";
     static constexpr const char* kChangeTime = "_ctime";
 
+    // The time now, in nanoseconds since the epoch.
+    static int64_t Now();
+
     // Whether `name` is the name of one of the times.
     static bool IsName(const std::string& name);
 

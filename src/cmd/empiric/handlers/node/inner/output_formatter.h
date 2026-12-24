@@ -24,7 +24,7 @@ public:
     std::string Type(const tensorflow::NodeDef& node) const;
 
     // The shape of the output, by its attribute `shape`, as text of
-    // src/lib/tensor/: [2 3], [? 3] for an unknown size, [] for a scalar, ? for
+    // inner/tensor/: [2 3], [? 3] for an unknown size, [] for a scalar, ? for
     // an unknown rank; "" when it has none, or its output has no type or is a
     // resource, whose `shape` is of the value it holds.
     std::string Shape(const tensorflow::NodeDef& node) const;

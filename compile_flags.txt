@@ -3,7 +3,6 @@
 -Wall
 -Wextra
 -Isrc
--Isrc/lib
 -I/usr/include/fuse3
 -isystembuild/tensorflow/include
 -D_GLIBCXX_USE_CXX11_ABI=1

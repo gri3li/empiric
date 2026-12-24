@@ -261,7 +261,6 @@ node run` prints.
 
 ## Plans
 
-- Move the modules of `src/lib/` into classes of the `inner/` directories.
 - Temporary functions, gradients of the library, queues in `resources/`.
 - `--debug`: the `full-tensor` mode, once TensorBoard no longer deadlocks on
   it, and control flow loops.

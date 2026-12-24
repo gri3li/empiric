@@ -10,7 +10,7 @@
 #include <sys/stat.h>
 
 #include "cmd/empiricd/container.h"
-#include "definition/times.h"
+#include "inner/definition/times.h"
 
 namespace empiric::cmd::empiricd::handlers {
 
@@ -35,7 +35,8 @@ inline int GetAttr(const char* path, struct stat* st, fuse_file_info*) {
         }
         st->st_mode = S_IFREG | 0644;
         st->st_size = static_cast<off_t>(*size);
-        st->st_mtim = st->st_ctim = st->st_atim = TimeSpec(definition::Now());
+        st->st_mtim = st->st_ctim = st->st_atim =
+            TimeSpec(::empiric::inner::definition::Times::Now());
         return 0;
     }
     st->st_mode = entry->mode;
