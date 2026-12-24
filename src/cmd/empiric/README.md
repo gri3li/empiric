@@ -8,30 +8,24 @@ not provide. Each command, its options and output, is documented for users in
 for developing them.
 
 A directory per group of commands in `handlers/`, a header per command, so the
-path is the command: `handlers/node/run.h` is `empiric node run`.
+path is the command.
 
 ```
 main.cc              the router
-handlers/            the commands
-  main/              empiric itself
-  node/              main.h: the group; show.h, mk.h, ...: its commands
-    inner/           the classes only this group uses
-  fn/ mount/ board/ op/ tensor/    the same
+handlers/main/       empiric itself
+handlers/node/ fn/ mount/ board/ op/ tensor/    the groups
 inner/process/       programs in the background and their status
 inner/node/          the nodes of a mounted graph
 inner/attr/          the attributes of a node from short text
+inner/client/        a mount as a client finds and reads it
 ```
-
-The packages of `inner/` are the classes several groups use. Those that
-`empiricd` uses too are in [src/inner/](../../inner/README.md).
 
 ## Rules
 
 ### Code
 
-The layout of a program and the parsing of its command line are those of
-[src/cmd/](../README.md), the classes those of
-[src/inner/](../../inner/README.md).
+The rules of the code are in [src/](../../README.md), those of a program and
+its command line in [src/cmd/](../README.md).
 
 - A handler is `handlers/<group>/<command>.h`, one function named as the file,
   which adds the command to its parent and returns it: `node::Run()` in
@@ -42,17 +36,14 @@ The layout of a program and the parsing of its command line are those of
 - A command throws on error, and `main.cc` turns it into a message and an exit
   code: 1 for an error of a command, 2 for an invalid command line, name or
   value. A command that has told all throws `CLI::RuntimeError` with its code.
-- The namespace follows the path, with the `inner` of a group left out:
-  `empiric::cmd::empiric::handlers::node`, `cli` for short in `main.cc`. A
-  package of `src/inner/` is written in full, `::empiric::inner::text`.
+- `cli` is short for `empiric::cmd::empiric::handlers` in `main.cc`.
 
 ### Commands
 
 - `empiric` does what files and the usual tools cannot: understand what a graph
   means, or run it.
 - A command reads the files of the mount and takes names and paths from
-  `layout` and `definition` of [src/inner/](../../inner/README.md), as empiricd
-  does.
+  `layout` and `definition` of [src/inner/](../../inner/README.md), as empiricd does.
 - A command that changes the graph checks the change on one snapshot of
   `graph.pbtxt` as empiricd checks it, explains a refusal with a `hint:`, and
   only then writes files.

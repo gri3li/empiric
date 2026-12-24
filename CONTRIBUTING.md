@@ -9,9 +9,9 @@ the [README](README.md). Each directory has its own rules in its `README.md`.
   the plans
 - [Security](docs/security.md): the threat model and how to report a
   vulnerability
-- [Commands](src/cmd/README.md): one directory per command
-- [Packages](src/inner/README.md): the classes shared by the programs, and the
-  rules for a class
+- [Code](src/README.md): how the code is organized, and its rules
+- [Programs](src/cmd/README.md): `empiric`, `empiricd` and their command line
+- [Packages](src/inner/README.md): the classes shared by the programs
 - [Tests](tests/README.md): one file per behavior
 - [Scripts](scripts/README.md): tests, formatting, lint
 - [Personal files](local/README.md): your own editors and scripts, not in git
@@ -151,9 +151,7 @@ types, `kName` for constants, `g_name` for globals, all in
 `namespace empiric`. A header starts with `#pragma once` after its leading
 comment. The build produces no warnings.
 
-A program is `main.cc`, `handlers/`, what it is called for, and `inner/`, the
-classes that do the work: see [src/cmd/](src/cmd/README.md), and
-[src/inner/](src/inner/README.md#rules) for the rules of a class.
+The code is organized as [src/README.md](src/README.md) says.
 [empiric](src/cmd/empiric/README.md) is put together by includes and the
 callbacks of its commands; [empiricd](src/cmd/empiricd/README.md), one long
 process, by a container of its objects.

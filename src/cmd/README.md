@@ -13,23 +13,20 @@ The project's commands, one directory per command.
 
 ## Rules
 
-### Layout
+The rules of the code are in [src/](../README.md); here are those of a program.
 
-- A command is a directory with a `main.cc`, which is how `make` finds it, with
-  `handlers/`, what the program is called for, and `inner/`, the classes that
-  do the work. `make` builds it into `build/bin/<name>` from the `.cc` files of
-  the directory, of `inner/<package>/` and of `handlers/<group>/inner/`.
-- Files include each other by their path from `src/`. A class two commands need
-  goes to [src/inner/](../inner/README.md).
-- A library that one command needs is listed for it in the `Makefile`:
+### Programs
+
+- A program is a directory with a `main.cc`, which is how `make` finds it.
+  `make` builds it into `build/bin/<name>` from the `.cc` files of the
+  directory, of `inner/<package>/` and of `handlers/<group>/inner/`.
+- A library that one program needs is listed for it in the `Makefile`:
 
   ```make
   build/bin/empiricd: LDLIBS += $(shell pkg-config --libs fuse3)
   ```
 
-- A new command comes with a `README.md` and a line in Subfolders.
-- [Security](../../docs/security.md): the threat model and how to report a
-  vulnerability.
+- A new program comes with a `README.md` and a line in Subfolders.
 
 ### Command line
 

@@ -18,6 +18,9 @@ inner/daemon/   what the process needs to start and serve
 
 ## Rules
 
+The rules of the code are in [src/](../../README.md), those of a program and
+its command line in [src/cmd/](../README.md).
+
 - empiricd is one long process: `Container` makes its objects once, in the
   order of their dependencies, and hands them out. A class takes what it
   depends on in its constructor; only `main()` and the handlers see the
@@ -25,8 +28,6 @@ inner/daemon/   what the process needs to start and serve
 - A handler is one operation of FUSE per header, named after its field in
   `fuse_operations`; `flush.h` has `fsync` too, and `mkdir.h` has `rmdir`. It
   takes what it needs from the container and returns 0 or `-errno`.
-- The packages of `inner/` follow the rules of
-  [src/inner/](../../inner/README.md).
 - The `GraphDef` is the truth of the definition
   ([Architecture](../../../docs/architecture.md)). Every change goes through
   `graph::Committer`, so it is checked and saved whole or not at all.
