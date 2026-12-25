@@ -1,5 +1,5 @@
-// The operation unlink of FUSE: removes a node, or destroys the value of a
-// resource.
+// The operation unlink of FUSE: removes a node or a draft, or destroys the
+// value of a resource.
 
 #pragma once
 
@@ -17,6 +17,9 @@ namespace empiric::cmd::empiricd::handlers {
     // resources/ while the definition declares it: then it has no value, and its open
     // gives ENODATA.
     inline int Unlink(const char* path) {
+        if (Container::Current().drafts().Remove(path)) {
+            return 0;
+        }
         const std::optional<::empiric::inner::layout::Location> location =
             ::empiric::inner::layout::Location::Parse(path);
         if (location && location->kind == ::empiric::inner::layout::Kind::kFunction) {

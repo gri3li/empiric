@@ -1,10 +1,12 @@
-// What the tree shows of the definition, from the graph as it is now.
+// What the tree shows: the definition, from the graph as it is now, and the
+// drafts beside its nodes.
 
 #pragma once
 
 #include <optional>
 #include <string>
 
+#include "cmd/empiricd/inner/files/draft_store.h"
 #include "cmd/empiricd/inner/files/entry.h"
 #include "cmd/empiricd/inner/files/tree_builder.h"
 #include "cmd/empiricd/inner/graph/store.h"
@@ -13,10 +15,11 @@ namespace empiric::cmd::empiricd::inner::files {
 
     class TreeReader {
       public:
-        // `store` and `builder` must outlive the reader.
-        TreeReader(const graph::Store& store, const TreeBuilder& builder)
+        // What it takes must outlive the reader.
+        TreeReader(const graph::Store& store, const TreeBuilder& builder, const DraftStore& drafts)
             : store_(store)
-            , builder_(builder) {}
+            , builder_(builder)
+            , drafts_(drafts) {}
 
         // The entry of the tree at `path`.
         std::optional<Entry> Find(const char* path, bool list = false) const;
@@ -29,6 +32,7 @@ namespace empiric::cmd::empiricd::inner::files {
       private:
         const graph::Store& store_;
         const TreeBuilder& builder_;
+        const DraftStore& drafts_;
     };
 
 }

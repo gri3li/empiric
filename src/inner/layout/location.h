@@ -11,6 +11,7 @@
 //   nodes/tmp/<name>.pbtxt       a temporary node tmp/<name>: never saved
 //   library/<f>/function.pbtxt   the function f, without its body
 //   library/<f>/nodes/...        the nodes of its body, as in nodes/
+//   nodes/<scope>/<other>        a draft of empiricd, such as y.pbtxt~
 //   resources/<scope>/<name>     the value of the resource <scope>/<name>
 //
 // nodes/ and library/ mirror the fields node and library of a GraphDef; a

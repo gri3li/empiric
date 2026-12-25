@@ -1,5 +1,7 @@
 // An open file, kept by FUSE as fuse_file_info::fh.
 //
+// A draft (draft_store.h) is written as it is, with nothing to commit.
+//
 // A file open for writing keeps its text in its handle; close() commits it
 // (flush): a node, or the whole graph for graph.pbtxt. Nothing else is kept
 // besides the graph: a file being made exists only until it is closed.
@@ -12,9 +14,11 @@
 #pragma once
 
 #include <cstdint>
+#include <memory>
 #include <mutex>
 #include <string>
 
+#include "cmd/empiricd/inner/files/draft_store.h"
 #include "cmd/empiricd/inner/files/fuse_api.h"
 #include "inner/layout/location.h"
 
@@ -48,6 +52,9 @@ namespace empiric::cmd::empiricd::inner::files {
         bool reading = false; // open for reading: nothing to commit
         bool dirty = false; // changed since the last commit, by O_TRUNC too
         bool written = false; // by write() or truncate(), not by O_TRUNC alone
+        // Of a draft open for writing, whose text it reads and writes in place of
+        // `text`; none for the rest, and nothing of it is committed.
+        std::shared_ptr<DraftStore::Draft> draft;
     };
 
 }

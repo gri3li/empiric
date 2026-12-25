@@ -31,12 +31,18 @@ namespace empiric::cmd::empiricd::handlers {
         });
     }
 
-    // ENOTEMPTY for a scope with nodes but its .keep, and for a function with a
-    // body; EBUSY for a function that is called. nodes/ of a function is of it:
+    // ENOTEMPTY for a scope with nodes but its .keep, for a function with a
+    // body, and for either with drafts; EBUSY for a function that is called. nodes/ of a function is of it:
     // rmdir of the function removes it.
     inline int RmDir(const char* path) {
         const std::optional<::empiric::inner::layout::Location> location =
             ::empiric::inner::layout::Location::Parse(path);
+        // The drafts would be left with no directory.
+        if (Container::Current().drafts().HasUnder(path)) {
+            return Container::Current().runner().Run("rmdir", path, [&] {
+                throw inner::graph::ChangeError(ENOTEMPTY, "there are drafts in it");
+            });
+        }
         if (location && location->kind == ::empiric::inner::layout::Kind::kFunctionDir) {
             return Container::Current().runner().Run("rmdir", path, [&] {
                 Container::Current().functions().Remove(location->function);

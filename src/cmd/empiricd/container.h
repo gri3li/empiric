@@ -13,6 +13,7 @@
 #include "cmd/empiricd/inner/files/change_runner.h"
 #include "cmd/empiricd/inner/files/committer.h"
 #include "cmd/empiricd/inner/files/creating_registry.h"
+#include "cmd/empiricd/inner/files/draft_store.h"
 #include "cmd/empiricd/inner/files/fuse_api.h"
 #include "cmd/empiricd/inner/files/info.h"
 #include "cmd/empiricd/inner/files/opener.h"
@@ -71,7 +72,7 @@ namespace empiric::cmd::empiricd {
             , functions_(graph_committer_, function_editor_, op_registry_)
             , runner_(logger)
             , tree_(info_, text_formatter_)
-            , reader_(store_, tree_)
+            , reader_(store_, tree_, drafts_)
             , committer_(graph_committer_, nodes_, functions_, runner_, text_parser_)
             , resources_(tensor_formatter_)
             , opener_(reader_, runner_, resources_, info_) {}
@@ -103,6 +104,8 @@ namespace empiric::cmd::empiricd {
 
         inner::files::CreatingRegistry& creating() { return creating_; }
 
+        inner::files::DraftStore& drafts() { return drafts_; }
+
         const inner::files::Committer& committer() const { return committer_; }
 
         const inner::resources::Remover& remover() const { return remover_; }
@@ -131,6 +134,7 @@ namespace empiric::cmd::empiricd {
         inner::graph::FunctionEditor functions_;
         inner::files::ChangeRunner runner_;
         inner::files::TreeBuilder tree_;
+        inner::files::DraftStore drafts_;
         inner::files::TreeReader reader_;
         inner::files::CreatingRegistry creating_;
         inner::files::Committer committer_;

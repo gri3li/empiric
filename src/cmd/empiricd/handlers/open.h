@@ -6,6 +6,8 @@
 
 #include <cerrno>
 #include <fcntl.h>
+#include <memory>
+#include <mutex>
 #include <optional>
 #include <sys/stat.h>
 
@@ -35,6 +37,20 @@ namespace empiric::cmd::empiricd::handlers {
                 entry->content,
                 info
             );
+        }
+        if (const std::shared_ptr<inner::files::DraftStore::Draft> draft =
+                Container::Current().drafts().Find(path)) {
+            if (info->flags & O_TRUNC) {
+                const std::lock_guard lock(draft->mutex);
+                draft->text.clear();
+            }
+            inner::files::Handle* handle = new inner::files::Handle;
+            handle->path = path;
+            handle->location = location.value_or(::empiric::inner::layout::Location{});
+            handle->draft = draft;
+            handle->Keep(info);
+
+            return 0;
         }
         if (!location || !inner::files::Handle::IsWritable(*location)) {
             return -EROFS;

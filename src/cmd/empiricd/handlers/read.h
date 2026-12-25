@@ -20,8 +20,9 @@ namespace empiric::cmd::empiricd::handlers {
         if (!handle) {
             return -EBADF;
         }
-        const std::lock_guard lock(handle->mutex);
-        const std::string& text = handle->text;
+        const inner::files::DraftStore::Draft* draft = handle->draft.get();
+        const std::lock_guard lock(draft ? draft->mutex : handle->mutex);
+        const std::string& text = draft ? draft->text : handle->text;
         const size_t from = std::min(static_cast<size_t>(offset), text.size());
         const size_t n = std::min(size, text.size() - from);
         // NOLINTNEXTLINE(bugprone-not-null-terminated-result): the bytes of a file

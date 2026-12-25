@@ -26,7 +26,8 @@ its command line in [src/cmd/](../README.md).
   depends on in its constructor; only `main()` and the handlers see the
   container.
 - A handler is one operation of FUSE per header, named after its field in
-  `fuse_operations`; `flush.h` has `fsync` too, and `mkdir.h` has `rmdir`. It
+  `fuse_operations`; `flush.h` has `fsync` too, `mkdir.h` has `rmdir` and `chmod.h`
+  has `chown`. It
   takes what it needs from the container and returns 0 or `-errno`.
 - The `GraphDef` is the truth of the definition
   ([Architecture](../../../docs/architecture.md)). Every change goes through

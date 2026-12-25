@@ -93,6 +93,7 @@ graph file is saved right after it:
 | `mkdir` in `nodes/` | create an empty scope |
 | `rmdir` | remove an empty scope |
 | `touch` a node | set its modification time |
+| `mv` a [draft](#drafts) onto a node | write the node |
 
 A refused change leaves the graph as it was. Because the check happens when
 the file is closed, the error comes from `close()`, and **shells do not report
@@ -101,10 +102,10 @@ node. `cp` and editors do report it, and the empiricd log always has
 TensorFlow's message. Better still, use [`empiric node mk`](commands/node.md#node-mk)
 and [`ch`](commands/node.md#node-ch): they check first and explain the reason.
 
-**Editors.** Neovim works with its defaults. Vim needs
-`set backupcopy=yes noswapfile`. Tools that write a temporary file and rename
-it over the original (`sed -i`, JetBrains "safe write") do not work: the
-temporary file is refused as a node.
+**Editors.** Neovim works with its defaults, and so does `sed -i`, which
+writes a [draft](#drafts) and renames it over the node. Vim needs
+`set backupcopy=yes`. Tools that move the file aside before they write it do
+not work.
 
 **Times.** Each node has its own creation, modification and change times,
 stored in the graph file. So `ls -lt`, `find -newer` and `make` see which
@@ -132,6 +133,26 @@ command on the mount loads them from there, so nothing else needs the option.
 A library must be built for the same TensorFlow version and machine as
 empiric. It is not saved in the graph file: give `--op-library` at every mount.
 Without it, a graph that uses its ops is mounted read-only.
+
+## Drafts
+
+A file in `nodes/`, or in the body of a function, whose name does not end in
+`.pbtxt` is a draft: `sed -i` and editors write one beside a node. A draft is
+not a node: it is not checked, not saved to the graph file, and it is gone at
+the unmount. It holds up to 64 MiB.
+
+`mv` of a draft onto a node writes the node, checked as any write. A refused
+one fails and leaves both the node and the draft. Where a write gives `EINVAL`,
+`mv` gets `EPERM`, and the empiricd log says why:
+
+```bash
+sed -i 's/op: "Mul"/op: "Add"/' nodes/y.pbtxt
+```
+
+A node cannot be renamed to a draft (`EPERM`): it would leave the graph, while
+other nodes may take it as an input. So an editor must not move a file aside
+before it saves it. A scope or a function with drafts cannot be removed. There
+are no drafts beside `graph.pbtxt` and `function.pbtxt`.
 
 ## Temporary nodes
 

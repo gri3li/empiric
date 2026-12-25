@@ -11,11 +11,20 @@
 
 namespace empiric::cmd::empiricd::handlers {
 
-    // Only a node is made: a .pbtxt in nodes/, of the graph or of the body of a
-    // function. Any other file is refused, as the graph has no place for it.
+    // A node, a .pbtxt in nodes/ of the graph or of the body of a function, or a
+    // draft beside them. Any other file is refused, as there is no place for it.
     inline int Create(const char* path, mode_t, fuse_file_info* info) {
         const std::optional<::empiric::inner::layout::Location> location =
             ::empiric::inner::layout::Location::Parse(path);
+        if (location && inner::files::DraftStore::IsDraftPath(location)) {
+            inner::files::Handle* handle = new inner::files::Handle;
+            handle->path = path;
+            handle->location = *location;
+            handle->draft = Container::Current().drafts().Make(path);
+            handle->Keep(info);
+
+            return 0;
+        }
         if (!location || location->kind != ::empiric::inner::layout::Kind::kNode) {
             return -EPERM;
         }

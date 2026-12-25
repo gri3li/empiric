@@ -3,6 +3,7 @@
 #pragma once
 
 #include <cerrno>
+#include <memory>
 #include <mutex>
 #include <optional>
 
@@ -12,7 +13,19 @@
 namespace empiric::cmd::empiricd::handlers {
 
     inline int Truncate(const char* path, off_t size, fuse_file_info* info) {
-        if (inner::files::Handle* handle = info ? inner::files::Handle::Of(info) : nullptr) {
+        inner::files::Handle* handle_of = info ? inner::files::Handle::Of(info) : nullptr;
+        if (const std::shared_ptr<inner::files::DraftStore::Draft> draft = handle_of
+                ? handle_of->draft
+                : Container::Current().drafts().Find(path)) {
+            if (static_cast<size_t>(size) > inner::files::DraftStore::kMaxSize) {
+                return -EFBIG;
+            }
+            const std::lock_guard lock(draft->mutex);
+            draft->text.resize(static_cast<size_t>(size));
+
+            return 0;
+        }
+        if (inner::files::Handle* handle = handle_of) {
             const std::lock_guard lock(handle->mutex);
             handle->text.resize(static_cast<size_t>(size));
             handle->dirty = true;

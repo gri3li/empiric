@@ -18,6 +18,17 @@ namespace empiric::cmd::empiricd::handlers {
     // of the graph and says yes, so that touch and cp -p work on what exists.
     inline int UTimeNs(const char* path, const timespec times[2], fuse_file_info*) {
         Container& container = Container::Current();
+        if (const auto draft = container.drafts().Find(path)) {
+            const std::lock_guard lock(draft->mutex);
+            if (!times || times[1].tv_nsec == UTIME_NOW) {
+                draft->mtime = ::empiric::inner::definition::Times::Now();
+            } else if (times[1].tv_nsec != UTIME_OMIT) {
+                draft->mtime = static_cast<int64_t>(times[1].tv_sec) * 1'000'000'000 +
+                    times[1].tv_nsec;
+            }
+
+            return 0;
+        }
         if (!container.reader().Find(path)) {
             return container.creating().Size(path) ? 0 : -ENOENT;
         }

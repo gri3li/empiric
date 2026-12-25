@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include "cmd/empiricd/handlers/chmod.h"
 #include "cmd/empiricd/handlers/create.h"
 #include "cmd/empiricd/handlers/flush.h"
 #include "cmd/empiricd/handlers/getattr.h"
@@ -39,6 +40,8 @@ namespace empiric::cmd::empiricd::handlers {
         operations.rmdir = RmDir;
         operations.rename = Rename;
         operations.utimens = UTimeNs;
+        operations.chmod = ChMod;
+        operations.chown = ChOwn;
 
         return operations;
     }
