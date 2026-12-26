@@ -57,8 +57,9 @@ namespace empiric::cmd::empiric::handlers::node {
         // The file of the node `name`: nodes/y.pbtxt.
         std::string File(const std::string& name) const;
 
-        // The value of `field` of the node `name`, "-" for none. A comment may
-        // have many lines.
+        // The value of `field` of the node `name`, "-" for none, and for all but
+        // the name and the file of one that only an input names. A comment may have
+        // many lines.
         std::string Value(const std::string& name, const std::string& field) const;
 
         // The values of `fields` of the node `name`, apart by a tab, as --field prints

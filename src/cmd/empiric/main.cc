@@ -23,6 +23,7 @@
 #include "cmd/empiric/handlers/fn/mv.h"
 #include "cmd/empiric/handlers/fn/rm.h"
 #include "cmd/empiric/handlers/fn/show.h"
+#include "cmd/empiric/handlers/main/check.h"
 #include "cmd/empiric/handlers/mount/down.h"
 #include "cmd/empiric/handlers/mount/ls.h"
 #include "cmd/empiric/handlers/mount/main.h"
@@ -77,6 +78,8 @@ int main(int argc, char* argv[]) {
     for (CLI::App* command : add(app)) {
         command->group(empiric::inner::cli11::Formatter::kCommon);
     }
+    // The one command of the root alone: it is of the graph, not of a node.
+    cli::main::Check(app)->group(empiric::inner::cli11::Formatter::kCommon);
     // The functions, after the nodes: a body is of nodes too.
     CLI::App& fn = cli::fn::Main(app);
     cli::fn::Ls(fn, color_mode);

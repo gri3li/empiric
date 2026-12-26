@@ -56,7 +56,8 @@ the op, type and shape of every node:
 - **consumers** — the nodes that take it as input, control inputs included;
 - **feeds** — the placeholders that need a value to run it.
 
-`-` means none. Several nodes are separated by a blank line.
+`-` means none. An input that names no node of the graph is shown as `no such
+node`. Several nodes are separated by a blank line.
 
 | Field | Meaning |
 |---|---|
@@ -249,6 +250,8 @@ run fails, and the error says what is wrong:
 ```
 empiric error: graph.pbtxt: Node 'y': Unknown input node 'gone'
 ```
+
+[`empiric check`](check.md) tells all that is wrong with a graph.
 
 | Option | Meaning |
 |---|---|

@@ -241,6 +241,7 @@ What a user sees of each is in [Concepts](concepts.md) and
 | resources | `resources::Reader`, `resources::Remover` |
 | a mount, found by a client | `client::Locator`, `client::Reader` |
 | a run | `handlers::node::Runner`, with `PartExtractor` for the part it needs and `inner::definition::Completer` for the attributes |
+| the check of a whole graph | `handlers::main::GraphChecker` |
 | what is running | `inner::mounts::Registry` |
 
 `graph`, `files` and `resources` are packages of

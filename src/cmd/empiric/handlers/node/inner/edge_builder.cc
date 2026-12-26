@@ -21,6 +21,7 @@ namespace empiric::cmd::empiric::handlers::node {
                 const std::string from = ::empiric::inner::definition::Input::Node(
                     control ? input.substr(1) : input
                 );
+                edges[from]; // it may be no node: then nothing is above it
                 if (!consumers) {
                     std::string after = control ? "" : input.substr(from.size());
                     if (after == ":0") {

@@ -12,7 +12,7 @@ path is the command.
 
 ```
 main.cc              the router
-handlers/main/       empiric itself
+handlers/main/       empiric itself, and check
 handlers/node/ fn/ mount/ board/ op/ tensor/    the groups
 inner/process/       programs in the background and their status
 inner/node/          the nodes of a mounted graph
@@ -51,6 +51,7 @@ its command line in [src/cmd/](../README.md).
   `op` and `tensor`, which need no mount. A group called alone prints its help.
 - `show`, `mk`, `ch` and `rm` of the root are those of `node`, added by the
   same function.
+- `check`, of the whole graph, is of the root only.
 - A new command comes with its section in
   [docs/commands/](../../../docs/commands/README.md).
 

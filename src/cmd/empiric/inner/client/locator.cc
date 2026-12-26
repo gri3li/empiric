@@ -52,6 +52,26 @@ namespace empiric::cmd::empiric::inner::client {
         throw std::runtime_error(file.string() + ": not a node of a mount of empiricd");
     }
 
+    std::filesystem::path Locator::LocateRoot(const std::filesystem::path& path) const {
+        std::error_code error;
+        if (!std::filesystem::exists(path, error)) {
+            throw std::runtime_error(path.string() + ": no such file or directory");
+        }
+        std::filesystem::path absolute = std::filesystem::absolute(path).lexically_normal();
+        if (!absolute.has_filename()) {
+            absolute = absolute.parent_path(); // nodes/ as nodes
+        }
+        for (std::filesystem::path dir = absolute;; dir = dir.parent_path()) {
+            if (IsRoot(dir)) {
+                return dir;
+            }
+            if (dir == dir.parent_path()) {
+                break;
+            }
+        }
+        throw std::runtime_error(path.string() + ": not in a mount of empiricd");
+    }
+
     NodeFile Locator::LocateNodes(const std::filesystem::path& path) const {
         const std::optional<NodeFile> node = Find(
             path,

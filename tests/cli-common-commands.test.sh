@@ -1,6 +1,7 @@
 # The commands of empiric node, show, mk, ch and rm, are at the root too,
 # in "Common Commands:", in that order, by use, as docker run is docker
 # container run: the same command, so the same help and the same result.
+# check, of the whole graph, comes after them and is of the root only.
 # run is of node only.
 . "$(dirname "$0")/lib/lib.sh"
 start
@@ -24,7 +25,8 @@ expect "$(printf '%s\n' "$out" | sed -n '/^Common Commands:$/,/^$/p' | awk 'NF {
     "show
 mk
 ch
-rm" "the common commands, by use"
+rm
+check" "the common commands, by use"
 expect "$("$EMPIRIC" node --help | sed -n '/^Commands:$/,$p' | awk 'NF { print $1 }' | tail -n +2)" "run
 show
 mk

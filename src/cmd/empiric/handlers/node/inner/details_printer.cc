@@ -122,6 +122,9 @@ namespace empiric::cmd::empiric::handlers::node {
     }
 
     std::string DetailsPrinter::Summary(const Area& area, const std::string& name) const {
+        if (!area.Has(name)) {
+            return colorizer_.Colorize(Role::kNone, "no such node");
+        }
         const tensorflow::NodeDef& node = area.Node(name);
         std::string text = colorizer_.Colorize(Role::kOp, node.op());
         for (const auto& [role, part] :

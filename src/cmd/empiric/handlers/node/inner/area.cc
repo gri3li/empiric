@@ -37,6 +37,9 @@ namespace empiric::cmd::empiric::handlers::node {
     }
 
     std::string Area::Value(const std::string& name, const std::string& field) const {
+        if (!Has(name)) {
+            return field == "name" ? name : field == "file" ? File(name) : "-";
+        }
         const tensorflow::NodeDef& node = Node(name);
         std::string value;
         if (field == "name") {

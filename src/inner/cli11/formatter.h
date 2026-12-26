@@ -46,9 +46,9 @@ namespace empiric::inner::cli11 {
      * @brief The groups of commands of the root, as docker's: the commands used
      * most, then the groups of commands. A command of kCommon is one of a group
      * too, added to the root a second time by the same function: `empiric run`
-     * is `empiric node run`. Commands of no group are under "Commands:". CLI11
-     * gives a new command its parent's group, so the group of a command is set
-     * after its subcommands are added.
+     * is `empiric node run`; but `check` is of the root only. Commands of no
+     * group are under "Commands:". CLI11 gives a new command its parent's group,
+     * so the group of a command is set after its subcommands are added.
      */
         static constexpr char kCommon[] = "Common Commands";
         static constexpr char kManagement[] = "Management Commands";
