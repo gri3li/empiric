@@ -77,9 +77,7 @@ namespace empiric::cmd::empiricd::inner::graph {
 
     std::string Stamper::Content(const tensorflow::NodeDef& node) {
         tensorflow::NodeDef copy = node;
-        copy.mutable_attr()->erase(::empiric::inner::definition::Times::kBirthTime);
-        copy.mutable_attr()->erase(::empiric::inner::definition::Times::kModifyTime);
-        copy.mutable_attr()->erase(::empiric::inner::definition::Times::kChangeTime);
+        ::empiric::inner::definition::Times::Remove(copy);
         std::string bytes;
         {
             google::protobuf::io::StringOutputStream stream(&bytes);

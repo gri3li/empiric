@@ -25,4 +25,10 @@ namespace empiric::inner::definition {
         return {time(kBirthTime), time(kModifyTime), time(kChangeTime)};
     }
 
+    void Times::Remove(tensorflow::NodeDef& node) {
+        for (const char* name : {kBirthTime, kModifyTime, kChangeTime}) {
+            node.mutable_attr()->erase(name);
+        }
+    }
+
 }

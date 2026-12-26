@@ -29,6 +29,9 @@ namespace empiric::inner::definition {
         // graph made elsewhere.
         static Times Of(const tensorflow::NodeDef& node, int64_t fallback);
 
+        // Takes the times out of `node`, such as to compare two nodes.
+        static void Remove(tensorflow::NodeDef& node);
+
         int64_t birth;
         int64_t modify;
         int64_t change;

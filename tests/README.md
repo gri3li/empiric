@@ -20,7 +20,7 @@ codes.
   tests/
   ├── <area>-<what>.test.sh   the tests
   ├── lib/lib.sh              the helpers every test sources
-  └── data/                   the graphs of the tests, and a custom op
+  └── data/                   the graphs of the tests, a custom op and a program
   ```
 - Each test is atomic: one file, one behavior, named `<area>-<what>.test.sh`,
   such as `rm-busy.test.sh`. The comment at its top says what it checks.
@@ -51,5 +51,7 @@ codes.
   them: it works on a copy. They belong to the tests only: `docs/examples/`
   keeps its own copy of `mul.pbtxt`, so a change here never changes the
   example of the docs.
+- A class that no command shows yet is tested by a small program of `data/`,
+  which `build_program` makes; once a command shows it, by the command.
 - A helper that more than one test needs goes in `lib/`, never in a test.
 - POSIX `sh` with `set -eu`, like the scripts in `scripts/`.

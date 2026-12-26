@@ -197,9 +197,7 @@ namespace empiric::inner::definition {
 
     NodeDef TextFormatter::Untimed(const NodeDef& node) {
         NodeDef untimed = node;
-        untimed.mutable_attr()->erase(Times::kBirthTime);
-        untimed.mutable_attr()->erase(Times::kModifyTime);
-        untimed.mutable_attr()->erase(Times::kChangeTime);
+        Times::Remove(untimed);
 
         return untimed;
     }
