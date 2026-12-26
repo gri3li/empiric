@@ -1,5 +1,5 @@
 # The lines of # at the top of a node, after the shebang, are its comment: it
-# reads back there, is right above the node in graph.pbtxt, survives a run and
+# reads back there, is right above the node in the graph file, survives a run and
 # a restart, and a text with none drops it.
 . "$(dirname "$0")/lib/lib.sh"
 start
@@ -9,7 +9,7 @@ expect_ok cp "$WORK/y" "$VFS/nodes/y.pbtxt"
 expect "$(sed -n 3,5p "$VFS/nodes/y.pbtxt")" "$(printf '%s\n' '# y is x times w.' '#' '#   indented')" "the comment of y"
 expect "$(sed -n 6,7p "$VFS/nodes/y.pbtxt")" "$(printf '%s\n' 'node {' '  name: "y"')" "the node after its comment"
 grep -q '_comment\|lost' "$VFS/nodes/y.pbtxt" && fail "y shows more than its comment: $(cat "$VFS/nodes/y.pbtxt")"
-expect "$(grep -A1 '^# y is x times w.' "$VFS/graph.pbtxt" | tail -1)" "#" "the comment of y in graph.pbtxt"
+expect "$(grep -A1 '^# y is x times w.' "$GRAPH" | tail -1)" "#" "the comment of y in the graph file"
 expect "$("$EMPIRIC" node run "$VFS/nodes/y.pbtxt" --input x=3 2>/dev/null)" "6" "y with a comment"
 stop
 "$EMPIRICD" "$GRAPH" "$VFS" --listen "127.0.0.1:$PORT" >"$LOG" 2>&1 &

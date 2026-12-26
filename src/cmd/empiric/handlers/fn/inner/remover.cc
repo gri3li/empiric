@@ -38,7 +38,7 @@ namespace empiric::cmd::empiric::handlers::fn {
             if (caller.starts_with("gradient of ")) {
                 std::string message = given;
                 message += ": the " + caller;
-                message += ", in graph.pbtxt, which a file does not change";
+                message += ", in the graph file, which no file of the mount changes";
                 throw std::runtime_error(message);
             }
             const size_t colon = caller.find(':');

@@ -1,5 +1,5 @@
 # empiric fn mk --from and --from-loop keep the comments of the nodes they
-# move into a body: both write all of graph.pbtxt at once, which once left
+# move into a body: both write the whole graph file at once, which once left
 # the comments of bodies out.
 . "$(dirname "$0")/lib/lib.sh"
 start tests/data/scopes.pbtxt

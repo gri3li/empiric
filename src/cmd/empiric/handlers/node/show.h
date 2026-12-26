@@ -1,5 +1,5 @@
 // empiric node show: a node and the nodes around it, all from one version of
-// graph.pbtxt.
+// the graph.
 //
 // docs/commands/node.md#node-show
 

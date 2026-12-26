@@ -9,9 +9,6 @@ namespace empiric::inner::layout {
         if (parts.empty()) {
             return Location{.kind = Kind::kRoot};
         }
-        if (parts[0] == "graph.pbtxt" && parts.size() == 1) {
-            return Location{.kind = Kind::kGraph};
-        }
         if (parts[0] == kInfo) {
             if (parts.size() == 1) {
                 return Location{.kind = Kind::kInfo};

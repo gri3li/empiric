@@ -1,6 +1,6 @@
 # empiric node run --debug writes the dumps of Debugger V2 to the root of the
 # logdir, which TensorBoard reads as one run: the graph and a trace of each
-# tensor, NaN as NaN; graph.pbtxt stays as it is. A second run, after a
+# tensor, NaN as NaN; the graph file stays as it is. A second run, after a
 # restart of empiricd, goes to the same run, and is on the disk within a
 # second, while empiricd still runs.
 . "$(dirname "$0")/lib/lib.sh"
@@ -8,7 +8,7 @@
 start
 before=$(cat "$GRAPH")
 expect "$("$EMPIRIC" node run "$VFS/nodes/y.pbtxt" --input x=nan --debug)" "nan" "the value of y"
-expect "$(cat "$GRAPH")" "$before" "graph.pbtxt after --debug"
+expect "$(cat "$GRAPH")" "$before" "the graph file after --debug"
 stop
 # The server names its files by the second: a second empiricd in the same
 # second would write over those of the first.

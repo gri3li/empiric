@@ -1,5 +1,5 @@
 // Node files removed, as empiric node rm does: all checked first against one
-// version of graph.pbtxt, then one unlink each, those that refer to others
+// version of the graph, then one unlink each, those that refer to others
 // first. Nothing is removed when one of the nodes cannot go. The nodes are of
 // one area: nodes/, or the body of one function.
 

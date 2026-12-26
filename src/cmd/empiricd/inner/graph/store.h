@@ -9,10 +9,10 @@
 #include <shared_mutex>
 #include <string>
 
-#include "cmd/empiricd/inner/graph/file_stamp.h"
 #include "cmd/empiricd/inner/graph/graph.h"
-#include "cmd/empiricd/inner/graph/loader.h"
 #include "inner/definition/validator.h"
+#include "inner/source/loader.h"
+#include "inner/source/stamp.h"
 
 namespace empiric::cmd::empiricd::inner::graph {
 
@@ -23,7 +23,7 @@ namespace empiric::cmd::empiricd::inner::graph {
         // nodes. TensorFlow need not accept the rest.
         Store(
             const std::string& path,
-            const Loader& loader,
+            const ::empiric::inner::source::Loader& loader,
             const ::empiric::inner::definition::Validator& validator
         );
 
@@ -48,13 +48,13 @@ namespace empiric::cmd::empiricd::inner::graph {
         );
 
         // The version of the file that was read at the start.
-        const std::optional<FileStamp>& stamp() const { return stamp_; }
+        const std::optional<::empiric::inner::source::Stamp>& stamp() const { return stamp_; }
 
       private:
         // Readers take it shared; Swap() takes it alone.
         mutable std::shared_mutex mutex_;
         Graph graph_;
-        std::optional<FileStamp> stamp_;
+        std::optional<::empiric::inner::source::Stamp> stamp_;
     };
 
 }

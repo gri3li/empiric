@@ -1,5 +1,5 @@
 // Node files written to a mount: the node checked against one version of
-// graph.pbtxt, then written as cp would.
+// the graph, then written as cp would.
 
 #pragma once
 

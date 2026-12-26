@@ -128,7 +128,8 @@ A node outside the scope that sits between two nodes of the scope is an
 error, since the call would then depend on its own output. In the body of a
 loop of control flow v1, the way back through `NextIteration` to the next
 iteration does not count, so a scope there can become a function. The new graph
-is checked and written at once. The scope, what it takes and what takes it must
+is checked, and the graph file changed at once, so the command has to run where the
+file is. The scope, what it takes and what takes it must
 be right; the rest of the graph may be broken.
 
 ### From a loop: `--from-loop`
@@ -210,4 +211,4 @@ hint: --recursive removes them too
 | `-r, --recursive` | Also remove the nodes that call it, as `node rm -r` does. |
 | `-n, --dry-run` | Print the files it would remove; remove nothing. |
 
-Gradients in the library can be changed only by editing `graph.pbtxt`.
+Gradients in the library can be changed only by editing the graph file.

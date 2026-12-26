@@ -1,4 +1,4 @@
-# A node file: the shebang, a blank line, then the node as in graph.pbtxt,
+# A node file: the shebang, a blank line, then the node as in the graph file,
 # `node { ... }`. A message is on one line if it fits in 80 columns.
 . "$(dirname "$0")/lib/lib.sh"
 start

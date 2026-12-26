@@ -1,8 +1,8 @@
-#include "cmd/empiricd/inner/graph/file_stamp.h"
+#include "inner/source/stamp.h"
 
-namespace empiric::cmd::empiricd::inner::graph {
+namespace empiric::inner::source {
 
-    FileStamp FileStamp::Of(const struct stat& st) {
+    Stamp Stamp::Of(const struct stat& st) {
         return {
             .inode = st.st_ino,
             .size = st.st_size,
@@ -10,7 +10,7 @@ namespace empiric::cmd::empiricd::inner::graph {
         };
     }
 
-    std::optional<FileStamp> FileStamp::Of(const std::string& path) {
+    std::optional<Stamp> Stamp::Of(const std::string& path) {
         struct stat st{};
         if (::stat(path.c_str(), &st) != 0) {
             return std::nullopt;
@@ -19,7 +19,7 @@ namespace empiric::cmd::empiricd::inner::graph {
         return Of(st);
     }
 
-    std::optional<FileStamp> FileStamp::Of(int fd) {
+    std::optional<Stamp> Stamp::Of(int fd) {
         struct stat st{};
         if (::fstat(fd, &st) != 0) {
             return std::nullopt;

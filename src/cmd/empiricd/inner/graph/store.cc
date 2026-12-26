@@ -9,12 +9,15 @@ namespace empiric::cmd::empiricd::inner::graph {
 
     Store::Store(
         const std::string& path,
-        const Loader& loader,
+        const ::empiric::inner::source::Loader& loader,
         const ::empiric::inner::definition::Validator& validator
     )
         // Before the read: a change during it is seen as one after it.
-        : stamp_(FileStamp::Of(path)) {
-        loader.Load(graph_, path);
+        : stamp_(::empiric::inner::source::Stamp::Of(path)) {
+        graph_.def = loader.Load(path);
+        graph_.loaded = stamp_ ? stamp_->mtime : 0;
+        graph_.changed = graph_.loaded;
+        graph_.Reindex();
         try {
             validator.Check(graph_.def);
         } catch (const ::empiric::inner::definition::EditError& error) {

@@ -19,4 +19,3 @@ grep -q 'string_val: "\\377"' "$GRAPH" || fail "the binary string is not escaped
 grep -q '\\320' "$GRAPH" && fail "octal escapes of UTF-8 are left: $(grep -n '\\320' "$GRAPH")"
 grep -q 'description: "Квадрат числа\."' library/SquareOf/function.pbtxt ||
     fail "function.pbtxt shows the description escaped"
-grep -q 'description: "Квадрат числа\."' graph.pbtxt || fail "graph.pbtxt shows the description escaped"

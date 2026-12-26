@@ -2,17 +2,18 @@
 # graph while it is read is not in it, and the next open has the change.
 . "$(dirname "$0")/lib/lib.sh"
 start
-before=$(cat "$VFS/graph.pbtxt")
-python3 - "$VFS" >"$WORK/snapshot.txt" 2>&1 <<'PY' || fail "the read: $(cat "$WORK/snapshot.txt")"
+cp "$VFS/.empiric/graph.pb" "$WORK/before"
+python3 - "$VFS" >"$WORK/snapshot" 2>"$WORK/err" <<'PY' || fail "the read: $(cat "$WORK/err")"
 import os, sys
 root = sys.argv[1]
-fd = os.open(os.path.join(root, "graph.pbtxt"), os.O_RDONLY)
+fd = os.open(os.path.join(root, ".empiric", "graph.pb"), os.O_RDONLY)
 text = os.read(fd, 10)
 os.remove(os.path.join(root, "nodes", "y.pbtxt"))
 while piece := os.read(fd, 10):
     text += piece
 os.close(fd)
-sys.stdout.write(text.decode())
+sys.stdout.buffer.write(text)
 PY
-expect "$(cat "$WORK/snapshot.txt")" "$before" "graph.pbtxt read across a change"
-expect "$(grep -c '^node {' "$VFS/graph.pbtxt")" "2" "the nodes after the change"
+cmp "$WORK/snapshot" "$WORK/before" || fail "graph.pb read across a change is not as it was"
+cmp -s "$VFS/.empiric/graph.pb" "$WORK/before" && fail "the next open has no change"
+true

@@ -46,7 +46,7 @@ namespace empiric::cmd::empiricd::inner::graph {
         // since the epoch: the times of a node without its own, and of what is not
         // of the graph, such as the file server.
         int64_t loaded = 0;
-        // The time of the last change of the graph: of graph.pbtxt and of the
+        // The time of the last change of the graph: of .empiric/graph.pb and the
         // directories, as a removal changes them too.
         int64_t changed = 0;
     };

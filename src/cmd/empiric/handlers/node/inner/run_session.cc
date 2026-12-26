@@ -33,7 +33,7 @@ namespace empiric::cmd::empiric::handlers::node {
             options(TF_NewImportGraphDefOptions(), TF_DeleteImportGraphDefOptions);
         ::empiric::inner::tf::Status status;
         TF_GraphImportGraphDef(graph_, buffer.get(), options.get(), status.get());
-        status.Check("graph.pbtxt");
+        status.Check("the graph");
         const std::unique_ptr<TF_SessionOptions, decltype(&TF_DeleteSessionOptions)> session(
             TF_NewSessionOptions(),
             TF_DeleteSessionOptions

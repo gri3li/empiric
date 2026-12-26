@@ -25,7 +25,6 @@ For the graph `y = x * w` mounted at `/mnt/graph`:
 
 ```
 /mnt/graph/
-├── graph.pbtxt            the whole GraphDef, as text
 ├── nodes/
 │   ├── x.pbtxt            one file per node
 │   ├── w.pbtxt
@@ -48,7 +47,7 @@ The usual tools are enough to explore a graph: `ls`, `cat`, `grep`, `find`.
 ## Nodes
 
 A node is a file with its `NodeDef` in the protobuf text format, the same text
-as its block in `graph.pbtxt`:
+as its block in the graph file:
 
 ```
 #!/usr/bin/env -S empiric node run
@@ -73,7 +72,7 @@ node {
   comment. See [`node run`](commands/node.md#node-run).
 - **Comments are kept.** The `#` lines at the top of a node file (after the
   shebang) are the node's comment. It is stored in the graph as the `_comment`
-  attribute, and in `graph.pbtxt` it appears as `#` lines right above
+  attribute, and in the graph file it appears as `#` lines right above
   `node {`. Other comments are lost: the text format has no place for them.
 - **A node may be written in short form**, with just the fields:
   `echo 'op: "NoOp"' > nodes/z.pbtxt`. TensorFlow fills in the attributes it
@@ -86,7 +85,6 @@ File operations change the graph, and the graph file is saved right after each:
 | Operation | Effect |
 |---|---|
 | write `nodes/<name>.pbtxt` | add or replace the node, on `close()` |
-| write `graph.pbtxt` | replace the whole graph |
 | `rm` a node | remove it; the nodes that use it keep the input |
 | `mv` a node or a directory | rename it; the inputs of other nodes follow |
 | `mkdir` in `nodes/` | create an empty scope |
@@ -180,7 +178,7 @@ sed -i 's/op: "Mul"/op: "Add"/' nodes/y.pbtxt
 the nodes that use it keep the input. **A draft is only in memory**: if nothing
 puts the node back, it is gone at the unmount, so `mv y.pbtxt y.txt` is a way to
 lose a node. A scope or a function with drafts cannot be removed. There are no
-drafts beside `graph.pbtxt` and `function.pbtxt`.
+drafts beside `function.pbtxt`.
 
 ## Functions
 
@@ -269,7 +267,8 @@ TensorBoard go to `<graph>.logs/` next to it.
 
 ## The graph file
 
-The graph file is the truth: a change of the mount is saved to it at once, and a
+The whole graph as text is not in the mount: it is the file that was mounted,
+`empiric mount ls` tells which. The graph file is the truth: a change of the mount is saved to it at once, and a
 change of the file is in the mount at once. So `git checkout`, `git pull` or an
 editor may change the file while it is mounted; there is no need to mount it
 again. The next change of the mount is made to the graph that is in the file then,

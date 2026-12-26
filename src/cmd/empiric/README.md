@@ -82,4 +82,4 @@ its command line in [src/cmd/](../README.md).
   would otherwise keep, then dies of the signal; a second signal ends it at
   once. One thread waits for these signals, the others block them.
 - `--debug` and `--stat` add their ops to the run's own copy of the graph, so
-  `graph.pbtxt` stays as it is.
+  the graph stays as it is.

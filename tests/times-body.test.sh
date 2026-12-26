@@ -1,6 +1,6 @@
 # A node of the body of a function has times as a node of nodes/: touch sets
 # its mtime, kept by a move of the node and of its function and by a restart;
-# a node written is new; graph.pbtxt in the mount shows none, and a run takes
+# a node written is new; the files of the mount show none, and a run takes
 # the function as it was.
 . "$(dirname "$0")/lib/lib.sh"
 start tests/data/square.pbtxt
@@ -16,7 +16,7 @@ expect_ok mv $body/mul.pbtxt $body/m.pbtxt
 expect "$(stat -c %Y $body/m.pbtxt)" "1577934245" "the mtime of m, once mul"
 expect_ok "$EMPIRIC" fn mv SquareOf Sq
 expect "$(stat -c %Y library/Sq/nodes/m.pbtxt)" "1577934245" "the mtime after fn mv"
-grep -q _mtime graph.pbtxt && fail "graph.pbtxt of the mount shows times"
+grep -q _mtime library/Sq/nodes/m.pbtxt && fail "a file of the mount shows times"
 grep -q _mtime "$GRAPH" || fail "the graph file has no times"
 expect "$("$EMPIRIC" node run nodes/y.pbtxt --input x=3)" "9" "the run of y"
 cd "$WORK"

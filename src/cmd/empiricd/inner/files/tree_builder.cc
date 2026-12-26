@@ -85,14 +85,8 @@ namespace empiric::cmd::empiricd::inner::files {
             case Kind::kRoot:
                 return Dir(
                     false,
-                    {::empiric::inner::layout::Location::kInfo,
-                     "graph.pbtxt",
-                     "library",
-                     "nodes",
-                     "resources"}
+                    {::empiric::inner::layout::Location::kInfo, "library", "nodes", "resources"}
                 );
-            case Kind::kGraph:
-                return File(true, text_formatter_.Graph(graph.def));
             case Kind::kInfo:
                 return Dir(
                     false,
@@ -197,10 +191,9 @@ namespace empiric::cmd::empiricd::inner::files {
         if (!entry || location->kind == Kind::kNode) {
             return entry;
         }
-        const bool of_graph = location->kind == Kind::kRoot || location->kind == Kind::kGraph ||
-            location->kind == Kind::kSnapshot || location->kind == Kind::kScope ||
-            location->kind == Kind::kLibrary || location->kind == Kind::kFunctionDir ||
-            location->kind == Kind::kFunction;
+        const bool of_graph = location->kind == Kind::kRoot || location->kind == Kind::kSnapshot ||
+            location->kind == Kind::kScope || location->kind == Kind::kLibrary ||
+            location->kind == Kind::kFunctionDir || location->kind == Kind::kFunction;
         entry->mtime = of_graph ? graph.changed : graph.loaded;
         entry->ctime = entry->mtime;
 

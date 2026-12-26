@@ -26,7 +26,7 @@ flowchart TB
     board([board: TensorBoard, http://127.0.0.1:6006])
 
     subgraph empiricd["empiricd: one process"]
-        fs["file system (FUSE)<br/>nodes/ library/ graph.pbtxt | resources/ | .empiric/"]
+        fs["file system (FUSE)<br/>nodes/ library/ | resources/ | .empiric/"]
         definition["<b>definition</b><br/>GraphDef + indexes<br/>commit: edit, complete, save"]
         resources["<b>resources</b><br/>no copy, no cache<br/>read, destroy"]
         subgraph server["TensorFlow server, grpc://127.0.0.1:1561"]
@@ -39,7 +39,7 @@ flowchart TB
 
     person -->|files| fs
     edits -->|"check on a snapshot,<br/>then files"| fs
-    fs -->|"nodes/, library/, graph.pbtxt"| definition
+    fs -->|"nodes/, library/"| definition
     fs -->|"resources/"| resources
     definition <-->|load, save| file
     definition -.->|"declares resources by name<br/>(one way)"| resources
@@ -64,8 +64,8 @@ too:
 | a change | one commit | a step of a run; `rm resources/x` |
 
 The TensorBoard events in the logdir are neither: they are a view, written by
-both and owned by neither. empiricd writes the graph there, just as it writes
-`graph.pbtxt`; the summary ops of a run write the rest on the server. The
+both and owned by neither. empiricd writes the graph there, just as it shows it
+in `.empiric/graph.pb`; the summary ops of a run write the rest on the server. The
 Debugger V2 dumps of a run with `--debug` are a view too: the client writes
 the graph of its run, and its debug ops on the server write the tensors, all
 in the root of the logdir, where the plugin reads them. The logdir is a
@@ -145,8 +145,10 @@ commands. In a body, an input is `x` for an argument, `mul:z:0` for an output,
 and `^mul` for a control input. TensorFlow checks a body only when it is
 called, so `empiric check`, and the commands that change a function, check it with
 a call of its own, on placeholders. `empiric fn mk --from`
-turns a scope into a function and puts a call in its place, in a single write
-of `graph.pbtxt`. `empiric fn mk --from-loop` turns a control flow v1 loop, as
+turns a scope into a function and puts a call in its place. It changes the graph
+file itself, in a single rename (`client::SourceEditor`), and empiricd reads the
+file anew: written a node at a time, each a save of the graph, a loop of 500 nodes
+took a minute. `empiric fn mk --from-loop` turns a control flow v1 loop, as
 built by `tf.while_loop`, into a `While` with one function for the body and
 one for the condition. It uses TensorFlow's XLA pass for this, and the client then renames the result to our
 names.
@@ -156,11 +158,11 @@ and `_ctime`. They are part of the definition and saved in the graph file, so
 they survive a restart. A commit sets them by comparing each node, without
 its times, to its previous version; nodes of a body are matched by function
 name and node name. `touch` sets `_mtime`. The files in the mount report these
-times through `stat`; the text of a node and `graph.pbtxt` leave them out. A
+times through `stat`; the text of a node leaves them out. A
 function and its files have the time of the last change to the graph.
 
 **The graph for TensorBoard.** On load and after each save, empiricd writes
-the graph as an event to `<logdir>/graph/`, the `graph` run in TensorBoard. Like `graph.pbtxt`, it is a view of the definition: the graph
+the graph as an event to `<logdir>/graph/`, the `graph` run in TensorBoard. Like `.empiric/graph.pb`, it is a view of the definition: the graph
 file remains the truth, and a failure to write the event is only a warning.
 The other events, scalars and histograms, come from runs: the graph's summary
 ops write them on the server.
@@ -168,7 +170,7 @@ ops write them on the server.
 **A change of the graph file by another program.** Every commit is saved at once,
 so empiricd holds nothing that is not in the file, and when the file changes it
 reads it anew, with no merge. It remembers the inode, the size and the
-modification time of the file it saved or read (`graph::FileStamp`) and compares
+modification time of the file it saved or read (`source::Stamp`) and compares
 them before each read of the tree and each commit; a file that has changed is
 read once it stays the same for 50 ms. A save looks once more right before the
 rename, and does the edit again on the new graph if the file has changed. The file
@@ -204,7 +206,7 @@ there too, in a file set of its own, which is the main one, because the reader
 takes graphs only from the first file set. A single run ID per logdir ties
 together the file sets of all clients and servers of the graph. TensorFlow's
 writer buffers the traces, so empiricd flushes it every second.
-`graph.pbtxt` does not change.
+the graph does not change.
 
 **The reference.** `empiric op` reads the op registry of the TensorFlow build
 that empiric links against: no mount and no server needed. It is the same
@@ -246,7 +248,7 @@ What a user sees of each is in [Concepts](concepts.md) and
 
 | Idea | Classes |
 |---|---|
-| the definition with its indexes | `graph::Graph`, `graph::Store`; `graph::Loader` and `graph::Saver` for its file |
+| the definition with its indexes | `graph::Graph`, `graph::Store`; `inner::source::Loader` and `Saver` for its file |
 | a commit, and the graph file read anew | `graph::Committer`, with `inner::definition::NodeChecker` for a node by itself, `Completer` for the attributes and `graph::Stamper` for the node times |
 | an edit, the same for empiricd and a client | `inner::definition::NodeEditor`, `FunctionEditor`, `Validator` |
 | the files of a mount | `files::TreeReader` and `TreeBuilder` to read, `files::Committer` for what is written |

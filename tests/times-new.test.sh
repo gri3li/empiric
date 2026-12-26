@@ -2,7 +2,7 @@
 . "$(dirname "$0")/lib/lib.sh"
 start
 cd "$VFS"
-loaded=$(stat -c %Y graph.pbtxt)
+loaded=$(stat -c %Y .empiric/graph.pb)
 sleep 1.1
 expect_ok "$EMPIRIC" node mk nodes/z.pbtxt Identity --input y
 [ "$(stat -c %Y nodes/z.pbtxt)" -gt "$loaded" ] || fail "the mtime of z is not now"

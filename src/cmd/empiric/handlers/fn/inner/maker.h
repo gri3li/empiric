@@ -15,10 +15,9 @@
 #include "cmd/empiric/inner/client/locator.h"
 #include "cmd/empiric/inner/client/node_file.h"
 #include "cmd/empiric/inner/client/reader.h"
-#include "cmd/empiric/inner/client/writer.h"
+#include "cmd/empiric/inner/client/source_editor.h"
 #include "cmd/empiric/inner/graph/edit_checker.h"
 #include "inner/definition/function_editor.h"
-#include "inner/definition/text_formatter.h"
 #include "inner/op/registry.h"
 
 namespace empiric::cmd::empiric::handlers::fn {
@@ -46,8 +45,7 @@ namespace empiric::cmd::empiric::handlers::fn {
             const LoopExtractor& loops,
             const inner::client::Locator& locator,
             const inner::client::Reader& mount_reader,
-            const inner::client::Writer& mount_writer,
-            const ::empiric::inner::definition::TextFormatter& text_formatter,
+            const inner::client::SourceEditor& sources,
             const ::empiric::inner::definition::FunctionEditor& function_editor,
             const inner::graph::EditChecker& edits,
             const ::empiric::inner::op::Registry& registry
@@ -59,8 +57,7 @@ namespace empiric::cmd::empiric::handlers::fn {
             , loops_(loops)
             , locator_(locator)
             , mount_reader_(mount_reader)
-            , mount_writer_(mount_writer)
-            , text_formatter_(text_formatter)
+            , sources_(sources)
             , function_editor_(function_editor)
             , edits_(edits)
             , registry_(registry) {}
@@ -72,6 +69,13 @@ namespace empiric::cmd::empiric::handlers::fn {
         void Make(const std::string& name, const Settings& settings) const;
 
       private:
+        // `def` with no times on the nodes that `before` has not got, those of new
+        // functions too: they are new, though made of others.
+        static tensorflow::GraphDef Untimed(
+            tensorflow::GraphDef def,
+            const tensorflow::GraphDef& before
+        );
+
         const Reader& reader_;
         const Writer& writer_;
         const Editor& editor_;
@@ -79,8 +83,7 @@ namespace empiric::cmd::empiric::handlers::fn {
         const LoopExtractor& loops_;
         const inner::client::Locator& locator_;
         const inner::client::Reader& mount_reader_;
-        const inner::client::Writer& mount_writer_;
-        const ::empiric::inner::definition::TextFormatter& text_formatter_;
+        const inner::client::SourceEditor& sources_;
         const ::empiric::inner::definition::FunctionEditor& function_editor_;
         const inner::graph::EditChecker& edits_;
         const ::empiric::inner::op::Registry& registry_;

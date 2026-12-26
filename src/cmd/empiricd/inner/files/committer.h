@@ -4,7 +4,6 @@
 
 #include "cmd/empiricd/inner/files/change_runner.h"
 #include "cmd/empiricd/inner/files/handle.h"
-#include "cmd/empiricd/inner/graph/committer.h"
 #include "cmd/empiricd/inner/graph/function_editor.h"
 #include "cmd/empiricd/inner/graph/node_editor.h"
 #include "inner/definition/text_parser.h"
@@ -15,21 +14,19 @@ namespace empiric::cmd::empiricd::inner::files {
       public:
         // What it takes must outlive it.
         Committer(
-            graph::Committer& graph,
             const graph::NodeEditor& nodes,
             const graph::FunctionEditor& functions,
             const ChangeRunner& runner,
             const ::empiric::inner::definition::TextParser& text_parser
         )
-            : graph_(graph)
-            , nodes_(nodes)
+            : nodes_(nodes)
             , functions_(functions)
             , runner_(runner)
             , text_parser_(text_parser) {}
 
-        // Commits the text of `handle` if it changed: the node named by the path,
-        // the function for the file of a function, or the graph for graph.pbtxt. With `written_only`,
-        // only if it was written to. Returns 0 or -errno.
+        // Commits the text of `handle` if it changed: the node named by the path, or
+        // the function for the file of a function. With `written_only`, only if it was
+        // written to. Returns 0 or -errno.
         int Commit(Handle& handle, bool written_only = false) const;
 
       private:
@@ -38,7 +35,6 @@ namespace empiric::cmd::empiricd::inner::files {
         template <class Parse>
         static auto Parsed(const Parse& parse);
 
-        graph::Committer& graph_;
         const graph::NodeEditor& nodes_;
         const graph::FunctionEditor& functions_;
         const ChangeRunner& runner_;

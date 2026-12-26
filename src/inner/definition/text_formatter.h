@@ -1,4 +1,4 @@
-// The text of the files of a graph: a node, graph.pbtxt and the file of a
+// The text of the files of a graph: a node, the graph file and the file of a
 // function, in the protobuf text format laid out as a person would write it. A
 // message goes on one line when the line, with its indent, fits in 80 columns,
 //
@@ -40,13 +40,12 @@ namespace empiric::inner::definition {
         // The fields of a message in that format, such as a FunctionDef.
         std::string Message(const google::protobuf::Message& message) const;
 
-        // A node, as in graph.pbtxt: its comment as lines of #, then
+        // A node, as in the graph file: its comment as lines of #, then
         // `node { ... }`; without its times (Times).
         std::string Node(const tensorflow::NodeDef& node) const;
 
         // A graph, the comment of each node right above it. The times of the nodes
-        // are left out, as in Node(), unless `times`: so a save writes them, and a
-        // mount shows none.
+        // are left out, as in Node(), unless `times`, as a save writes them.
         std::string Graph(const tensorflow::GraphDef& def, bool times = false) const;
 
         // The lines of a text, without their line feeds.

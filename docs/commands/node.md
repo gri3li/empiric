@@ -263,7 +263,7 @@ a broken node elsewhere does not stop it. When the part itself is broken, the
 run fails, and the error says what is wrong:
 
 ```
-empiric error: graph.pbtxt: Node 'y': Unknown input node 'gone'
+empiric error: the graph: Node 'y': Unknown input node 'gone'
 ```
 
 [`empiric check`](check.md) tells all that is wrong with a graph.
@@ -350,8 +350,8 @@ empiric node run nodes/y.pbtxt --input x=3 --debug=shape
 
 The mode must be given with `=`, since the next argument is the node. Debug
 ops are added only to this run's copy of the graph, which has only the part it
-needs, and Debugger V2 shows that part; `graph.pbtxt` does not change. Full tensor values are not recorded: TensorBoard's plugin deadlocks on
-them. To start over, remove all `tfdbg_events.*` files in the logdir together.
+needs, and Debugger V2 shows that part; the graph does not change. Full tensor
+values are not recorded: TensorBoard's plugin deadlocks on them. To start over, remove all `tfdbg_events.*` files in the logdir together.
 
 ## Attribute values
 

@@ -22,6 +22,7 @@
 #include "cmd/empiric/inner/client/locator.h"
 #include "cmd/empiric/inner/client/path_formatter.h"
 #include "cmd/empiric/inner/client/reader.h"
+#include "cmd/empiric/inner/client/source_editor.h"
 #include "cmd/empiric/inner/client/writer.h"
 #include "cmd/empiric/inner/graph/checker.h"
 #include "cmd/empiric/inner/graph/edit_checker.h"
@@ -31,11 +32,14 @@
 #include "inner/definition/function_editor.h"
 #include "inner/definition/node_checker.h"
 #include "inner/definition/text_formatter.h"
+#include "inner/definition/text_parser.h"
 #include "inner/definition/validator.h"
 #include "inner/log/logger.h"
 #include "inner/mounts/registry.h"
 #include "inner/op/library_loader.h"
 #include "inner/op/registry.h"
+#include "inner/source/loader.h"
+#include "inner/source/saver.h"
 
 namespace empiric::cmd::empiric::handlers::fn {
 
@@ -131,6 +135,10 @@ namespace empiric::cmd::empiric::handlers::fn {
                 parts,
                 completer
             );
+            const ::empiric::inner::definition::TextParser text_parser;
+            const ::empiric::inner::source::Loader source_loader(text_parser);
+            const ::empiric::inner::source::Saver source_saver(text_formatter);
+            const inner::client::SourceEditor sources(mounts, source_loader, source_saver);
             const Maker maker(
                 reader,
                 writer,
@@ -139,8 +147,7 @@ namespace empiric::cmd::empiric::handlers::fn {
                 loops,
                 locator,
                 mount_reader,
-                mount_writer,
-                text_formatter,
+                sources,
                 function_editor,
                 edits,
                 registry

@@ -2,7 +2,6 @@
 // Shared by empiricd and empiric. Only the text of paths: whether a node, a
 // scope or a function exists is for the one that has the graph.
 //
-//   graph.pbtxt                  the whole GraphDef
 //   .empiric/graph.pb            the whole GraphDef in the binary format, for the
 //                                programs that read it: a copy, not to be changed
 //   .empiric/server              the address of the server, grpc://localhost:<port>
@@ -34,7 +33,6 @@ namespace empiric::inner::layout {
 
     enum class Kind {
         kRoot, // the root of the mount
-        kGraph, // graph.pbtxt
         kInfo, // .empiric/: what the mount is, one value per file
         kSnapshot, // .empiric/graph.pb
         kServer, // .empiric/server

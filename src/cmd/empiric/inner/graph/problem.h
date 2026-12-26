@@ -16,7 +16,8 @@ namespace empiric::cmd::empiric::inner::graph {
         // it names, which a change of another node may mend.
         bool own = false;
 
-        // The file it is of, from the root of the mount: nodes/y.pbtxt.
+        // The file it is of, from the root of the mount: nodes/y.pbtxt, or nodes for
+        // one of the graph.
         std::string File() const {
             using ::empiric::inner::layout::Location;
             if (!node.empty()) {
@@ -24,7 +25,7 @@ namespace empiric::cmd::empiric::inner::graph {
             }
 
             return function.empty()
-                ? "graph.pbtxt"
+                ? "nodes"
                 : Location::FunctionPath(function) + "/" + Location::kFunctionFile;
         }
 

@@ -1,4 +1,4 @@
-#include "cmd/empiricd/inner/graph/saver.h"
+#include "inner/source/saver.h"
 
 #include <cerrno>
 #include <cstdio>
@@ -7,15 +7,15 @@
 #include <stdexcept>
 #include <unistd.h>
 
-#include "cmd/empiricd/inner/graph/loader.h"
+#include "inner/source/loader.h"
 #include "tsl/platform/env.h"
 
-namespace empiric::cmd::empiricd::inner::graph {
+namespace empiric::inner::source {
 
-    std::optional<FileStamp> Saver::Save(
+    std::optional<Stamp> Saver::Save(
         const tensorflow::GraphDef& def,
         const std::string& path,
-        const std::optional<FileStamp>& expected
+        const std::optional<Stamp>& expected
     ) const {
         const std::string temporary = path + ".tmp-" + std::to_string(getpid());
         tsl::Env* env = tsl::Env::Default();
@@ -31,7 +31,7 @@ namespace empiric::cmd::empiricd::inner::graph {
         const int fd = ::open(temporary.c_str(), O_RDONLY | O_CLOEXEC);
         const bool synced = fd >= 0 && ::fsync(fd) == 0;
         const std::string reason = synced ? "" : std::strerror(errno);
-        const std::optional<FileStamp> stamp = synced ? FileStamp::Of(fd) : std::nullopt;
+        const std::optional<Stamp> stamp = synced ? Stamp::Of(fd) : std::nullopt;
         if (fd >= 0) {
             ::close(fd);
         }
@@ -39,7 +39,7 @@ namespace empiric::cmd::empiricd::inner::graph {
             std::remove(temporary.c_str());
             throw std::runtime_error(temporary + ": " + reason);
         }
-        if (FileStamp::Of(path) != expected) {
+        if (Stamp::Of(path) != expected) {
             std::remove(temporary.c_str());
 
             return std::nullopt;

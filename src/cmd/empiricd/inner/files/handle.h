@@ -3,12 +3,12 @@
 // A draft (draft_store.h) is written as it is, with nothing to commit.
 //
 // A file open for writing keeps its text in its handle; close() commits it
-// (flush): a node, or the whole graph for graph.pbtxt. Nothing else is kept
+// (flush): a node or a function. Nothing else is kept
 // besides the graph: a file being made exists only until it is closed.
 //
 // A shell opens `> file`, moves it to stdout with dup2() and closes the first
 // descriptor before it writes: a flush with nothing written commits nothing,
-// or `cat g > graph.pbtxt` would save an empty graph first. Such a file, only
+// or `cat n > nodes/y.pbtxt` would write an empty node first. Such a file, only
 // emptied by O_TRUNC, is committed at its last close (release).
 
 #pragma once
@@ -36,10 +36,9 @@ namespace empiric::cmd::empiricd::inner::files {
         }
 
         // Whether a file of the tree may be written: a node, of the graph or of a
-        // body, the file of a function, or graph.pbtxt.
+        // body, or the file of a function.
         static bool IsWritable(const ::empiric::inner::layout::Location& location) {
-            return location.kind == ::empiric::inner::layout::Kind::kGraph ||
-                location.kind == ::empiric::inner::layout::Kind::kNode ||
+            return location.kind == ::empiric::inner::layout::Kind::kNode ||
                 location.kind == ::empiric::inner::layout::Kind::kFunction;
         }
 

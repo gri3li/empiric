@@ -3,7 +3,7 @@
 // of the node, so they go with it, and are saved in the file of the graph:
 // _btime, _mtime, _ctime, an int each, in nanoseconds since the epoch.
 // TensorFlow does not check an attribute that starts with _. The text of a node
-// or of graph.pbtxt in a mount does not show them (TextFormatter).
+// in a mount does not show them (TextFormatter).
 
 #pragma once
 

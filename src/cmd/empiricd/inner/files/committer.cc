@@ -28,11 +28,6 @@ namespace empiric::cmd::empiricd::inner::files {
         handle.written = false;
 
         return runner_.Run("write", handle.path, [&] {
-            if (handle.location.kind == ::empiric::inner::layout::Kind::kGraph) {
-                graph_.PutGraph(Parsed([&] { return text_parser_.Graph(handle.text); }));
-
-                return;
-            }
             // The path is the name: a name in the text, if any, is not.
             if (handle.location.kind == ::empiric::inner::layout::Kind::kFunction) {
                 tensorflow::FunctionDef function = Parsed([&] {

@@ -1,6 +1,6 @@
 // Where the root of a mount is, and what a path is in it. The root is the
 // nearest directory above with .empiric/, as git finds .git/: only a mount has
-// it, while graph.pbtxt and nodes/ may belong to a copy, or to a project of its
+// it, while nodes/ and library/ may belong to a copy, or to a project of its
 // own.
 
 #pragma once

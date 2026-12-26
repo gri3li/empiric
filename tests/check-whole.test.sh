@@ -12,7 +12,7 @@ node {
 node { name: "m" op: "MatMul" input: "a" input: "a" }
 EOF
 start "$WORK/shapes.pbtxt"
-expect_error "graph.pbtxt: Dimensions must be equal" "$EMPIRIC" check "$VFS"
+expect_error "nodes: Dimensions must be equal" "$EMPIRIC" check "$VFS"
 stop
 cat >"$WORK/cycle.pbtxt" <<'EOF'
 node { name: "a" op: "Neg" input: "b" attr { key: "T" value { type: DT_FLOAT } } }

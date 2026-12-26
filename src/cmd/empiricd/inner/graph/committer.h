@@ -13,9 +13,6 @@
 #include <optional>
 #include <string>
 
-#include "cmd/empiricd/inner/graph/file_stamp.h"
-#include "cmd/empiricd/inner/graph/loader.h"
-#include "cmd/empiricd/inner/graph/saver.h"
 #include "cmd/empiricd/inner/graph/stamper.h"
 #include "cmd/empiricd/inner/graph/store.h"
 #include "inner/definition/completer.h"
@@ -24,6 +21,9 @@
 #include "inner/definition/text_formatter.h"
 #include "inner/definition/validator.h"
 #include "inner/log/logger.h"
+#include "inner/source/loader.h"
+#include "inner/source/saver.h"
+#include "inner/source/stamp.h"
 
 namespace empiric::cmd::empiricd::inner::graph {
 
@@ -39,12 +39,12 @@ namespace empiric::cmd::empiricd::inner::graph {
         Committer(
             Store& store,
             std::string path,
-            const Loader& loader,
+            const ::empiric::inner::source::Loader& loader,
             const ::empiric::inner::definition::TextFormatter& text_formatter,
             const ::empiric::inner::definition::Validator& validator,
             const ::empiric::inner::definition::Completer& completer,
             const ::empiric::inner::definition::NodeChecker& node_checker,
-            const Saver& saver,
+            const ::empiric::inner::source::Saver& saver,
             const Stamper& stamper,
             const ::empiric::inner::log::Logger& logger,
             Saved saved = {}
@@ -66,9 +66,6 @@ namespace empiric::cmd::empiricd::inner::graph {
         // node, which has the name `name` after it, gets the defaults of its
         // attributes, and has to be right by itself.
         void CommitNode(const Edit& edit, const std::string& name, const std::string& function);
-        // Replaces the whole graph, functions included. The nodes that it changes
-        // have to be right by themselves.
-        void PutGraph(const tensorflow::GraphDef& def);
         // Commits an `edit` that changes no inputs or attributes that they tell,
         // such as of the times.
         void CommitAsIs(const Edit& edit);
@@ -89,20 +86,13 @@ namespace empiric::cmd::empiricd::inner::graph {
         void Reload();
         // The version of the file once it does not change for a step. Throws
         // std::runtime_error if it goes on changing.
-        std::optional<FileStamp> Settled() const;
+        std::optional<::empiric::inner::source::Stamp> Settled() const;
         // Whether the version `stamp` is the one in the store.
-        bool Known(const std::optional<FileStamp>& stamp) const;
-        void Know(const std::optional<FileStamp>& stamp);
+        bool Known(const std::optional<::empiric::inner::source::Stamp>& stamp) const;
+        void Know(const std::optional<::empiric::inner::source::Stamp>& stamp);
         // Throws ChangeError with what is wrong with `node` by itself.
         void Check(
             const tensorflow::NodeDef& node,
-            const tensorflow::OpRegistryInterface& ops,
-            bool body
-        ) const;
-        // Checks the nodes of `nodes` that are not the same in `before`.
-        void CheckChanged(
-            const google::protobuf::RepeatedPtrField<tensorflow::NodeDef>& nodes,
-            const google::protobuf::RepeatedPtrField<tensorflow::NodeDef>& before,
             const tensorflow::OpRegistryInterface& ops,
             bool body
         ) const;
@@ -116,8 +106,8 @@ namespace empiric::cmd::empiricd::inner::graph {
         const ::empiric::inner::definition::Validator& validator_;
         const ::empiric::inner::definition::Completer& completer_;
         const ::empiric::inner::definition::NodeChecker& node_checker_;
-        const Loader& loader_;
-        const Saver& saver_;
+        const ::empiric::inner::source::Loader& loader_;
+        const ::empiric::inner::source::Saver& saver_;
         const Stamper& stamper_;
         const ::empiric::inner::log::Logger& logger_;
         const Saved saved_;
@@ -127,10 +117,11 @@ namespace empiric::cmd::empiricd::inner::graph {
         std::mutex writer_;
 
         mutable std::mutex stamp_mutex_; // of the two below, set under writer_
-        std::optional<FileStamp> stamp_; // of the file in the store; none for no file
+        std::optional<::empiric::inner::source::Stamp>
+            stamp_; // of the file in the store; none for no file
         // Of a file that could not be read, not to read it again until it changes,
         // and why.
-        std::optional<FileStamp> unread_;
+        std::optional<::empiric::inner::source::Stamp> unread_;
         std::string unread_reason_;
     };
 

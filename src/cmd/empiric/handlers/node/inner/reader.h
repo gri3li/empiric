@@ -1,5 +1,5 @@
 // The nodes named by their files in a mount, each with its area, read from
-// graph.pbtxt: one version of it per mount, whatever the number of nodes.
+// .empiric/graph.pb: one version of it per mount, whatever the number of nodes.
 
 #pragma once
 

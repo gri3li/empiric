@@ -1,5 +1,5 @@
 // The debug ops of --debug added to the graph of a run, its own copy, after the
-// import of graph.pbtxt, which does not change. For each output a probe
+// import of the graph, which does not change. For each output a probe
 // (inner/probe/), DebugNumericSummaryV2, then a DebugIdentityV2 that writes it;
 // no-tensor has the identity only. The identities are targets of the run, so
 // it computes nothing more. circular_buffer_size is -1: every trace is written.

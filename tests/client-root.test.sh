@@ -3,7 +3,7 @@
 . "$(dirname "$0")/lib/lib.sh"
 start
 mkdir -p "$WORK/copy/nodes"
-cp "$VFS/graph.pbtxt" "$WORK/copy/graph.pbtxt"
+cp "$GRAPH" "$WORK/copy/graph.pbtxt"
 cp "$VFS/nodes/y.pbtxt" "$WORK/copy/nodes/y.pbtxt"
 expect_error "$WORK/copy/nodes/y.pbtxt: not a node of a mount of empiricd" \
     "$EMPIRIC" node show "$WORK/copy/nodes/y.pbtxt"

@@ -39,7 +39,7 @@ of it to be right.
 
 When there is nothing of that, TensorFlow checks the graph and each function as
 a whole. That finds shapes that do not fit and cycles. TensorFlow stops at its
-first error, so there is one at a time, of `graph.pbtxt` or of the
+first error, so there is one at a time, of `nodes` or of the
 `function.pbtxt` of a function.
 
 **What is no problem.** A node that takes a broken node is not listed: only the

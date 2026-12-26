@@ -5,8 +5,8 @@
 // A node of nodes/ starts with the shebang of layout and a blank line, and is
 // executable (0755), so ./y.pbtxt runs it; a node of a function is not run
 // alone. What can be changed is writable: the nodes of the graph and of the
-// bodies, their scopes, library/, a function and its function.pbtxt, and
-// graph.pbtxt. The root is not. resources/ has a read-only file for each
+// bodies, their scopes, library/, a function and its function.pbtxt.
+// The root is not. resources/ has a read-only file for each
 // resource the graph declares, by scope, empty here: its value is read on open.
 // A scope wins over a resource of its name.
 
