@@ -174,7 +174,9 @@ logdir.
 **A run.** `./y.pbtxt --input x=3`: the kernel starts
 `empiric node run ./y.pbtxt --input x=3` through the shebang. The client finds
 the root of the mount, reads `graph.pbtxt` once and the address from
-`.empiric/server`, and runs `y` on the server. Changes to the graph made in the
+`.empiric/server`, takes the part of the graph that `y` needs, fills in the
+attributes that inputs tell, such as `T`, and runs `y` on the server. TensorFlow
+checks only that part, so a broken node elsewhere does not matter. Changes to the graph made in the
 meantime do not affect it: it has its own copy. A TensorFlow error is reduced
 to its message and followed by a `hint:` derived from the
 snapshot: the `--input` for each placeholder the run needs, with its type and
@@ -238,7 +240,7 @@ What a user sees of each is in [Concepts](concepts.md) and
 | the files of a mount | `files::TreeReader` and `TreeBuilder` to read, `files::Committer` for what is written |
 | resources | `resources::Reader`, `resources::Remover` |
 | a mount, found by a client | `client::Locator`, `client::Reader` |
-| a run | `handlers::node::Runner` |
+| a run | `handlers::node::Runner`, with `PartExtractor` for the part it needs and `inner::definition::Completer` for the attributes |
 | what is running | `inner::mounts::Registry` |
 
 `graph`, `files` and `resources` are packages of

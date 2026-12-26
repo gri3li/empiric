@@ -32,7 +32,7 @@ namespace empiric::cmd::empiric::handlers::node {
             }
             const auto it = nodes.find(name);
             if (it == nodes.end()) {
-                continue; // checked graphs have none such
+                continue; // an input of no node: the run tells of it
             }
             const tensorflow::NodeDef& node = *it->second;
             if (node.op() == "Placeholder" || node.op() == "PlaceholderV2") {

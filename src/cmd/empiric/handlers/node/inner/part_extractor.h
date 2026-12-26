@@ -1,0 +1,31 @@
+// The part of a graph that some of its nodes need. TensorFlow takes a graph
+// whole or not at all, so a run of the part goes well beside a node that is
+// broken, or not finished yet.
+
+#pragma once
+
+#include <set>
+#include <string>
+
+#include "tensorflow/core/framework/graph.pb.h"
+
+namespace empiric::cmd::empiric::handlers::node {
+
+    class PartExtractor {
+      public:
+        // The nodes `starts` of `def`, all they name, by inputs, control inputs and
+        // colocations, and so on, with the functions these call, all in the order
+        // of `def`. A name of no node is left out: whoever takes the part tells of
+        // it.
+        tensorflow::GraphDef Extract(
+            const tensorflow::GraphDef& def,
+            const std::set<std::string>& starts
+        ) const;
+
+      private:
+        // Adds to `part` the functions of `def` that its nodes call, as an op or in
+        // an attribute, and those that these call, with their gradients.
+        static void AddFunctions(const tensorflow::GraphDef& def, tensorflow::GraphDef& part);
+    };
+
+}

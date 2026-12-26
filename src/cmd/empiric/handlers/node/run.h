@@ -13,6 +13,7 @@
 
 #include "cmd/empiric/handlers/node/inner/feed_builder.h"
 #include "cmd/empiric/handlers/node/inner/output_formatter.h"
+#include "cmd/empiric/handlers/node/inner/part_extractor.h"
 #include "cmd/empiric/handlers/node/inner/run_debugger.h"
 #include "cmd/empiric/handlers/node/inner/run_hint_builder.h"
 #include "cmd/empiric/handlers/node/inner/run_input_reader.h"
@@ -24,6 +25,7 @@
 #include "cmd/empiric/handlers/node/inner/runner.h"
 #include "cmd/empiric/inner/client/locator.h"
 #include "cmd/empiric/inner/client/reader.h"
+#include "inner/definition/completer.h"
 #include "inner/definition/text_parser.h"
 #include "inner/log/logger.h"
 #include "inner/mounts/registry.h"
@@ -148,6 +150,8 @@ namespace empiric::cmd::empiric::handlers::node {
             const RunStatFormatter formatter(colorizer);
             const ::empiric::inner::probe::Converter converter;
             const RunResultPrinter printer(formatter, tensor_formatter, tensor_writer, converter);
+            const PartExtractor parts;
+            const ::empiric::inner::definition::Completer completer;
             const Runner runner(
                 signals,
                 output_parser,
@@ -158,6 +162,8 @@ namespace empiric::cmd::empiric::handlers::node {
                 printer,
                 locator,
                 mount_reader,
+                parts,
+                completer,
                 logger
             );
 

@@ -241,6 +241,15 @@ Each run reads the graph once and opens its own session on the server: a
 change to the graph during the run does not affect it. Variables, tables and
 iterators live on the server, so they keep their state between runs.
 
+A run takes only the part of the graph it needs: the node, the nodes of
+`--input` and `--output`, everything these take, and the functions they call. So
+a broken node elsewhere does not stop it. When the part itself is broken, the
+run fails, and the error says what is wrong:
+
+```
+empiric error: graph.pbtxt: Node 'y': Unknown input node 'gone'
+```
+
 | Option | Meaning |
 |---|---|
 | `-i, --input <name>=<value>` | A value for an output, usually a placeholder. |
@@ -322,8 +331,8 @@ empiric node run nodes/y.pbtxt --input x=3 --debug=shape
 | `no-tensor` | only that the op ran |
 
 The mode must be given with `=`, since the next argument is the node. Debug
-ops are added only to this run's copy of the graph; `graph.pbtxt` does not
-change. Full tensor values are not recorded: TensorBoard's plugin deadlocks on
+ops are added only to this run's copy of the graph, which has only the part it
+needs, and Debugger V2 shows that part; `graph.pbtxt` does not change. Full tensor values are not recorded: TensorBoard's plugin deadlocks on
 them. To start over, remove all `tfdbg_events.*` files in the logdir together.
 
 ## Attribute values

@@ -1,11 +1,14 @@
 // A node of a mount run on its server, as empiric node run does: this process
-// reads graph.pbtxt once, opens its own session and runs there.
+// reads graph.pbtxt once, opens its own session with the part of the graph that
+// the run needs, and runs there.
 
 #pragma once
 
+#include <set>
 #include <string>
 #include <vector>
 
+#include "cmd/empiric/handlers/node/inner/part_extractor.h"
 #include "cmd/empiric/handlers/node/inner/run_debugger.h"
 #include "cmd/empiric/handlers/node/inner/run_hint_builder.h"
 #include "cmd/empiric/handlers/node/inner/run_input_reader.h"
@@ -16,6 +19,7 @@
 #include "cmd/empiric/inner/client/locator.h"
 #include "cmd/empiric/inner/client/node_file.h"
 #include "cmd/empiric/inner/client/reader.h"
+#include "inner/definition/completer.h"
 #include "inner/log/logger.h"
 
 namespace empiric::cmd::empiric::handlers::node {
@@ -40,6 +44,8 @@ namespace empiric::cmd::empiric::handlers::node {
             const RunResultPrinter& printer,
             const inner::client::Locator& locator,
             const inner::client::Reader& mount_reader,
+            const PartExtractor& parts,
+            const ::empiric::inner::definition::Completer& completer,
             const ::empiric::inner::log::Logger& logger
         )
             : signals_(signals)
@@ -51,6 +57,8 @@ namespace empiric::cmd::empiric::handlers::node {
             , printer_(printer)
             , locator_(locator)
             , mount_reader_(mount_reader)
+            , parts_(parts)
+            , completer_(completer)
             , logger_(logger) {}
 
         // Runs the node of the file `file`. Throws CLI::ValidationError for a
@@ -59,6 +67,11 @@ namespace empiric::cmd::empiric::handlers::node {
         void Run(const std::string& file, const Settings& settings) const;
 
       private:
+        // The nodes that `settings` name in --output.
+        std::set<std::string> OutputNodes(const Settings& settings) const;
+        // The nodes that `settings` name in --input.
+        static std::set<std::string> InputNodes(const Settings& settings);
+
         const RunSignalWatcher& signals_;
         const RunOutputParser& outputs_;
         const RunInputReader& inputs_;
@@ -68,6 +81,8 @@ namespace empiric::cmd::empiric::handlers::node {
         const RunResultPrinter& printer_;
         const inner::client::Locator& locator_;
         const inner::client::Reader& mount_reader_;
+        const PartExtractor& parts_;
+        const ::empiric::inner::definition::Completer& completer_;
         const ::empiric::inner::log::Logger& logger_;
     };
 
