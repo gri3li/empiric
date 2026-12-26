@@ -27,7 +27,7 @@ flowchart TB
 
     subgraph empiricd["empiricd: one process"]
         fs["file system (FUSE)<br/>nodes/ library/ graph.pbtxt | resources/ | .empiric/"]
-        definition["<b>definition</b><br/>GraphDef + indexes<br/>commit: edit, check, save"]
+        definition["<b>definition</b><br/>GraphDef + indexes<br/>commit: edit, complete, save"]
         resources["<b>resources</b><br/>no copy, no cache<br/>read, destroy"]
         subgraph server["TensorFlow server, grpc://127.0.0.1:1561"]
             rm[("resource manager")]
@@ -81,10 +81,11 @@ them elsewhere, since nothing else depends on where a log is.
 ## The rules
 
 1. **Definition.** Only a commit changes the `GraphDef`: a structural edit of
-   a copy, the TensorFlow check, setting the node times, saving, and then
-   swapping in the copy under the lock. A refused edit changes nothing. A
-   client may check an edit first, on its own snapshot, to explain a refusal;
-   the check of the commit is still the one that counts.
+   a copy, filling in the attributes that inputs tell, setting the node times,
+   saving, and then swapping in the copy under the lock. A commit refuses only
+   what is wrong in a written node itself, and then changes nothing. Whether the
+   nodes fit together is not its matter: a run finds that out for its part of the
+   graph, and `empiric check` for all of it.
 2. **Resources.** empiricd keeps no copy of a resource: every read goes to the
    server. Runs change resources; empiricd only reads them and, on request,
    destroys one.
@@ -122,18 +123,18 @@ next `MakeIterator`, just as a running process keeps its old binary.
 ## The flows
 
 **An edit.** `echo ... > nodes/z.pbtxt`: the written data is kept in the file
-handle. On close, a commit puts the node into a copy of the `GraphDef`,
-TensorFlow checks it, the graph file is saved, and the new graph replaces the
-old one.
+handle. On close, a commit puts the node into a copy of the `GraphDef` and checks it by
+itself, fills in the attributes that inputs tell, the graph file is saved, and the
+new graph replaces the old one.
 
 **An edit by a command.** A write can only return an errno, such as `Invalid
 argument`; empiricd logs the reason. So `empiric node mk`, `ch`, `rm` and
 `empiric fn mk`, `ch`, `mv`, `rm` read `graph.pbtxt` once, apply the edit to
 that snapshot, compare what is wrong with the graph before and after it, and
 explain what the edit breaks, often with a `hint:`. So what was broken elsewhere
-does not matter. Only an edit that passes is written, as a file, and it goes through
-the commit like any other. If the graph changes in the meantime, the commit
-may still refuse it; the command then points to the log.
+does not matter. What does not fit is a note, and the edit is written, as a file,
+and goes through the commit like any other. An edit that is wrong in itself is
+refused.
 
 **A function.** `library/<f>/` is a function in the graph's library:
 `function.pbtxt` holds its `FunctionDef` without the body, and `nodes/` holds
@@ -141,9 +142,8 @@ the body, one file per node, as in the graph's `nodes/`. A body is written the
 same way as the graph: with files, `mkdir`, `rmdir` and `mv`, or with the
 commands. In a body, an input is `x` for an argument, `mul:z:0` for an output,
 and `^mul` for a control input. TensorFlow checks a body only when it is
-called, so every change checks the function with a call of its own, on
-placeholders. Attributes that TensorFlow infers in a graph, such as `T`, are
-set in a body by the commands. `empiric fn mk --from`
+called, so `empiric check`, and the commands that change a function, check it with
+a call of its own, on placeholders. `empiric fn mk --from`
 turns a scope into a function and puts a call in its place, in a single write
 of `graph.pbtxt`. `empiric fn mk --from-loop` turns a control flow v1 loop, as
 built by `tf.while_loop`, into a `While` with one function for the body and
@@ -177,8 +177,8 @@ logdir.
 the root of the mount, reads `graph.pbtxt` once and the address from
 `.empiric/server`, takes the part of the graph that `y` needs, fills in the
 attributes that inputs tell, such as `T`, and runs `y` on the server. TensorFlow
-checks only that part, so a broken node elsewhere does not matter. Changes to the graph made in the
-meantime do not affect it: it has its own copy. A TensorFlow error is reduced
+checks only that part, so a broken node elsewhere does not matter. Changes to the
+graph made in the meantime do not affect it: it has its own copy. A TensorFlow error is reduced
 to its message and followed by a `hint:` derived from the
 snapshot: the `--input` for each placeholder the run needs, with its type and
 shape, or the node that initializes a variable that has no value yet.
@@ -236,7 +236,7 @@ What a user sees of each is in [Concepts](concepts.md) and
 | Idea | Classes |
 |---|---|
 | the definition with its indexes | `graph::Graph`, `graph::Store`; `graph::Loader` and `graph::Saver` for its file |
-| a commit | `graph::Committer`, with `inner::definition::Checked` for the TensorFlow check and `graph::Stamper` for the node times |
+| a commit | `graph::Committer`, with `inner::definition::NodeChecker` for a node by itself, `Completer` for the attributes and `graph::Stamper` for the node times |
 | an edit, the same for empiricd and a client | `inner::definition::NodeEditor`, `FunctionEditor`, `Validator` |
 | the files of a mount | `files::TreeReader` and `TreeBuilder` to read, `files::Committer` for what is written |
 | resources | `resources::Reader`, `resources::Remover` |

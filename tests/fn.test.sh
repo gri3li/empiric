@@ -39,4 +39,4 @@ library/Twice/nodes/s.pbtxt
 library/Twice/" "fn rm -rn"
 expect_ok "$EMPIRIC" fn rm --recursive Twice
 expect "$(names library)" "SquareOf" "library/ after fn rm"
-expect "$(names nodes)" "tmp x.pbtxt y.pbtxt" "nodes/ after fn rm -r"
+expect "$(names nodes)" "x.pbtxt y.pbtxt" "nodes/ after fn rm -r"

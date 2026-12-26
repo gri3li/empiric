@@ -3,4 +3,4 @@
 start
 expect_ok sed -i 's/op: "Mul"/op: "Add"/' "$VFS/nodes/y.pbtxt"
 expect "$(field "$VFS/nodes/y.pbtxt" op)" "Add" "the op of y"
-expect "$(names "$VFS/nodes")" "tmp w.pbtxt x.pbtxt y.pbtxt" "no draft is left"
+expect "$(names "$VFS/nodes")" "w.pbtxt x.pbtxt y.pbtxt" "no draft is left"

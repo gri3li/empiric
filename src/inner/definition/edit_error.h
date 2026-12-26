@@ -12,8 +12,7 @@ namespace empiric::inner::definition {
     enum class Fault {
         kNotFound, // no such node or scope
         kExists, // the new name is taken
-        kInUse, // other nodes take it as an input
-        kInvalid, // a bad name, or an input of no node
+        kInvalid, // a bad name, or a node that is wrong in itself
         kNotEmpty, // a function whose body has nodes
     };
 

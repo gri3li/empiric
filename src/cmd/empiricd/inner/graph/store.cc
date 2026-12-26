@@ -3,20 +3,20 @@
 #include <mutex>
 #include <stdexcept>
 
-#include "inner/layout/location.h"
+#include "inner/definition/edit_error.h"
 
 namespace empiric::cmd::empiricd::inner::graph {
 
-    Store::Store(const std::string& path, const Loader& loader) {
+    Store::Store(
+        const std::string& path,
+        const Loader& loader,
+        const ::empiric::inner::definition::Validator& validator
+    ) {
         loader.Load(graph_, path);
-        for (const tensorflow::NodeDef& node : graph_.def.node()) {
-            if (::empiric::inner::layout::Location::IsTemporary(node.name())) {
-                throw std::runtime_error(
-                    path + ": a node " + node.name() + " of the scope " +
-                    ::empiric::inner::layout::Location::kTemporary +
-                    ", which is of the temporary nodes, never saved; rename the scope"
-                );
-            }
+        try {
+            validator.Check(graph_.def);
+        } catch (const ::empiric::inner::definition::EditError& error) {
+            throw std::runtime_error(path + ": " + error.what());
         }
     }
 

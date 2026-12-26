@@ -1,6 +1,5 @@
 #include "inner/definition/function_editor.h"
 
-#include <set>
 #include <utility>
 
 #include "inner/definition/area.h"
@@ -35,19 +34,6 @@ namespace empiric::inner::definition {
         }
         FunctionDef next = function;
         *next.mutable_node_def() = found->node_def();
-        // Its ret names nodes of the body, or arguments.
-        GraphDef copy;
-        *copy.mutable_library()->add_function() = next;
-        const Area area = Area::Of(copy, name);
-        const std::set<std::string> names = Area::Names(*area.nodes);
-        for (const std::string& node : area.Returned()) {
-            if (!names.contains(node)) {
-                std::string message = name;
-                message += ": the ret names no node ";
-                message += node;
-                throw EditError(Fault::kInvalid, message);
-            }
-        }
         *found = std::move(next);
     }
 
@@ -55,10 +41,6 @@ namespace empiric::inner::definition {
         const FunctionDef* found = Area::FindFunction(def, name);
         if (!found) {
             throw EditError(Fault::kNotFound, "no function " + name);
-        }
-        const std::vector<std::string> callers = Callers(def, name);
-        if (!callers.empty()) {
-            throw EditError(Fault::kInUse, name + " is called by " + callers.front());
         }
         if (found->node_def_size() > 0) {
             throw EditError(

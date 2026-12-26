@@ -30,8 +30,9 @@
 #include "cmd/empiricd/inner/graph/store.h"
 #include "cmd/empiricd/inner/resources/reader.h"
 #include "cmd/empiricd/inner/resources/remover.h"
-#include "inner/definition/function_checker.h"
+#include "inner/definition/completer.h"
 #include "inner/definition/function_editor.h"
+#include "inner/definition/node_checker.h"
 #include "inner/definition/node_editor.h"
 #include "inner/definition/text_formatter.h"
 #include "inner/definition/text_parser.h"
@@ -54,15 +55,14 @@ namespace empiric::cmd::empiricd {
         )
             : info_(std::move(info))
             , publisher_(std::filesystem::path(info_.logdir), events_, logger)
-            , store_(graph, loader_)
+            , store_(graph, loader_, validator_)
             , graph_committer_(
                   store_,
-                  keeps_,
                   graph,
                   text_formatter_,
-                  node_editor_,
                   validator_,
-                  function_checker_,
+                  completer_,
+                  node_checker_,
                   saver_,
                   stamper_,
                   [this](const tensorflow::GraphDef& def) { publisher_.Publish(def); }
@@ -89,8 +89,6 @@ namespace empiric::cmd::empiricd {
         inner::daemon::GraphPublisher& publisher() { return publisher_; }
 
         const inner::graph::Store& store() const { return store_; }
-
-        const inner::graph::Committer& graph_committer() const { return graph_committer_; }
 
         const inner::graph::NodeEditor& nodes() const { return nodes_; }
 
@@ -119,7 +117,8 @@ namespace empiric::cmd::empiricd {
         ::empiric::inner::definition::NodeEditor node_editor_{validator_};
         ::empiric::inner::definition::FunctionEditor function_editor_{validator_};
         ::empiric::inner::definition::TextParser text_parser_;
-        ::empiric::inner::definition::FunctionChecker function_checker_;
+        ::empiric::inner::definition::Completer completer_;
+        ::empiric::inner::definition::NodeChecker node_checker_;
         ::empiric::inner::op::Registry op_registry_;
         ::empiric::inner::events::Reader events_;
         inner::daemon::GraphPublisher publisher_;

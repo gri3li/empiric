@@ -81,13 +81,6 @@ namespace empiric::inner::layout {
         return file.size() > std::string_view(kExtension).size() && file.ends_with(kExtension);
     }
 
-    bool Location::IsTemporary(const std::string& name) {
-        const std::string_view scope = kTemporary;
-
-        return name.starts_with(scope) &&
-            (name.size() == scope.size() || name[scope.size()] == '/');
-    }
-
     std::vector<std::string> Location::Split(const std::string& path) {
         std::vector<std::string> parts;
         size_t begin = 0;

@@ -17,7 +17,7 @@ noted "nodes/y.pbtxt: takes w as double, it is float
 nodes/z.pbtxt: takes y as float, it is double
 nodes/wrong_function.pbtxt: takes x as float, it is double" \
     "$EMPIRIC" node ch --dry-run nodes/x.pbtxt --attr dtype=double
-noted "nodes/z.pbtxt: NodeDef expected inputs '' do not match 1 inputs specified
+noted "nodes/z.pbtxt: Outer takes 0 inputs, the node has 1
 library/Outer/nodes/call.pbtxt: no node a" "$EMPIRIC" fn ch --dry-run Outer --rm-input a
 expect_error "k: Neg takes 1 inputs, the node has 2" \
     "$EMPIRIC" node mk --dry-run nodes/k.pbtxt Neg --input x --input w
@@ -29,6 +29,4 @@ expect_ok "$EMPIRIC" node mk nodes/a.pbtxt Placeholder --attr dtype=float --attr
 "$EMPIRIC" node mk --dry-run nodes/m.pbtxt MatMul --input a --input a >"$WORK/out" 2>"$WORK/err" ||
     fail "m: $(cat "$WORK/err")"
 grep -q "empiric note: m: Dimensions must be equal" "$WORK/err" || fail "no note of m: $(cat "$WORK/err")"
-# empiricd still refuses these: without --dry-run it is an error, and no file.
-expect_error "m: Dimensions must be equal" "$EMPIRIC" node mk nodes/m.pbtxt MatMul --input a --input a
-[ ! -e nodes/m.pbtxt ] || fail "a refused node has a file"
+[ ! -e nodes/m.pbtxt ] || fail "--dry-run made m"

@@ -6,6 +6,6 @@ cd "$VFS"
 expect_ok "$EMPIRIC" node mk nodes/z.pbtxt Identity --input y
 expect_ok "$EMPIRIC" node mk nodes/c.pbtxt NoOp --input ^z
 expect "$("$EMPIRIC" node rm --recursive --dry-run nodes/y.pbtxt | tr '\n' ' ')" "nodes/c.pbtxt nodes/z.pbtxt nodes/y.pbtxt " "the order"
-expect "$(names nodes)" "c.pbtxt tmp w.pbtxt x.pbtxt y.pbtxt z.pbtxt" "the nodes after --dry-run"
+expect "$(names nodes)" "c.pbtxt w.pbtxt x.pbtxt y.pbtxt z.pbtxt" "the nodes after --dry-run"
 expect_ok "$EMPIRIC" node rm --recursive nodes/y.pbtxt
-expect "$(names nodes)" "tmp w.pbtxt x.pbtxt" "the nodes left"
+expect "$(names nodes)" "w.pbtxt x.pbtxt" "the nodes left"

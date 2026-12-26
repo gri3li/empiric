@@ -23,7 +23,7 @@ start "$WORK/nodes.pbtxt"
 out=$("$EMPIRIC" check "$VFS" 2>&1) && fail "no error: $out"
 for text in "nodes/no_dtype.pbtxt: Placeholder needs the attribute dtype" \
     "nodes/extra.pbtxt: Neg has no attribute nope" \
-    "nodes/count.pbtxt: NodeDef expected inputs 'float, float' do not match 1 inputs specified" \
+    "nodes/count.pbtxt: Mul takes 2 inputs, the node has 1" \
     "nodes/output.pbtxt: no output x:1" "library/F/function.pbtxt: ret: no node gone"; do
     case $out in
     *"$text"*) ;;

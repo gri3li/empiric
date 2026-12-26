@@ -9,19 +9,22 @@
 #include "cmd/empiric/inner/graph/problem.h"
 #include "inner/definition/completer.h"
 #include "inner/definition/function_checker.h"
+#include "inner/definition/node_checker.h"
 #include "tensorflow/core/framework/graph.pb.h"
 
 namespace empiric::cmd::empiric::inner::graph {
 
     class Checker {
       public:
-        // `completer` and `function_checker` must outlive the checker.
+        // What it takes must outlive the checker.
         Checker(
             const ::empiric::inner::definition::Completer& completer,
-            const ::empiric::inner::definition::FunctionChecker& function_checker
+            const ::empiric::inner::definition::FunctionChecker& function_checker,
+            const ::empiric::inner::definition::NodeChecker& node_checker
         )
             : completer_(completer)
-            , function_checker_(function_checker) {}
+            , function_checker_(function_checker)
+            , node_checker_(node_checker) {}
 
         // The problems of the graph, then of each function, in the order of `def`;
         // none if TensorFlow accepts it. What only TensorFlow finds is looked for
@@ -47,6 +50,7 @@ namespace empiric::cmd::empiric::inner::graph {
 
         const ::empiric::inner::definition::Completer& completer_;
         const ::empiric::inner::definition::FunctionChecker& function_checker_;
+        const ::empiric::inner::definition::NodeChecker& node_checker_;
     };
 
 }

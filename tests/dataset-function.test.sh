@@ -2,8 +2,8 @@
 # such as the f of a MapDataset: made with the short forms f=Double and
 # output_shapes=[[]], it runs through an iterator, and the commands of fn see
 # it as a call: fn ls counts it, fn show lists it, fn rm refuses, fn mv renames
-# its f. A function that is not there is refused, by node mk and by a write,
-# though TensorFlow would find it only in a run.
+# its f. A function that is not there is a note of node mk, and a problem of
+# check, though TensorFlow would find it only in a run.
 . "$(dirname "$0")/lib/lib.sh"
 start tests/data/iterators.pbtxt
 cd "$VFS"
@@ -11,8 +11,8 @@ expect_ok "$EMPIRIC" fn mk Double --input x:int64 --output y:int64 --ret y=x
 expect_ok "$EMPIRIC" node mk library/Double/nodes/s.pbtxt AddN --input x --input x
 expect_ok "$EMPIRIC" fn ch Double --ret y=s
 
-expect_error "bad: f: no function Nope; empiric fn mk makes it" \
-    "$EMPIRIC" node mk nodes/bad.pbtxt MapDataset --input range --attr f=Nope --attr 'output_types=[int64]' \
+expect_note "bad: f: no function Nope; empiric fn mk makes it" \
+    "$EMPIRIC" node mk --dry-run nodes/bad.pbtxt MapDataset --input range --attr f=Nope --attr 'output_types=[int64]' \
     --attr 'output_shapes=[[]]'
 expect_ok "$EMPIRIC" node mk nodes/map.pbtxt MapDataset --input range --attr f=Double \
     --attr 'output_types=[int64]' --attr 'output_shapes=[[]]'
@@ -37,6 +37,6 @@ expect_ok "$EMPIRIC" fn mv Double Twice
 grep -q 'func { name: "Twice" }' nodes/map.pbtxt || fail "fn mv left the f: $(grep 'key: "f"' nodes/map.pbtxt)"
 
 sed 's/name: "Twice"/name: "Nope"/' nodes/map.pbtxt >"$WORK/map"
-cp "$WORK/map" nodes/map.pbtxt 2>/dev/null && fail "a write of an f of no function went through"
-expect_log "map: f: no function Nope"
+expect_ok cp "$WORK/map" nodes/map.pbtxt
+expect_error "nodes/map.pbtxt: f: no function Nope" "$EMPIRIC" check
 cd /

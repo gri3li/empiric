@@ -20,7 +20,6 @@ namespace empiric::cmd::empiric::handlers::node {
     ) const {
         validator_.CheckName(node.name());
         tensorflow::GraphDef next = def;
-        validator_.CheckTemporary(::empiric::inner::definition::Area::Of(next, function), node);
         Put(next, node, function);
         Checked checked{.node = node, .broken = ""};
         std::string said; // by TensorFlow: with the names of the inputs and a hint

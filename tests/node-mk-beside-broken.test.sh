@@ -1,6 +1,6 @@
 # empiric node mk and ch check only the node, what it needs and what takes it:
 # what is broken elsewhere in the graph does not matter, in the graph and in a
-# body. The graph is read-only, as TensorFlow refuses it, so with --dry-run.
+# body.
 . "$(dirname "$0")/lib/lib.sh"
 start tests/data/broken.pbtxt
 cd "$VFS"

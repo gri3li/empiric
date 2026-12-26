@@ -1,7 +1,5 @@
 // The changes of nodes. A change is in an area: the graph, or with `function`
-// the body of that function, as in inner::definition::NodeEditor. TensorFlow checks a body
-// only where a node calls it, so a change of a body has the function checked by
-// a call of its own too (CheckFunction()).
+// the body of that function, as in inner::definition::NodeEditor.
 
 #pragma once
 
@@ -26,9 +24,11 @@ namespace empiric::cmd::empiricd::inner::graph {
             , keeps_(keeps)
             , node_editor_(node_editor) {}
 
-        // Adds a node, or replaces the node of its name. It removes the NoOps
+        // Adds a node, or replaces the node of its name: EINVAL for one that is
+        // wrong in itself, while its inputs may be of no node. It removes the NoOps
         // .keep of the scopes above it, unless it is a .keep: it keeps them.
         void Put(const tensorflow::NodeDef& node, const std::string& function = "") const;
+        // What takes the node stays as it is.
         void Remove(const std::string& name, const std::string& function = "") const;
         // A rename removes the NoOps .keep of the scopes above `to`: the node
         // moved there keeps them.
@@ -38,8 +38,7 @@ namespace empiric::cmd::empiricd::inner::graph {
             const std::string& function = ""
         ) const;
         // Sets the _mtime of a node, as utimens does, in nanoseconds since the
-        // epoch; its _ctime becomes now. Nothing else of the node changes, so
-        // TensorFlow does not check it again.
+        // epoch; its _ctime becomes now.
         void Touch(const std::string& name, int64_t modify, const std::string& function = "") const;
 
       private:

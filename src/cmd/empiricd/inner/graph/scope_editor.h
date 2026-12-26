@@ -41,9 +41,6 @@ namespace empiric::cmd::empiricd::inner::graph {
         void Remove(const std::string& scope, const std::string& function = "") const;
 
       private:
-        // Refuses a change that would remove or move nodes/tmp/: the tree shows it
-        // always, with no node in the graph to keep it.
-        static void KeepTemporary(const std::string& scope);
         // The nodes of an area: of the graph, or of the body of `function`; ENOENT
         // for no such function.
         static const google::protobuf::RepeatedPtrField<tensorflow::NodeDef>& NodesOf(

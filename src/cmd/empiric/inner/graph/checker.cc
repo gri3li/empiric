@@ -1,11 +1,9 @@
 #include "cmd/empiric/inner/graph/checker.h"
 
-#include <algorithm>
 #include <charconv>
 #include <cstddef>
 #include <map>
 #include <optional>
-#include <set>
 #include <utility>
 
 #include "inner/definition/area.h"
@@ -13,7 +11,6 @@
 #include "inner/definition/input.h"
 #include "inner/definition/validator.h"
 #include "inner/tf/status.h"
-#include "tensorflow/core/framework/attr_value_util.h"
 #include "tensorflow/core/framework/function.h"
 #include "tensorflow/core/framework/node_def_util.h"
 #include "tensorflow/core/framework/op.h"
@@ -35,11 +32,13 @@ namespace empiric::cmd::empiric::inner::graph {
             const Area& area,
             std::string function,
             const tensorflow::FunctionLibraryDefinition& ops,
+            const ::empiric::inner::definition::NodeChecker& node_checker,
             std::vector<Problem>& problems
         )
             : area_(area)
             , function_(std::move(function))
             , ops_(ops)
+            , node_checker_(node_checker)
             , problems_(problems) {
             for (NodeDef& node : *area_.nodes) {
                 const OpDef* op = Op(node);
@@ -130,35 +129,29 @@ namespace empiric::cmd::empiric::inner::graph {
                     }
                 );
             }
-            const OpDef* op = Op(node);
-            if (!op) {
-                Add(node.name(), "no op or function " + node.op(), true);
-
-                return;
+            const std::vector<std::string> wrong = node_checker_.Check(
+                node,
+                ops_,
+                area_.function != nullptr
+            );
+            for (const std::string& message : wrong) {
+                Add(node.name(), message, true);
             }
-            // In a function with attributes of its own a type may be one of them.
-            for (const auto& [key, value] : node.attr()) {
-                if (tensorflow::HasPlaceHolder(value)) {
-                    return;
-                }
+            if (!wrong.empty()) {
+                return;
             }
             std::vector<std::string> data;
             std::vector<DataType> types;
-            bool known = true;
             for (const std::string& input : node.input()) {
                 if (!input.starts_with('^')) {
                     data.push_back(input);
                     types.push_back(InputType(node, input));
-                    known = known && types.back() != tensorflow::DT_INVALID;
                 }
             }
-            // With an input that is not known an attribute it tells may be missing:
-            // that is no problem of this node.
-            if (!CheckAttributes(node, *op) || (known && !CheckValid(node, *op))) {
-                return;
-            }
+            // Not known in a function with attributes of its own, nor while an input
+            // that tells an attribute is broken.
             tensorflow::DataTypeVector wanted;
-            if (!tensorflow::InputTypesForNode(node, *op, &wanted).ok() ||
+            if (!tensorflow::InputTypesForNode(node, *Op(node), &wanted).ok() ||
                 wanted.size() != types.size()) {
                 return;
             }
@@ -170,45 +163,6 @@ namespace empiric::cmd::empiric::inner::graph {
                             ", it is " + tensorflow::DataTypeString(types[i]));
                 }
             }
-        }
-
-        // Whether `node` has only attributes of `op`, which TensorFlow does not
-        // refuse, and all that neither a default nor its inputs give.
-        bool CheckAttributes(const NodeDef& node, const OpDef& op) {
-            std::set<std::string> told;
-            for (const OpDef::ArgDef& arg : op.input_arg()) {
-                told.insert({arg.type_attr(), arg.number_attr(), arg.type_list_attr()});
-            }
-            const size_t before = problems_.size();
-            std::set<std::string> names;
-            for (const OpDef::AttrDef& attr : op.attr()) {
-                names.insert(attr.name());
-                if (!node.attr().contains(attr.name()) && !told.contains(attr.name())) {
-                    Add(node.name(), node.op() + " needs the attribute " + attr.name(), true);
-                }
-            }
-            for (const auto& [key, value] : node.attr()) {
-                // One of TensorFlow's own, or of ours, such as _comment.
-                if (!key.starts_with('_') && !names.contains(key)) {
-                    Add(node.name(), node.op() + " has no attribute " + key, true);
-                }
-            }
-
-            return problems_.size() == before;
-        }
-
-        // Whether TensorFlow takes `node` by itself.
-        bool CheckValid(const NodeDef& node, const OpDef& op) {
-            const absl::Status status = tensorflow::ValidateNodeDef(node, op);
-            if (status.ok()) {
-                return true;
-            }
-            std::string message(status.message());
-            // The whole definition of the op after it says nothing of the node.
-            message.erase(std::min(message.find("; Op<"), message.size()));
-            Add(node.name(), ::empiric::inner::tf::Status::Clean(message), true);
-
-            return false;
         }
 
         // The type of an input of `node`; DT_INVALID when it is not known. An
@@ -264,6 +218,7 @@ namespace empiric::cmd::empiric::inner::graph {
         const Area& area_;
         const std::string function_;
         const tensorflow::FunctionLibraryDefinition& ops_;
+        const ::empiric::inner::definition::NodeChecker& node_checker_;
         std::vector<Problem>& problems_;
         std::map<std::string, Outputs> outputs_;
         std::map<std::string, DataType> arguments_;
@@ -287,11 +242,11 @@ namespace empiric::cmd::empiric::inner::graph {
         );
         std::vector<Problem> problems;
         const Area graph = Area::Of(completed, "");
-        Nodes(graph, "", ops, problems).Check();
+        Nodes(graph, "", ops, node_checker_, problems).Check();
         for (const tensorflow::FunctionDef& function : def.library().function()) {
             const std::string& name = function.signature().name();
             const Area body = Area::Of(completed, name);
-            Nodes(body, name, ops, problems).Check();
+            Nodes(body, name, ops, node_checker_, problems).Check();
         }
 
         return problems;

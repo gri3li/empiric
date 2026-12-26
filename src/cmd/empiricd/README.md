@@ -31,7 +31,8 @@ its command line in [src/cmd/](../README.md).
   takes what it needs from the container and returns 0 or `-errno`.
 - The `GraphDef` is the truth of the definition
   ([Architecture](../../../docs/architecture.md)). Every change goes through
-  `graph::Committer`, so it is checked and saved whole or not at all.
+  `graph::Committer`, so it is saved whole or not at all. The graph may be broken:
+  a commit refuses only what is wrong in a written node itself.
 - Resources are read from the server on each open: empiricd keeps no copy.
 - The server listens on loopback unless `--listen` says otherwise, since its
   clients can run any op. `tests/listen-*.test.sh` check where it really

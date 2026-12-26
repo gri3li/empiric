@@ -29,8 +29,7 @@ For the graph `y = x * w` mounted at `/mnt/graph`:
 ├── nodes/
 │   ├── x.pbtxt            one file per node
 │   ├── w.pbtxt
-│   ├── y.pbtxt
-│   └── tmp/               temporary nodes, never saved
+│   └── y.pbtxt
 ├── library/               functions
 │   └── SquareOf/
 │       ├── function.pbtxt its signature and outputs
@@ -81,31 +80,57 @@ node {
 
 ## Changing the graph
 
-File operations change the graph. TensorFlow checks every change, and the
-graph file is saved right after it:
+File operations change the graph, and the graph file is saved right after each:
 
 | Operation | Effect |
 |---|---|
 | write `nodes/<name>.pbtxt` | add or replace the node, on `close()` |
 | write `graph.pbtxt` | replace the whole graph |
-| `rm` a node | remove it; refused while another node uses it |
+| `rm` a node | remove it; the nodes that use it keep the input |
 | `mv` a node or a directory | rename it; the inputs of other nodes follow |
 | `mkdir` in `nodes/` | create an empty scope |
 | `rmdir` | remove an empty scope |
 | `touch` a node | set its modification time |
 | `mv` a [draft](#drafts) onto a node | write the node |
+| `mv` a node to a [draft](#drafts) | take it out of the graph; the nodes that use it keep the input |
 
-A refused change leaves the graph as it was. Because the check happens when
-the file is closed, the error comes from `close()`, and **shells do not report
-it**: `echo ... > nodes/y.pbtxt` says nothing when TensorFlow refuses the
-node. `cp` and editors do report it, and the empiricd log always has
-TensorFlow's message. Better still, use [`empiric node mk`](commands/node.md#node-mk)
-and [`ch`](commands/node.md#node-ch): they check first and explain the reason.
+**The graph may be broken.** What a node names need not be there, and types need
+not fit: such a graph is saved as it is. So a type is changed through a chain of
+nodes one by one, in any order, and a node may be written before its input. What
+is needed is checked when it is needed: a [run](commands/node.md#node-run) checks
+the part of the graph that it takes, and [`empiric check`](commands/check.md) the
+whole graph. Check it before you commit the graph file to git or give it to
+another program: a program that imports it whole needs all of it to be right.
+There is no undo: git has the versions of the file.
+
+**What is refused** is a change that no change of another node would mend: a text
+that is not a node, a bad or taken name, an op or a function called as an op that
+does not exist, an attribute that the op does not have, that is missing or has a
+wrong value, a wrong number of inputs. Only the nodes that a change writes are
+looked at. A refused change leaves the graph as it was. Because the check happens
+when the file is closed, the error comes from `close()`, and **shells do not
+report it**: `echo ... > nodes/y.pbtxt` says nothing when the node is refused.
+`cp` and editors do report it, and the empiricd log always has the reason. Better
+still, use [`empiric node mk`](commands/node.md#node-mk) and
+[`ch`](commands/node.md#node-ch): they explain a refusal, and say what does not
+fit in a node that they write.
+
+**Attributes.** A written node gets the attributes that its inputs tell, such as
+`T` and `N`, as soon as the inputs are there, and the defaults of its op. One that
+is written stays: after a change of the type of `x`, change the `T` of the nodes
+that take it.
+
+**The type of a constant.** Do not change it as text. The value of a `Const` is in
+a field of its type, `float_val` of a float, so `sed 's/DT_FLOAT/DT_DOUBLE/'`
+leaves the number where a double is not looked for: the value becomes 0, and
+`empiric check` sees nothing wrong. `empiric node ch nodes/w.pbtxt --attr
+dtype=double` moves the value too.
 
 **Editors.** Neovim works with its defaults, and so does `sed -i`, which
-writes a [draft](#drafts) and renames it over the node. Vim needs
-`set backupcopy=yes`. Tools that move the file aside before they write it do
-not work.
+writes a [draft](#drafts) and renames it over the node. A tool that moves the
+file aside before it writes a new one works too: the node is a draft meanwhile,
+out of the graph, and the new one gets a new creation time. In Vim
+`set backupcopy=yes` avoids that.
 
 **Times.** Each node has its own creation, modification and change times,
 stored in the graph file. So `ls -lt`, `find -newer` and `make` see which
@@ -132,7 +157,8 @@ command on the mount loads them from there, so nothing else needs the option.
 
 A library must be built for the same TensorFlow version and machine as
 empiric. It is not saved in the graph file: give `--op-library` at every mount.
-Without it, a graph that uses its ops is mounted read-only.
+Without it, the nodes of its ops cannot be written or run, and
+[`empiric check`](commands/check.md) lists them.
 
 ## Drafts
 
@@ -149,17 +175,11 @@ one fails and leaves both the node and the draft. Where a write gives `EINVAL`,
 sed -i 's/op: "Mul"/op: "Add"/' nodes/y.pbtxt
 ```
 
-A node cannot be renamed to a draft (`EPERM`): it would leave the graph, while
-other nodes may take it as an input. So an editor must not move a file aside
-before it saves it. A scope or a function with drafts cannot be removed. There
-are no drafts beside `graph.pbtxt` and `function.pbtxt`.
-
-## Temporary nodes
-
-`nodes/tmp/` always exists. Nodes in it run like any other, live as long as
-the mount, and are **never saved**, so the graph file in git stays clean while
-you experiment. A temporary node may use any node; a node outside `tmp/` may
-not use a temporary one. To keep a temporary node, `mv` it out of `tmp/`.
+`mv` of a node to a draft takes it out of the graph and of the graph file, and
+the nodes that use it keep the input. **A draft is only in memory**: if nothing
+puts the node back, it is gone at the unmount, so `mv y.pbtxt y.txt` is a way to
+lose a node. A scope or a function with drafts cannot be removed. There are no
+drafts beside `graph.pbtxt` and `function.pbtxt`.
 
 ## Functions
 
@@ -175,8 +195,9 @@ an output of the body node `mul`, and `^mul` for a control input. A node of
 the graph calls a function by using its name as `op`, or by naming it in an
 attribute, as the `body` of a `While` or the `f` of a `MapDataset` do. Both
 are calls: `empiric fn` lists them, renames them with the function, and
-keeps a function that has them from removal. A node that names a function
-the library does not have is refused.
+keeps a function that has them from removal, which `rmdir` does not. A function
+called as an op has to be there before the node that calls it; one named in an
+attribute may come later.
 
 | Operation | Effect |
 |---|---|
@@ -184,11 +205,12 @@ the library does not have is refused.
 | write `function.pbtxt` | change its signature and outputs |
 | write, `rm`, `mv` in `library/<f>/nodes/` | change its body |
 | `mv library/<f> library/<g>` | rename it; its callers follow |
-| `rmdir library/<f>` | remove it, once nothing calls it and its body is empty |
+| `rmdir library/<f>` | remove it, once its body is empty; what calls it stays |
 
-TensorFlow checks a function body only when it is called, so every change
-also checks the function with a test call. [`empiric fn`](commands/fn.md)
-does all of this with better errors, and can turn a scope or a
+A body may be broken while it is changed, as the graph may.
+[`empiric check`](commands/check.md) checks each function, those that nothing
+calls too, with a test call. [`empiric fn`](commands/fn.md)
+does all of this and says what does not fit, and can turn a scope or a
 `tf.while_loop` into a function.
 
 ## Resources
@@ -248,5 +270,6 @@ A graph can be mounted only once at a time: two daemons would each save their
 own copy and lose each other's edits. To work on a graph twice, copy the graph
 file; the copy gets its own logdir.
 
-A graph that TensorFlow rejects, for example one with an unknown op, is
-mounted read-only, and empiricd logs why.
+A graph that TensorFlow rejects, for example one with an unknown op, is mounted
+like any other. One with two nodes of the same name, or a name that cannot be a
+file, is not.

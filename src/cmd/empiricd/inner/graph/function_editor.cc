@@ -10,18 +10,11 @@ namespace empiric::cmd::empiricd::inner::graph {
 
     void FunctionEditor::Make(const std::string& name) const {
         NotAnOp(name);
-        committer_.Commit(
-            [&](tensorflow::GraphDef& def) { function_editor_.Make(def, name); },
-            name
-        );
+        committer_.Commit([&](tensorflow::GraphDef& def) { function_editor_.Make(def, name); });
     }
 
     void FunctionEditor::Put(const tensorflow::FunctionDef& function) const {
-        const std::string& name = function.signature().name();
-        committer_.Commit(
-            [&](tensorflow::GraphDef& def) { function_editor_.Put(def, function); },
-            name
-        );
+        committer_.Commit([&](tensorflow::GraphDef& def) { function_editor_.Put(def, function); });
     }
 
     void FunctionEditor::Remove(const std::string& name) const {
@@ -30,10 +23,9 @@ namespace empiric::cmd::empiricd::inner::graph {
 
     void FunctionEditor::Rename(const std::string& from, const std::string& to) const {
         NotAnOp(to);
-        committer_.Commit(
-            [&](tensorflow::GraphDef& def) { function_editor_.Rename(def, from, to); },
-            to
-        );
+        committer_.Commit([&](tensorflow::GraphDef& def) {
+            function_editor_.Rename(def, from, to);
+        });
     }
 
     void FunctionEditor::NotAnOp(const std::string& name) const {

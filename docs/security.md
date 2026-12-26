@@ -43,7 +43,7 @@ the network.
 
 ### Graphs are code
 
-A graph file is a program. Mounting a graph only parses and checks it, but
+A graph file is a program. Mounting a graph only parses it, but
 running a node (`empiric node run`, or executing a node file through its
 shebang) runs its ops on the server, and ops can read and write files. Treat a
 graph from an untrusted source like an untrusted script: read it before you run

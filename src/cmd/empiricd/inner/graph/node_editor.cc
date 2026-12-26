@@ -9,27 +9,20 @@
 namespace empiric::cmd::empiricd::inner::graph {
 
     void NodeEditor::Put(const tensorflow::NodeDef& node, const std::string& function) const {
-        if (function.empty()) {
-            committer_.PutNode(node);
-
-            return;
-        }
-        // A body has no checked graph of its own to extend: the whole graph is
-        // checked anew, and the function by a call.
-        committer_.Commit(
+        committer_.CommitNode(
             [&](tensorflow::GraphDef& def) {
                 node_editor_.Put(def, node, function);
                 keeps_.Remove(def, node.name(), function);
             },
+            node.name(),
             function
         );
     }
 
     void NodeEditor::Remove(const std::string& name, const std::string& function) const {
-        committer_.Commit(
-            [&](tensorflow::GraphDef& def) { node_editor_.Remove(def, name, function); },
-            function
-        );
+        committer_.Commit([&](tensorflow::GraphDef& def) {
+            node_editor_.Remove(def, name, function);
+        });
     }
 
     void NodeEditor::Rename(
@@ -37,13 +30,10 @@ namespace empiric::cmd::empiricd::inner::graph {
         const std::string& to,
         const std::string& function
     ) const {
-        committer_.Commit(
-            [&](tensorflow::GraphDef& def) {
-                node_editor_.Rename(def, from, to, function);
-                keeps_.Remove(def, to, function);
-            },
-            function
-        );
+        committer_.Commit([&](tensorflow::GraphDef& def) {
+            node_editor_.Rename(def, from, to, function);
+            keeps_.Remove(def, to, function);
+        });
     }
 
     void NodeEditor::Touch(
@@ -51,7 +41,7 @@ namespace empiric::cmd::empiricd::inner::graph {
         int64_t modify,
         const std::string& function
     ) const {
-        committer_.CommitUnchecked([&](tensorflow::GraphDef& def) {
+        committer_.CommitAsIs([&](tensorflow::GraphDef& def) {
             auto* nodes = def.mutable_node();
             if (!function.empty()) {
                 nodes = nullptr;

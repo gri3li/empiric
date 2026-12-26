@@ -19,6 +19,7 @@
 #include "cmd/empiric/inner/graph/problem.h"
 #include "inner/definition/completer.h"
 #include "inner/definition/function_checker.h"
+#include "inner/definition/node_checker.h"
 #include "inner/definition/text_parser.h"
 #include "inner/mounts/registry.h"
 #include "inner/op/library_loader.h"
@@ -38,12 +39,13 @@ namespace empiric::cmd::empiric::handlers::main {
             const ::empiric::inner::definition::TextParser text_parser;
             const ::empiric::inner::definition::Completer completer;
             const ::empiric::inner::definition::FunctionChecker function_checker;
+            const ::empiric::inner::definition::NodeChecker node_checker;
             const inner::client::Locator locator;
             const inner::client::PathFormatter paths;
             const ::empiric::inner::mounts::Registry mounts;
             const ::empiric::inner::op::LibraryLoader library_loader;
             const inner::client::Reader mount_reader(text_parser, mounts, library_loader);
-            const inner::graph::Checker checker(completer, function_checker);
+            const inner::graph::Checker checker(completer, function_checker, node_checker);
 
             const std::filesystem::path root = locator.LocateRoot(*path);
             const std::vector<inner::graph::Problem> problems = checker.Check(

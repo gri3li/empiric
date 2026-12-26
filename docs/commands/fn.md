@@ -17,11 +17,11 @@ and outputs, and `library/<f>/nodes/` holds its body, one file per node. See
 A function is given by name, such as `SquareOf`, in the mount of the current
 directory, or by path, such as `library/SquareOf`.
 
-Every change is checked before anything is written, including a test call of the
-function and the nodes that call it. What is broken elsewhere in the graph does
-not matter: [`empiric check`](check.md) tells it. `-n, --dry-run` prints what
-would be written instead; in `mk` and `ch` what does not fit between the function
-and the nodes is then only a note.
+Every change is checked before it is written, including a test call of the
+function and the nodes that call it. What does not fit between the function and
+the nodes is a note, since a change of the body or of a call may mend it. What is
+broken elsewhere in the graph does not matter: [`empiric check`](check.md) tells
+it. `-n, --dry-run` prints what would be written instead.
 
 ## fn ls
 

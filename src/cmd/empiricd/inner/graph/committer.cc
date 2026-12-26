@@ -1,162 +1,169 @@
 #include "cmd/empiricd/inner/graph/committer.h"
 
 #include <cerrno>
-#include <shared_mutex>
+#include <map>
 #include <utility>
 
 #include "cmd/empiricd/inner/graph/change_error.h"
-#include "inner/definition/checked.h"
-#include "inner/definition/edit_error.h"
-#include "inner/definition/function_checker.h"
-#include "inner/definition/node_editor.h"
-#include "inner/definition/text_formatter.h"
+#include "google/protobuf/util/message_differencer.h"
+#include "inner/definition/area.h"
 #include "inner/definition/times.h"
-#include "inner/definition/validator.h"
-#include "inner/tf/status.h"
+#include "tensorflow/core/framework/function.h"
+#include "tensorflow/core/framework/node_def_util.h"
 
 namespace empiric::cmd::empiricd::inner::graph {
 
+    using ::empiric::inner::definition::Area;
+    using ::empiric::inner::definition::Times;
+
     Committer::Committer(
         Store& store,
-        const KeepRemover& keeps,
         std::string path,
         const ::empiric::inner::definition::TextFormatter& text_formatter,
-        const ::empiric::inner::definition::NodeEditor& node_editor,
         const ::empiric::inner::definition::Validator& validator,
-        const ::empiric::inner::definition::FunctionChecker& function_checker,
+        const ::empiric::inner::definition::Completer& completer,
+        const ::empiric::inner::definition::NodeChecker& node_checker,
         const Saver& saver,
         const Stamper& stamper,
         Saved saved
     )
         : store_(store)
-        , keeps_(keeps)
         , path_(std::move(path))
         , text_formatter_(text_formatter)
-        , node_editor_(node_editor)
         , validator_(validator)
-        , function_checker_(function_checker)
+        , completer_(completer)
+        , node_checker_(node_checker)
         , saver_(saver)
         , stamper_(stamper)
-        , saved_(std::move(saved)) {
-        try {
-            checked_ = std::make_unique<::empiric::inner::definition::Checked>(store_.graph().def);
-        } catch (const ::empiric::inner::tf::Error& error) {
-            read_only_ = error.what();
-        }
-    }
+        , saved_(std::move(saved)) {}
 
-    void Committer::Commit(const Edit& edit, const std::string& function) {
+    void Committer::Commit(const Edit& edit) {
         const std::lock_guard writer(writer_);
-        RequireChecked();
-        tensorflow::GraphDef def = store_.graph().def;
-        Structural([&] { edit(def); });
-        std::unique_ptr<::empiric::inner::definition::Checked> next;
-        try {
-            next = std::make_unique<::empiric::inner::definition::Checked>(def);
-            if (!function.empty()) {
-                function_checker_.Check(def, function);
-            }
-        } catch (const ::empiric::inner::tf::Error& error) {
-            throw ChangeError(EINVAL, error.what());
-        }
-        Finish(def, std::move(next));
-    }
-
-    void Committer::PutNode(const tensorflow::NodeDef& node) {
-        const std::lock_guard writer(writer_);
-        RequireChecked();
-        tensorflow::GraphDef def = store_.graph().def;
-        Structural([&] { node_editor_.Put(def, node); });
-        const bool removed = keeps_.Remove(def, node.name());
-
-        std::unique_ptr<::empiric::inner::definition::Checked> next;
-        tensorflow::NodeDef canonical;
-        if (!store_.graph().nodes.contains(node.name()) && !removed) {
-            // A new node goes into the checked graph as it is: no new one is made.
-            try {
-                canonical = checked_->Extend(node);
-            } catch (const ::empiric::inner::tf::Error& error) {
-                if (checked_->Has(node.name())) {
-                    checked_ = std::make_unique<::empiric::inner::definition::Checked>(
-                        store_.graph().def
-                    );
-                }
-                throw ChangeError(EINVAL, error.what());
-            }
-        } else {
-            // A node in place of another, or one that took the place of a .keep,
-            // which Extend() cannot remove: TensorFlow fills its attributes as for
-            // a new one, then checks the whole graph in a new checked graph.
-            try {
-                Structural([&] { node_editor_.Put(def, checked_->Complete(node)); });
-                next = std::make_unique<::empiric::inner::definition::Checked>(def);
-                canonical = next->Canonical(node.name());
-            } catch (const ::empiric::inner::tf::Error& error) {
-                throw ChangeError(EINVAL, error.what());
-            }
-        }
-        node_editor_.Put(def, canonical);
-        Finish(def, std::move(next));
-    }
-
-    void Committer::PutGraph(const tensorflow::GraphDef& def) {
-        Commit([&](tensorflow::GraphDef& current) {
-            validator_.Check(def);
-            current = def;
+        Finish([&](tensorflow::GraphDef& def) {
+            edit(def);
+            completer_.Complete(def);
         });
     }
 
-    void Committer::CommitUnchecked(const Edit& edit) {
+    void Committer::CommitNode(
+        const Edit& edit,
+        const std::string& name,
+        const std::string& function
+    ) {
         const std::lock_guard writer(writer_);
-        RequireChecked();
-        tensorflow::GraphDef def = store_.graph().def;
-        edit(def);
-        Finish(def, nullptr);
+        Finish([&](tensorflow::GraphDef& def) {
+            edit(def);
+            completer_.Complete(def);
+            const tensorflow::FunctionLibraryDefinition ops(
+                tensorflow::OpRegistry::Global(),
+                def.library()
+            );
+            const Area area = Area::Of(def, function);
+            tensorflow::NodeDef& node = *area.nodes->Mutable(area.Find(name));
+            const tensorflow::OpDef* op = nullptr;
+            // A body is kept as written.
+            if (function.empty() && ops.LookUpOpDef(node.op(), &op).ok()) {
+                tensorflow::AddDefaultsToNodeDef(*op, &node);
+            }
+            Check(node, ops, !function.empty());
+        });
     }
 
-    void Committer::Finish(
-        tensorflow::GraphDef& def,
-        std::unique_ptr<::empiric::inner::definition::Checked> next
-    ) {
-        const int64_t now = ::empiric::inner::definition::Times::Now();
-        stamper_.Stamp(def, store_.graph().def, now);
-        // The file and TensorBoard get the graph without nodes/tmp/: a change of
-        // temporary nodes alone saves nothing.
-        const bool persistent = SavedText(def) != SavedText(store_.graph().def);
-        try {
-            if (persistent) {
-                saver_.Save(Saver::Persistent(def), path_);
+    void Committer::PutGraph(const tensorflow::GraphDef& def) {
+        const std::lock_guard writer(writer_);
+        Finish([&](tensorflow::GraphDef& current) {
+            validator_.Check(def);
+            const tensorflow::GraphDef before = std::exchange(current, def);
+            completer_.Complete(current);
+            const tensorflow::FunctionLibraryDefinition ops(
+                tensorflow::OpRegistry::Global(),
+                current.library()
+            );
+            CheckChanged(current.node(), before.node(), ops, false);
+            std::map<std::string, const tensorflow::FunctionDef*> functions;
+            for (const tensorflow::FunctionDef& function : before.library().function()) {
+                functions[function.signature().name()] = &function;
             }
-        } catch (const std::exception& error) {
-            if (!next) {
-                // Extend() put a node into the checked graph: make it as saved.
-                checked_ = std::make_unique<::empiric::inner::definition::Checked>(
-                    store_.graph().def
+            const google::protobuf::RepeatedPtrField<tensorflow::NodeDef> none;
+            for (const tensorflow::FunctionDef& function : current.library().function()) {
+                const auto it = functions.find(function.signature().name());
+                CheckChanged(
+                    function.node_def(),
+                    it == functions.end() ? none : it->second->node_def(),
+                    ops,
+                    true
                 );
             }
+        });
+    }
+
+    void Committer::CommitAsIs(const Edit& edit) {
+        const std::lock_guard writer(writer_);
+        Finish(edit);
+    }
+
+    void Committer::Finish(const Edit& edit) {
+        tensorflow::GraphDef def = store_.graph().def;
+        try {
+            edit(def);
+        } catch (const ::empiric::inner::definition::EditError& error) {
+            throw ChangeError(Code(error.fault), error.what());
+        }
+        const int64_t now = Times::Now();
+        stamper_.Stamp(def, store_.graph().def, now);
+        // The same text written again saves nothing.
+        const bool changed = SavedText(def) != SavedText(store_.graph().def);
+        try {
+            if (changed) {
+                saver_.Save(def, path_);
+            }
+        } catch (const std::exception& error) {
             throw ChangeError(EIO, std::string("save: ") + error.what());
         }
         store_.Swap(def, now);
-        if (next) {
-            checked_ = std::move(next);
-        }
         // Under writer_, so in the order of the saves; the store changes only here.
-        if (saved_ && persistent) {
-            saved_(Saver::Persistent(store_.graph().def));
+        if (saved_ && changed) {
+            saved_(store_.graph().def);
         }
     }
 
-    void Committer::RequireChecked() const {
-        if (!checked_) {
-            throw ChangeError(EROFS, "the graph is read-only: " + read_only_);
+    void Committer::Check(
+        const tensorflow::NodeDef& node,
+        const tensorflow::OpRegistryInterface& ops,
+        bool body
+    ) const {
+        std::string message;
+        for (const std::string& wrong : node_checker_.Check(node, ops, body)) {
+            message += (message.empty() ? "" : "\n") + node.name();
+            message.append(": ").append(wrong);
+        }
+        if (!message.empty()) {
+            throw ChangeError(EINVAL, message);
         }
     }
 
-    void Committer::Structural(const std::function<void()>& edit) {
-        try {
-            edit();
-        } catch (const ::empiric::inner::definition::EditError& error) {
-            throw ChangeError(Code(error.fault), error.what());
+    void Committer::CheckChanged(
+        const google::protobuf::RepeatedPtrField<tensorflow::NodeDef>& nodes,
+        const google::protobuf::RepeatedPtrField<tensorflow::NodeDef>& before,
+        const tensorflow::OpRegistryInterface& ops,
+        bool body
+    ) const {
+        std::map<std::string, const tensorflow::NodeDef*> old;
+        for (const tensorflow::NodeDef& node : before) {
+            old[node.name()] = &node;
+        }
+        for (const tensorflow::NodeDef& node : nodes) {
+            const auto it = old.find(node.name());
+            if (it != old.end()) {
+                tensorflow::NodeDef a = node;
+                tensorflow::NodeDef b = *it->second;
+                Times::Remove(a);
+                Times::Remove(b);
+                if (google::protobuf::util::MessageDifferencer::Equals(a, b)) {
+                    continue;
+                }
+            }
+            Check(node, ops, body);
         }
     }
 
@@ -166,8 +173,6 @@ namespace empiric::cmd::empiricd::inner::graph {
                 return ENOENT;
             case ::empiric::inner::definition::Fault::kExists:
                 return EEXIST;
-            case ::empiric::inner::definition::Fault::kInUse:
-                return EBUSY;
             case ::empiric::inner::definition::Fault::kNotEmpty:
                 return ENOTEMPTY;
             case ::empiric::inner::definition::Fault::kInvalid:
@@ -178,7 +183,7 @@ namespace empiric::cmd::empiricd::inner::graph {
     }
 
     std::string Committer::SavedText(const tensorflow::GraphDef& def) const {
-        return text_formatter_.Graph(Saver::Persistent(def), true);
+        return text_formatter_.Graph(def, true);
     }
 
 }

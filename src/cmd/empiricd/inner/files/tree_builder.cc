@@ -1,6 +1,5 @@
 #include "cmd/empiricd/inner/files/tree_builder.h"
 
-#include <algorithm>
 #include <set>
 
 #include "inner/definition/text_formatter.h"
@@ -167,28 +166,11 @@ namespace empiric::cmd::empiricd::inner::files {
 
             return entry;
         }
-        // nodes/tmp/, of the temporary nodes, is always there, with no node to
-        // keep it: the structure of the tree tells that they can be.
-        const bool graph_area = location.function.empty();
-        const bool temporary = graph_area &&
-            location.name == ::empiric::inner::layout::Location::kTemporary;
-        if (!temporary && !Graph::IsScope(*nodes, location.name)) {
+        if (!Graph::IsScope(*nodes, location.name)) {
             return std::nullopt;
         }
-        std::vector<std::string> names;
-        if (list) {
-            names = ScopeNames(*nodes, location.name);
-            if (graph_area && location.name.empty()) {
-                const auto at = std::lower_bound(
-                    names.begin(),
-                    names.end(),
-                    ::empiric::inner::layout::Location::kTemporary
-                );
-                if (at == names.end() || *at != ::empiric::inner::layout::Location::kTemporary) {
-                    names.insert(at, ::empiric::inner::layout::Location::kTemporary);
-                }
-            }
-        }
+        const std::vector<std::string> names = list ? ScopeNames(*nodes, location.name)
+                                                    : std::vector<std::string>{};
 
         return Dir(true, names);
     }

@@ -1,10 +1,9 @@
-// The changes of the nodes of a graph that keep its structure right: a node is
-// added, replaced, removed or renamed, and the inputs of other nodes follow.
+// The changes of the nodes of a graph: a node is added, replaced, removed or
+// renamed, and the inputs of other nodes follow a new name. What a node names
+// may not be there.
 // Each change changes `def` or throws EditError and leaves `def` as it was. A
 // change is in an area (Area): the nodes of the graph, or with `function` the
-// body of that function, kNotFound if there is none. A node out of tmp/ never
-// takes a temporary one (Validator): Put refuses it, kInvalid; Rename and
-// RenameScope, kInUse.
+// body of that function, kNotFound if there is none.
 
 #pragma once
 
@@ -22,16 +21,14 @@ namespace empiric::inner::definition {
         explicit NodeEditor(const Validator& validator)
             : validator_(validator) {}
 
-        // Adds `node`, or replaces the node of its name. Its inputs are of nodes
-        // that exist, or of arguments in a body, and the functions its attributes
-        // name exist (Validator::CheckCalled()).
+        // Adds `node`, or replaces the node of its name.
         void Put(
             tensorflow::GraphDef& def,
             const tensorflow::NodeDef& node,
             const std::string& function = ""
         ) const;
 
-        // Removes a node that is no input of another, nor in the ret of its
+        // Removes a node. What takes it stays as it is, and so does the ret of the
         // function.
         void Remove(
             tensorflow::GraphDef& def,

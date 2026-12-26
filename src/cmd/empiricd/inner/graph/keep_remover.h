@@ -18,8 +18,8 @@ namespace empiric::cmd::empiricd::inner::graph {
         // Removes those of the scopes above `name`, a node just written or moved
         // there, or a scope moved there: it keeps them now. A .keep removes none,
         // so mkdir -p keeps every scope it makes, and a .keep that another node
-        // takes as an input stays. Whether one went.
-        bool Remove(
+        // takes as an input stays.
+        void Remove(
             tensorflow::GraphDef& def,
             const std::string& name,
             const std::string& function = ""

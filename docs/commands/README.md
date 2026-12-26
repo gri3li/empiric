@@ -58,7 +58,8 @@ is mounted) and `graph.pbtxt` (the graph file) name the same mount, as in
 
 **Checked before written.** Commands that change the graph (`node mk`, `ch`,
 `rm`, all of `fn`) first apply the change to a snapshot of the graph, check what
-it touches, and explain a refusal, often with a `hint:`. A plain write
+it touches, and explain what does not fit, often with a `hint:`. What is wrong in
+itself is refused, the rest is a note, and the change is written. A plain write
 to a file can only fail with an errno such as `Invalid argument`. `-n`
 (`--dry-run`) prints the result and writes nothing.
 

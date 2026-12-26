@@ -5,4 +5,5 @@ start
 cd "$VFS"
 expect_ok "$EMPIRIC" node mk nodes/c.pbtxt Const --attr 'value=[1 2]'
 expect_ok "$EMPIRIC" node mk nodes/s.pbtxt Square --input c
-expect_error "hint: a Cast of it: empiric node mk nodes/s_float.pbtxt Cast --input s --attr DstT=float" "$EMPIRIC" node mk nodes/m.pbtxt Mul --input x --input s
+expect_note "m: inputs disagree on T: x is float, s is int32
+hint: a Cast of it: empiric node mk nodes/s_float.pbtxt Cast --input s --attr DstT=float" "$EMPIRIC" node mk nodes/m.pbtxt Mul --input x --input s

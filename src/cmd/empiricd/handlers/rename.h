@@ -1,5 +1,5 @@
 // The operation rename of FUSE: renames a node or a scope, and the inputs follow;
-// or writes a node with the text of a draft.
+// or writes a node with the text of a draft; or makes a draft of a node.
 
 #pragma once
 
@@ -8,6 +8,7 @@
 #include <memory>
 #include <mutex>
 #include <optional>
+#include <sys/stat.h>
 
 #include "cmd/empiricd/container.h"
 #include "cmd/empiricd/inner/files/handle.h"
@@ -54,6 +55,38 @@ namespace empiric::cmd::empiricd::handlers {
         return result == -EINVAL ? -EPERM : result;
     }
 
+    // A node to a draft, as an editor moves a file aside before it writes a new
+    // one: the node leaves the graph, and what takes it stays as it is, so that
+    // it takes the new one. The draft has the text of the file.
+    inline int RenameToDraft(
+        const ::empiric::inner::layout::Location& node,
+        const char* from,
+        const char* to,
+        unsigned int flags
+    ) {
+        Container& container = Container::Current();
+        const std::optional<inner::files::Entry> taken = container.reader().Find(to);
+        if (taken && ((flags & RENAME_NOREPLACE) || S_ISDIR(taken->mode))) {
+            return -EEXIST;
+        }
+        const std::optional<inner::files::Entry> entry = container.reader().Find(from);
+        if (!entry) {
+            return -ENOENT;
+        }
+        const int result = container.runner().Run("mv", from, [&] {
+            container.nodes().Remove(node.name, node.function);
+        });
+        if (result == 0) {
+            const std::shared_ptr<inner::files::DraftStore::Draft> draft = container.drafts().Make(
+                to
+            );
+            const std::lock_guard lock(draft->mutex);
+            draft->text = entry->content;
+        }
+
+        return result;
+    }
+
     // A node to a node, or a scope to a scope, in one area: the graph or the body
     // of a function, EPERM between two; or a function to a function. A taken
     // name gives EEXIST: nothing is replaced.
@@ -69,6 +102,10 @@ namespace empiric::cmd::empiricd::handlers {
             ::empiric::inner::layout::Location::Parse(from);
         const std::optional<::empiric::inner::layout::Location> b =
             ::empiric::inner::layout::Location::Parse(to);
+        if (a && a->kind == ::empiric::inner::layout::Kind::kNode &&
+            inner::files::DraftStore::IsDraftPath(b)) {
+            return RenameToDraft(*a, from, to, flags);
+        }
         if (!a || !b || a->kind != b->kind) {
             return -EPERM;
         }

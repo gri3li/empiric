@@ -1,2 +1,2 @@
-# A graph TensorFlow does not accept: empiricd shows it read-only.
+# A graph TensorFlow does not accept.
 node { name: "a" op: "NoSuchOp" }

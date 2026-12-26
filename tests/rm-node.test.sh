@@ -2,4 +2,4 @@
 . "$(dirname "$0")/lib/lib.sh"
 start
 expect_ok rm "$VFS/nodes/y.pbtxt"
-expect "$(names "$VFS/nodes")" "tmp w.pbtxt x.pbtxt" "nodes/"
+expect "$(names "$VFS/nodes")" "w.pbtxt x.pbtxt" "nodes/"

@@ -4,4 +4,4 @@
 start
 cd "$VFS"
 expect_ok "$EMPIRIC" node rm nodes/x.pbtxt nodes/y.pbtxt
-expect "$(names nodes)" "tmp w.pbtxt" "the nodes left"
+expect "$(names nodes)" "w.pbtxt" "the nodes left"

@@ -27,12 +27,11 @@ namespace empiric::inner::definition {
 
         // Puts `function` in place of the function of its name, but its body: all
         // else of it, such as its signature and ret, comes from `function`, which
-        // has no body of its own (kInvalid). Its ret names nodes of the body or
-        // arguments.
+        // has no body of its own (kInvalid).
         void Put(tensorflow::GraphDef& def, const tensorflow::FunctionDef& function) const;
 
-        // Removes a function that nothing calls (kInUse) and whose body is empty
-        // (kNotEmpty).
+        // Removes a function whose body is empty (kNotEmpty). What calls it stays as
+        // it is.
         void Remove(tensorflow::GraphDef& def, const std::string& name) const;
 
         // Renames a function, and what calls it follows.

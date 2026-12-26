@@ -9,7 +9,7 @@ codes.
 
 - [scripts/test.sh](../scripts/README.md) `[test...]` runs every
   `tests/*.test.sh` on the commands of `build/bin/`, or only the named ones,
-  such as `rm-busy`, several at once: one per CPU by default, `--jobs <n>` to
+  such as `rm-used`, several at once: one per CPU by default, `--jobs <n>` to
   choose. It does not build: `make test` builds, then runs it, and
   `make check` runs it too. It needs Linux with FUSE, natively or in the
   container.
@@ -23,14 +23,14 @@ codes.
   └── data/                   the graphs of the tests, a custom op and a program
   ```
 - Each test is atomic: one file, one behavior, named `<area>-<what>.test.sh`,
-  such as `rm-busy.test.sh`. The comment at its top says what it checks.
+  such as `rm-used.test.sh`. The comment at its top says what it checks.
 - A test sources the helpers with `. "$(dirname "$0")/lib/lib.sh"` and works
   in its own `$WORK` directory: `start [graph]` mounts a copy of a graph
   (`tests/data/mul.pbtxt` by default) on its own port, and everything,
   including the mount, is cleaned up at the end.
 - A test checks results with the helpers from `lib/lib.sh`: `expect`,
-  `expect_ok`, `expect_error <text>` (such as `Device or resource busy`) and
-  `expect_log`.
+  `expect_ok`, `expect_error <text>` (such as `Directory not empty`),
+  `expect_note <text>` and `expect_log`.
   On failure it prints the reason and the empiricd log.
 - `on_server <node...>` runs nodes of the mounted graph on its server, the way
   a TensorFlow client would, for example to set a variable.

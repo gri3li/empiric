@@ -35,13 +35,11 @@ namespace empiric::cmd::empiric::handlers::node {
         // as the file reads after (tree/), so --dry-run prints what cat will: with
         // the shebang and an empty line in nodes/, as it is in a body. Throws for a
         // node that is wrong in itself. What does not fit between it and other nodes
-        // is a note of `dry_run`; empiricd refuses such a node, so without it that
-        // throws too.
+        // is a note: a change of another may mend it.
         std::string Text(
             const inner::client::NodeFile& located,
             const tensorflow::GraphDef& graph,
-            const tensorflow::NodeDef& node,
-            bool dry_run
+            const tensorflow::NodeDef& node
         ) const;
 
         // Writes the checked `text` to `path`, a new file when `create`.

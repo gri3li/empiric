@@ -32,7 +32,7 @@ namespace empiric::cmd::empiricd::handlers {
     }
 
     // ENOTEMPTY for a scope with nodes but its .keep, for a function with a
-    // body, and for either with drafts; EBUSY for a function that is called. nodes/ of a function is of it:
+    // body, and for either with drafts. nodes/ of a function is of it:
     // rmdir of the function removes it.
     inline int RmDir(const char* path) {
         const std::optional<::empiric::inner::layout::Location> location =

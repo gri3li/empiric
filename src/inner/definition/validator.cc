@@ -3,9 +3,6 @@
 #include <cctype>
 #include <set>
 
-#include "inner/layout/location.h"
-#include "tensorflow/core/framework/op.h"
-
 namespace empiric::inner::definition {
 
     using tensorflow::AttrValue;
@@ -14,26 +11,30 @@ namespace empiric::inner::definition {
     using tensorflow::NodeDef;
 
     void Validator::Check(const GraphDef& def) const {
-        const Area area{.nodes = nullptr}; // of the graph: no arguments
-        std::set<std::string> names;
         for (const NodeDef& node : def.node()) {
             CheckName(node.name());
-            if (!names.insert(node.name()).second) {
-                throw EditError(Fault::kInvalid, "two nodes " + node.name());
-            }
         }
-        for (const NodeDef& node : def.node()) {
-            for (const std::string& name : area.Referred(node)) {
-                if (!names.contains(name)) {
-                    throw EditError(Fault::kInvalid, node.name() + ": no node " + name);
-                }
-            }
-            CheckTemporary(area, node);
-            CheckCalled(def, node);
-        }
+        CheckOnce(def.node(), "");
+        std::set<std::string> names;
         for (const FunctionDef& function : def.library().function()) {
-            for (const NodeDef& node : function.node_def()) {
-                CheckCalled(def, node);
+            const std::string& name = function.signature().name();
+            if (!names.insert(name).second) {
+                throw EditError(Fault::kInvalid, "two functions " + name);
+            }
+            CheckOnce(function.node_def(), " in the function " + name);
+        }
+    }
+
+    void Validator::CheckOnce(
+        const google::protobuf::RepeatedPtrField<NodeDef>& nodes,
+        const std::string& where
+    ) {
+        std::set<std::string> names;
+        for (const NodeDef& node : nodes) {
+            if (!names.insert(node.name()).second) {
+                std::string message = "two nodes " + node.name();
+                message += where;
+                throw EditError(Fault::kInvalid, message);
             }
         }
     }
@@ -77,41 +78,6 @@ namespace empiric::inner::definition {
     void Validator::CheckFunctionName(const std::string& name) const {
         if (!IsValidFunctionName(name)) {
             throw EditError(Fault::kInvalid, "a bad name of a function: '" + name + "'");
-        }
-    }
-
-    void Validator::CheckCalled(const GraphDef& def, const NodeDef& node) const {
-        for (const auto& [key, value] : node.attr()) {
-            Functions(value, [&](const std::string& function) {
-                for (const FunctionDef& f : def.library().function()) {
-                    if (f.signature().name() == function) {
-                        return;
-                    }
-                }
-                const tensorflow::OpRegistrationData* op = nullptr;
-                if (tensorflow::OpRegistry::Global()->LookUp(function, &op).ok()) {
-                    return;
-                }
-                std::string message = node.name();
-                message.append(": ").append(key).append(": no function ").append(function);
-                message.append("; empiric fn mk makes it");
-                throw EditError(Fault::kInvalid, message);
-            });
-        }
-    }
-
-    void Validator::CheckTemporary(const Area& area, const NodeDef& node, Fault fault) const {
-        if (area.function || layout::Location::IsTemporary(node.name())) {
-            return;
-        }
-        for (const std::string& name : area.Referred(node)) {
-            if (layout::Location::IsTemporary(name)) {
-                throw EditError(
-                    fault,
-                    node.name() + " takes " + name + ", a temporary node: a node out of " +
-                        layout::Location::kTemporary + "/ cannot take one"
-                );
-            }
         }
     }
 

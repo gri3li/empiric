@@ -3,7 +3,7 @@
 . "$(dirname "$0")/lib/lib.sh"
 start
 cd "$VFS"
-expect_error "no node nope" "$EMPIRIC" node mk --mkdir nodes/a/b/q.pbtxt Mul --input y --input nope
+expect_error "Mul takes 2 inputs, the node has 1" "$EMPIRIC" node mk --mkdir nodes/a/b/q.pbtxt Mul --input y
 [ ! -e nodes/a ] || fail "a refused node made its scope"
 expect_ok "$EMPIRIC" node mk --mkdir --dry-run nodes/layer/sub/q.pbtxt Identity --input y
 [ ! -e nodes/layer ] || fail "--dry-run made the scope"

@@ -29,6 +29,7 @@
 #include "inner/definition/completer.h"
 #include "inner/definition/function_checker.h"
 #include "inner/definition/function_editor.h"
+#include "inner/definition/node_checker.h"
 #include "inner/definition/text_formatter.h"
 #include "inner/definition/text_parser.h"
 #include "inner/definition/validator.h"
@@ -101,7 +102,8 @@ namespace empiric::cmd::empiric::handlers::fn {
         command->callback([=, &logger] {
             const ::empiric::inner::definition::Completer completer;
             const ::empiric::inner::definition::FunctionChecker function_checker;
-            const inner::graph::Checker checker(completer, function_checker);
+            const ::empiric::inner::definition::NodeChecker node_checker;
+            const inner::graph::Checker checker(completer, function_checker, node_checker);
             const inner::graph::PartExtractor parts;
             const inner::graph::EditChecker edits(checker, parts);
             const ::empiric::inner::definition::Validator validator;

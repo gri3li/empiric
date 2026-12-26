@@ -3,7 +3,7 @@
 **empiric turns a TensorFlow graph into a file system** that you look into,
 run and change by hand. Every node is a text file: explore the graph with
 `ls`, `cat` and `grep`, edit it by writing files, and run any node like a
-script. TensorFlow checks every change, and the graph file is saved at once.
+script. Every change is saved to the graph file at once.
 
 ## Contents
 
@@ -24,9 +24,10 @@ Want to change empiric itself? Start with [Contributing](CONTRIBUTING.md).
 - **Nodes are files.** One protobuf text file per node, scopes as
   directories, functions in `library/`. Your usual tools and editor just work.
   → [Concepts](docs/concepts.md)
-- **Every edit is checked.** TensorFlow validates each change before it is
-  saved; `empiric node mk` and `ch` explain a refusal and suggest a fix.
-  → [`empiric node`](docs/commands/node.md)
+- **Edit in any order.** Change nodes one by one, though the graph is broken in
+  between: a run needs only its own part to be right, and `empiric check` tells
+  all that is wrong with the graph. `empiric node mk` and `ch` say at once what
+  does not fit and suggest a fix. → [`empiric check`](docs/commands/check.md)
 - **Any node runs like a script.** `./nodes/y.pbtxt --input x=3` runs it on
   the mount's TensorFlow server, with inputs and outputs as text, `.npy` or
   `.pb`. → [`node run`](docs/commands/node.md#node-run)
@@ -40,8 +41,6 @@ Want to change empiric itself? Start with [Contributing](CONTRIBUTING.md).
   → [Resources](docs/concepts.md#resources)
 - **Refactoring.** Turn a scope into a function, or a `tf.while_loop` into a
   `While`, in one command. → [`empiric fn`](docs/commands/fn.md)
-- **Safe experiments.** Nodes in `nodes/tmp/` run like any other but are
-  never saved. → [Temporary nodes](docs/concepts.md#temporary-nodes)
 - **TensorBoard built in.** Start a board for a graph, find the first NaN with
   Debugger V2, or read the logged values without a browser.
   → [`empiric board`](docs/commands/board.md)

@@ -10,17 +10,20 @@
 
 #include "cmd/empiricd/inner/graph/graph.h"
 #include "cmd/empiricd/inner/graph/loader.h"
+#include "inner/definition/validator.h"
 
 namespace empiric::cmd::empiricd::inner::graph {
 
     class Store {
       public:
-        // Reads the graph in `path`. Throws std::runtime_error when it cannot be
-        // read, or has a node of tmp/, the scope of the temporary nodes: they live
-        // here only and are never saved. nodes/tmp/ is always there (tree.h): it
-        // cannot be made, removed or moved, EEXIST and EBUSY.
-        // `loader` reads it.
-        Store(const std::string& path, const Loader& loader);
+        // Reads the graph in `path` by `loader`. Throws std::runtime_error when it
+        // cannot be read, or when its names cannot be files: a bad one, or one of two
+        // nodes. TensorFlow need not accept the rest.
+        Store(
+            const std::string& path,
+            const Loader& loader,
+            const ::empiric::inner::definition::Validator& validator
+        );
 
         // Calls f(graph) with the graph kept from changing.
         template <std::invocable<const Graph&> F>

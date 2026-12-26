@@ -39,21 +39,18 @@ not report errors from `close()`); this log tells why. Use
 [`empiric node mk`](node.md#node-mk) and [`ch`](node.md#node-ch) to get the
 reason on the terminal instead.
 
-A graph that TensorFlow does not accept, for example one with an op it does
-not know, is mounted read-only: empiricd logs why, and every change fails with
-`EROFS`.
+A graph that TensorFlow does not accept is mounted like any other: what is wrong
+with it shows in a run and in [`empiric check`](check.md).
 
 A refused change leaves the graph as it was, and the file operation fails:
 
 | Error | Why |
 |---|---|
-| `EINVAL` | TensorFlow refused it, or the text is not a node, function or graph |
-| `EBUSY` | the node or function is in use, or a node outside `tmp/` would use a temporary one; `nodes/tmp` itself stays |
+| `EINVAL` | the text is not a node, function or graph, the name is bad, or the node is wrong in itself: its op, attributes or number of inputs |
 | `EEXIST` | the name is taken, by a node, a scope, a function or an op |
 | `ENOTEMPTY` | the scope or the body of the function still has nodes |
 | `ENOENT` | there is no such node, scope or function |
 | `EPERM` | the file system has no place for it |
-| `EROFS` | the graph is read-only |
 | `EIO` | the graph file could not be saved |
 
 For what each file operation does to the graph, see

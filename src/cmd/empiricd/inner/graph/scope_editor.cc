@@ -13,22 +13,13 @@ namespace empiric::cmd::empiricd::inner::graph {
         const std::string& to,
         const std::string& function
     ) const {
-        if (function.empty()) {
-            KeepTemporary(from);
-        }
-        committer_.Commit(
-            [&](tensorflow::GraphDef& def) {
-                node_editor_.RenameScope(def, from, to, function);
-                keeps_.Remove(def, to, function);
-            },
-            function
-        );
+        committer_.Commit([&](tensorflow::GraphDef& def) {
+            node_editor_.RenameScope(def, from, to, function);
+            keeps_.Remove(def, to, function);
+        });
     }
 
     void ScopeEditor::Make(const std::string& scope, const std::string& function) const {
-        if (function.empty() && scope == ::empiric::inner::layout::Location::kTemporary) {
-            throw ChangeError(EEXIST, "the scope " + scope + " exists: it is always there");
-        }
         store_.Read([&](const Graph& graph) {
             const NodeIndex* nodes = &graph.nodes;
             if (!function.empty()) {
@@ -50,42 +41,23 @@ namespace empiric::cmd::empiricd::inner::graph {
     }
 
     void ScopeEditor::Remove(const std::string& scope, const std::string& function) const {
-        if (function.empty()) {
-            KeepTemporary(scope);
-        }
         const std::string keep = scope + "/" + ::empiric::inner::layout::Location::kKeep;
-        committer_.Commit(
-            [&](tensorflow::GraphDef& def) {
-                const std::string prefix = scope + "/";
-                bool found = false;
-                for (const tensorflow::NodeDef& node : NodesOf(def, function)) {
-                    if (node.name().starts_with(prefix)) {
-                        found = true;
-                        if (node.name() != keep) {
-                            throw ChangeError(
-                                ENOTEMPTY,
-                                "the scope " + scope + " has " + node.name()
-                            );
-                        }
+        committer_.Commit([&](tensorflow::GraphDef& def) {
+            const std::string prefix = scope + "/";
+            bool found = false;
+            for (const tensorflow::NodeDef& node : NodesOf(def, function)) {
+                if (node.name().starts_with(prefix)) {
+                    found = true;
+                    if (node.name() != keep) {
+                        throw ChangeError(ENOTEMPTY, "the scope " + scope + " has " + node.name());
                     }
                 }
-                if (!found) {
-                    throw ChangeError(ENOENT, "no scope " + scope);
-                }
-                node_editor_.Remove(def, keep, function);
-            },
-            function
-        );
-    }
-
-    void ScopeEditor::KeepTemporary(const std::string& scope) {
-        if (scope == ::empiric::inner::layout::Location::kTemporary) {
-            throw ChangeError(
-                EBUSY,
-                std::string(::empiric::inner::layout::Location::kTemporary) +
-                    " is the scope of the temporary nodes, always there"
-            );
-        }
+            }
+            if (!found) {
+                throw ChangeError(ENOENT, "no scope " + scope);
+            }
+            node_editor_.Remove(def, keep, function);
+        });
     }
 
     const google::protobuf::RepeatedPtrField<tensorflow::NodeDef>& ScopeEditor::NodesOf(

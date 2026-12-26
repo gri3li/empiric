@@ -2,15 +2,15 @@
 // TensorFlow for it. The layout of the tree is in inner/layout/location.h.
 //
 // It runs in the foreground, from the start to the end, all in main():
-// command line → definition (read, checked by TensorFlow) → server → mount → the
+// command line → definition (read) → server → mount → the
 // loop of FUSE → unmount. empiricd runs no graph: clients run on its server.
 // SIGINT, SIGTERM, SIGHUP or fusermount3 -u <dir> end the loop.
 //
 // The GraphDef is the truth of the definition (docs/architecture.md): it is in
 // graph::Store (inner/graph/store.h); the operations of FUSE, in
 // handlers/, get it in the Container (container.h) and make the tree from it
-// on demand. Every change goes through graph::Committer, which has TensorFlow check
-// it and saves the graph to its file.
+// on demand. Every change goes through graph::Committer, which saves the graph to
+// its file.
 
 #include "cmd/empiricd/handlers/main.h"
 
@@ -29,7 +29,6 @@
 #include "cmd/empiricd/inner/daemon/listen_binder.h"
 #include "cmd/empiricd/inner/daemon/signal_gate.h"
 #include "cmd/empiricd/inner/daemon/tf_server.h"
-#include "cmd/empiricd/inner/graph/saver.h"
 #include "inner/cli11/formatter.h"
 #include "inner/endpoint/endpoint.h"
 #include "inner/log/logger.h"
@@ -172,19 +171,10 @@ int main(int argc, char* argv[]) {
 
         return 1;
     }
-    const std::string& read_only = container->graph_committer().ReadOnly();
     logger.Info("loaded " + graph);
-    if (!read_only.empty()) {
-        logger.Warning("the graph is read-only: " + read_only);
-    }
-    container->store().Read(
-        [&container](const empiric::cmd::empiricd::inner::graph::Graph& loaded) {
-            // As saved: no tmp/.
-            container->publisher().Publish(
-                empiric::cmd::empiricd::inner::graph::Saver::Persistent(loaded.def)
-            );
-        }
-    );
+    container->store().Read([&container](
+                                const empiric::cmd::empiricd::inner::graph::Graph& loaded
+                            ) { container->publisher().Publish(loaded.def); });
     // The dumps of Debugger V2 that the runs of empiric node run --debug
     // write on this server, to the disk each second.
     const startup::DebugFlusher dumps(events.string());

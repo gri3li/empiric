@@ -47,13 +47,12 @@ namespace empiric::cmd::empiric::handlers::fn {
         // Checks `edit` of the function `name` of `def`: whether it can be made, and
         // what it breaks, in the function or in what calls it. What is broken
         // elsewhere does not matter. Throws std::runtime_error with why it cannot be
-        // made. What it breaks is a note of `dry_run`; empiricd refuses such an edit,
-        // so without it that throws too.
+        // made. What it breaks is a note: a change of the body or of what calls it
+        // may mend it.
         void Check(
             const tensorflow::GraphDef& def,
             const std::string& name,
-            const std::function<void(tensorflow::GraphDef&)>& edit,
-            bool dry_run
+            const std::function<void(tensorflow::GraphDef&)>& edit
         ) const;
 
       private:

@@ -1,7 +1,5 @@
 // The changes of the functions of the library, as mkdir, the write of the file
-// of a function, rmdir and mv of its directory do. TensorFlow checks a body
-// only where a node calls it, so a changed function is checked by a call of its
-// own (CheckFunction()).
+// of a function, rmdir and mv of its directory do.
 
 #pragma once
 
@@ -27,8 +25,8 @@ namespace empiric::cmd::empiricd::inner::graph {
 
         void Make(const std::string& name) const;
         void Put(const tensorflow::FunctionDef& function) const;
-        // ENOTEMPTY for the removal of a function with a body, EBUSY of one that
-        // is called.
+        // ENOTEMPTY for the removal of a function with a body. What calls it stays
+        // as it is.
         void Remove(const std::string& name) const;
         void Rename(const std::string& from, const std::string& to) const;
 

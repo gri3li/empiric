@@ -42,7 +42,7 @@ namespace empiric::cmd::empiric::handlers::node {
                 throw CLI::ValidationError("--rm-comment", def.name() + " has no comment");
             }
         }
-        const std::string text = writer_.Text(located, graph, def, settings.dry_run);
+        const std::string text = writer_.Text(located, graph, def);
         if (settings.dry_run) {
             std::fputs(text.c_str(), stdout);
         } else {

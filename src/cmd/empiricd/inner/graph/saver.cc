@@ -3,26 +3,14 @@
 #include <cerrno>
 #include <cstdio>
 #include <cstring>
+#include <fcntl.h>
 #include <stdexcept>
 #include <unistd.h>
 
 #include "cmd/empiricd/inner/graph/loader.h"
-#include "inner/layout/location.h"
 #include "tsl/platform/env.h"
 
 namespace empiric::cmd::empiricd::inner::graph {
-
-    tensorflow::GraphDef Saver::Persistent(const tensorflow::GraphDef& def) {
-        tensorflow::GraphDef kept = def;
-        kept.clear_node();
-        for (const tensorflow::NodeDef& node : def.node()) {
-            if (!::empiric::inner::layout::Location::IsTemporary(node.name())) {
-                *kept.add_node() = node;
-            }
-        }
-
-        return kept;
-    }
 
     void Saver::Save(const tensorflow::GraphDef& def, const std::string& path) const {
         const std::string temporary = path + ".tmp-" + std::to_string(getpid());
@@ -33,6 +21,18 @@ namespace empiric::cmd::empiricd::inner::graph {
         if (!status.ok()) {
             std::remove(temporary.c_str());
             throw std::runtime_error(std::string(status.message()));
+        }
+        // On the disk before it takes the place of the old one: else a crash of the
+        // machine might leave an empty file under the name.
+        const int fd = ::open(temporary.c_str(), O_RDONLY | O_CLOEXEC);
+        const bool synced = fd >= 0 && ::fsync(fd) == 0;
+        const std::string reason = synced ? "" : std::strerror(errno);
+        if (fd >= 0) {
+            ::close(fd);
+        }
+        if (!synced) {
+            std::remove(temporary.c_str());
+            throw std::runtime_error(temporary + ": " + reason);
         }
         if (std::rename(temporary.c_str(), path.c_str()) != 0) {
             const std::string error = std::strerror(errno);

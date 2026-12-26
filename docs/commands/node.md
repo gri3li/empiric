@@ -106,10 +106,16 @@ empiric node mk <node> <op> [-i <input>]... [-a <name=value>]... [-d <device>]
                 [-c <line>]... [-n] [-m]
 ```
 
-Creates a node file without writing its text by hand. The node is checked
-first, and if something is wrong, `mk` explains what and writes nothing. A node
-that passes is written as TensorFlow completes it, with the attributes it
-infers, such as `T` and `N` of `AddN`.
+Creates a node file without writing its text by hand. The node is written as
+TensorFlow completes it, with the attributes it infers, such as `T` and `N` of
+`AddN`. The node is checked first. If it is wrong in itself, such as in an
+attribute or in the number of its inputs, `mk` explains that and writes nothing.
+If it only does not fit other nodes, `mk` writes it and says so in a note, since a
+change of another node may mend that:
+
+```
+empiric note: z: no node later
+```
 
 The check is of the node, of what it needs and of the nodes that take it. What
 is broken elsewhere in the graph does not matter: [`empiric check`](check.md)
@@ -123,7 +129,7 @@ tells it.
 | `-a, --attr <name=value>` | An attribute; see [Attribute values](#attribute-values). |
 | `-d, --device <device>` | The node's device. |
 | `-c, --comment <line>` | A line of the node's comment; repeat for more lines, `''` for an empty one. |
-| `-n, --dry-run` | Check the node and print its text; write nothing. What does not fit between it and other nodes is only a note. |
+| `-n, --dry-run` | Check the node and print its text; write nothing. |
 | `-m, --mkdir` | Create missing scopes, like `mkdir -p`. |
 
 ```bash
@@ -145,7 +151,7 @@ hint: did you mean MatMul?
 Inputs of different types are reported by name, with a fix:
 
 ```
-empiric error: m: inputs disagree on T: p is float, c is int32
+empiric note: m: inputs disagree on T: p is float, c is int32
 hint: empiric node ch nodes/c.pbtxt --attr dtype=float
 ```
 
@@ -167,11 +173,11 @@ empiric node ch <node> [-i <n=input>]... [--add-input <input>]... [--rm-input <n
 ```
 
 Changes some fields of a node file and keeps everything else, including its
-comment. The result is checked like `mk`, and a change that breaks the nodes
-that take this one is refused with their names:
+comment. The result is checked like `mk`, and a note names the nodes that take
+this one and that the change breaks:
 
 ```
-empiric error: nodes/y.pbtxt: takes x as float, it is double
+empiric note: nodes/y.pbtxt: takes x as float, it is double
 ```
 
 | Option | Meaning |
@@ -184,7 +190,7 @@ empiric error: nodes/y.pbtxt: takes x as float, it is double
 | `-d, --device <device>` | Set the device; `''` for none. |
 | `-c, --comment <line>` | Replace the comment, one line per `-c`. |
 | `--rm-comment` | Remove the comment. |
-| `-n, --dry-run` | Check the change and print the node; write nothing. What does not fit between it and other nodes is only a note. |
+| `-n, --dry-run` | Check the change and print the node; write nothing. |
 
 Input changes apply in this order: `--input` (by the indexes before the
 change), then `--rm-input`, then `--add-input`. Changing the inputs drops the
@@ -208,8 +214,8 @@ empiric node ch nodes/w.pbtxt --comment 'w is the weight.'
 empiric node rm [-r] [-n] <node>...
 ```
 
-Removes node files. A plain `rm` of a node that others use fails with only
-`Device or resource busy`. `node rm` explains it: it lists the nodes that
+Removes node files. A plain `rm` removes a node that others use, and leaves them
+with an input of no node. `node rm` is careful: it lists the nodes that
 refer to it through an input, a control input or a colocation, and removes
 nothing:
 
@@ -367,8 +373,8 @@ Run [`empiric op show <Op>`](op.md#op-show) to see an op's attributes, their
 types and defaults.
 
 A function that an attribute names, such as the `f` of a `MapDataset`, must be
-a function of the library or an op: `mk`, `ch` and a write of the file refuse
-another, `f: no function Nope; empiric fn mk makes it`. Its signature is not
+a function of the library or an op: of another, `mk` and `ch` say `f: no
+function Nope; empiric fn mk makes it`, and so does `empiric check`. Its signature is not
 checked against the dataset: TensorFlow checks it only when the dataset runs,
 so a function of other types fails at the first `IteratorGetNext`, not on
 write.
@@ -384,7 +390,7 @@ empiric node mk nodes/map.pbtxt MapDataset --input range --attr f=Double \
 ## Nodes in a function body
 
 `mk`, `ch` and `rm` work on `library/<f>/nodes/<name>.pbtxt` too. The change is
-checked together with the whole graph and with a test call of the function.
+checked together with the function and with what calls it.
 In a body:
 
 - Inputs are written as in the graph, `--input mul` or `--input mul:1`; they are

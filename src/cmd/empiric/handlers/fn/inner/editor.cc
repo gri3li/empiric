@@ -63,8 +63,7 @@ namespace empiric::cmd::empiric::handlers::fn {
     void Editor::Check(
         const tensorflow::GraphDef& def,
         const std::string& name,
-        const std::function<void(tensorflow::GraphDef&)>& edit,
-        bool dry_run
+        const std::function<void(tensorflow::GraphDef&)>& edit
     ) const {
         tensorflow::GraphDef next = def;
         try {
@@ -76,13 +75,9 @@ namespace empiric::cmd::empiric::handlers::fn {
         for (const inner::graph::Problem& problem : edits_.Check(def, next, name, "")) {
             broken += (broken.empty() ? "" : "\n") + problem.Text();
         }
-        if (broken.empty()) {
-            return;
+        if (!broken.empty()) {
+            logger_.Note(broken);
         }
-        if (!dry_run) {
-            throw std::runtime_error(broken);
-        }
-        logger_.Note(broken);
     }
 
 }

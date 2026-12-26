@@ -111,15 +111,10 @@ namespace empiric::cmd::empiric::handlers::fn {
                 );
             }
         }
-        editor_.Check(
-            def,
-            function,
-            [&](tensorflow::GraphDef& next) {
-                function_editor_.Make(next, function);
-                function_editor_.Put(next, made);
-            },
-            settings.dry_run
-        );
+        editor_.Check(def, function, [&](tensorflow::GraphDef& next) {
+            function_editor_.Make(next, function);
+            function_editor_.Put(next, made);
+        });
         if (settings.dry_run) {
             std::fputs(writer_.Text(made).c_str(), stdout);
 

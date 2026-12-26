@@ -107,8 +107,7 @@ Forget the input, and the error says what is missing:
 
 ## 5. Change the graph
 
-A new node is a new file. TensorFlow checks it and fills in the attributes it
-can infer:
+A new node is a new file. It gets the attributes that its inputs tell:
 
 ```bash
 echo 'op: "AddN" input: "y" input: "w"' > nodes/z.pbtxt
@@ -120,31 +119,34 @@ cat nodes/z.pbtxt          # now with N and T
 The change is already saved to `/tmp/graph.pbtxt`. Every other file operation
 works too: `rm`, `mv`, `mkdir` for a scope.
 
-A plain write that TensorFlow refuses fails silently in a shell. `empiric mk`
-checks first and explains:
+A plain write says nothing of a node that does not fit. `empiric mk` does, and
+suggests a fix:
 
 ```bash
 empiric mk nodes/c.pbtxt Const --attr 'value=[1 2]'
 # empiric note: c is int32, guessed from the value
 # hint: --attr dtype=float makes it float
 empiric mk nodes/m.pbtxt Mul --input y --input c
-# empiric error: m: inputs disagree on T: y is float, c is int32
+# empiric note: m: inputs disagree on T: y is float, c is int32
 # hint: empiric node ch nodes/c.pbtxt --attr dtype=float
 empiric ch nodes/c.pbtxt --attr dtype=float
-empiric mk nodes/m.pbtxt Mul --input y --input c
 ./nodes/m.pbtxt --input x=3
 # [6 12]
 ```
 
-## 6. Experiment without saving
+## 6. Check the graph
 
-Nodes in `nodes/tmp/` run like any other but are never saved:
+A graph may be broken while you work on it: only what you run has to be right.
+`empiric check` tells all that is wrong:
 
 ```bash
-echo 'op: "Neg" input: "y"' > nodes/tmp/neg.pbtxt
-./nodes/tmp/neg.pbtxt --input x=3
-# -6
-mv nodes/tmp/neg.pbtxt nodes/neg.pbtxt     # keep it after all
+echo 'op: "Neg" input: "later"' > nodes/neg.pbtxt
+empiric check
+# nodes/neg.pbtxt: no node later
+./nodes/y.pbtxt --input x=3                 # runs all the same
+# 6
+mv nodes/c.pbtxt nodes/later.pbtxt          # the input of m follows
+empiric check                               # says nothing: all is right
 ```
 
 ## 7. Stop

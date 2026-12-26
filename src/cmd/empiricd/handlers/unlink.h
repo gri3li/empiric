@@ -13,7 +13,7 @@
 
 namespace empiric::cmd::empiricd::handlers {
 
-    // EBUSY for a node that is an input of another. A resource stays in
+    // What takes a removed node stays as it is. A resource stays in
     // resources/ while the definition declares it: then it has no value, and its open
     // gives ENODATA.
     inline int Unlink(const char* path) {

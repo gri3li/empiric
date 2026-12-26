@@ -8,7 +8,6 @@
 //   .empiric/op-libraries        the libraries of custom ops, a path a line
 //   nodes/<scope>/<name>.pbtxt   the node <scope>/<name>; a directory is a scope
 //   nodes/<scope>/.keep.pbtxt    the NoOp that mkdir makes, so the scope exists
-//   nodes/tmp/<name>.pbtxt       a temporary node tmp/<name>: never saved
 //   library/<f>/function.pbtxt   the function f, without its body
 //   library/<f>/nodes/...        the nodes of its body, as in nodes/
 //   nodes/<scope>/<other>        a draft of empiricd, such as y.pbtxt~
@@ -54,9 +53,6 @@ namespace empiric::inner::layout {
         static constexpr char kInfo[] = ".empiric";
         // The last part of the name of the NoOp that keeps a scope: "<scope>/.keep".
         static constexpr char kKeep[] = ".keep";
-        // The scope of the temporary nodes, nodes/tmp/: there always, and its nodes
-        // live as long as the mount, never saved to the file of the graph.
-        static constexpr char kTemporary[] = "tmp";
         // The first line of a node file of nodes/: a comment of the text format,
         // and for the kernel the interpreter of the file, so that ./y.pbtxt runs
         // the node. A first line of "#!" is never the comment of a node.
@@ -86,10 +82,6 @@ namespace empiric::inner::layout {
         // Whether a file name is of a node: it ends in ".pbtxt". A hidden one, such
         // as ".keep.pbtxt", is a node too.
         static bool IsNodeFile(const std::string& file);
-
-        // Whether `name` is the scope of the temporary nodes or a node or a scope
-        // in it: "tmp", "tmp/x", "tmp/a/b"; not "tmpx".
-        static bool IsTemporary(const std::string& name);
 
         Kind kind;
         std::string function{}; // the function of the area; "" for nodes/

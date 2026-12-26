@@ -1,7 +1,6 @@
 #include "inner/definition/node_editor.h"
 
 #include <set>
-#include <utility>
 
 #include "inner/definition/area.h"
 #include "inner/definition/edit_error.h"
@@ -14,14 +13,6 @@ namespace empiric::inner::definition {
     void NodeEditor::Put(GraphDef& def, const NodeDef& node, const std::string& function) const {
         validator_.CheckName(node.name());
         const Area area = Area::Of(def, function);
-        const std::set<std::string> names = Area::Names(*area.nodes);
-        for (const std::string& name : area.Referred(node)) {
-            if (!names.contains(name) && name != node.name()) {
-                throw EditError(Fault::kInvalid, node.name() + ": no node " + name);
-            }
-        }
-        validator_.CheckTemporary(area, node);
-        validator_.CheckCalled(def, node);
         const int i = area.Find(node.name());
         if (i < 0) {
             *area.nodes->Add() = node;
@@ -39,14 +30,6 @@ namespace empiric::inner::definition {
         const int i = area.Find(name);
         if (i < 0) {
             throw EditError(Fault::kNotFound, "no node " + name);
-        }
-        for (const NodeDef& node : *area.nodes) {
-            if (node.name() != name && area.Referred(node).contains(name)) {
-                throw EditError(Fault::kInUse, name + " is an input of " + node.name());
-            }
-        }
-        if (area.Returned().contains(name)) {
-            throw EditError(Fault::kInUse, name + " is in the ret of the function " + function);
         }
         area.nodes->DeleteSubrange(i, 1);
     }
@@ -70,15 +53,8 @@ namespace empiric::inner::definition {
                 throw EditError(Fault::kExists, "a node " + to + " exists");
             }
         }
-        // On a copy: a node that leaves tmp/ may take a temporary one, and a
-        // consumer out of tmp/ may come to take one.
-        GraphDef next = def;
-        Area area = Area::Of(next, function);
+        Area area = Area::Of(def, function);
         area.Rename([&](const std::string& name) { return name == from ? to : ""; });
-        for (const NodeDef& node : *area.nodes) {
-            validator_.CheckTemporary(area, node, Fault::kInUse);
-        }
-        def = std::move(next);
     }
 
     void NodeEditor::RenameScope(
@@ -110,15 +86,10 @@ namespace empiric::inner::definition {
         for (const std::string& name : moved) {
             validator_.CheckName(name);
         }
-        GraphDef next = def;
-        Area area = Area::Of(next, function);
+        Area area = Area::Of(def, function);
         area.Rename([&](const std::string& name) {
             return name.starts_with(prefix) ? to + "/" + name.substr(prefix.size()) : "";
         });
-        for (const NodeDef& node : *area.nodes) {
-            validator_.CheckTemporary(area, node, Fault::kInUse);
-        }
-        def = std::move(next);
     }
 
 }

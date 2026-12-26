@@ -131,6 +131,17 @@ expect_error() {
     esac
 }
 
+# expect_note <text> <command...>: the command goes well, and says <text>.
+expect_note() {
+    text=$1
+    shift
+    out=$("$@" 2>&1) || fail "$*: $out"
+    case $out in
+    *"empiric note: $text"*) ;;
+    *) fail "$*: '$out', expected a note '$text'" ;;
+    esac
+}
+
 # expect_log <text>: empiricd has logged <text>.
 expect_log() {
     grep -qF -- "$1" "$LOG" || fail "the log has no '$1'"
