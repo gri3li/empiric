@@ -138,6 +138,8 @@ namespace empiric::cmd::empiricd::inner::files {
 
                 return File(true, text_formatter_.Message(def));
             }
+            case Kind::kFunctionDraft:
+                return std::nullopt; // not of the graph: of DraftStore
             case Kind::kResources:
                 return Resource(graph, location.name, list);
             case Kind::kScope:

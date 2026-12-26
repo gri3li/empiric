@@ -161,24 +161,28 @@ Without it, the nodes of its ops cannot be written or run, and
 
 ## Drafts
 
-A file in `nodes/`, or in the body of a function, whose name does not end in
-`.pbtxt` is a draft: `sed -i` and editors write one beside a node. A draft is
-not a node: it is not checked, not saved to the graph file, and it is gone at
-the unmount. It holds up to 64 MiB.
+Beside a file that you can change you can also make a **draft**: any file whose
+name is not of a node, in `nodes/`, in the body of a function, or beside
+`function.pbtxt`. `sed -i` and editors write one there. Where nothing can be
+changed, in the root, `library/`, `resources/` and `.empiric/`, there are none. A
+draft is not a node: it is not checked, not saved to the graph file, and it is
+gone at the unmount. It holds up to 64 MiB.
 
-`mv` of a draft onto a node writes the node, checked as any write. A refused
-one fails and leaves both the node and the draft. Where a write gives `EINVAL`,
-`mv` gets `EPERM`, and the empiricd log says why:
+`mv` of a draft onto a node or onto `function.pbtxt` writes that file, checked as
+any write. A refused one fails and leaves both the file and the draft. Where a
+write gives `EINVAL`, `mv` gets `EPERM`, and the empiricd log says why:
 
 ```bash
 sed -i 's/op: "Mul"/op: "Add"/' nodes/y.pbtxt
+sed -i 's/DT_FLOAT/DT_DOUBLE/' library/SquareOf/function.pbtxt
 ```
 
 `mv` of a node to a draft takes it out of the graph and of the graph file, and
 the nodes that use it keep the input. **A draft is only in memory**: if nothing
 puts the node back, it is gone at the unmount, so `mv y.pbtxt y.txt` is a way to
-lose a node. A scope or a function with drafts cannot be removed. There are no
-drafts beside `function.pbtxt`.
+lose a node. `function.pbtxt` cannot be moved aside (`EPERM`), since a function
+always has one, so for it Vim needs `set backupcopy=yes`. A scope or a function
+with drafts cannot be removed.
 
 ## Functions
 

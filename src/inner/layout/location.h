@@ -12,6 +12,7 @@
 //   library/<f>/function.pbtxt   the function f, without its body
 //   library/<f>/nodes/...        the nodes of its body, as in nodes/
 //   nodes/<scope>/<other>        a draft of empiricd, such as y.pbtxt~
+//   library/<f>/<other>          a draft too, such as function.pbtxt~
 //   resources/<scope>/<name>     the value of the resource <scope>/<name>
 //
 // nodes/ and library/ mirror the fields node and library of a GraphDef; a
@@ -41,6 +42,7 @@ namespace empiric::inner::layout {
         kLibrary, // library/
         kFunctionDir, // library/<f>/
         kFunction, // library/<f>/function.pbtxt
+        kFunctionDraft, // any other file of library/<f>/, a draft of empiricd
         kScope, // a directory in nodes/ or in library/<f>/nodes/, or these two
         kNode, // a .pbtxt in them
         kResources, // resources/ or a path in it: a resource or a scope of them
@@ -65,7 +67,7 @@ namespace empiric::inner::layout {
 
         // The meaning of `path`, relative to the root, with or without a leading
         // "/": "nodes/layer/mul.pbtxt" is the node "layer/mul". None for a path
-        // outside the layout, such as "nope" or "library/f/f.txt".
+        // outside the layout, such as "nope" or "library/f/a/b".
         static std::optional<Location> Parse(const std::string& path);
 
         // The path of a node relative to the root: "nodes/layer/mul.pbtxt", or
@@ -88,7 +90,9 @@ namespace empiric::inner::layout {
 
         Kind kind;
         std::string function{}; // the function of the area; "" for nodes/
-        std::string name{}; // the node, the resource, or the scope: "" for the area
+        // The node, the resource, the scope, "" for the area, or the draft of a
+        // function.
+        std::string name{};
 
       private:
         static constexpr char kExtension[] = ".pbtxt";

@@ -56,6 +56,9 @@ namespace empiric::inner::layout {
         if (parts[2] == "nodes") {
             return InArea(function, parts, 3);
         }
+        if (parts.size() == 3) {
+            return Location{.kind = Kind::kFunctionDraft, .function = function, .name = parts[2]};
+        }
 
         return std::nullopt;
     }

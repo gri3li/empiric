@@ -12,7 +12,8 @@
 namespace empiric::cmd::empiricd::handlers {
 
     // A node, a .pbtxt in nodes/ of the graph or of the body of a function, or a
-    // draft beside them. Any other file is refused, as there is no place for it.
+    // draft beside them or beside the file of a function. Any other file is refused,
+    // as there is no place for it.
     inline int Create(const char* path, mode_t, fuse_file_info* info) {
         const std::optional<::empiric::inner::layout::Location> location =
             ::empiric::inner::layout::Location::Parse(path);

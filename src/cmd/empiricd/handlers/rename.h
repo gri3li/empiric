@@ -1,5 +1,6 @@
 // The operation rename of FUSE: renames a node or a scope, and the inputs follow;
-// or writes a node with the text of a draft; or makes a draft of a node.
+// or writes a node or the file of a function with the text of a draft; or makes a
+// draft of a node.
 
 #pragma once
 
@@ -16,8 +17,9 @@
 
 namespace empiric::cmd::empiricd::handlers {
 
-    // A draft to a draft, or onto a node: that writes the node with its text, as
-    // close() of a written file does, and removes the draft. A refused one stays.
+    // A draft to a draft, or onto a node or the file of a function: that writes it
+    // with its text, as close() of a written file does, and removes the draft. A
+    // refused one stays.
     inline int RenameDraft(
         const std::shared_ptr<inner::files::DraftStore::Draft>& draft,
         const char* from,
@@ -35,7 +37,7 @@ namespace empiric::cmd::empiricd::handlers {
 
             return 0;
         }
-        if (!location || location->kind != ::empiric::inner::layout::Kind::kNode) {
+        if (!location || !inner::files::Handle::IsWritable(*location)) {
             return -EPERM;
         }
         inner::files::Handle handle;
@@ -105,6 +107,14 @@ namespace empiric::cmd::empiricd::handlers {
         if (a && a->kind == ::empiric::inner::layout::Kind::kNode &&
             inner::files::DraftStore::IsDraftPath(b)) {
             return RenameToDraft(*a, from, to, flags);
+        }
+        if (a && a->kind == ::empiric::inner::layout::Kind::kFunction) {
+            return Container::Current().runner().Run("mv", from, [&] {
+                throw inner::graph::ChangeError(
+                    EPERM,
+                    "the file of a function stays with it: write a new one over it"
+                );
+            });
         }
         if (!a || !b || a->kind != b->kind) {
             return -EPERM;

@@ -1,8 +1,8 @@
-// The drafts of a mount: files of nodes/, or of the body of a function, whose
-// names are not of a node, such as sed1a2b3c or y.pbtxt~. Editors and sed -i
-// write them beside a node. They are kept in memory only: not in the graph, not
-// checked by TensorFlow, gone at the unmount. rename() of one onto a node
-// writes the node.
+// The drafts of a mount: the files beside one that can be changed, a node or the
+// file of a function, whose names are not of one, such as sed1a2b3c or y.pbtxt~.
+// Editors and sed -i write them there. They are kept in memory only: not in the
+// graph, not checked, gone at the unmount. rename() of one onto a file that can
+// be changed writes that file. Where nothing can be changed there are none.
 //
 // A path is as FUSE gives it: "/nodes/dense/y.pbtxt~". Which paths may be drafts
 // is for the caller: see IsDraftPath().
@@ -36,10 +36,16 @@ namespace empiric::cmd::empiricd::inner::files {
         };
 
         // Whether a file at `location` is a draft: a name of an area that is not of
-        // a node. The same location is of a scope, when the path is a directory.
+        // a node, or one beside the file of a function. The same location of an area
+        // is of a scope, when the path is a directory.
         static bool IsDraftPath(const std::optional<::empiric::inner::layout::Location>& location) {
-            return location && location->kind == ::empiric::inner::layout::Kind::kScope &&
-                !location->name.empty();
+            if (!location) {
+                return false;
+            }
+
+            return location->kind == ::empiric::inner::layout::Kind::kFunctionDraft ||
+                (location->kind == ::empiric::inner::layout::Kind::kScope &&
+                 !location->name.empty());
         }
 
         // The draft at `path`; none if there is none.
