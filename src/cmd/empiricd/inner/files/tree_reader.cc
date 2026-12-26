@@ -7,6 +7,7 @@
 namespace empiric::cmd::empiricd::inner::files {
 
     std::optional<Entry> TreeReader::Find(const char* path, bool list) const {
+        committer_.Refresh();
         std::optional<Entry> entry = store_.Read([&](const graph::Graph& graph) {
             return builder_.Build(graph, path, list);
         });
@@ -39,6 +40,8 @@ namespace empiric::cmd::empiricd::inner::files {
     }
 
     std::optional<tensorflow::NodeDef> TreeReader::Declaration(const std::string& name) const {
+        committer_.Refresh();
+
         return store_.Read([&](const graph::Graph& graph) -> std::optional<tensorflow::NodeDef> {
             const auto it = graph.declarations.find(name);
             if (it == graph.declarations.end()) {

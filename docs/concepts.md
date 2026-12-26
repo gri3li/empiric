@@ -264,10 +264,25 @@ so it survives unmounting.
 `empiric board inspect` reads it without a browser. Logs of empiricd and
 TensorBoard go to `<graph>.logs/` next to it.
 
+## The graph file
+
+The graph file is the truth: a change of the mount is saved to it at once, and a
+change of the file is in the mount at once. So `git checkout`, `git pull` or an
+editor may change the file while it is mounted; there is no need to mount it
+again. The next change of the mount is made to the graph that is in the file then,
+so neither is lost, but for a change of the file in the very instant of a save.
+
+While the file is not a graph, as with the marks of a conflict of git, the mount
+shows the graph before that, and changes of the mount fail with `EIO`, since a
+save would write over the file. The empiricd log says where the file is wrong. If
+the file is gone, the mount stays as it is, and its next change makes the file
+again.
+
 ## One graph, one mount
 
-A graph can be mounted only once at a time: two daemons would each save their
-own copy and lose each other's edits. To work on a graph twice, copy the graph
+A graph can be mounted only once at a time: two daemons that save at the same
+instant would lose each other's edits, and each has a server with values of its
+own. To work on a graph twice, copy the graph
 file; the copy gets its own logdir.
 
 A graph that TensorFlow rejects, for example one with an unknown op, is mounted

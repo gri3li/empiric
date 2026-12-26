@@ -82,7 +82,8 @@ them elsewhere, since nothing else depends on where a log is.
 
 1. **Definition.** Only a commit changes the `GraphDef`: a structural edit of
    a copy, filling in the attributes that inputs tell, setting the node times,
-   saving, and then swapping in the copy under the lock. A commit refuses only
+   saving, and then swapping in the copy under the lock. The graph file is the
+   truth: a change of it by another program is read anew. A commit refuses only
    what is wrong in a written node itself, and then changes nothing. Whether the
    nodes fit together is not its matter: a run finds that out for its part of the
    graph, and `empiric check` for all of it.
@@ -164,9 +165,19 @@ file remains the truth, and a failure to write the event is only a warning.
 The other events, scalars and histograms, come from runs: the graph's summary
 ops write them on the server.
 
+**A change of the graph file by another program.** Every commit is saved at once,
+so empiricd holds nothing that is not in the file, and when the file changes it
+reads it anew, with no merge. It remembers the inode, the size and the
+modification time of the file it saved or read (`graph::FileStamp`) and compares
+them before each read of the tree and each commit; a file that has changed is
+read once it stays the same for 50 ms. A save looks once more right before the
+rename, and does the edit again on the new graph if the file has changed. The file
+is not locked: the locks of Linux hold only for programs that ask for them, and
+`git` does not.
+
 **One graph, one mount.** Each mount is an empiricd process with its own copy
-of the graph, so two mounts of the same graph would each save their own copy
-and lose each other's edits. This differs from a disk mounted twice, which the
+of the graph, so two mounts of the same graph that save at the same instant would
+lose each other's edits, and each would have resources of its own. This differs from a disk mounted twice, which the
 kernel serves with a single superblock. So a graph can be mounted only once:
 `mount up` refuses a second mount, and empiricd holds a `flock` on the graph's
 logdir until it exits. A copy of the graph is a separate graph, with its own
@@ -236,7 +247,7 @@ What a user sees of each is in [Concepts](concepts.md) and
 | Idea | Classes |
 |---|---|
 | the definition with its indexes | `graph::Graph`, `graph::Store`; `graph::Loader` and `graph::Saver` for its file |
-| a commit | `graph::Committer`, with `inner::definition::NodeChecker` for a node by itself, `Completer` for the attributes and `graph::Stamper` for the node times |
+| a commit, and the graph file read anew | `graph::Committer`, with `inner::definition::NodeChecker` for a node by itself, `Completer` for the attributes and `graph::Stamper` for the node times |
 | an edit, the same for empiricd and a client | `inner::definition::NodeEditor`, `FunctionEditor`, `Validator` |
 | the files of a mount | `files::TreeReader` and `TreeBuilder` to read, `files::Committer` for what is written |
 | resources | `resources::Reader`, `resources::Remover` |

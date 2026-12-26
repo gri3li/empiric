@@ -2,6 +2,8 @@
 
 #include <cerrno>
 #include <map>
+#include <stdexcept>
+#include <thread>
 #include <utility>
 
 #include "cmd/empiricd/inner/graph/change_error.h"
@@ -19,12 +21,14 @@ namespace empiric::cmd::empiricd::inner::graph {
     Committer::Committer(
         Store& store,
         std::string path,
+        const Loader& loader,
         const ::empiric::inner::definition::TextFormatter& text_formatter,
         const ::empiric::inner::definition::Validator& validator,
         const ::empiric::inner::definition::Completer& completer,
         const ::empiric::inner::definition::NodeChecker& node_checker,
         const Saver& saver,
         const Stamper& stamper,
+        const ::empiric::inner::log::Logger& logger,
         Saved saved
     )
         : store_(store)
@@ -33,9 +37,12 @@ namespace empiric::cmd::empiricd::inner::graph {
         , validator_(validator)
         , completer_(completer)
         , node_checker_(node_checker)
+        , loader_(loader)
         , saver_(saver)
         , stamper_(stamper)
-        , saved_(std::move(saved)) {}
+        , logger_(logger)
+        , saved_(std::move(saved))
+        , stamp_(store.stamp()) {}
 
     void Committer::Commit(const Edit& edit) {
         const std::lock_guard writer(writer_);
@@ -103,28 +110,134 @@ namespace empiric::cmd::empiricd::inner::graph {
     }
 
     void Committer::Finish(const Edit& edit) {
-        tensorflow::GraphDef def = store_.graph().def;
+        for (int i = 0; i < kTries; ++i) {
+            try {
+                Reload();
+            } catch (const std::runtime_error& error) {
+                throw ChangeError(EIO, error.what());
+            }
+            tensorflow::GraphDef def = store_.graph().def;
+            try {
+                edit(def);
+            } catch (const ::empiric::inner::definition::EditError& error) {
+                throw ChangeError(Code(error.fault), error.what());
+            }
+            const int64_t now = Times::Now();
+            stamper_.Stamp(def, store_.graph().def, now);
+            // The same text written again saves nothing.
+            if (SavedText(def) == SavedText(store_.graph().def)) {
+                store_.Swap(def, now);
+
+                return;
+            }
+            std::optional<FileStamp> saved;
+            try {
+                saved = saver_.Save(def, path_, stamp_);
+            } catch (const std::exception& error) {
+                throw ChangeError(EIO, std::string("save: ") + error.what());
+            }
+            if (!saved) {
+                continue; // changed since Reload(): the edit again, of what is there now
+            }
+            store_.Swap(def, now);
+            Know(saved);
+            // Under writer_, so in the order of the saves; the store changes only
+            // here and in Reload().
+            if (saved_) {
+                saved_(store_.graph().def);
+            }
+
+            return;
+        }
+        throw ChangeError(EIO, path_ + ": another program goes on changing it");
+    }
+
+    void Committer::Refresh() {
+        const std::optional<FileStamp> now = FileStamp::Of(path_);
+        if (Known(now)) {
+            return;
+        }
+        {
+            const std::lock_guard lock(stamp_mutex_);
+            if (!now || now == unread_) {
+                return;
+            }
+        }
+        const std::lock_guard writer(writer_);
         try {
-            edit(def);
-        } catch (const ::empiric::inner::definition::EditError& error) {
-            throw ChangeError(Code(error.fault), error.what());
+            Reload();
+        } catch (const std::runtime_error& error) {
+            logger_.Error(error.what());
+        }
+    }
+
+    void Committer::Reload() {
+        if (Known(FileStamp::Of(path_))) {
+            return;
+        }
+        const std::optional<FileStamp> stamp = Settled();
+        if (!stamp || Known(stamp)) {
+            Know(stamp);
+
+            return;
+        }
+        if (stamp == unread_) {
+            throw std::runtime_error(unread_reason_);
+        }
+        Graph next;
+        try {
+            loader_.Load(next, path_);
+            validator_.Check(next.def);
+        } catch (const std::runtime_error& error) {
+            std::string reason = error.what();
+            if (!reason.starts_with(path_)) {
+                reason = path_ + ": " + reason;
+            }
+            const std::lock_guard lock(stamp_mutex_);
+            unread_ = stamp;
+            unread_reason_ = reason +
+                "\nanother program has changed the file: the mount shows the graph before "
+                "that, and changes are refused until the file is a graph again";
+            throw std::runtime_error(unread_reason_);
         }
         const int64_t now = Times::Now();
-        stamper_.Stamp(def, store_.graph().def, now);
-        // The same text written again saves nothing.
-        const bool changed = SavedText(def) != SavedText(store_.graph().def);
-        try {
-            if (changed) {
-                saver_.Save(def, path_);
+        stamper_.Stamp(next.def, store_.graph().def, now);
+        const bool changed = SavedText(next.def) != SavedText(store_.graph().def);
+        if (changed) {
+            store_.Swap(next.def, now, next.loaded);
+        }
+        Know(stamp);
+        if (changed) {
+            logger_.Info("read " + path_ + " anew: another program has changed it");
+            if (saved_) {
+                saved_(store_.graph().def);
             }
-        } catch (const std::exception& error) {
-            throw ChangeError(EIO, std::string("save: ") + error.what());
         }
-        store_.Swap(def, now);
-        // Under writer_, so in the order of the saves; the store changes only here.
-        if (saved_ && changed) {
-            saved_(store_.graph().def);
+    }
+
+    std::optional<FileStamp> Committer::Settled() const {
+        std::optional<FileStamp> last = FileStamp::Of(path_);
+        for (int i = 0; i < kSettleSteps; ++i) {
+            std::this_thread::sleep_for(kSettleStep);
+            const std::optional<FileStamp> next = FileStamp::Of(path_);
+            if (next == last) {
+                return next;
+            }
+            last = next;
         }
+        throw std::runtime_error(path_ + ": another program is writing it");
+    }
+
+    bool Committer::Known(const std::optional<FileStamp>& stamp) const {
+        const std::lock_guard lock(stamp_mutex_);
+
+        return stamp == stamp_;
+    }
+
+    void Committer::Know(const std::optional<FileStamp>& stamp) {
+        const std::lock_guard lock(stamp_mutex_);
+        stamp_ = stamp;
+        unread_.reset();
     }
 
     void Committer::Check(

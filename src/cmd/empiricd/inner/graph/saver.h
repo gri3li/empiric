@@ -5,8 +5,10 @@
 
 #pragma once
 
+#include <optional>
 #include <string>
 
+#include "cmd/empiricd/inner/graph/file_stamp.h"
 #include "inner/definition/text_formatter.h"
 #include "tensorflow/core/framework/graph.pb.h"
 
@@ -18,8 +20,15 @@ namespace empiric::cmd::empiricd::inner::graph {
         explicit Saver(const ::empiric::inner::definition::TextFormatter& formatter)
             : formatter_(formatter) {}
 
-        // Writes `def` to `path`. Throws std::runtime_error.
-        void Save(const tensorflow::GraphDef& def, const std::string& path) const;
+        // Writes `def` to `path` in place of the version `expected`, none for no file,
+        // and gives the new one. None if another program has changed the file since:
+        // then nothing is written. A change in the instant between that look and the
+        // rename is lost. Throws std::runtime_error.
+        std::optional<FileStamp> Save(
+            const tensorflow::GraphDef& def,
+            const std::string& path,
+            const std::optional<FileStamp>& expected
+        ) const;
 
       private:
         const ::empiric::inner::definition::TextFormatter& formatter_;

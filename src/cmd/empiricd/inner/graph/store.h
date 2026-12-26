@@ -5,9 +5,11 @@
 
 #include <concepts>
 #include <cstdint>
+#include <optional>
 #include <shared_mutex>
 #include <string>
 
+#include "cmd/empiricd/inner/graph/file_stamp.h"
 #include "cmd/empiricd/inner/graph/graph.h"
 #include "cmd/empiricd/inner/graph/loader.h"
 #include "inner/definition/validator.h"
@@ -37,13 +39,22 @@ namespace empiric::cmd::empiricd::inner::graph {
         const Graph& graph() const { return graph_; }
 
         // Puts `def` in place of the graph, changed at `now`; `def` gets the old
-        // one, to be freed after the lock.
-        void Swap(tensorflow::GraphDef& def, int64_t now);
+        // one, to be freed after the lock. `loaded` is the time of the file, if the
+        // graph is read anew.
+        void Swap(
+            tensorflow::GraphDef& def,
+            int64_t now,
+            std::optional<int64_t> loaded = std::nullopt
+        );
+
+        // The version of the file that was read at the start.
+        const std::optional<FileStamp>& stamp() const { return stamp_; }
 
       private:
         // Readers take it shared; Swap() takes it alone.
         mutable std::shared_mutex mutex_;
         Graph graph_;
+        std::optional<FileStamp> stamp_;
     };
 
 }

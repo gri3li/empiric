@@ -20,6 +20,7 @@ namespace empiric::cmd::empiricd::inner::graph {
     }
 
     void ScopeEditor::Make(const std::string& scope, const std::string& function) const {
+        committer_.Refresh();
         store_.Read([&](const Graph& graph) {
             const NodeIndex* nodes = &graph.nodes;
             if (!function.empty()) {

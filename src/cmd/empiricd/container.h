@@ -59,12 +59,14 @@ namespace empiric::cmd::empiricd {
             , graph_committer_(
                   store_,
                   graph,
+                  loader_,
                   text_formatter_,
                   validator_,
                   completer_,
                   node_checker_,
                   saver_,
                   stamper_,
+                  logger,
                   [this](const tensorflow::GraphDef& def) { publisher_.Publish(def); }
               )
             , nodes_(graph_committer_, keeps_, node_editor_)
@@ -72,7 +74,7 @@ namespace empiric::cmd::empiricd {
             , functions_(graph_committer_, function_editor_, op_registry_)
             , runner_(logger)
             , tree_(info_, text_formatter_)
-            , reader_(store_, tree_, drafts_)
+            , reader_(store_, graph_committer_, tree_, drafts_)
             , committer_(graph_committer_, nodes_, functions_, runner_, text_parser_)
             , resources_(tensor_formatter_)
             , opener_(reader_, runner_, resources_, info_) {}

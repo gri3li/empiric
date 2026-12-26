@@ -51,7 +51,7 @@ A refused change leaves the graph as it was, and the file operation fails:
 | `ENOTEMPTY` | the scope or the body of the function still has nodes |
 | `ENOENT` | there is no such node, scope or function |
 | `EPERM` | the file system has no place for it |
-| `EIO` | the graph file could not be saved |
+| `EIO` | the graph file could not be saved, or another program has left it no graph: see [The graph file](../concepts.md#the-graph-file) |
 
 For what each file operation does to the graph, see
 [Concepts](../concepts.md). For how empiricd works inside, see

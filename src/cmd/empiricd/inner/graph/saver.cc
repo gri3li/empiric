@@ -12,7 +12,11 @@
 
 namespace empiric::cmd::empiricd::inner::graph {
 
-    void Saver::Save(const tensorflow::GraphDef& def, const std::string& path) const {
+    std::optional<FileStamp> Saver::Save(
+        const tensorflow::GraphDef& def,
+        const std::string& path,
+        const std::optional<FileStamp>& expected
+    ) const {
         const std::string temporary = path + ".tmp-" + std::to_string(getpid());
         tsl::Env* env = tsl::Env::Default();
         const absl::Status status = Loader::IsText(path)
@@ -27,18 +31,26 @@ namespace empiric::cmd::empiricd::inner::graph {
         const int fd = ::open(temporary.c_str(), O_RDONLY | O_CLOEXEC);
         const bool synced = fd >= 0 && ::fsync(fd) == 0;
         const std::string reason = synced ? "" : std::strerror(errno);
+        const std::optional<FileStamp> stamp = synced ? FileStamp::Of(fd) : std::nullopt;
         if (fd >= 0) {
             ::close(fd);
         }
-        if (!synced) {
+        if (!stamp) {
             std::remove(temporary.c_str());
             throw std::runtime_error(temporary + ": " + reason);
+        }
+        if (FileStamp::Of(path) != expected) {
+            std::remove(temporary.c_str());
+
+            return std::nullopt;
         }
         if (std::rename(temporary.c_str(), path.c_str()) != 0) {
             const std::string error = std::strerror(errno);
             std::remove(temporary.c_str());
             throw std::runtime_error(path + ": " + error);
         }
+
+        return stamp;
     }
 
 }
