@@ -10,7 +10,7 @@ expect "$(sed -n 3p nodes/y.pbtxt)" "# y is the square of x." "the comment of th
 expect_ok "$EMPIRIC" node ch nodes/y.pbtxt --input 0=x
 expect "$("$EMPIRIC" node run nodes/y.pbtxt --input x=3)" "9" "SquareOf of 3"
 
-expect_ok "$EMPIRIC" fn mk Same --input x:float --output y:float --ret y=x
+expect_ok "$EMPIRIC" fn mk library/Same --input x:float --output y:float --ret y=x
 sed 's/op: "SquareOf"/op: "Same"/' nodes/y.pbtxt >"$WORK/y"
 grep -q 'op: "Same"' "$WORK/y" || fail "the test did not change the op: $(cat "$WORK/y")"
 expect_ok cp "$WORK/y" nodes/y.pbtxt

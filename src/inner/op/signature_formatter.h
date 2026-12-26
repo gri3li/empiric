@@ -1,5 +1,5 @@
 // The text of the signature of an op, or of a function, which is one too, as
-// empiric op show, fn show and fn ls print it.
+// empiric op show and fn show print it.
 
 #pragma once
 

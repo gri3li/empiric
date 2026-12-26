@@ -14,8 +14,8 @@ expect_ok "$EMPIRIC" node mk $body/n.pbtxt Neg --input mul
 expect "$(stat -c %Y $body/mul.pbtxt)" "1577934245" "the mtime of mul after n came"
 expect_ok mv $body/mul.pbtxt $body/m.pbtxt
 expect "$(stat -c %Y $body/m.pbtxt)" "1577934245" "the mtime of m, once mul"
-expect_ok "$EMPIRIC" fn mv SquareOf Sq
-expect "$(stat -c %Y library/Sq/nodes/m.pbtxt)" "1577934245" "the mtime after fn mv"
+expect_ok mv library/SquareOf library/Sq
+expect "$(stat -c %Y library/Sq/nodes/m.pbtxt)" "1577934245" "the mtime after mv"
 grep -q _mtime library/Sq/nodes/m.pbtxt && fail "a file of the mount shows times"
 grep -q _mtime "$GRAPH" || fail "the graph file has no times"
 expect "$("$EMPIRIC" node run nodes/y.pbtxt --input x=3)" "9" "the run of y"

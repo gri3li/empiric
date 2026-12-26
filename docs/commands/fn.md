@@ -2,11 +2,9 @@
 
 Manage the functions of a graph's library, `library/` in a mount.
 
-- [`fn ls`](#fn-ls) — list the functions
-- [`fn show`](#fn-show) — a function's signature, callers and body
+- [`fn show`](#fn-show) — a function's signature, arguments, callers and body
 - [`fn mk`](#fn-mk) — create a function, from scratch, from a scope, or from a loop
 - [`fn ch`](#fn-ch) — change a function's signature and outputs
-- [`fn mv`](#fn-mv) — rename a function and update its callers
 - [`fn rm`](#fn-rm) — remove functions with their bodies
 
 A function is a directory: `library/<f>/function.pbtxt` holds its signature
@@ -14,8 +12,21 @@ and outputs, and `library/<f>/nodes/` holds its body, one file per node. See
 [Concepts](../concepts.md#functions). The nodes of a body are edited with
 [`empiric node`](node.md#nodes-in-a-function-body), like any other node.
 
-A function is given by name, such as `SquareOf`, in the mount of the current
-directory, or by path, such as `library/SquareOf`.
+There is no `fn ls` or `fn mv`: files do that already. `ls library/` lists the
+functions, and `mv library/SquareOf library/Sq` renames one and updates its
+callers: the `op` of the nodes that call it, and function-valued attributes such
+as `body` of a `While`. For a table, see [`fn show --field`](#fn-show).
+
+A function is given by its path, `library/SquareOf`, as a node is by the path of
+its file. Its name alone, `SquareOf`, is for inside the graph: the op of a node
+that calls it, an attribute such as `--attr f=SquareOf`, or `--cond`. Given a
+name, a command tells the path:
+
+```
+$ empiric fn show SquareOf
+empiric error: SquareOf: not a function of library/ of a mount of empiricd
+hint: library/SquareOf
+```
 
 Every change is checked before it is written, including a test call of the
 function and the nodes that call it. What does not fit between the function and
@@ -23,40 +34,23 @@ the nodes is a note, since a change of the body or of a call may mend it. What i
 broken elsewhere in the graph does not matter: [`empiric check`](check.md) tells
 it. `-n, --dry-run` prints what would be written instead.
 
-## fn ls
-
-```
-empiric fn ls
-```
-
-Lists the functions of the graph, one per line, sorted by name:
-`name<TAB>signature<TAB>number of callers`.
-
-```
-$ empiric fn ls
-SquareOf	(x: float) -> y: float	1
-```
-
 ## fn show
 
 ```
-empiric fn show <function>
+empiric fn show [--inputs] [--outputs] [--ret] [--callers] [--body]
+                [-o <field>]... <function>...
 ```
 
-Prints a function's signature, its contract, as `op show` prints that of an
-op, and its file, then its sections: `inputs` and `outputs` (each argument
-with its type and description), `ret` (what each output returns), `calls`
-(the files of the nodes that call it) and `body` (the files of its nodes, with
-their ops).
+Prints a function, all from one version of the graph.
 
 ```
-SquareOf(x: float) -> y: float
+$ empiric fn show library/SquareOf
+name         SquareOf
+signature    (x: float) -> y: float
+file         library/SquareOf/function.pbtxt
+description  Квадрат числа.
 
-  Квадрат числа.
-
-  Умножает x на себя.
-
-file  library/SquareOf/function.pbtxt
+             Умножает x на себя.
 
 inputs
   x  float  Число.
@@ -67,16 +61,55 @@ outputs
 ret
   y  mul:z:0
 
-calls
-  nodes/y.pbtxt
+callers
+  nodes/y.pbtxt  SquareOf
 
 body
   library/SquareOf/nodes/mul.pbtxt  Mul
 ```
 
-The contract is the `summary` and `description` of the signature and the
-`description` of each argument, written in `library/<f>/function.pbtxt`; a
-function without them shows only the signature and the types.
+First come the function's fields, then five sections:
+
+- **inputs** and **outputs** — each argument with its type and description;
+- **ret** — what each output returns;
+- **callers** — the nodes that call it, with their ops, in the graph and in other
+  bodies: by their op, or by an attribute, such as `body` of a `While`;
+- **body** — its nodes, with their ops.
+
+`-` means none. Several functions are separated by a blank line.
+
+| Field | Meaning |
+|---|---|
+| `name` | the function's name, the op of a node that calls it |
+| `signature` | its arguments and outputs, with their types |
+| `callers` | how many call it (only with `-o`: in the block the section lists them) |
+| `file` | the path of its `function.pbtxt` |
+| `description` | the `summary` and `description` of its signature |
+
+| Option | Meaning |
+|---|---|
+| `--inputs`, `--outputs`, `--ret`, `--callers`, `--body` | Show only these sections, without the fields. |
+| `-o, --field <field>` | Print only these fields, tab-separated, one line per function. With `--callers` or `--body`, one line per node of that section; its fields are `name`, `op` and `file`. |
+
+`--field description` prints only the first line, so each function stays on one
+line. The descriptions, of the function and of each argument, are written in
+`library/<f>/function.pbtxt`.
+
+A gradient of the library that uses the function is a caller too, but has no
+file: it is shown as `gradient of <function>`.
+
+Examples:
+
+```bash
+# a table of all functions
+empiric fn show --field name,signature,callers library/*
+
+# the text of the whole body
+cat $(empiric fn show --body --field file library/SquareOf)
+
+# is it still used?
+empiric fn show --callers library/SquareOf
+```
 
 ## fn mk
 
@@ -98,9 +131,9 @@ Creates an empty function with the given signature: the same as
 | `--ret <output=input>` | What an output returns. The body is empty, so it must be an argument: `y=x`. |
 
 ```bash
-empiric fn mk Twice --input x:float --output y:float --ret y=x
+empiric fn mk library/Twice --input x:float --output y:float --ret y=x
 empiric node mk library/Twice/nodes/s.pbtxt AddN --input x --input x
-empiric fn ch Twice --ret y=s
+empiric fn ch library/Twice --ret y=s
 ```
 
 The name must not be taken by another function or by a TensorFlow op.
@@ -111,7 +144,7 @@ Turns the nodes of a scope into a function and puts a call in their place,
 like "extract function" in an IDE:
 
 ```bash
-empiric fn mk Dense --from nodes/dense
+empiric fn mk library/Dense --from nodes/dense
 ```
 
 - Inputs coming from outside the scope become arguments.
@@ -145,7 +178,7 @@ nodes/loop/Enter.pbtxt, Merge, Switch, ..., Exit   ->   nodes/loop.pbtxt   op: "
 ```
 
 ```bash
-empiric fn mk Loop --from-loop nodes/loop
+empiric fn mk library/Loop --from-loop nodes/loop
 ```
 
 | Option | Meaning |
@@ -179,16 +212,6 @@ Changes a function's signature and outputs, and keeps its body.
 | `--ret <output=input>` | Set what an output returns: an argument `y=x`, or a body node `y=mul` (`mul:z:0`). |
 
 Removals apply first, then additions.
-
-## fn mv
-
-```
-empiric fn mv <function> <name>
-```
-
-Renames a function. Its callers follow: the `op` of nodes that call it, and
-function-valued attributes such as `body` of a `While`. The same as
-`mv library/<f> library/<name>`, but checked first.
 
 ## fn rm
 

@@ -46,10 +46,9 @@ namespace empiric::cmd::empiric::handlers::fn {
             , paths_(paths)
             , function_editor_(function_editor) {}
 
-        // Removes the function `name`, its name in the mount of the current
-        // directory or its path, library/<f>. Throws std::runtime_error when it is
-        // not there or cannot go.
-        void Remove(const std::string& name, const Settings& settings) const;
+        // Removes the function of `path`, library/<f>. Throws std::runtime_error when
+        // it is not there or cannot go.
+        void Remove(const std::string& path, const Settings& settings) const;
 
       private:
         // Fails with the errno of a step that the check let through.

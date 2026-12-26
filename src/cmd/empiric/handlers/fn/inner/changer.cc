@@ -10,11 +10,11 @@
 
 namespace empiric::cmd::empiric::handlers::fn {
 
-    void Changer::Change(const std::string& name, const Settings& settings) const {
-        const inner::client::NodeFile located = locator_.LocateFunction(name);
+    void Changer::Change(const std::string& path, const Settings& settings) const {
+        const inner::client::NodeFile located = locator_.LocateFunction(path);
         const std::string& function = located.location.function;
         const tensorflow::GraphDef def = mount_reader_.ReadGraph(located.root);
-        tensorflow::FunctionDef changed = reader_.Get(def, function, name);
+        tensorflow::FunctionDef changed = reader_.Get(def, function, path);
         tensorflow::OpDef& signature = *changed.mutable_signature();
         for (const std::string& input : settings.removed_inputs) {
             RemoveArg(*signature.mutable_input_arg(), "--rm-input", input);

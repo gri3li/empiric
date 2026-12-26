@@ -21,12 +21,11 @@ namespace empiric::cmd::empiric::inner::client {
         // not one of a mount.
         NodeFile Locate(const std::filesystem::path& file) const;
 
-        // A function of a mount, as a command names it: by a path of library/, such
-        // as library/f or library/f/function.pbtxt, or by its name alone, f, in the
-        // mount of the current directory. A location of kind kFunctionDir, whether
-        // the function exists or not: that is for the graph to tell. Throws
-        // std::runtime_error out of a mount.
-        NodeFile LocateFunction(const std::string& function) const;
+        // The function of `path`: library/f, or its file, library/f/function.pbtxt.
+        // A location of kind kFunctionDir, whether the function exists or not: that
+        // is for the graph to tell. Throws std::runtime_error when it is not of
+        // library/ of a mount; for a name alone, with the path as a hint.
+        NodeFile LocateFunction(const std::filesystem::path& path) const;
 
         // The root of the mount that `path` is in, or is. Throws
         // std::runtime_error out of a mount, or if there is no such path.

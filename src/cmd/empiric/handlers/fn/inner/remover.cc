@@ -15,10 +15,10 @@
 
 namespace empiric::cmd::empiric::handlers::fn {
 
-    void Remover::Remove(const std::string& name, const Settings& settings) const {
-        const inner::client::NodeFile located = locator_.LocateFunction(name);
-        const bool relative = std::filesystem::path(name).is_relative();
-        Remove(located.root, name, located.location.function, relative, settings);
+    void Remover::Remove(const std::string& path, const Settings& settings) const {
+        const inner::client::NodeFile located = locator_.LocateFunction(path);
+        const bool relative = std::filesystem::path(path).is_relative();
+        Remove(located.root, path, located.location.function, relative, settings);
     }
 
     void Remover::Remove(

@@ -17,7 +17,7 @@ date. This reference explains the behavior behind the options.
 | Group | What it works on | Commands |
 |---|---|---|
 | [`empiric node`](node.md) | node files, such as `nodes/y.pbtxt` | `show`, `mk`, `ch`, `rm`, `run` |
-| [`empiric fn`](fn.md) | functions in `library/` | `ls`, `show`, `mk`, `ch`, `mv`, `rm` |
+| [`empiric fn`](fn.md) | functions in `library/` | `show`, `mk`, `ch`, `rm` |
 | [`empiric mount`](mount.md) | mounts: a graph at a directory, with its server | `up`, `down`, `show`, `ls` |
 | [`empiric board`](board.md) | TensorBoard on the logdir of a graph | `up`, `down`, `show`, `ls`, `inspect` |
 | [`empiric op`](op.md) | the TensorFlow op reference; no mount needed | `ls`, `show` |

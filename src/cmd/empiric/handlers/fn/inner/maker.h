@@ -62,11 +62,10 @@ namespace empiric::cmd::empiric::handlers::fn {
             , edits_(edits)
             , registry_(registry) {}
 
-        // Makes the function `name`, its name in the mount of the current
-        // directory or its path, library/<f>. Throws CLI::ValidationError for
+        // Makes the function of `path`, library/<f>. Throws CLI::ValidationError for
         // settings that do not go together, and std::runtime_error for a function
         // that cannot be made or is refused.
-        void Make(const std::string& name, const Settings& settings) const;
+        void Make(const std::string& path, const Settings& settings) const;
 
       private:
         // `def` with no times on the nodes that `before` has not got, those of new

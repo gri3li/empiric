@@ -17,5 +17,5 @@ quiet "$EMPIRIC" node ch --dry-run nodes/w.pbtxt --attr value=5
 quiet "$EMPIRIC" node ch --dry-run nodes/y.pbtxt --input 1=x
 quiet "$EMPIRIC" node mk --dry-run library/Outer/nodes/k.pbtxt Neg --input call
 quiet "$EMPIRIC" node mk --dry-run library/Broken/nodes/k.pbtxt Neg --input a
-quiet "$EMPIRIC" fn mk --dry-run Same --input x:float --output y:float --ret y=x
-quiet "$EMPIRIC" fn ch --dry-run Outer --output c:float --ret c=a
+quiet "$EMPIRIC" fn mk --dry-run library/Same --input x:float --output y:float --ret y=x
+quiet "$EMPIRIC" fn ch --dry-run library/Outer --output c:float --ret c=a

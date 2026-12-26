@@ -202,8 +202,8 @@ Inside a body, an input is `x` for an argument of the function, `mul:z:0` for
 an output of the body node `mul`, and `^mul` for a control input. A node of
 the graph calls a function by using its name as `op`, or by naming it in an
 attribute, as the `body` of a `While` or the `f` of a `MapDataset` do. Both
-are calls: `empiric fn` lists them, renames them with the function, and
-keeps a function that has them from removal, which `rmdir` does not. A function
+are calls: `empiric fn show` lists them, `mv` renames them with the function, and
+`empiric fn rm` keeps a function that has them, which `rmdir` does not. A function
 called as an op has to be there before the node that calls it; one named in an
 attribute may come later.
 
@@ -218,8 +218,8 @@ attribute may come later.
 A body may be broken while it is changed, as the graph may.
 [`empiric check`](commands/check.md) checks each function, those that nothing
 calls too, with a test call. [`empiric fn`](commands/fn.md)
-does all of this and says what does not fit, and can turn a scope or a
-`tf.while_loop` into a function.
+shows, makes, changes and removes functions, says what does not fit, and can turn
+a scope or a `tf.while_loop` into a function.
 
 ## Resources
 

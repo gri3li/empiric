@@ -6,40 +6,38 @@
 
 namespace empiric::cmd::empiric::inner::client {
 
-    NodeFile Locator::LocateFunction(const std::string& function) const {
-        if (function.find('/') != std::string::npos) {
-            const std::optional<NodeFile> found = Find(
-                function,
-                {::empiric::inner::layout::Kind::kFunctionDir,
-                 ::empiric::inner::layout::Kind::kFunction}
-            );
-            if (found) {
-                return {
-                    found->root,
-                    {.kind = ::empiric::inner::layout::Kind::kFunctionDir,
-                     .function = found->location.function}
-                };
-            }
-            throw std::runtime_error(
-                function + ": not a function of library/ of a mount of empiricd"
-            );
-        }
-        const std::filesystem::path here = std::filesystem::current_path();
-        for (std::filesystem::path dir = here;; dir = dir.parent_path()) {
-            if (IsRoot(dir)) {
-                return {
-                    dir,
-                    {.kind = ::empiric::inner::layout::Kind::kFunctionDir, .function = function}
-                };
-            }
-            if (dir == dir.parent_path()) {
-                break;
-            }
-        }
-        throw std::runtime_error(
-            here.string() +
-            ": not in a mount of empiricd; name the function by its path, library/" + function
+    NodeFile Locator::LocateFunction(const std::filesystem::path& path) const {
+        const std::optional<NodeFile> found = Find(
+            path,
+            {::empiric::inner::layout::Kind::kFunctionDir,
+             ::empiric::inner::layout::Kind::kFunction}
         );
+        if (found) {
+            return {
+                found->root,
+                {.kind = ::empiric::inner::layout::Kind::kFunctionDir,
+                 .function = found->location.function}
+            };
+        }
+        const std::string message = path.string() +
+            ": not a function of library/ of a mount of empiricd";
+        // A name alone, as an op or an attribute of a node has it.
+        const std::filesystem::path here = std::filesystem::current_path();
+        if (path.has_filename() && !path.has_parent_path()) {
+            for (std::filesystem::path dir = here;; dir = dir.parent_path()) {
+                if (IsRoot(dir)) {
+                    const std::filesystem::path meant = dir /
+                        ::empiric::inner::layout::Location::FunctionPath(path.string());
+                    throw std::runtime_error(
+                        message + "\nhint: " + meant.lexically_relative(here).string()
+                    );
+                }
+                if (dir == dir.parent_path()) {
+                    break;
+                }
+            }
+        }
+        throw std::runtime_error(message);
     }
 
     NodeFile Locator::Locate(const std::filesystem::path& file) const {

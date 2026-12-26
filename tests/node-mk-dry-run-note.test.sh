@@ -18,7 +18,7 @@ nodes/z.pbtxt: takes y as float, it is double
 nodes/wrong_function.pbtxt: takes x as float, it is double" \
     "$EMPIRIC" node ch --dry-run nodes/x.pbtxt --attr dtype=double
 noted "nodes/z.pbtxt: Outer takes 0 inputs, the node has 1
-library/Outer/nodes/call.pbtxt: no node a" "$EMPIRIC" fn ch --dry-run Outer --rm-input a
+library/Outer/nodes/call.pbtxt: no node a" "$EMPIRIC" fn ch --dry-run library/Outer --rm-input a
 expect_error "k: Neg takes 1 inputs, the node has 2" \
     "$EMPIRIC" node mk --dry-run nodes/k.pbtxt Neg --input x --input w
 cd "$ROOT"

@@ -22,7 +22,7 @@ the definition never migrates or deletes a resource. See
 flowchart TB
     person([a person: ls, cat, echo, rm, mv])
     runs([runs: empiric node run, ./node.pbtxt, other clients])
-    edits([edits: empiric node mk, ch, rm;<br/>empiric fn mk, ch, mv, rm])
+    edits([edits: empiric node mk, ch, rm;<br/>empiric fn mk, ch, rm])
     board([board: TensorBoard, http://127.0.0.1:6006])
 
     subgraph empiricd["empiricd: one process"]
@@ -130,7 +130,7 @@ new graph replaces the old one.
 
 **An edit by a command.** A write can only return an errno, such as `Invalid
 argument`; empiricd logs the reason. So `empiric node mk`, `ch`, `rm` and
-`empiric fn mk`, `ch`, `mv`, `rm` read the whole graph once, from `.empiric/graph.pb`, apply the edit to
+`empiric fn mk`, `ch`, `rm` read the whole graph once, from `.empiric/graph.pb`, apply the edit to
 that snapshot, compare what is wrong with the graph before and after it, and
 explain what the edit breaks, often with a `hint:`. So what was broken elsewhere
 does not matter. What does not fit is a note, and the edit is written, as a file,

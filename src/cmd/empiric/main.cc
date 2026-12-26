@@ -17,10 +17,8 @@
 #include "cmd/empiric/handlers/board/show.h"
 #include "cmd/empiric/handlers/board/up.h"
 #include "cmd/empiric/handlers/fn/ch.h"
-#include "cmd/empiric/handlers/fn/ls.h"
 #include "cmd/empiric/handlers/fn/main.h"
 #include "cmd/empiric/handlers/fn/mk.h"
-#include "cmd/empiric/handlers/fn/mv.h"
 #include "cmd/empiric/handlers/fn/rm.h"
 #include "cmd/empiric/handlers/fn/show.h"
 #include "cmd/empiric/handlers/main/check.h"
@@ -82,11 +80,9 @@ int main(int argc, char* argv[]) {
     cli::main::Check(app)->group(empiric::inner::cli11::Formatter::kCommon);
     // The functions, after the nodes: a body is of nodes too.
     CLI::App& fn = cli::fn::Main(app);
-    cli::fn::Ls(fn, color_mode);
     cli::fn::Show(fn, color_mode);
     cli::fn::Mk(fn, logger);
     cli::fn::Ch(fn, logger);
-    cli::fn::Mv(fn);
     cli::fn::Rm(fn);
     CLI::App& mount = cli::mount::Main(app);
     cli::mount::Up(mount, color_mode, logger);

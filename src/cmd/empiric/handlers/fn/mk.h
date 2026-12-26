@@ -48,7 +48,7 @@ namespace empiric::cmd::empiric::handlers::fn {
             "mk",
             "Make a function with its arguments and outputs, checked before it is written"
         );
-        const auto name = std::make_shared<std::string>();
+        const auto path = std::make_shared<std::string>();
         const auto inputs = std::make_shared<std::vector<std::string>>();
         const auto outputs = std::make_shared<std::vector<std::string>>();
         const auto ret = std::make_shared<std::vector<std::string>>();
@@ -57,8 +57,7 @@ namespace empiric::cmd::empiric::handlers::fn {
         const auto call = std::make_shared<std::string>();
         const auto from_loop = std::make_shared<std::string>();
         const auto cond = std::make_shared<std::string>();
-        command
-            ->add_option("function", *name, "The function to make, such as Twice or library/Twice")
+        command->add_option("function", *path, "The function to make, such as library/Twice")
             ->type_name("<function>")
             ->required();
         command->add_option("-i,--input", *inputs, "An argument, in order: x:float")
@@ -154,7 +153,7 @@ namespace empiric::cmd::empiric::handlers::fn {
             );
 
             maker.Make(
-                *name,
+                *path,
                 {.inputs = *inputs,
                  .outputs = *outputs,
                  .ret = *ret,

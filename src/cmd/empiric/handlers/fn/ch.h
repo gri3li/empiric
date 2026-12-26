@@ -41,14 +41,14 @@ namespace empiric::cmd::empiric::handlers::fn {
             "ch",
             "Change the arguments, outputs and ret of a function, checked before it is written"
         );
-        const auto name = std::make_shared<std::string>();
+        const auto path = std::make_shared<std::string>();
         const auto inputs = std::make_shared<std::vector<std::string>>();
         const auto rm_inputs = std::make_shared<std::vector<std::string>>();
         const auto outputs = std::make_shared<std::vector<std::string>>();
         const auto rm_outputs = std::make_shared<std::vector<std::string>>();
         const auto ret = std::make_shared<std::vector<std::string>>();
         const auto dry_run = std::make_shared<bool>(false);
-        command->add_option("function", *name, "The function, such as SquareOf or library/SquareOf")
+        command->add_option("function", *path, "The function, such as library/SquareOf")
             ->type_name("<function>")
             ->required();
         command->add_option("-i,--input", *inputs, "Add an argument at the end: x:float")
@@ -90,7 +90,7 @@ namespace empiric::cmd::empiric::handlers::fn {
             const Changer changer(reader, writer, editor, locator, mount_reader, function_editor);
 
             changer.Change(
-                *name,
+                *path,
                 {.inputs = *inputs,
                  .removed_inputs = *rm_inputs,
                  .outputs = *outputs,

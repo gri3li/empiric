@@ -46,11 +46,10 @@ namespace empiric::cmd::empiric::handlers::fn {
             , mount_reader_(mount_reader)
             , function_editor_(function_editor) {}
 
-        // Changes the function `name`, its name in the mount of the current
-        // directory or its path, library/<f>. Throws CLI::ValidationError for a
-        // change the function cannot take, and std::runtime_error for a function
-        // that is not there or is refused.
-        void Change(const std::string& name, const Settings& settings) const;
+        // Changes the function of `path`, library/<f>. Throws CLI::ValidationError
+        // for a change the function cannot take, and std::runtime_error for a
+        // function that is not there or is refused.
+        void Change(const std::string& path, const Settings& settings) const;
 
       private:
         // Removes the argument `name` of `args`; CLI::ValidationError of `option` if

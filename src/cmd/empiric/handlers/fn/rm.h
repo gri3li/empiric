@@ -45,7 +45,7 @@ namespace empiric::cmd::empiric::handlers::fn {
             *dry_run,
             "Print the files it would remove, remove nothing"
         );
-        command->add_option("function", *names, "A function, such as SquareOf or library/SquareOf")
+        command->add_option("function", *names, "A function, such as library/SquareOf")
             ->type_name("<function>")
             ->required();
         command->callback([names, recursive, dry_run] {

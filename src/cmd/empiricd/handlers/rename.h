@@ -121,10 +121,17 @@ namespace empiric::cmd::empiricd::handlers {
         }
         Container& container = Container::Current();
         if (a->kind == ::empiric::inner::layout::Kind::kFunctionDir) {
-            return Container::Current().runner().Run("mv", from, [&] {
+            const int result = container.runner().Run("mv", from, [&] {
                 container.functions().Rename(a->function, b->function);
                 container.drafts().RenameDir(from, to);
             });
+
+            // Of a bad name not EINVAL, which mv reads as "a subdirectory of itself",
+            // and of the name of an op not EEXIST: there is no such directory.
+            const bool refused = result == -EINVAL ||
+                (result == -EEXIST && !container.reader().Find(to));
+
+            return refused ? -EPERM : result;
         }
         if (a->name.empty() || b->name.empty()) {
             return -EPERM;

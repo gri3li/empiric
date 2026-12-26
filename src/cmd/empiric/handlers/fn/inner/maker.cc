@@ -16,16 +16,16 @@
 
 namespace empiric::cmd::empiric::handlers::fn {
 
-    void Maker::Make(const std::string& name, const Settings& settings) const {
+    void Maker::Make(const std::string& path, const Settings& settings) const {
         namespace fs = std::filesystem;
-        const inner::client::NodeFile located = locator_.LocateFunction(name);
+        const inner::client::NodeFile located = locator_.LocateFunction(path);
         const std::string& function = located.location.function;
         const tensorflow::GraphDef def = mount_reader_.ReadGraph(located.root);
         if (reader_.Find(def, function)) {
-            throw std::runtime_error(name + ": the function exists; empiric fn ch changes it");
+            throw std::runtime_error(path + ": the function exists; empiric fn ch changes it");
         }
         if (registry_.Has(function)) {
-            throw std::runtime_error(name + ": " + function + " is an op of TensorFlow");
+            throw std::runtime_error(path + ": " + function + " is an op of TensorFlow");
         }
         if (!settings.from.empty() && !settings.from_loop.empty()) {
             throw CLI::ValidationError("--from-loop", "--from or --from-loop, not both");
@@ -121,7 +121,7 @@ namespace empiric::cmd::empiric::handlers::fn {
         const fs::path dir = located.root /
             ::empiric::inner::layout::Location::FunctionPath(function);
         if (!fs::create_directory(dir)) {
-            throw std::runtime_error(name + ": the function exists; empiric fn ch changes it");
+            throw std::runtime_error(path + ": the function exists; empiric fn ch changes it");
         }
         try {
             writer_.Write(located.root, made);

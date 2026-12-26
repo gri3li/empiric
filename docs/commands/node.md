@@ -380,9 +380,9 @@ so a function of other types fails at the first `IteratorGetNext`, not on
 write.
 
 ```bash
-empiric fn mk Double --input x:int64 --output y:int64 --ret y=x
+empiric fn mk library/Double --input x:int64 --output y:int64 --ret y=x
 empiric node mk library/Double/nodes/s.pbtxt AddN --input x --input x
-empiric fn ch Double --ret y=s
+empiric fn ch library/Double --ret y=s
 empiric node mk nodes/map.pbtxt MapDataset --input range --attr f=Double \
     --attr 'output_types=[int64]' --attr 'output_shapes=[[]]'
 ```
