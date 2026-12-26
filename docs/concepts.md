@@ -119,11 +119,16 @@ fit in a node that they write.
 is written stays: after a change of the type of `x`, change the `T` of the nodes
 that take it.
 
-**The type of a constant.** Do not change it as text. The value of a `Const` is in
-a field of its type, `float_val` of a float, so `sed 's/DT_FLOAT/DT_DOUBLE/'`
-leaves the number where a double is not looked for: the value becomes 0, and
-`empiric check` sees nothing wrong. `empiric node ch nodes/w.pbtxt --attr
-dtype=double` moves the value too.
+**The type of a constant** is not changed as text. The value of a `Const` is in a
+field of its type, `float_val` of a float, and TensorFlow would read the number
+left there as a double 0. So `sed 's/DT_FLOAT/DT_DOUBLE/'` of one is refused, and
+stops `sed` at that file. Change the constants first, with their values, and then
+the rest:
+
+```bash
+empiric node ch nodes/w.pbtxt --attr dtype=double
+sed -i 's/DT_FLOAT/DT_DOUBLE/' nodes/*.pbtxt
+```
 
 **Editors.** Neovim works with its defaults, and so does `sed -i`, which
 writes a [draft](#drafts) and renames it over the node. A tool that moves the

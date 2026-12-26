@@ -33,6 +33,8 @@ of it to be right.
 - an input, a colocation or a `ret` that names no node, or an output that the
   node does not have;
 - an op, or a function named in an attribute, that does not exist;
+- a tensor, such as the `value` of a `Const`, whose numbers are of another type
+  than it says, which TensorFlow would read as 0;
 - an attribute that is missing, wrong, or not of the op. TensorFlow ignores one
   that is not of the op, but it is most often a typo;
 - a wrong number of inputs, or an input of a wrong type.
