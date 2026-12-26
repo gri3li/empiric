@@ -14,6 +14,7 @@
 #include <mutex>
 #include <string>
 
+#include "inner/definition/binary_formatter.h"
 #include "inner/events/reader.h"
 #include "inner/log/logger.h"
 #include "tensorflow/core/framework/graph.pb.h"
@@ -28,10 +29,11 @@ namespace empiric::cmd::empiricd::inner::daemon {
 
     class GraphPublisher {
       public:
-        // `events` and `logger` must outlive the publisher.
+        // What it takes must outlive the publisher.
         GraphPublisher(
             const std::filesystem::path& logdir,
             const ::empiric::inner::events::Reader& events,
+            const ::empiric::inner::definition::BinaryFormatter& formatter,
             const ::empiric::inner::log::Logger& logger
         );
         ~GraphPublisher();
@@ -45,10 +47,6 @@ namespace empiric::cmd::empiricd::inner::daemon {
         // The run of TensorBoard that has the graph.
         static constexpr const char* kGraphRun = "graph";
 
-        // The graph without the times of its nodes, which change at a touch and say
-        // nothing of what it computes.
-        static std::string Serialized(const tensorflow::GraphDef& def);
-
         // The step after the last graph in the directory, written by an empiricd
         // before; 0 for none, or for files that cannot be read: a graph is still
         // written.
@@ -59,6 +57,8 @@ namespace empiric::cmd::empiricd::inner::daemon {
 
         const std::filesystem::path dir_;
         const ::empiric::inner::events::Reader& events_;
+        // Without the times of the nodes, which say nothing of what it computes.
+        const ::empiric::inner::definition::BinaryFormatter& formatter_;
         const ::empiric::inner::log::Logger& logger_;
         std::mutex mutex_;
         std::unique_ptr<tensorflow::EventsWriter> writer_;

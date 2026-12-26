@@ -36,6 +36,7 @@ For the graph `y = x * w` mounted at `/mnt/graph`:
 │       └── nodes/         its body, one file per node
 ├── resources/             values on the server: variables, tables, iterators
 └── .empiric/              information about the mount
+    ├── graph.pb           the whole GraphDef in the binary format, for programs
     ├── server             grpc://127.0.0.1:1561
     ├── op-libraries       libraries of custom ops, one path a line
     └── logdir             /home/me/graph.events
@@ -239,8 +240,10 @@ shape no longer matches its node: `rm resources/w`, then run its initializer.
 
 Each mount runs a TensorFlow server, at the address in `.empiric/server`
 (`grpc://127.0.0.1:1561` by default). [`empiric node run`](commands/node.md#node-run)
-reads `graph.pbtxt` once, opens its own session on that server and runs the
-node there. Any other TensorFlow client can use the same server.
+reads the graph once, opens its own session on that server and runs the
+node there. Any other TensorFlow client can use the same server, and read the
+graph as it is now from `.empiric/graph.pb`, with `GraphDef.ParseFromString`. That
+is a copy which cannot be written.
 
 The server keeps resources between runs, so a variable assigned in one run is
 there in the next, and an iterator continues where it stopped.

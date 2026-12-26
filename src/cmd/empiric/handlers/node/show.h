@@ -24,7 +24,6 @@
 #include "cmd/empiric/inner/client/locator.h"
 #include "cmd/empiric/inner/client/path_formatter.h"
 #include "cmd/empiric/inner/client/reader.h"
-#include "inner/definition/text_parser.h"
 #include "inner/mounts/registry.h"
 #include "inner/op/library_loader.h"
 #include "inner/op/registry.h"
@@ -88,7 +87,6 @@ namespace empiric::cmd::empiric::handlers::node {
             "a line per node of the parts given or the node"
         );
         command->callback([files, level, levels, recursive, parts, inputs, fields, &color_mode] {
-            const ::empiric::inner::definition::TextParser text_parser;
             // Not CLI11's excludes(), which --help would print.
             if (*recursive && levels->count() > 0) {
                 throw CLI::ValidationError("-L and -R: one or the other");
@@ -105,7 +103,7 @@ namespace empiric::cmd::empiric::handlers::node {
             const inner::client::Locator locator;
             const ::empiric::inner::mounts::Registry mounts;
             const ::empiric::inner::op::LibraryLoader library_loader;
-            const inner::client::Reader mount_reader(text_parser, mounts, library_loader);
+            const inner::client::Reader mount_reader(mounts, library_loader);
             const inner::client::PathFormatter paths;
             Reader reader(areas, outputs, locator, mount_reader, paths);
             const EdgeBuilder edges;

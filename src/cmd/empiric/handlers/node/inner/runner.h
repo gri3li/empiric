@@ -1,5 +1,5 @@
 // A node of a mount run on its server, as empiric node run does: this process
-// reads graph.pbtxt once, opens its own session with the part of the graph that
+// reads the graph once, opens its own session with the part of the graph that
 // the run needs, and runs there.
 
 #pragma once

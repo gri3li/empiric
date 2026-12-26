@@ -28,7 +28,6 @@
 #include "cmd/empiric/inner/process/status.h"
 #include "cmd/empiric/inner/process/status_field_option.h"
 #include "cmd/empiric/inner/process/status_printer.h"
-#include "inner/definition/text_parser.h"
 #include "inner/endpoint/endpoint.h"
 #include "inner/log/logger.h"
 #include "inner/mounts/mount.h"
@@ -104,11 +103,10 @@ namespace empiric::cmd::empiric::handlers::mount {
         );
         command->callback(
             [graph, dir, listen, log, level, mkdir, libraries, fields, &color_mode, &logger] {
-                const ::empiric::inner::definition::TextParser text_parser;
                 const ::empiric::inner::mounts::Registry mounts;
                 const ::empiric::inner::mounts::ProcessReader processes;
                 const ::empiric::inner::op::LibraryLoader library_loader;
-                const inner::client::Reader mount_reader(text_parser, mounts, library_loader);
+                const inner::client::Reader mount_reader(mounts, library_loader);
                 const StatusReader reader(mount_reader, logger, mounts, processes);
                 const ::empiric::inner::text::Colorizer colorizer(color_mode.Out());
                 const inner::process::StatusPrinter printer(colorizer);

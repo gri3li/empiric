@@ -14,7 +14,6 @@
 #include "cmd/empiric/inner/client/path_formatter.h"
 #include "cmd/empiric/inner/client/reader.h"
 #include "inner/definition/function_editor.h"
-#include "inner/definition/text_parser.h"
 #include "inner/definition/validator.h"
 #include "inner/mounts/registry.h"
 #include "inner/op/library_loader.h"
@@ -37,11 +36,10 @@ namespace empiric::cmd::empiric::handlers::fn {
         command->callback([name, &color_mode] {
             const ::empiric::inner::definition::Validator validator;
             const ::empiric::inner::definition::FunctionEditor function_editor(validator);
-            const ::empiric::inner::definition::TextParser text_parser;
             const inner::client::Locator locator;
             const ::empiric::inner::mounts::Registry mounts;
             const ::empiric::inner::op::LibraryLoader library_loader;
-            const inner::client::Reader mount_reader(text_parser, mounts, library_loader);
+            const inner::client::Reader mount_reader(mounts, library_loader);
             const inner::client::PathFormatter paths;
             const Reader reader(paths);
 

@@ -94,7 +94,15 @@ namespace empiric::cmd::empiricd::inner::files {
             case Kind::kGraph:
                 return File(true, text_formatter_.Graph(graph.def));
             case Kind::kInfo:
-                return Dir(false, {"logdir", "op-libraries", "server"});
+                return Dir(
+                    false,
+                    {::empiric::inner::layout::Location::kSnapshot,
+                     "logdir",
+                     "op-libraries",
+                     "server"}
+                );
+            case Kind::kSnapshot:
+                return File(false, binary_formatter_.Graph(graph.def));
             case Kind::kServer:
                 return File(false, info_.server + "\n");
             case Kind::kLogdir:
@@ -190,8 +198,9 @@ namespace empiric::cmd::empiricd::inner::files {
             return entry;
         }
         const bool of_graph = location->kind == Kind::kRoot || location->kind == Kind::kGraph ||
-            location->kind == Kind::kScope || location->kind == Kind::kLibrary ||
-            location->kind == Kind::kFunctionDir || location->kind == Kind::kFunction;
+            location->kind == Kind::kSnapshot || location->kind == Kind::kScope ||
+            location->kind == Kind::kLibrary || location->kind == Kind::kFunctionDir ||
+            location->kind == Kind::kFunction;
         entry->mtime = of_graph ? graph.changed : graph.loaded;
         entry->ctime = entry->mtime;
 

@@ -44,8 +44,8 @@ flowchart TB
     definition <-->|load, save| file
     definition -.->|"declares resources by name<br/>(one way)"| resources
     resources -->|small graph per action| rm
-    runs -->|"own session,<br/>snapshot of graph.pbtxt"| rm
-    runs -->|"read graph.pbtxt,<br/>.empiric/server"| fs
+    runs -->|"own session,<br/>snapshot of the graph"| rm
+    runs -->|"read .empiric/graph.pb,<br/>.empiric/server"| fs
     definition -->|"the graph, on load and save;<br/>flock: one empiricd per graph"| logdir
     rm -->|"summary ops of a run;<br/>debug ops of --debug, flushed every second"| logdir
     runs -->|"--debug: the graph of the run,<br/>tfdbg_events.*.empiric"| logdir
@@ -97,7 +97,7 @@ them elsewhere, since nothing else depends on where a log is.
    with the `shared_name` attribute names one, along with its type and shape.
    This is a function of the definition. Resources know nothing about the
    definition.
-5. **A run is a process.** `empiric node run` reads `graph.pbtxt` once, opens
+5. **A run is a process.** `empiric node run` reads the graph once, opens
    its own session on the server and runs there. `ps` shows it and `kill`
    stops it. empiricd does not run graphs and does not see runs.
 
@@ -130,7 +130,7 @@ new graph replaces the old one.
 
 **An edit by a command.** A write can only return an errno, such as `Invalid
 argument`; empiricd logs the reason. So `empiric node mk`, `ch`, `rm` and
-`empiric fn mk`, `ch`, `mv`, `rm` read `graph.pbtxt` once, apply the edit to
+`empiric fn mk`, `ch`, `mv`, `rm` read the whole graph once, from `.empiric/graph.pb`, apply the edit to
 that snapshot, compare what is wrong with the graph before and after it, and
 explain what the edit breaks, often with a `hint:`. So what was broken elsewhere
 does not matter. What does not fit is a note, and the edit is written, as a file,
@@ -185,7 +185,7 @@ logdir.
 
 **A run.** `./y.pbtxt --input x=3`: the kernel starts
 `empiric node run ./y.pbtxt --input x=3` through the shebang. The client finds
-the root of the mount, reads `graph.pbtxt` once and the address from
+the root of the mount, reads the graph once, from `.empiric/graph.pb`, and the address from
 `.empiric/server`, takes the part of the graph that `y` needs, fills in the
 attributes that inputs tell, such as `T`, and runs `y` on the server. TensorFlow
 checks only that part, so a broken node elsewhere does not matter. Changes to the

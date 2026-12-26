@@ -4,7 +4,6 @@
 #include <sstream>
 #include <stdexcept>
 
-#include "inner/definition/text_parser.h"
 #include "inner/layout/location.h"
 #include "inner/mounts/mount.h"
 
@@ -24,13 +23,27 @@ namespace empiric::cmd::empiric::inner::client {
 
     tensorflow::GraphDef Reader::ReadGraph(const std::filesystem::path& root) const {
         LoadLibraries(root);
+        const std::filesystem::path info = root / ::empiric::inner::layout::Location::kInfo;
+        const std::filesystem::path file = info / ::empiric::inner::layout::Location::kSnapshot;
+        std::string bytes;
         try {
-            return text_parser_.Graph(ReadFile(root, "graph.pbtxt"));
-        } catch (const std::invalid_argument& error) {
+            bytes = ReadFile(info, ::empiric::inner::layout::Location::kSnapshot);
+        } catch (const std::runtime_error& error) {
+            if (std::filesystem::exists(file)) {
+                throw;
+            }
             throw std::runtime_error(
-                (root / "graph.pbtxt").string() + ": not a GraphDef: " + error.what()
+                std::string(error.what()) +
+                "\nhint: the mount is of an older empiricd: empiric "
+                "mount down, then up"
             );
         }
+        tensorflow::GraphDef def;
+        if (!def.ParseFromString(bytes)) {
+            throw std::runtime_error(file.string() + ": not a GraphDef");
+        }
+
+        return def;
     }
 
     std::string Reader::Server(const std::filesystem::path& root) const {

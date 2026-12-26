@@ -113,7 +113,7 @@ namespace empiric::cmd::empiric::handlers::node {
             const inner::client::Locator locator;
             const ::empiric::inner::mounts::Registry mounts;
             const ::empiric::inner::op::LibraryLoader library_loader;
-            const inner::client::Reader mount_reader(text_parser, mounts, library_loader);
+            const inner::client::Reader mount_reader(mounts, library_loader);
             const inner::client::Writer mount_writer;
             const inner::client::PathFormatter paths;
             const Reader reader(areas, outputs, locator, mount_reader, paths);

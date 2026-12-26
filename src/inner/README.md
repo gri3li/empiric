@@ -6,7 +6,7 @@ The classes shared by both programs, in packages, a directory a subject:
 
 ```
 cli11/      CLI11, compiled once, and the layout of --help
-definition/ the text, edits and TensorFlow check of a graph
+definition/ the text and bytes, edits and TensorFlow check of a graph
 endpoint/   an address to listen at, of --listen
 events/     the events of TensorBoard in a logdir, read
 layout/     the paths of the tree of a mount

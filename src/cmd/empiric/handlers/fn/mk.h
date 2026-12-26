@@ -31,7 +31,6 @@
 #include "inner/definition/function_editor.h"
 #include "inner/definition/node_checker.h"
 #include "inner/definition/text_formatter.h"
-#include "inner/definition/text_parser.h"
 #include "inner/definition/validator.h"
 #include "inner/log/logger.h"
 #include "inner/mounts/registry.h"
@@ -109,11 +108,10 @@ namespace empiric::cmd::empiric::handlers::fn {
             const ::empiric::inner::definition::Validator validator;
             const ::empiric::inner::definition::FunctionEditor function_editor(validator);
             const ::empiric::inner::definition::TextFormatter text_formatter;
-            const ::empiric::inner::definition::TextParser text_parser;
             const inner::client::Locator locator;
             const ::empiric::inner::mounts::Registry mounts;
             const ::empiric::inner::op::LibraryLoader library_loader;
-            const inner::client::Reader mount_reader(text_parser, mounts, library_loader);
+            const inner::client::Reader mount_reader(mounts, library_loader);
             const inner::client::Writer mount_writer;
             const inner::client::PathFormatter paths;
             const Reader reader(paths);

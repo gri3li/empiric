@@ -2,15 +2,11 @@
 
 #include <chrono>
 #include <exception>
-#include <iterator>
 #include <stdexcept>
 #include <system_error>
 #include <unistd.h>
 #include <utility>
 
-#include "google/protobuf/io/coded_stream.h"
-#include "google/protobuf/io/zero_copy_stream_impl_lite.h"
-#include "inner/definition/times.h"
 #include "tensorflow/core/util/event.pb.h"
 #include "tensorflow/core/util/events_writer.h"
 
@@ -19,10 +15,12 @@ namespace empiric::cmd::empiricd::inner::daemon {
     GraphPublisher::GraphPublisher(
         const std::filesystem::path& logdir,
         const ::empiric::inner::events::Reader& events,
+        const ::empiric::inner::definition::BinaryFormatter& formatter,
         const ::empiric::inner::log::Logger& logger
     )
         : dir_(logdir / kGraphRun)
         , events_(events)
+        , formatter_(formatter)
         , logger_(logger) {}
 
     GraphPublisher::~GraphPublisher() = default;
@@ -36,7 +34,7 @@ namespace empiric::cmd::empiricd::inner::daemon {
     }
 
     void GraphPublisher::Write(const tensorflow::GraphDef& def) {
-        std::string bytes = Serialized(def);
+        std::string bytes = formatter_.Graph(def);
         const std::lock_guard lock(mutex_);
         if (writer_ && bytes == last_) {
             return;
@@ -72,26 +70,6 @@ namespace empiric::cmd::empiricd::inner::daemon {
             throw std::runtime_error(dir_.string() + ": " + std::string(status.message()));
         }
         last_ = std::move(bytes);
-    }
-
-    std::string GraphPublisher::Serialized(const tensorflow::GraphDef& def) {
-        tensorflow::GraphDef shown = def;
-        for (tensorflow::NodeDef& node : *shown.mutable_node()) {
-            auto& attrs = *node.mutable_attr();
-            for (auto it = attrs.begin(); it != attrs.end();) {
-                it = ::empiric::inner::definition::Times::IsName(it->first) ? attrs.erase(it)
-                                                                            : std::next(it);
-            }
-        }
-        std::string bytes;
-        // Deterministic, so that the same graph gives the same bytes.
-        google::protobuf::io::StringOutputStream stream(&bytes);
-        google::protobuf::io::CodedOutputStream coded(&stream);
-        coded.SetSerializationDeterministic(true);
-        shown.SerializeToCodedStream(&coded);
-        coded.Trim();
-
-        return bytes;
     }
 
     int64_t GraphPublisher::NextStep() const {

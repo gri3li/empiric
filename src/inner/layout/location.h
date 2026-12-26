@@ -3,6 +3,8 @@
 // scope or a function exists is for the one that has the graph.
 //
 //   graph.pbtxt                  the whole GraphDef
+//   .empiric/graph.pb            the whole GraphDef in the binary format, for the
+//                                programs that read it: a copy, not to be changed
 //   .empiric/server              the address of the server, grpc://localhost:<port>
 //   .empiric/logdir              the directory of the events of TensorBoard
 //   .empiric/op-libraries        the libraries of custom ops, a path a line
@@ -34,6 +36,7 @@ namespace empiric::inner::layout {
         kRoot, // the root of the mount
         kGraph, // graph.pbtxt
         kInfo, // .empiric/: what the mount is, one value per file
+        kSnapshot, // .empiric/graph.pb
         kServer, // .empiric/server
         kLogdir, // .empiric/logdir
         kOpLibraries, // .empiric/op-libraries
@@ -49,8 +52,10 @@ namespace empiric::inner::layout {
     // a function.
     struct Location {
         // The hidden directory at the root of a mount with what the mount is, one
-        // value per file, as .git/: server, logdir and op-libraries.
+        // value per file, as .git/: server, logdir and op-libraries; and the graph.
         static constexpr char kInfo[] = ".empiric";
+        // The whole graph in it.
+        static constexpr char kSnapshot[] = "graph.pb";
         // The last part of the name of the NoOp that keeps a scope: "<scope>/.keep".
         static constexpr char kKeep[] = ".keep";
         // The first line of a node file of nodes/: a comment of the text format,

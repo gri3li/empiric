@@ -26,7 +26,6 @@
 #include "cmd/empiric/inner/client/reader.h"
 #include "cmd/empiric/inner/graph/part_extractor.h"
 #include "inner/definition/completer.h"
-#include "inner/definition/text_parser.h"
 #include "inner/log/logger.h"
 #include "inner/mounts/registry.h"
 #include "inner/op/library_loader.h"
@@ -125,7 +124,6 @@ namespace empiric::cmd::empiric::handlers::node {
                 }
             });
         command->callback([file, inputs, outputs, mode, summed, &color_mode, &logger] {
-            const ::empiric::inner::definition::TextParser text_parser;
             const ::empiric::inner::tensor::Parser tensor_parser;
             const ::empiric::inner::tensor::Reader tensor_reader;
             const ::empiric::inner::tensor::Formatter tensor_formatter;
@@ -136,7 +134,7 @@ namespace empiric::cmd::empiric::handlers::node {
             const inner::client::Locator locator;
             const ::empiric::inner::mounts::Registry mounts;
             const ::empiric::inner::op::LibraryLoader library_loader;
-            const inner::client::Reader mount_reader(text_parser, mounts, library_loader);
+            const inner::client::Reader mount_reader(mounts, library_loader);
             const RunInputReader input_reader(mount_reader, tensor_reader, tensor_parser);
             const ::empiric::inner::probe::Builder probes;
             const RunInstrumenter instrumenter(probes);

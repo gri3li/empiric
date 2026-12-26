@@ -46,7 +46,7 @@ its command line in [src/cmd/](../README.md).
 - A command reads the files of the mount and takes names and paths from
   `layout` and `definition` of [src/inner/](../../inner/README.md), as empiricd does.
 - A command that changes the graph checks the change on one snapshot of
-  `graph.pbtxt`: it refuses what is wrong in itself, and tells in a note what the
+  the graph, `.empiric/graph.pb`: it refuses what is wrong in itself, and tells in a note what the
   change breaks, not what was broken before.
 - Groups are ordered by what they work on: `node`, `fn`, `mount`, `board`, then
   `op` and `tensor`, which need no mount. A group called alone prints its help.

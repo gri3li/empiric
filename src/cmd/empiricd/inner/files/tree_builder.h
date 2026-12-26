@@ -20,6 +20,7 @@
 #include "cmd/empiricd/inner/files/entry.h"
 #include "cmd/empiricd/inner/files/info.h"
 #include "cmd/empiricd/inner/graph/graph.h"
+#include "inner/definition/binary_formatter.h"
 #include "inner/definition/text_formatter.h"
 #include "inner/layout/location.h"
 
@@ -30,10 +31,12 @@ namespace empiric::cmd::empiricd::inner::files {
         // What it takes must outlive it.
         TreeBuilder(
             const Info& info,
-            const ::empiric::inner::definition::TextFormatter& text_formatter
+            const ::empiric::inner::definition::TextFormatter& text_formatter,
+            const ::empiric::inner::definition::BinaryFormatter& binary_formatter
         )
             : info_(info)
-            , text_formatter_(text_formatter) {}
+            , text_formatter_(text_formatter)
+            , binary_formatter_(binary_formatter) {}
 
         // The entry at `path`, such as "/nodes/y.pbtxt"; none if there is no such
         // path. `list` asks for the names in a directory. The caller keeps `graph`
@@ -76,6 +79,7 @@ namespace empiric::cmd::empiricd::inner::files {
 
         const Info& info_;
         const ::empiric::inner::definition::TextFormatter& text_formatter_;
+        const ::empiric::inner::definition::BinaryFormatter& binary_formatter_;
     };
 
 }

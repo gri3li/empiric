@@ -6,7 +6,6 @@
 #include <filesystem>
 #include <string>
 
-#include "inner/definition/text_parser.h"
 #include "inner/mounts/registry.h"
 #include "inner/op/library_loader.h"
 #include "tensorflow/core/framework/graph.pb.h"
@@ -17,20 +16,18 @@ namespace empiric::cmd::empiric::inner::client {
       public:
         // What it takes must outlive it.
         Reader(
-            const ::empiric::inner::definition::TextParser& text_parser,
             const ::empiric::inner::mounts::Registry& mounts,
             const ::empiric::inner::op::LibraryLoader& library_loader
         )
-            : text_parser_(text_parser)
-            , mounts_(mounts)
+            : mounts_(mounts)
             , library_loader_(library_loader) {}
 
-        // The text of the file `name` in the directory `root`, such as graph.pbtxt.
+        // The text of the file `name` in the directory `root`, such as server.
         std::string ReadFile(const std::filesystem::path& root, const std::string& name) const;
 
-        // The whole graph of the mount at `root`, read once from its graph.pbtxt:
-        // one version of it, however it changes after. A node keeps its comment in
-        // the attribute _comment.
+        // The whole graph of the mount at `root`, read once from its
+        // .empiric/graph.pb: one version of it, however it changes after. A node
+        // keeps its comment in the attribute _comment.
         // The libraries of custom ops of the mount are loaded first, from its file
         // .empiric/op-libraries: its nodes may be of their ops.
         tensorflow::GraphDef ReadGraph(const std::filesystem::path& root) const;
@@ -52,7 +49,6 @@ namespace empiric::cmd::empiric::inner::client {
         // library runs its code.
         void LoadLibraries(const std::filesystem::path& root) const;
 
-        const ::empiric::inner::definition::TextParser& text_parser_;
         const ::empiric::inner::mounts::Registry& mounts_;
         const ::empiric::inner::op::LibraryLoader& library_loader_;
     };

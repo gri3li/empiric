@@ -30,6 +30,7 @@
 #include "cmd/empiricd/inner/graph/store.h"
 #include "cmd/empiricd/inner/resources/reader.h"
 #include "cmd/empiricd/inner/resources/remover.h"
+#include "inner/definition/binary_formatter.h"
 #include "inner/definition/completer.h"
 #include "inner/definition/function_editor.h"
 #include "inner/definition/node_checker.h"
@@ -54,7 +55,7 @@ namespace empiric::cmd::empiricd {
             const ::empiric::inner::log::Logger& logger
         )
             : info_(std::move(info))
-            , publisher_(std::filesystem::path(info_.logdir), events_, logger)
+            , publisher_(std::filesystem::path(info_.logdir), events_, binary_formatter_, logger)
             , store_(graph, loader_, validator_)
             , graph_committer_(
                   store_,
@@ -73,7 +74,7 @@ namespace empiric::cmd::empiricd {
             , scopes_(store_, graph_committer_, nodes_, keeps_, node_editor_)
             , functions_(graph_committer_, function_editor_, op_registry_)
             , runner_(logger)
-            , tree_(info_, text_formatter_)
+            , tree_(info_, text_formatter_, binary_formatter_)
             , reader_(store_, graph_committer_, tree_, drafts_)
             , committer_(graph_committer_, nodes_, functions_, runner_, text_parser_)
             , resources_(tensor_formatter_)
@@ -115,6 +116,7 @@ namespace empiric::cmd::empiricd {
       private:
         const inner::files::Info info_;
         ::empiric::inner::definition::TextFormatter text_formatter_;
+        ::empiric::inner::definition::BinaryFormatter binary_formatter_;
         ::empiric::inner::definition::Validator validator_;
         ::empiric::inner::definition::NodeEditor node_editor_{validator_};
         ::empiric::inner::definition::FunctionEditor function_editor_{validator_};

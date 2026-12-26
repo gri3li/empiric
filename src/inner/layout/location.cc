@@ -19,6 +19,9 @@ namespace empiric::inner::layout {
             if (parts.size() == 2 && parts[1] == "server") {
                 return Location{.kind = Kind::kServer};
             }
+            if (parts.size() == 2 && parts[1] == kSnapshot) {
+                return Location{.kind = Kind::kSnapshot};
+            }
             if (parts.size() == 2 && parts[1] == "logdir") {
                 return Location{.kind = Kind::kLogdir};
             }
