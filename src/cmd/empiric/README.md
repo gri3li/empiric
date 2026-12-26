@@ -18,6 +18,7 @@ inner/process/       programs in the background and their status
 inner/node/          the nodes of a mounted graph
 inner/attr/          the attributes of a node from short text
 inner/client/        a mount as a client finds and reads it
+inner/graph/         what is wrong with a graph, and a part of it
 ```
 
 ## Rules
@@ -45,8 +46,8 @@ its command line in [src/cmd/](../README.md).
 - A command reads the files of the mount and takes names and paths from
   `layout` and `definition` of [src/inner/](../../inner/README.md), as empiricd does.
 - A command that changes the graph checks the change on one snapshot of
-  `graph.pbtxt` as empiricd checks it, explains a refusal with a `hint:`, and
-  only then writes files.
+  `graph.pbtxt`, tells what the change breaks and not what was broken before,
+  and only then writes files.
 - Groups are ordered by what they work on: `node`, `fn`, `mount`, `board`, then
   `op` and `tensor`, which need no mount. A group called alone prints its help.
 - `show`, `mk`, `ch` and `rm` of the root are those of `node`, added by the

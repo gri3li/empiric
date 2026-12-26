@@ -23,6 +23,8 @@
 #include "cmd/empiric/handlers/fn/inner/extraction.h"
 #include "cmd/empiric/handlers/fn/inner/functionalizer.h"
 #include "cmd/empiric/handlers/fn/inner/scope_extractor.h"
+#include "cmd/empiric/inner/graph/part_extractor.h"
+#include "inner/definition/completer.h"
 #include "inner/definition/function_editor.h"
 #include "inner/definition/validator.h"
 #include "inner/op/registry.h"
@@ -38,17 +40,23 @@ namespace empiric::cmd::empiric::handlers::fn {
             const ::empiric::inner::definition::Validator& validator,
             const ::empiric::inner::definition::FunctionEditor& function_editor,
             const ::empiric::inner::op::Registry& registry,
-            const Functionalizer& functionalizer
+            const Functionalizer& functionalizer,
+            const inner::graph::PartExtractor& parts,
+            const ::empiric::inner::definition::Completer& completer
         )
             : names_(names)
             , validator_(validator)
             , function_editor_(function_editor)
             , registry_(registry)
-            , functionalizer_(functionalizer) {}
+            , functionalizer_(functionalizer)
+            , parts_(parts)
+            , completer_(completer) {}
 
         // The loop of `scope` of `def` made into a While named `call`, with the body
         // `function` and the condition `cond`. Throws std::runtime_error with why it
-        // cannot be: no loop in the scope, more than one, a name taken.
+        // cannot be: no loop in the scope, more than one, a name taken. TensorFlow
+        // has to accept the loop, what takes it, and what these need; the rest may be
+        // broken.
         Extraction Extract(
             const tensorflow::GraphDef& def,
             const std::string& scope,
@@ -58,6 +66,9 @@ namespace empiric::cmd::empiric::handlers::fn {
         ) const;
 
       private:
+        // The part of `def` that has the nodes of `scope` and those that take them.
+        tensorflow::GraphDef Part(const tensorflow::GraphDef& def, const std::string& scope) const;
+
         // `input` of a node of the graph or of a body, ^n, n, n:1 or n:z:0, with its
         // node renamed by `rename`, a node it has not left as it is.
         static std::string Renamed(
@@ -79,6 +90,8 @@ namespace empiric::cmd::empiric::handlers::fn {
         const ::empiric::inner::definition::FunctionEditor& function_editor_;
         const ::empiric::inner::op::Registry& registry_;
         const Functionalizer& functionalizer_;
+        const inner::graph::PartExtractor& parts_;
+        const ::empiric::inner::definition::Completer& completer_;
     };
 
 }

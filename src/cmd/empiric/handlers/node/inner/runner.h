@@ -8,7 +8,6 @@
 #include <string>
 #include <vector>
 
-#include "cmd/empiric/handlers/node/inner/part_extractor.h"
 #include "cmd/empiric/handlers/node/inner/run_debugger.h"
 #include "cmd/empiric/handlers/node/inner/run_hint_builder.h"
 #include "cmd/empiric/handlers/node/inner/run_input_reader.h"
@@ -19,6 +18,7 @@
 #include "cmd/empiric/inner/client/locator.h"
 #include "cmd/empiric/inner/client/node_file.h"
 #include "cmd/empiric/inner/client/reader.h"
+#include "cmd/empiric/inner/graph/part_extractor.h"
 #include "inner/definition/completer.h"
 #include "inner/log/logger.h"
 
@@ -44,7 +44,7 @@ namespace empiric::cmd::empiric::handlers::node {
             const RunResultPrinter& printer,
             const inner::client::Locator& locator,
             const inner::client::Reader& mount_reader,
-            const PartExtractor& parts,
+            const inner::graph::PartExtractor& parts,
             const ::empiric::inner::definition::Completer& completer,
             const ::empiric::inner::log::Logger& logger
         )
@@ -81,7 +81,7 @@ namespace empiric::cmd::empiric::handlers::node {
         const RunResultPrinter& printer_;
         const inner::client::Locator& locator_;
         const inner::client::Reader& mount_reader_;
-        const PartExtractor& parts_;
+        const inner::graph::PartExtractor& parts_;
         const ::empiric::inner::definition::Completer& completer_;
         const ::empiric::inner::log::Logger& logger_;
     };

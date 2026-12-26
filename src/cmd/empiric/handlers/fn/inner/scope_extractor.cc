@@ -42,8 +42,16 @@ namespace empiric::cmd::empiric::handlers::fn {
         const std::string& function,
         const std::string& call
     ) const {
-        const ::empiric::inner::definition::Checked checked(def);
         const std::string prefix = scope.empty() ? "" : scope + "/";
+        std::set<std::string> in_scope;
+        for (const tensorflow::NodeDef& node : def.node()) {
+            if (node.name().starts_with(prefix)) {
+                in_scope.insert(node.name());
+            }
+        }
+        tensorflow::GraphDef part = parts_.Extract(def, in_scope);
+        completer_.Complete(part);
+        const ::empiric::inner::definition::Checked checked(part);
         std::set<std::string> members;
         std::vector<std::string> stayed;
         for (const tensorflow::NodeDef& node : def.node()) {
@@ -119,6 +127,10 @@ namespace empiric::cmd::empiric::handlers::fn {
             }
         }
 
+        std::map<std::string, tensorflow::NodeDef> completed;
+        for (const tensorflow::NodeDef& node : part.node()) {
+            completed[node.name()] = node;
+        }
         std::set<std::string> names;
         for (const std::string& member : members) {
             names.insert(strip(member));
@@ -136,7 +148,8 @@ namespace empiric::cmd::empiric::handlers::fn {
             if (!members.contains(node.name())) {
                 continue;
             }
-            tensorflow::NodeDef body = node;
+            // As completed: TensorFlow infers no attribute in a body.
+            tensorflow::NodeDef body = completed.at(node.name());
             body.set_name(strip(node.name()));
             body.mutable_attr()->erase("_class");
             body.clear_input();

@@ -17,3 +17,5 @@ expect "$("$EMPIRIC" fn show Loop | head -n 1)" \
 expect "$(sed -n 's/^  input: //p' nodes/out10.pbtxt)" '"loop:10"' "out10 takes the output of v10"
 expect "$("$EMPIRIC" node run nodes/out10.pbtxt --input x=1)" "$before" "out10 after the While"
 cd /
+# A node of its condition has a control input of an argument, which is right.
+expect "$("$EMPIRIC" check "$VFS")" "" "the check of the graph with the loop"

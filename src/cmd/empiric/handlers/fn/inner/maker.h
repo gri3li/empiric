@@ -1,6 +1,6 @@
 // A new function made, as empiric fn mk does: of the arguments and outputs
 // given, with an empty body, or of a part of the graph, which then calls it.
-// Checked as empiricd checks it before anything is written.
+// Checked before anything is written.
 
 #pragma once
 
@@ -16,7 +16,7 @@
 #include "cmd/empiric/inner/client/node_file.h"
 #include "cmd/empiric/inner/client/reader.h"
 #include "cmd/empiric/inner/client/writer.h"
-#include "inner/definition/function_checker.h"
+#include "cmd/empiric/inner/graph/edit_checker.h"
 #include "inner/definition/function_editor.h"
 #include "inner/definition/text_formatter.h"
 #include "inner/op/registry.h"
@@ -49,7 +49,7 @@ namespace empiric::cmd::empiric::handlers::fn {
             const inner::client::Writer& mount_writer,
             const ::empiric::inner::definition::TextFormatter& text_formatter,
             const ::empiric::inner::definition::FunctionEditor& function_editor,
-            const ::empiric::inner::definition::FunctionChecker& function_checker,
+            const inner::graph::EditChecker& edits,
             const ::empiric::inner::op::Registry& registry
         )
             : reader_(reader)
@@ -62,7 +62,7 @@ namespace empiric::cmd::empiric::handlers::fn {
             , mount_writer_(mount_writer)
             , text_formatter_(text_formatter)
             , function_editor_(function_editor)
-            , function_checker_(function_checker)
+            , edits_(edits)
             , registry_(registry) {}
 
         // Makes the function `name`, its name in the mount of the current
@@ -82,7 +82,7 @@ namespace empiric::cmd::empiric::handlers::fn {
         const inner::client::Writer& mount_writer_;
         const ::empiric::inner::definition::TextFormatter& text_formatter_;
         const ::empiric::inner::definition::FunctionEditor& function_editor_;
-        const ::empiric::inner::definition::FunctionChecker& function_checker_;
+        const inner::graph::EditChecker& edits_;
         const ::empiric::inner::op::Registry& registry_;
     };
 

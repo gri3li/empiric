@@ -106,10 +106,14 @@ empiric node mk <node> <op> [-i <input>]... [-a <name=value>]... [-d <device>]
                 [-c <line>]... [-n] [-m]
 ```
 
-Creates a node file without writing its text by hand. The node is checked the
-way empiricd checks it, and if TensorFlow refuses it, `mk` explains why and
-writes nothing. A node that passes is written as TensorFlow completes it, with
-the attributes it infers, such as `T` and `N` of `AddN`.
+Creates a node file without writing its text by hand. The node is checked
+first, and if something is wrong, `mk` explains what and writes nothing. A node
+that passes is written as TensorFlow completes it, with the attributes it
+infers, such as `T` and `N` of `AddN`.
+
+The check is of the node, of what it needs and of the nodes that take it. What
+is broken elsewhere in the graph does not matter: [`empiric check`](check.md)
+tells it.
 
 | Option | Meaning |
 |---|---|
@@ -119,7 +123,7 @@ the attributes it infers, such as `T` and `N` of `AddN`.
 | `-a, --attr <name=value>` | An attribute; see [Attribute values](#attribute-values). |
 | `-d, --device <device>` | The node's device. |
 | `-c, --comment <line>` | A line of the node's comment; repeat for more lines, `''` for an empty one. |
-| `-n, --dry-run` | Check the node and print its text; write nothing. |
+| `-n, --dry-run` | Check the node and print its text; write nothing. What does not fit between it and other nodes is only a note. |
 | `-m, --mkdir` | Create missing scopes, like `mkdir -p`. |
 
 ```bash
@@ -163,7 +167,12 @@ empiric node ch <node> [-i <n=input>]... [--add-input <input>]... [--rm-input <n
 ```
 
 Changes some fields of a node file and keeps everything else, including its
-comment. The result is checked like `mk`.
+comment. The result is checked like `mk`, and a change that breaks the nodes
+that take this one is refused with their names:
+
+```
+empiric error: nodes/y.pbtxt: takes x as float, it is double
+```
 
 | Option | Meaning |
 |---|---|
@@ -175,7 +184,7 @@ comment. The result is checked like `mk`.
 | `-d, --device <device>` | Set the device; `''` for none. |
 | `-c, --comment <line>` | Replace the comment, one line per `-c`. |
 | `--rm-comment` | Remove the comment. |
-| `-n, --dry-run` | Check the change and print the node; write nothing. |
+| `-n, --dry-run` | Check the change and print the node; write nothing. What does not fit between it and other nodes is only a note. |
 
 Input changes apply in this order: `--input` (by the indexes before the
 change), then `--rm-input`, then `--add-input`. Changing the inputs drops the

@@ -23,21 +23,26 @@
 #include "cmd/empiric/inner/client/path_formatter.h"
 #include "cmd/empiric/inner/client/reader.h"
 #include "cmd/empiric/inner/client/writer.h"
+#include "cmd/empiric/inner/graph/checker.h"
+#include "cmd/empiric/inner/graph/edit_checker.h"
+#include "cmd/empiric/inner/graph/part_extractor.h"
+#include "inner/definition/completer.h"
 #include "inner/definition/function_checker.h"
 #include "inner/definition/function_editor.h"
 #include "inner/definition/text_formatter.h"
 #include "inner/definition/text_parser.h"
 #include "inner/definition/validator.h"
+#include "inner/log/logger.h"
 #include "inner/mounts/registry.h"
 #include "inner/op/library_loader.h"
 #include "inner/op/registry.h"
 
 namespace empiric::cmd::empiric::handlers::fn {
 
-    inline CLI::App* Mk(CLI::App& group) {
+    inline CLI::App* Mk(CLI::App& group, const ::empiric::inner::log::Logger& logger) {
         CLI::App* command = group.add_subcommand(
             "mk",
-            "Make a function with its arguments and outputs, checked as empiricd checks it"
+            "Make a function with its arguments and outputs, checked before it is written"
         );
         const auto name = std::make_shared<std::string>();
         const auto inputs = std::make_shared<std::vector<std::string>>();
@@ -93,8 +98,12 @@ namespace empiric::cmd::empiric::handlers::fn {
             *dry_run,
             "Check the function and print its file, make nothing"
         );
-        command->callback([=] {
+        command->callback([=, &logger] {
+            const ::empiric::inner::definition::Completer completer;
             const ::empiric::inner::definition::FunctionChecker function_checker;
+            const inner::graph::Checker checker(completer, function_checker);
+            const inner::graph::PartExtractor parts;
+            const inner::graph::EditChecker edits(checker, parts);
             const ::empiric::inner::definition::Validator validator;
             const ::empiric::inner::definition::FunctionEditor function_editor(validator);
             const ::empiric::inner::definition::TextFormatter text_formatter;
@@ -110,10 +119,18 @@ namespace empiric::cmd::empiric::handlers::fn {
             const ::empiric::inner::op::Registry registry;
             const inner::attr::OpDefReader op_defs(registry);
             const inner::attr::BodyBuilder bodies(op_defs);
-            const Editor editor(bodies, function_checker);
-            const ScopeExtractor scopes(bodies);
+            const Editor editor(bodies, edits, logger);
+            const ScopeExtractor scopes(bodies, parts, completer);
             const Functionalizer functionalizer;
-            const LoopExtractor loops(scopes, validator, function_editor, registry, functionalizer);
+            const LoopExtractor loops(
+                scopes,
+                validator,
+                function_editor,
+                registry,
+                functionalizer,
+                parts,
+                completer
+            );
             const Maker maker(
                 reader,
                 writer,
@@ -125,7 +142,7 @@ namespace empiric::cmd::empiric::handlers::fn {
                 mount_writer,
                 text_formatter,
                 function_editor,
-                function_checker,
+                edits,
                 registry
             );
 

@@ -1,4 +1,4 @@
-#include "cmd/empiric/handlers/main/inner/graph_checker.h"
+#include "cmd/empiric/inner/graph/checker.h"
 
 #include <algorithm>
 #include <charconv>
@@ -19,7 +19,7 @@
 #include "tensorflow/core/framework/op.h"
 #include "tensorflow/core/framework/types.h"
 
-namespace empiric::cmd::empiric::handlers::main {
+namespace empiric::cmd::empiric::inner::graph {
 
     using ::empiric::inner::definition::Area;
     using ::empiric::inner::definition::Input;
@@ -27,7 +27,7 @@ namespace empiric::cmd::empiric::handlers::main {
     using tensorflow::NodeDef;
     using tensorflow::OpDef;
 
-    class GraphChecker::Nodes {
+    class Checker::Nodes {
       public:
         // `area` is of the function `function`, "" for the graph. What it takes
         // must outlive it, and so must `problems`, where it adds what it finds.
@@ -97,7 +97,7 @@ namespace empiric::cmd::empiric::handlers::main {
             return outputs;
         }
 
-        void Add(const std::string& node, const std::string& message) {
+        void Add(const std::string& node, const std::string& message, bool own = false) {
             const auto same = [&](const Problem& problem) {
                 return problem.function == function_ && problem.node == node &&
                     problem.message == message;
@@ -105,13 +105,14 @@ namespace empiric::cmd::empiric::handlers::main {
             // A node that takes one output twice has one problem with it. Those of a
             // node come together, so the last one is enough.
             if (problems_.empty() || !same(problems_.back())) {
-                problems_.push_back({function_, node, message});
+                problems_.push_back({function_, node, message, own});
             }
         }
 
         void CheckNode(const NodeDef& node) {
             for (const std::string& name : area_.Referred(node)) {
-                if (!outputs_.contains(name)) {
+                // ^x of an argument x too, though it is no input of its value.
+                if (!outputs_.contains(name) && !arguments_.contains(name)) {
                     Add(node.name(), "no node " + name);
                 }
             }
@@ -123,6 +124,7 @@ namespace empiric::cmd::empiric::handlers::main {
                         if (!ops_.LookUpOpDef(function, &called).ok()) {
                             std::string message = key;
                             message.append(": no function ").append(function);
+                            message.append("; empiric fn mk makes it");
                             Add(node.name(), message);
                         }
                     }
@@ -130,7 +132,7 @@ namespace empiric::cmd::empiric::handlers::main {
             }
             const OpDef* op = Op(node);
             if (!op) {
-                Add(node.name(), "no op or function " + node.op());
+                Add(node.name(), "no op or function " + node.op(), true);
 
                 return;
             }
@@ -182,13 +184,13 @@ namespace empiric::cmd::empiric::handlers::main {
             for (const OpDef::AttrDef& attr : op.attr()) {
                 names.insert(attr.name());
                 if (!node.attr().contains(attr.name()) && !told.contains(attr.name())) {
-                    Add(node.name(), node.op() + " needs the attribute " + attr.name());
+                    Add(node.name(), node.op() + " needs the attribute " + attr.name(), true);
                 }
             }
             for (const auto& [key, value] : node.attr()) {
                 // One of TensorFlow's own, or of ours, such as _comment.
                 if (!key.starts_with('_') && !names.contains(key)) {
-                    Add(node.name(), node.op() + " has no attribute " + key);
+                    Add(node.name(), node.op() + " has no attribute " + key, true);
                 }
             }
 
@@ -204,7 +206,7 @@ namespace empiric::cmd::empiric::handlers::main {
             std::string message(status.message());
             // The whole definition of the op after it says nothing of the node.
             message.erase(std::min(message.find("; Op<"), message.size()));
-            Add(node.name(), ::empiric::inner::tf::Status::Clean(message));
+            Add(node.name(), ::empiric::inner::tf::Status::Clean(message), true);
 
             return false;
         }
@@ -267,7 +269,16 @@ namespace empiric::cmd::empiric::handlers::main {
         std::map<std::string, DataType> arguments_;
     };
 
-    std::vector<GraphChecker::Problem> GraphChecker::Check(const tensorflow::GraphDef& def) const {
+    std::vector<Problem> Checker::Check(const tensorflow::GraphDef& def) const {
+        std::vector<Problem> problems = Find(def);
+        if (problems.empty()) {
+            problems = FindWhole(def);
+        }
+
+        return problems;
+    }
+
+    std::vector<Problem> Checker::Find(const tensorflow::GraphDef& def) const {
         tensorflow::GraphDef completed = def;
         completer_.Complete(completed);
         const tensorflow::FunctionLibraryDefinition ops(
@@ -283,17 +294,17 @@ namespace empiric::cmd::empiric::handlers::main {
             Nodes(body, name, ops, problems).Check();
         }
 
-        return problems.empty() ? CheckWhole(completed) : problems;
+        return problems;
     }
 
-    std::vector<GraphChecker::Problem> GraphChecker::CheckWhole(
-        const tensorflow::GraphDef& def
-    ) const {
+    std::vector<Problem> Checker::FindWhole(const tensorflow::GraphDef& def) const {
+        tensorflow::GraphDef completed = def;
+        completer_.Complete(completed);
         std::vector<Problem> problems;
         for (const tensorflow::FunctionDef& function : def.library().function()) {
             const std::string& name = function.signature().name();
             try {
-                function_checker_.Check(def, name);
+                function_checker_.Check(completed, name);
             } catch (const ::empiric::inner::tf::Error& error) {
                 problems.push_back(
                     {name, "", Without("function " + name + ": graph: ", error.what())}
@@ -304,7 +315,7 @@ namespace empiric::cmd::empiric::handlers::main {
             return problems; // the graph may call them: the same again
         }
         try {
-            const ::empiric::inner::definition::Checked checked(def);
+            const ::empiric::inner::definition::Checked checked(completed);
         } catch (const ::empiric::inner::tf::Error& error) {
             problems.push_back({"", "", Without("graph: ", error.what())});
         }
@@ -312,7 +323,7 @@ namespace empiric::cmd::empiric::handlers::main {
         return problems;
     }
 
-    std::string GraphChecker::Without(const std::string& prefix, const std::string& message) {
+    std::string Checker::Without(const std::string& prefix, const std::string& message) {
         return message.starts_with(prefix) ? message.substr(prefix.size()) : message;
     }
 

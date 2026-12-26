@@ -13,11 +13,18 @@ namespace empiric::cmd::empiric::handlers::node {
     std::string Writer::Text(
         const inner::client::NodeFile& located,
         const tensorflow::GraphDef& graph,
-        const tensorflow::NodeDef& node
+        const tensorflow::NodeDef& node,
+        bool dry_run
     ) const {
         const std::string& function = located.location.function;
-        const tensorflow::NodeDef checked = put_checker_.Check(graph, node, function);
-        const std::string text = text_formatter_.Node(checked);
+        const PutChecker::Checked checked = put_checker_.Check(graph, node, function);
+        if (!checked.broken.empty()) {
+            if (!dry_run) {
+                throw std::runtime_error(checked.broken);
+            }
+            logger_.Note(checked.broken);
+        }
+        const std::string text = text_formatter_.Node(checked.node);
 
         return function.empty()
             ? ::empiric::inner::layout::Location::kShebang + std::string("\n") + text

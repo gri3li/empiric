@@ -31,9 +31,12 @@ namespace empiric::cmd::empiric::handlers::fn {
         }
         editor_.SetRet(changed, def, settings.ret);
         changed.clear_node_def();
-        editor_.Checked(def, function, [&](tensorflow::GraphDef& next) {
-            function_editor_.Put(next, changed);
-        });
+        editor_.Check(
+            def,
+            function,
+            [&](tensorflow::GraphDef& next) { function_editor_.Put(next, changed); },
+            settings.dry_run
+        );
         if (settings.dry_run) {
             std::fputs(writer_.Text(changed).c_str(), stdout);
 

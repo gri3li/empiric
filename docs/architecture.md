@@ -129,8 +129,9 @@ old one.
 **An edit by a command.** A write can only return an errno, such as `Invalid
 argument`; empiricd logs the reason. So `empiric node mk`, `ch`, `rm` and
 `empiric fn mk`, `ch`, `mv`, `rm` read `graph.pbtxt` once, apply the edit to
-that snapshot with the same check as empiricd, and explain why TensorFlow refuses it, with a
-`hint:`. Only an edit that passes is written, as a file, and it goes through
+that snapshot, compare what is wrong with the graph before and after it, and
+explain what the edit breaks, often with a `hint:`. So what was broken elsewhere
+does not matter. Only an edit that passes is written, as a file, and it goes through
 the commit like any other. If the graph changes in the meantime, the commit
 may still refuse it; the command then points to the log.
 
@@ -240,8 +241,8 @@ What a user sees of each is in [Concepts](concepts.md) and
 | the files of a mount | `files::TreeReader` and `TreeBuilder` to read, `files::Committer` for what is written |
 | resources | `resources::Reader`, `resources::Remover` |
 | a mount, found by a client | `client::Locator`, `client::Reader` |
-| a run | `handlers::node::Runner`, with `PartExtractor` for the part it needs and `inner::definition::Completer` for the attributes |
-| the check of a whole graph | `handlers::main::GraphChecker` |
+| a run | `handlers::node::Runner`, with `graph::PartExtractor` for the part it needs and `inner::definition::Completer` for the attributes |
+| what is wrong with a graph, and what an edit breaks | `cmd::empiric::inner::graph::Checker`, `EditChecker` |
 | what is running | `inner::mounts::Registry` |
 
 `graph`, `files` and `resources` are packages of

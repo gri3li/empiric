@@ -17,9 +17,11 @@ and outputs, and `library/<f>/nodes/` holds its body, one file per node. See
 A function is given by name, such as `SquareOf`, in the mount of the current
 directory, or by path, such as `library/SquareOf`.
 
-Every change is checked the way empiricd checks it, including a test call of
-the function, before anything is written. `-n, --dry-run` prints what would be
-written instead.
+Every change is checked before anything is written, including a test call of the
+function and the nodes that call it. What is broken elsewhere in the graph does
+not matter: [`empiric check`](check.md) tells it. `-n, --dry-run` prints what
+would be written instead; in `mk` and `ch` what does not fit between the function
+and the nodes is then only a note.
 
 ## fn ls
 
@@ -125,8 +127,9 @@ empiric fn mk Dense --from nodes/dense
 A node outside the scope that sits between two nodes of the scope is an
 error, since the call would then depend on its own output. In the body of a
 loop of control flow v1, the way back through `NextIteration` to the next
-iteration does not count, so a scope there can become a function. The whole
-new graph is checked and written at once.
+iteration does not count, so a scope there can become a function. The new graph
+is checked and written at once. The scope, what it takes and what takes it must
+be right; the rest of the graph may be broken.
 
 ### From a loop: `--from-loop`
 

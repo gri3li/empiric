@@ -6,8 +6,7 @@
 #include <stdexcept>
 #include <system_error>
 
-#include "inner/definition/checked.h"
-#include "inner/definition/function_checker.h"
+#include "cmd/empiric/inner/graph/problem.h"
 #include "inner/definition/function_editor.h"
 #include "inner/definition/text_formatter.h"
 #include "inner/layout/location.h"
@@ -60,11 +59,14 @@ namespace empiric::cmd::empiric::handlers::fn {
             const Extraction extracted = settings.from.empty()
                 ? loops_.Extract(def, scope.location.name, function, condition, caller)
                 : scopes_.Extract(def, scope.location.name, function, caller);
-            const ::empiric::inner::definition::Checked checked(extracted.def);
-            for (const tensorflow::FunctionDef& made : extracted.def.library().function()) {
-                if (!reader_.Find(def, made.signature().name())) {
-                    function_checker_.Check(extracted.def, made.signature().name());
-                }
+            // The call: the functions made are of the part that it needs.
+            std::string broken;
+            for (const inner::graph::Problem& problem :
+                 edits_.Check(def, extracted.def, "", caller)) {
+                broken += (broken.empty() ? "" : "\n") + problem.Text();
+            }
+            if (!broken.empty()) {
+                throw std::runtime_error(broken);
             }
             if (settings.dry_run) {
                 for (const std::string& change : extracted.changes) {
@@ -109,10 +111,15 @@ namespace empiric::cmd::empiric::handlers::fn {
                 );
             }
         }
-        editor_.Checked(def, function, [&](tensorflow::GraphDef& next) {
-            function_editor_.Make(next, function);
-            function_editor_.Put(next, made);
-        });
+        editor_.Check(
+            def,
+            function,
+            [&](tensorflow::GraphDef& next) {
+                function_editor_.Make(next, function);
+                function_editor_.Put(next, made);
+            },
+            settings.dry_run
+        );
         if (settings.dry_run) {
             std::fputs(writer_.Text(made).c_str(), stdout);
 

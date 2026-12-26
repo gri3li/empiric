@@ -4,9 +4,8 @@
 #include <cctype>
 #include <stdexcept>
 
-#include "inner/definition/checked.h"
+#include "cmd/empiric/inner/graph/problem.h"
 #include "inner/definition/edit_error.h"
-#include "inner/definition/function_checker.h"
 #include "tensorflow/core/framework/types.h"
 
 namespace empiric::cmd::empiric::handlers::fn {
@@ -61,10 +60,11 @@ namespace empiric::cmd::empiric::handlers::fn {
         }
     }
 
-    tensorflow::GraphDef Editor::Checked(
+    void Editor::Check(
         const tensorflow::GraphDef& def,
         const std::string& name,
-        const std::function<void(tensorflow::GraphDef&)>& edit
+        const std::function<void(tensorflow::GraphDef&)>& edit,
+        bool dry_run
     ) const {
         tensorflow::GraphDef next = def;
         try {
@@ -72,10 +72,17 @@ namespace empiric::cmd::empiric::handlers::fn {
         } catch (const ::empiric::inner::definition::EditError& error) {
             throw std::runtime_error(error.what());
         }
-        const ::empiric::inner::definition::Checked checked(next);
-        function_checker_.Check(next, name);
-
-        return next;
+        std::string broken;
+        for (const inner::graph::Problem& problem : edits_.Check(def, next, name, "")) {
+            broken += (broken.empty() ? "" : "\n") + problem.Text();
+        }
+        if (broken.empty()) {
+            return;
+        }
+        if (!dry_run) {
+            throw std::runtime_error(broken);
+        }
+        logger_.Note(broken);
     }
 
 }

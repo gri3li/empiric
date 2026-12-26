@@ -9,7 +9,7 @@ out=$("$EMPIRIC" check 2>&1) || code=$?
 expect "$code" "1" "the exit code"
 expect "$out" "nodes/no_input.pbtxt: no node gone
 nodes/no_op.pbtxt: no op or function NoSuchOp
-nodes/no_function.pbtxt: f: no function Gone
+nodes/no_function.pbtxt: f: no function Gone; empiric fn mk makes it
 nodes/wrong_type.pbtxt: takes x as double, it is float
 library/Broken/nodes/neg.pbtxt: no node gone" "the problems"
 cd "$ROOT"

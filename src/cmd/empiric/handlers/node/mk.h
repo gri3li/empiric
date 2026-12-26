@@ -26,8 +26,11 @@
 #include "cmd/empiric/inner/client/path_formatter.h"
 #include "cmd/empiric/inner/client/reader.h"
 #include "cmd/empiric/inner/client/writer.h"
+#include "cmd/empiric/inner/graph/checker.h"
+#include "cmd/empiric/inner/graph/edit_checker.h"
+#include "cmd/empiric/inner/graph/part_extractor.h"
+#include "inner/definition/completer.h"
 #include "inner/definition/function_checker.h"
-#include "inner/definition/node_editor.h"
 #include "inner/definition/text_formatter.h"
 #include "inner/definition/text_parser.h"
 #include "inner/definition/validator.h"
@@ -42,7 +45,7 @@ namespace empiric::cmd::empiric::handlers::node {
     inline CLI::App* Mk(CLI::App& node, const ::empiric::inner::log::Logger& logger) {
         CLI::App* command = node.add_subcommand(
             "mk",
-            "Make a node file from its op, inputs and attributes, checked as empiricd checks it"
+            "Make a node file from its op, inputs and attributes, checked before it is written"
         );
         const auto file = std::make_shared<std::string>();
         const auto op = std::make_shared<std::string>();
@@ -96,9 +99,12 @@ namespace empiric::cmd::empiric::handlers::node {
         );
         command->callback([file, op, inputs, attrs, device, comment, dry_run, mkdir, &logger] {
             const ::empiric::inner::definition::Validator validator;
-            const ::empiric::inner::definition::NodeEditor node_editor(validator);
+            const ::empiric::inner::definition::Completer completer;
             const ::empiric::inner::definition::FunctionChecker function_checker;
-            const PutChecker put_checker(node_editor, function_checker);
+            const inner::graph::Checker checker(completer, function_checker);
+            const inner::graph::PartExtractor parts;
+            const inner::graph::EditChecker edits(checker, parts);
+            const PutChecker put_checker(edits, parts, completer, validator);
             const ::empiric::inner::definition::TextFormatter text_formatter;
             const ::empiric::inner::definition::TextParser text_parser;
             const ::empiric::inner::tensor::Parser tensor_parser;
@@ -118,7 +124,7 @@ namespace empiric::cmd::empiric::handlers::node {
             const inner::attr::Converter converter;
             const inner::attr::Editor attr_editor(parser, converter);
             const Editor editor(bodies);
-            const Writer writer(mount_writer, text_formatter, put_checker);
+            const Writer writer(mount_writer, text_formatter, put_checker, logger);
             const Maker maker(
                 reader,
                 editor,

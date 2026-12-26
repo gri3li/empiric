@@ -12,14 +12,14 @@
 #include <string>
 #include <vector>
 
-#include "cmd/empiric/handlers/main/inner/graph_checker.h"
 #include "cmd/empiric/inner/client/locator.h"
 #include "cmd/empiric/inner/client/path_formatter.h"
 #include "cmd/empiric/inner/client/reader.h"
+#include "cmd/empiric/inner/graph/checker.h"
+#include "cmd/empiric/inner/graph/problem.h"
 #include "inner/definition/completer.h"
 #include "inner/definition/function_checker.h"
 #include "inner/definition/text_parser.h"
-#include "inner/layout/location.h"
 #include "inner/mounts/registry.h"
 #include "inner/op/library_loader.h"
 
@@ -43,24 +43,17 @@ namespace empiric::cmd::empiric::handlers::main {
             const ::empiric::inner::mounts::Registry mounts;
             const ::empiric::inner::op::LibraryLoader library_loader;
             const inner::client::Reader mount_reader(text_parser, mounts, library_loader);
-            const GraphChecker checker(completer, function_checker);
+            const inner::graph::Checker checker(completer, function_checker);
 
             const std::filesystem::path root = locator.LocateRoot(*path);
-            const std::vector<GraphChecker::Problem> problems = checker.Check(
+            const std::vector<inner::graph::Problem> problems = checker.Check(
                 mount_reader.ReadGraph(root)
             );
-            using ::empiric::inner::layout::Location;
-            for (const GraphChecker::Problem& problem : problems) {
-                std::filesystem::path file = root / "graph.pbtxt";
-                if (!problem.node.empty()) {
-                    file = root / Location::NodePath(problem.function, problem.node);
-                } else if (!problem.function.empty()) {
-                    file = root / Location::FunctionPath(problem.function) /
-                        Location::kFunctionFile;
-                }
+            const bool relative = std::filesystem::path(*path).is_relative();
+            for (const inner::graph::Problem& problem : problems) {
                 std::printf(
                     "%s: %s\n",
-                    paths.Format(file, std::filesystem::path(*path).is_relative()).c_str(),
+                    paths.Format(root / problem.File(), relative).c_str(),
                     problem.message.c_str()
                 );
             }

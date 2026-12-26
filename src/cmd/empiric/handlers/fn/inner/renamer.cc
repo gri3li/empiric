@@ -5,6 +5,7 @@
 #include <cstring>
 #include <stdexcept>
 
+#include "inner/definition/edit_error.h"
 #include "inner/definition/function_editor.h"
 #include "inner/layout/location.h"
 #include "inner/op/registry.h"
@@ -20,9 +21,13 @@ namespace empiric::cmd::empiric::handlers::fn {
         if (registry_.Has(to)) {
             throw std::runtime_error(to + ": an op of TensorFlow, which no function is named as");
         }
-        editor_.Checked(def, to, [&](tensorflow::GraphDef& next) {
+        // A new name that all its callers follow breaks nothing.
+        tensorflow::GraphDef next = def;
+        try {
             function_editor_.Rename(next, function, to);
-        });
+        } catch (const ::empiric::inner::definition::EditError& error) {
+            throw std::runtime_error(error.what());
+        }
         const std::string a =
             (located.root / ::empiric::inner::layout::Location::FunctionPath(function)).string();
         const std::string b =

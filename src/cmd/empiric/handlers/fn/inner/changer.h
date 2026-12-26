@@ -1,5 +1,5 @@
 // The signature and the ret of a function changed and the rest, its body too,
-// kept, as empiric fn ch does, checked as empiricd checks it: a refused change
+// kept, as empiric fn ch does, checked before it is written: a refused change
 // writes nothing.
 
 #pragma once

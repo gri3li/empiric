@@ -1,4 +1,4 @@
-#include "cmd/empiric/handlers/node/inner/part_extractor.h"
+#include "cmd/empiric/inner/graph/part_extractor.h"
 
 #include <deque>
 #include <map>
@@ -7,11 +7,19 @@
 #include "tensorflow/core/framework/function.h"
 #include "tensorflow/core/framework/op.h"
 
-namespace empiric::cmd::empiric::handlers::node {
+namespace empiric::cmd::empiric::inner::graph {
 
     tensorflow::GraphDef PartExtractor::Extract(
         const tensorflow::GraphDef& def,
         const std::set<std::string>& starts
+    ) const {
+        return Extract(def, starts, {});
+    }
+
+    tensorflow::GraphDef PartExtractor::Extract(
+        const tensorflow::GraphDef& def,
+        const std::set<std::string>& starts,
+        const tensorflow::GraphDef& callers
     ) const {
         std::map<std::string, const tensorflow::NodeDef*> nodes;
         for (const tensorflow::NodeDef& node : def.node()) {
@@ -40,16 +48,36 @@ namespace empiric::cmd::empiric::handlers::node {
             }
         }
         if (def.has_library()) {
-            AddFunctions(def, part);
+            tensorflow::GraphDef calling = callers;
+            calling.mutable_node()->MergeFrom(part.node());
+            AddFunctions(def, calling, part);
         }
 
         return part;
     }
 
-    void PartExtractor::AddFunctions(const tensorflow::GraphDef& def, tensorflow::GraphDef& part) {
+    tensorflow::GraphDef PartExtractor::ExtractFunction(
+        const tensorflow::GraphDef& def,
+        const std::string& name
+    ) const {
+        // As a node that calls it.
+        tensorflow::GraphDef caller;
+        caller.add_node()->set_op(name);
+        tensorflow::GraphDef part;
+        *part.mutable_versions() = def.versions();
+        AddFunctions(def, caller, part);
+
+        return part;
+    }
+
+    void PartExtractor::AddFunctions(
+        const tensorflow::GraphDef& def,
+        const tensorflow::GraphDef& callers,
+        tensorflow::GraphDef& part
+    ) {
         const tensorflow::FunctionLibraryDefinition reachable =
             tensorflow::FunctionLibraryDefinition(tensorflow::OpRegistry::Global(), def.library())
-                .ReachableDefinitions(part);
+                .ReachableDefinitions(callers);
         for (const tensorflow::FunctionDef& function : def.library().function()) {
             if (reachable.Contains(function.signature().name())) {
                 *part.mutable_library()->add_function() = function;

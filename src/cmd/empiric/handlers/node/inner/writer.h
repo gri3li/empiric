@@ -1,5 +1,5 @@
-// Node files written to a mount: the node checked as empiricd checks it,
-// against one version of graph.pbtxt, then written as cp would.
+// Node files written to a mount: the node checked against one version of
+// graph.pbtxt, then written as cp would.
 
 #pragma once
 
@@ -11,6 +11,7 @@
 #include "cmd/empiric/inner/client/node_file.h"
 #include "cmd/empiric/inner/client/writer.h"
 #include "inner/definition/text_formatter.h"
+#include "inner/log/logger.h"
 #include "tensorflow/core/framework/graph.pb.h"
 #include "tensorflow/core/framework/node_def.pb.h"
 
@@ -22,20 +23,25 @@ namespace empiric::cmd::empiric::handlers::node {
         Writer(
             const inner::client::Writer& mount_writer,
             const ::empiric::inner::definition::TextFormatter& text_formatter,
-            const PutChecker& put_checker
+            const PutChecker& put_checker,
+            const ::empiric::inner::log::Logger& logger
         )
             : mount_writer_(mount_writer)
             , text_formatter_(text_formatter)
-            , put_checker_(put_checker) {}
+            , put_checker_(put_checker)
+            , logger_(logger) {}
 
         // The text of `node` checked against `graph`: as TensorFlow completes it,
         // as the file reads after (tree/), so --dry-run prints what cat will: with
         // the shebang and an empty line in nodes/, as it is in a body. Throws for a
-        // node that is refused.
+        // node that is wrong in itself. What does not fit between it and other nodes
+        // is a note of `dry_run`; empiricd refuses such a node, so without it that
+        // throws too.
         std::string Text(
             const inner::client::NodeFile& located,
             const tensorflow::GraphDef& graph,
-            const tensorflow::NodeDef& node
+            const tensorflow::NodeDef& node,
+            bool dry_run
         ) const;
 
         // Writes the checked `text` to `path`, a new file when `create`.
@@ -58,6 +64,7 @@ namespace empiric::cmd::empiric::handlers::node {
         const inner::client::Writer& mount_writer_;
         const ::empiric::inner::definition::TextFormatter& text_formatter_;
         const PutChecker& put_checker_;
+        const ::empiric::inner::log::Logger& logger_;
     };
 
 }

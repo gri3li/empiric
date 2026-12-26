@@ -11,7 +11,7 @@ expect "$("$EMPIRIC" node mk --dry-run $body/n.pbtxt Neg --input mul | head -n 1
 expect_ok "$EMPIRIC" node mk $body/n.pbtxt Neg --input mul
 expect "$(field $body/n.pbtxt input)" "mul:z:0" "mul as an input of a body"
 expect_error "mul:1: mul has 1 outputs, of its op Mul" "$EMPIRIC" node mk $body/q.pbtxt Neg --input mul:1
-expect_error "expected type int32 != float" "$EMPIRIC" node mk $body/q.pbtxt AddV2 --input x --input x --attr T=int32
+expect_error "q: takes x as int32, it is float" "$EMPIRIC" node mk $body/q.pbtxt AddV2 --input x --input x --attr T=int32
 expect_error "no function Nope; mkdir library/Nope makes it" "$EMPIRIC" node mk library/Nope/nodes/a.pbtxt NoOp
 expect_ok "$EMPIRIC" node mk nodes/z.pbtxt SquareOf --input y
 expect "$(field nodes/z.pbtxt op)" "SquareOf" "a call of the function"

@@ -8,7 +8,8 @@
 #include <vector>
 
 #include "cmd/empiric/inner/attr/body_builder.h"
-#include "inner/definition/function_checker.h"
+#include "cmd/empiric/inner/graph/edit_checker.h"
+#include "inner/log/logger.h"
 #include "tensorflow/core/framework/function.pb.h"
 #include "tensorflow/core/framework/graph.pb.h"
 #include "tensorflow/core/framework/op_def.pb.h"
@@ -20,10 +21,12 @@ namespace empiric::cmd::empiric::handlers::fn {
         // What it takes must outlive it.
         Editor(
             const inner::attr::BodyBuilder& bodies,
-            const ::empiric::inner::definition::FunctionChecker& function_checker
+            const inner::graph::EditChecker& edits,
+            const ::empiric::inner::log::Logger& logger
         )
             : bodies_(bodies)
-            , function_checker_(function_checker) {}
+            , edits_(edits)
+            , logger_(logger) {}
 
         // An argument of the command line, name:type, as x:float or x:DT_FLOAT.
         // Throws CLI::ValidationError of `option`.
@@ -41,18 +44,22 @@ namespace empiric::cmd::empiric::handlers::fn {
             const std::vector<std::string>& pairs
         ) const;
 
-        // `def` with `edit`, checked as empiricd checks a change of the function
-        // `name`: the structure, the whole graph, then the function by a call of
-        // its own. Throws std::runtime_error, or tf::Error, with why.
-        tensorflow::GraphDef Checked(
+        // Checks `edit` of the function `name` of `def`: whether it can be made, and
+        // what it breaks, in the function or in what calls it. What is broken
+        // elsewhere does not matter. Throws std::runtime_error with why it cannot be
+        // made. What it breaks is a note of `dry_run`; empiricd refuses such an edit,
+        // so without it that throws too.
+        void Check(
             const tensorflow::GraphDef& def,
             const std::string& name,
-            const std::function<void(tensorflow::GraphDef&)>& edit
+            const std::function<void(tensorflow::GraphDef&)>& edit,
+            bool dry_run
         ) const;
 
       private:
         const inner::attr::BodyBuilder& bodies_;
-        const ::empiric::inner::definition::FunctionChecker& function_checker_;
+        const inner::graph::EditChecker& edits_;
+        const ::empiric::inner::log::Logger& logger_;
     };
 
 }

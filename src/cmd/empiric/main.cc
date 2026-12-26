@@ -70,7 +70,7 @@ int main(int argc, char* argv[]) {
         return std::vector<CLI::App*>{
             cli::node::Show(group, color_mode),
             cli::node::Mk(group, logger),
-            cli::node::Ch(group),
+            cli::node::Ch(group, logger),
             cli::node::Rm(group),
         };
     };
@@ -84,8 +84,8 @@ int main(int argc, char* argv[]) {
     CLI::App& fn = cli::fn::Main(app);
     cli::fn::Ls(fn, color_mode);
     cli::fn::Show(fn, color_mode);
-    cli::fn::Mk(fn);
-    cli::fn::Ch(fn);
+    cli::fn::Mk(fn, logger);
+    cli::fn::Ch(fn, logger);
     cli::fn::Mv(fn);
     cli::fn::Rm(fn);
     CLI::App& mount = cli::mount::Main(app);

@@ -7,6 +7,7 @@
 #include <string>
 #include <vector>
 
+#include "inner/definition/area.h"
 #include "inner/definition/function_editor.h"
 #include "inner/definition/validator.h"
 #include "inner/layout/location.h"
@@ -23,7 +24,11 @@ namespace empiric::cmd::empiric::handlers::fn {
         const std::string& cond,
         const std::string& call
     ) const {
-        const tensorflow::GraphDef made = functionalizer_.Functionalize(def, scope);
+        const tensorflow::GraphDef part = Part(def, scope);
+        const std::set<std::string> in_part = ::empiric::inner::definition::Area::Names(
+            part.node()
+        );
+        const tensorflow::GraphDef made = functionalizer_.Functionalize(part, scope);
         std::map<std::string, std::string> before; // node -> op
         for (const tensorflow::NodeDef& node : def.node()) {
             before[node.name()] = node.op();
@@ -60,7 +65,8 @@ namespace empiric::cmd::empiric::handlers::fn {
             );
         }
         const tensorflow::NodeDef& loop = *loops[0];
-        if (call != loop.name() && after.contains(call)) {
+        if (call != loop.name() &&
+            (after.contains(call) || (before.contains(call) && !in_part.contains(call)))) {
             throw std::runtime_error("a node " + call + " exists; --call names the call");
         }
 
@@ -116,6 +122,7 @@ namespace empiric::cmd::empiric::handlers::fn {
         for (const tensorflow::FunctionDef& f : def.library().function()) {
             *out.def.mutable_library()->add_function() = f;
         }
+        *out.def.mutable_library()->mutable_gradient() = def.library().gradient();
         const std::string prefix = scope + "/";
         std::set<std::string> taken; // the nodes of the body and the condition
         for (const tensorflow::FunctionDef& f : made.library().function()) {
@@ -195,6 +202,10 @@ namespace empiric::cmd::empiric::handlers::fn {
         std::vector<std::string> changed;
         bool placed = false;
         for (const tensorflow::NodeDef& node : def.node()) {
+            if (!in_part.contains(node.name())) {
+                *out.def.add_node() = node;
+                continue;
+            }
             const auto it = after.find(node.name());
             if (it == after.end() || it->second == &loop) {
                 if (!placed) {
@@ -245,6 +256,28 @@ namespace empiric::cmd::empiric::handlers::fn {
         }
 
         return out;
+    }
+
+    tensorflow::GraphDef LoopExtractor::Part(
+        const tensorflow::GraphDef& def,
+        const std::string& scope
+    ) const {
+        const std::string prefix = scope + "/";
+        const ::empiric::inner::definition::Area area{.nodes = nullptr}; // of the graph
+        std::set<std::string> starts;
+        for (const tensorflow::NodeDef& node : def.node()) {
+            const std::set<std::string> referred = area.Referred(node);
+            if (node.name().starts_with(prefix) ||
+                std::any_of(referred.begin(), referred.end(), [&](const std::string& name) {
+                    return name.starts_with(prefix);
+                })) {
+                starts.insert(node.name());
+            }
+        }
+        tensorflow::GraphDef part = parts_.Extract(def, starts);
+        completer_.Complete(part);
+
+        return part;
     }
 
     std::string LoopExtractor::Renamed(

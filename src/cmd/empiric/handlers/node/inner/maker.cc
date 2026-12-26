@@ -46,7 +46,7 @@ namespace empiric::cmd::empiric::handlers::node {
         if (!located.location.function.empty()) {
             bodies_.Infer(def, op_def, graph, located.location.function);
         }
-        const std::string text = writer_.Text(located, graph, def);
+        const std::string text = writer_.Text(located, graph, def, settings.dry_run);
         if (settings.dry_run) {
             std::fputs(text.c_str(), stdout);
         } else {

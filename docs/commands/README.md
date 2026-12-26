@@ -57,8 +57,8 @@ is mounted) and `graph.pbtxt` (the graph file) name the same mount, as in
 `umount(8)`. Commands never guess from the current directory.
 
 **Checked before written.** Commands that change the graph (`node mk`, `ch`,
-`rm`, all of `fn`) first apply the change to a snapshot of the graph with the
-same check empiricd uses, and explain a refusal with a `hint:`. A plain write
+`rm`, all of `fn`) first apply the change to a snapshot of the graph, check what
+it touches, and explain a refusal, often with a `hint:`. A plain write
 to a file can only fail with an errno such as `Invalid argument`. `-n`
 (`--dry-run`) prints the result and writes nothing.
 

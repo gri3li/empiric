@@ -6,7 +6,6 @@
 
 #include <string>
 
-#include "cmd/empiric/handlers/fn/inner/editor.h"
 #include "cmd/empiric/handlers/fn/inner/reader.h"
 #include "cmd/empiric/inner/client/locator.h"
 #include "cmd/empiric/inner/client/node_file.h"
@@ -21,14 +20,12 @@ namespace empiric::cmd::empiric::handlers::fn {
         // What it takes must outlive it.
         Renamer(
             const Reader& reader,
-            const Editor& editor,
             const inner::client::Locator& locator,
             const inner::client::Reader& mount_reader,
             const ::empiric::inner::definition::FunctionEditor& function_editor,
             const ::empiric::inner::op::Registry& registry
         )
             : reader_(reader)
-            , editor_(editor)
             , locator_(locator)
             , mount_reader_(mount_reader)
             , function_editor_(function_editor)
@@ -37,12 +34,11 @@ namespace empiric::cmd::empiric::handlers::fn {
         // Renames the function `name`, its name in the mount of the current
         // directory or its path, library/<f>, to `to`. Throws std::runtime_error
         // when it is not there, `to` is taken by a function or by an op of
-        // TensorFlow, or the graph with the change is refused.
+        // TensorFlow, or empiricd refuses it.
         void Rename(const std::string& name, const std::string& to) const;
 
       private:
         const Reader& reader_;
-        const Editor& editor_;
         const inner::client::Locator& locator_;
         const inner::client::Reader& mount_reader_;
         const ::empiric::inner::definition::FunctionEditor& function_editor_;
