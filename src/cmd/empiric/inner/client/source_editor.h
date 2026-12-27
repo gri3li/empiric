@@ -29,8 +29,7 @@ namespace empiric::cmd::empiric::inner::client {
             , saver_(saver) {}
 
         // Puts what `edit` makes of the graph in the file of the mount at `root` in
-        // its place; its nodes have their times (inner::definition::Times). If the
-        // file changes meanwhile, `edit` is called again with what is there then.
+        // its place. If the file changes meanwhile, `edit` is called again with what is there then.
         // What it throws leaves the file as it is. Throws std::runtime_error.
         void Change(const std::filesystem::path& root, const Edit& edit) const;
 

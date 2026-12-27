@@ -4,8 +4,7 @@
 //
 // It writes to one file of events for its whole life, each graph at the next
 // step, after the steps of the files there; TensorBoard shows the last. A graph
-// the same as the last written, but for the times of its nodes, is not written
-// again. The directory and the file are made at the first write.
+// the same as the last written is not written again. The directory and the file are made at the first write.
 #pragma once
 
 #include <cstdint>
@@ -57,7 +56,6 @@ namespace empiric::cmd::empiricd::inner::daemon {
 
         const std::filesystem::path dir_;
         const ::empiric::inner::events::Reader& events_;
-        // Without the times of the nodes, which say nothing of what it computes.
         const ::empiric::inner::definition::BinaryFormatter& formatter_;
         const ::empiric::inner::log::Logger& logger_;
         std::mutex mutex_;

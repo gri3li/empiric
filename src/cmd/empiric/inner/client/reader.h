@@ -26,8 +26,7 @@ namespace empiric::cmd::empiric::inner::client {
         std::string ReadFile(const std::filesystem::path& root, const std::string& name) const;
 
         // The whole graph of the mount at `root`, read once from its
-        // .empiric/graph.pb: one version of it, however it changes after. A node
-        // keeps its comment in the attribute _comment.
+        // .empiric/graph.pb: one version of it, however it changes after.
         // The libraries of custom ops of the mount are loaded first, from its file
         // .empiric/op-libraries: its nodes may be of their ops.
         tensorflow::GraphDef ReadGraph(const std::filesystem::path& root) const;

@@ -36,7 +36,6 @@ op      Mul
 type    float
 shape   -
 device  -
-comment -
 
 inputs
 ├─ nodes/x.pbtxt  Placeholder float
@@ -67,7 +66,6 @@ node`. Several nodes are separated by a blank line.
 | `shape` | its `shape` attribute, such as `[? 3]`; shapes are not inferred |
 | `device` | its device, if set |
 | `file` | the path of its file (only with `-o`: in the block it is the path you gave) |
-| `comment` | its comment, the `#` lines at the top of its file |
 
 | Option | Meaning |
 |---|---|
@@ -82,9 +80,6 @@ The sections are graphs, not trees: a node already shown appears as
 output is shown as `nodes/x.pbtxt:1`, and a control input as
 `^nodes/x.pbtxt`. `feeds` always walks all inputs, whatever `--level` says; a
 `PlaceholderWithDefault` needs no value.
-
-`--field comment` prints only the first line of the comment, so each node stays
-on one line.
 
 Examples:
 
@@ -102,8 +97,7 @@ empiric node show --feeds --input x nodes/y.pbtxt
 ## node mk
 
 ```
-empiric node mk <node> <op> [-i <input>]... [-a <name=value>]... [-d <device>]
-                [-c <line>]... [-n] [-m]
+empiric node mk <node> <op> [-i <input>]... [-a <name=value>]... [-d <device>] [-n] [-m]
 ```
 
 Creates a node file without writing its text by hand. The node is written as
@@ -128,12 +122,11 @@ tells it.
 | `-i, --input <input>` | An input, in order: `x`, `x:1` for another output, `^x` for a control input. |
 | `-a, --attr <name=value>` | An attribute; see [Attribute values](#attribute-values). |
 | `-d, --device <device>` | The node's device. |
-| `-c, --comment <line>` | A line of the node's comment; repeat for more lines, `''` for an empty one. |
 | `-n, --dry-run` | Check the node and print its text; write nothing. |
 | `-m, --mkdir` | Create missing scopes, like `mkdir -p`. |
 
 ```bash
-empiric node mk nodes/z.pbtxt AddN --input y --input w --comment 'z is y plus w.'
+empiric node mk nodes/z.pbtxt AddN --input y --input w
 empiric node mk nodes/c.pbtxt Const --attr 'value=[1 2]'
 empiric node mk --mkdir nodes/layer/relu.pbtxt Relu --input y
 ```
@@ -168,12 +161,10 @@ hint: --attr dtype=float makes it float
 
 ```
 empiric node ch <node> [-i <n=input>]... [--add-input <input>]... [--rm-input <n>]...
-                [-a <name=value>]... [--rm-attr <name>]... [-d <device>]
-                [-c <line>... | --rm-comment] [-n]
+                [-a <name=value>]... [--rm-attr <name>]... [-d <device>] [-n]
 ```
 
-Changes some fields of a node file and keeps everything else, including its
-comment. The result is checked like `mk`, and a note names the nodes that take
+Changes some fields of a node file and keeps everything else. The result is checked like `mk`, and a note names the nodes that take
 this one and that the change breaks:
 
 ```
@@ -188,8 +179,6 @@ empiric note: nodes/y.pbtxt: takes x as float, it is double
 | `-a, --attr <name=value>` | Set an attribute, as `mk` reads it. |
 | `--rm-attr <name>` | Remove an attribute, returning it to its default. |
 | `-d, --device <device>` | Set the device; `''` for none. |
-| `-c, --comment <line>` | Replace the comment, one line per `-c`. |
-| `--rm-comment` | Remove the comment. |
 | `-n, --dry-run` | Check the change and print the node; write nothing. |
 
 Input changes apply in this order: `--input` (by the indexes before the
@@ -205,7 +194,6 @@ the new type cannot hold, such as 1.5 as int32.
 ```bash
 empiric node ch nodes/y.pbtxt --input 1=z
 empiric node ch nodes/w.pbtxt --attr value=5
-empiric node ch nodes/w.pbtxt --comment 'w is the weight.'
 ```
 
 ## node rm

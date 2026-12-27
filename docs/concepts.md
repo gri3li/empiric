@@ -52,7 +52,6 @@ as its block in the graph file:
 ```
 #!/usr/bin/env -S empiric node run
 
-# y is x times the weight.
 node {
   name: "y"
   op: "Mul"
@@ -70,10 +69,10 @@ node {
 - **The first line is a shebang**, so a node file is executable:
   `./nodes/y.pbtxt --input x=3` runs it. For the text format it is just a
   comment. See [`node run`](commands/node.md#node-run).
-- **Comments are kept.** The `#` lines at the top of a node file (after the
-  shebang) are the node's comment. It is stored in the graph as the `_comment`
-  attribute, and in the graph file it appears as `#` lines right above
-  `node {`. Other comments are lost: the text format has no place for them.
+- **Comments are not kept.** The graph has no place for them: the `#` lines of a
+  written node are dropped, and those of a graph file are gone after its first
+  change. What a function does is told by the `summary` and `description` of its
+  signature, see [Functions](#functions).
 - **A node may be written in short form**, with just the fields:
   `echo 'op: "NoOp"' > nodes/z.pbtxt`. TensorFlow fills in the attributes it
   can infer (`T`, `N`) and the defaults, and the file reads back complete.
@@ -89,9 +88,16 @@ File operations change the graph, and the graph file is saved right after each:
 | `mv` a node or a directory | rename it; the inputs of other nodes follow |
 | `mkdir` in `nodes/` | create an empty scope |
 | `rmdir` | remove an empty scope |
-| `touch` a node | set its modification time |
+| `touch` a node | set its [time](#times), not saved |
 | `mv` a [draft](#drafts) onto a node | write the node |
 | `mv` a node to a [draft](#drafts) | take it out of the graph; the nodes that use it keep the input |
+
+<a id="times"></a>**Times.** `ls -l` shows when a node was last changed, but only since the
+mount: the times are in the memory of empiricd, not in the graph. A node not
+changed yet has the time of the graph file. A node that is written, renamed, or
+changed because its input was renamed has the time of that; so has one that
+another program changed in the graph file. For the whole history, use `git log`
+of the graph file.
 
 **The graph may be broken.** What a node names need not be there, and types need
 not fit: such a graph is saved as it is. So a type is changed through a chain of

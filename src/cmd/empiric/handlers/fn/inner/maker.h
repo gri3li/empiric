@@ -68,13 +68,6 @@ namespace empiric::cmd::empiric::handlers::fn {
         void Make(const std::string& path, const Settings& settings) const;
 
       private:
-        // `def` with no times on the nodes that `before` has not got, those of new
-        // functions too: they are new, though made of others.
-        static tensorflow::GraphDef Untimed(
-            tensorflow::GraphDef def,
-            const tensorflow::GraphDef& before
-        );
-
         const Reader& reader_;
         const Writer& writer_;
         const Editor& editor_;

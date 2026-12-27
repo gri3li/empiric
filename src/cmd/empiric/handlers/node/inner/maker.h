@@ -27,7 +27,6 @@ namespace empiric::cmd::empiric::handlers::node {
             std::vector<std::string> inputs{};
             std::vector<std::string> attrs{}; // name=value
             std::string device{};
-            std::vector<std::string> comment{}; // its lines
             bool dry_run = false; // print the text, write nothing
             bool mkdir = false; // make the scopes that are missing
         };

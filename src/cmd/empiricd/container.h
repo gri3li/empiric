@@ -24,7 +24,6 @@
 #include "cmd/empiricd/inner/graph/keep_remover.h"
 #include "cmd/empiricd/inner/graph/node_editor.h"
 #include "cmd/empiricd/inner/graph/scope_editor.h"
-#include "cmd/empiricd/inner/graph/stamper.h"
 #include "cmd/empiricd/inner/graph/store.h"
 #include "cmd/empiricd/inner/resources/reader.h"
 #include "cmd/empiricd/inner/resources/remover.h"
@@ -66,7 +65,6 @@ namespace empiric::cmd::empiricd {
                   completer_,
                   node_checker_,
                   saver_,
-                  stamper_,
                   logger,
                   [this](const tensorflow::GraphDef& def) { publisher_.Publish(def); }
               )
@@ -128,7 +126,6 @@ namespace empiric::cmd::empiricd {
         inner::daemon::GraphPublisher publisher_;
         ::empiric::inner::source::Loader loader_{text_parser_};
         ::empiric::inner::source::Saver saver_{text_formatter_};
-        inner::graph::Stamper stamper_;
         inner::graph::Store store_;
         inner::graph::KeepRemover keeps_{node_editor_};
         inner::graph::Committer graph_committer_;

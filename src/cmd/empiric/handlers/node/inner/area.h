@@ -8,8 +8,6 @@
 //   device  -
 //   file    nodes/y.pbtxt  as the path was given: relative or absolute; of
 //                          --field only, not of the block of node show
-//   comment y is x times w the lines of # at the top of its file, of many
-//           lines; --field gives the first
 
 #pragma once
 
@@ -58,12 +56,11 @@ namespace empiric::cmd::empiric::handlers::node {
         std::string File(const std::string& name) const;
 
         // The value of `field` of the node `name`, "-" for none, and for all but
-        // the name and the file of one that only an input names. A comment may have
-        // many lines.
+        // the name and the file of one that only an input names.
         std::string Value(const std::string& name, const std::string& field) const;
 
         // The values of `fields` of the node `name`, apart by a tab, as --field prints
-        // them: a line, with the first line of a comment.
+        // them.
         std::string Values(const std::string& name, const std::vector<std::string>& fields) const;
 
       private:

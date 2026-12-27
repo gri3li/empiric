@@ -33,8 +33,6 @@ namespace empiric::cmd::empiric::handlers::node {
             std::vector<std::string> attrs{}; // name=value
             std::vector<std::string> dropped{}; // names of attributes
             std::optional<std::string> device{}; // "" for none
-            std::vector<std::string> comment{}; // its lines, none to keep it
-            bool uncomment = false; // remove the comment
             bool dry_run = false; // print the text, write nothing
         };
 

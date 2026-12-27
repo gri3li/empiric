@@ -153,13 +153,15 @@ built by `tf.while_loop`, into a `While` with one function for the body and
 one for the condition. It uses TensorFlow's XLA pass for this, and the client then renames the result to our
 names.
 
-**Node times.** A node keeps its times as the attributes `_btime`, `_mtime`
-and `_ctime`. They are part of the definition and saved in the graph file, so
-they survive a restart. A commit sets them by comparing each node, without
-its times, to its previous version; nodes of a body are matched by function
-name and node name. `touch` sets `_mtime`. The files in the mount report these
-times through `stat`; the text of a node leaves them out. A
-function and its files have the time of the last change to the graph.
+**Node times.** The times that `stat` tells are in memory (`graph::NodeTimes`),
+not in the definition: in the graph file they took a third of its size and a
+quarter of the lines of each `git diff`. After a commit, or a change of the file by
+another program, each node is compared to its previous version, by its name and
+that of its function; one that is new or differs gets the time of now. The rest
+have the time that the graph file had at the start. `touch` sets a time and saves
+nothing. The time is not that of each `stat`: an editor would take that for a
+change of the file on the disk. A function and its files have the time of the last
+change to the graph.
 
 **The graph for TensorBoard.** On load and after each save, empiricd writes
 the graph as an event to `<logdir>/graph/`, the `graph` run in TensorBoard. Like `.empiric/graph.pb`, it is a view of the definition: the graph
@@ -249,7 +251,7 @@ What a user sees of each is in [Concepts](concepts.md) and
 | Idea | Classes |
 |---|---|
 | the definition with its indexes | `graph::Graph`, `graph::Store`; `inner::source::Loader` and `Saver` for its file |
-| a commit, and the graph file read anew | `graph::Committer`, with `inner::definition::NodeChecker` for a node by itself, `Completer` for the attributes and `graph::Stamper` for the node times |
+| a commit, and the graph file read anew | `graph::Committer`, with `inner::definition::NodeChecker` for a node by itself, `Completer` for the attributes and `graph::NodeTimes` for the node times |
 | an edit, the same for empiricd and a client | `inner::definition::NodeEditor`, `FunctionEditor`, `Validator` |
 | the files of a mount | `files::TreeReader` and `TreeBuilder` to read, `files::Committer` for what is written |
 | resources | `resources::Reader`, `resources::Remover` |

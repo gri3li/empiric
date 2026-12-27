@@ -39,13 +39,11 @@ namespace empiric::cmd::empiricd::inner::graph {
         const Graph& graph() const { return graph_; }
 
         // Puts `def` in place of the graph, changed at `now`; `def` gets the old
-        // one, to be freed after the lock. `loaded` is the time of the file, if the
-        // graph is read anew.
-        void Swap(
-            tensorflow::GraphDef& def,
-            int64_t now,
-            std::optional<int64_t> loaded = std::nullopt
-        );
+        // one, to be freed after the lock.
+        void Swap(tensorflow::GraphDef& def, int64_t now);
+
+        // Sets the time of a node, of the graph or of the body of `function`.
+        void Touch(const std::string& name, const std::string& function, int64_t time);
 
         // The version of the file that was read at the start.
         const std::optional<::empiric::inner::source::Stamp>& stamp() const { return stamp_; }

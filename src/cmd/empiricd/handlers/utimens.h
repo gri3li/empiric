@@ -9,19 +9,19 @@
 #include <sys/stat.h>
 
 #include "cmd/empiricd/container.h"
-#include "inner/definition/times.h"
+#include "cmd/empiricd/inner/graph/node_times.h"
 
 namespace empiric::cmd::empiricd::handlers {
 
-    // Sets the _mtime of a node, of nodes/ or of a body (inner::definition::Times): UTIME_NOW is now,
-    // UTIME_OMIT leaves it. The access time is not kept. The rest has the times
+    // Sets the time of a node, of nodes/ or of a body, until the end of the mount
+    // (inner::graph::NodeTimes): UTIME_NOW is now, UTIME_OMIT leaves it. The access time is not kept. The rest has the times
     // of the graph and says yes, so that touch and cp -p work on what exists.
     inline int UTimeNs(const char* path, const timespec times[2], fuse_file_info*) {
         Container& container = Container::Current();
         if (const auto draft = container.drafts().Find(path)) {
             const std::lock_guard lock(draft->mutex);
             if (!times || times[1].tv_nsec == UTIME_NOW) {
-                draft->mtime = ::empiric::inner::definition::Times::Now();
+                draft->mtime = inner::graph::NodeTimes::Now();
             } else if (times[1].tv_nsec != UTIME_OMIT) {
                 draft->mtime = static_cast<int64_t>(times[1].tv_sec) * 1'000'000'000 +
                     times[1].tv_nsec;
@@ -43,7 +43,7 @@ namespace empiric::cmd::empiricd::handlers {
             return 0;
         }
         const int64_t time = modify.tv_nsec == UTIME_NOW
-            ? ::empiric::inner::definition::Times::Now()
+            ? inner::graph::NodeTimes::Now()
             : static_cast<int64_t>(modify.tv_sec) * 1'000'000'000 + modify.tv_nsec;
 
         return container.runner().Run("touch", path, [&] {

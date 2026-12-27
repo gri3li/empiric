@@ -60,7 +60,7 @@ namespace empiric::inner::layout {
         static constexpr char kKeep[] = ".keep";
         // The first line of a node file of nodes/: a comment of the text format,
         // and for the kernel the interpreter of the file, so that ./y.pbtxt runs
-        // the node. A first line of "#!" is never the comment of a node.
+        // the node.
         static constexpr char kShebang[] = "#!/usr/bin/env -S empiric node run\n";
         // The file of a function in its directory, without its body.
         static constexpr char kFunctionFile[] = "function.pbtxt";

@@ -8,7 +8,7 @@
 
 #include "cmd/empiricd/container.h"
 #include "cmd/empiricd/inner/files/handle.h"
-#include "inner/definition/times.h"
+#include "cmd/empiricd/inner/graph/node_times.h"
 
 namespace empiric::cmd::empiricd::handlers {
 
@@ -33,7 +33,7 @@ namespace empiric::cmd::empiricd::handlers {
                 draft->text.resize(end);
             }
             std::memcpy(&draft->text[static_cast<size_t>(offset)], data, size);
-            draft->mtime = ::empiric::inner::definition::Times::Now();
+            draft->mtime = inner::graph::NodeTimes::Now();
 
             return static_cast<int>(size);
         }

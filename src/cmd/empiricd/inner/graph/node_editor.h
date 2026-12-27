@@ -37,8 +37,7 @@ namespace empiric::cmd::empiricd::inner::graph {
             const std::string& to,
             const std::string& function = ""
         ) const;
-        // Sets the _mtime of a node, as utimens does, in nanoseconds since the
-        // epoch; its _ctime becomes now.
+        // Sets the time of a node, as utimens does, in nanoseconds since the epoch.
         void Touch(const std::string& name, int64_t modify, const std::string& function = "") const;
 
       private:

@@ -8,7 +8,6 @@
 #include <set>
 #include <stdexcept>
 
-#include "inner/definition/text_formatter.h"
 #include "inner/definition/text_parser.h"
 
 namespace empiric::cmd::empiric::handlers::node {
@@ -33,14 +32,6 @@ namespace empiric::cmd::empiric::handlers::node {
         }
         if (settings.device) {
             def.set_device(*settings.device);
-        }
-        if (!settings.comment.empty()) {
-            editor_.SetComment(def, settings.comment);
-        } else if (settings.uncomment) {
-            if (def.mutable_attr()->erase(::empiric::inner::definition::TextFormatter::kComment) ==
-                0) {
-                throw CLI::ValidationError("--rm-comment", def.name() + " has no comment");
-            }
         }
         const std::string text = writer_.Text(located, graph, def);
         if (settings.dry_run) {

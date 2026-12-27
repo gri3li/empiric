@@ -9,14 +9,11 @@
 // stays on one line. Fields are in the order of TextFormat: by number, map
 // entries by key.
 //
-// A string or bytes value in UTF-8, such as a Russian comment, is written as it
-// is, so it reads in a diff; only quotes, the backslash and control characters
-// are escaped. One that is not UTF-8 is escaped in octal, as TextFormat does,
-// so the file stays UTF-8. SetUseUtf8StringEscaping of TextFormat is not
-// enough: it leaves bytes escaped, and a comment, AttrValue.s, is bytes.
-//
-// The comment of a node, its _comment attribute, which TensorFlow does not
-// check, is lines of # above the node.
+// A string or bytes value in UTF-8, such as a Russian text in a constant, is
+// written as it is, so it reads in a diff; only quotes, the backslash and control
+// characters are escaped. One that is not UTF-8 is escaped in octal, as TextFormat
+// does, so the file stays UTF-8. SetUseUtf8StringEscaping of TextFormat is not
+// enough: it leaves bytes escaped.
 
 #pragma once
 
@@ -34,19 +31,13 @@ namespace empiric::inner::definition {
 
     class TextFormatter {
       public:
-        // The attribute of a node that holds its comment, a string.
-        static constexpr const char* kComment = "_comment";
-
         // The fields of a message in that format, such as a FunctionDef.
         std::string Message(const google::protobuf::Message& message) const;
 
-        // A node, as in the graph file: its comment as lines of #, then
-        // `node { ... }`; without its times (Times).
+        // A node, as in the graph file: `node { ... }`.
         std::string Node(const tensorflow::NodeDef& node) const;
 
-        // A graph, the comment of each node right above it. The times of the nodes
-        // are left out, as in Node(), unless `times`, as a save writes them.
-        std::string Graph(const tensorflow::GraphDef& def, bool times = false) const;
+        std::string Graph(const tensorflow::GraphDef& def) const;
 
         // The lines of a text, without their line feeds.
         static std::vector<std::string_view> Lines(std::string_view text);
@@ -67,21 +58,6 @@ namespace empiric::inner::definition {
         // The printer of the files: UTF-8 as it is, on one line if asked.
         static google::protobuf::TextFormat::Printer MakePrinter(bool single_line);
 
-        static bool HasComment(const tensorflow::NodeDef& node);
-
-        // The comment of a node as lines of #, each after `pad`; "" with none.
-        static std::string CommentLines(
-            const tensorflow::NodeDef& node,
-            const std::string& pad = ""
-        );
-
-        // The node without its times.
-        static tensorflow::NodeDef Untimed(const tensorflow::NodeDef& node);
-
-        // The node without its comment, which is shown as lines of #, and without
-        // its times unless `times`.
-        static tensorflow::NodeDef Shown(const tensorflow::NodeDef& node, bool times);
-
         // A message on one line, without braces.
         static std::string OneLine(const google::protobuf::Message& message);
 
@@ -96,9 +72,6 @@ namespace empiric::inner::definition {
             std::size_t indent,
             std::string& text
         );
-
-        // A node, always open: "node {", its fields, "}".
-        static std::string NodeBlock(const tensorflow::NodeDef& node, bool times = false);
     };
 
 }

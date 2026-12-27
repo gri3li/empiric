@@ -2,13 +2,12 @@
 
 #include <utility>
 
-#include "inner/definition/text_formatter.h"
 #include "inner/layout/location.h"
 
 namespace empiric::cmd::empiric::handlers::node {
 
     const std::vector<std::string> Area::kFields =
-        {"name", "op", "type", "shape", "device", "file", "comment"};
+        {"name", "op", "type", "shape", "device", "file"};
 
     Area::Area(
         tensorflow::GraphDef def,
@@ -54,11 +53,6 @@ namespace empiric::cmd::empiric::handlers::node {
             value = node.device();
         } else if (field == "file") {
             value = File(name);
-        } else if (field == "comment") {
-            const auto it = node.attr().find(::empiric::inner::definition::TextFormatter::kComment);
-            if (it != node.attr().end()) {
-                value = it->second.s();
-            }
         }
 
         return value.empty() ? "-" : value;
@@ -70,9 +64,7 @@ namespace empiric::cmd::empiric::handlers::node {
     ) const {
         std::string line;
         for (const std::string& field : fields) {
-            // The first line of a value of many, a comment, so a node is a line.
-            const std::string value = Value(name, field);
-            line += (line.empty() ? "" : "\t") + value.substr(0, value.find('\n'));
+            line += (line.empty() ? "" : "\t") + Value(name, field);
         }
 
         return line;

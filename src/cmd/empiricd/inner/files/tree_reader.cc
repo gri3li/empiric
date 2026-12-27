@@ -31,7 +31,7 @@ namespace empiric::cmd::empiricd::inner::files {
         if (const std::shared_ptr<DraftStore::Draft> draft = drafts_.Find(path)) {
             const std::lock_guard lock(draft->mutex);
 
-            return Entry{S_IFREG | 0644, draft->text, {}, draft->mtime, draft->mtime};
+            return Entry{S_IFREG | 0644, draft->text, {}, draft->mtime};
         }
         // A scope with no node left is there while it has drafts; a function is not.
         if (location->kind != ::empiric::inner::layout::Kind::kScope || !drafts_.HasUnder(path)) {

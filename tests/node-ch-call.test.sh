@@ -5,8 +5,8 @@
 . "$(dirname "$0")/lib/lib.sh"
 start tests/data/square.pbtxt
 cd "$VFS"
-expect_ok "$EMPIRIC" node ch nodes/y.pbtxt --comment 'y is the square of x.'
-expect "$(sed -n 3p nodes/y.pbtxt)" "# y is the square of x." "the comment of the call"
+expect_ok "$EMPIRIC" node ch nodes/y.pbtxt --device /cpu:0
+expect "$(field nodes/y.pbtxt op)" "SquareOf" "the op after a change of the device"
 expect_ok "$EMPIRIC" node ch nodes/y.pbtxt --input 0=x
 expect "$("$EMPIRIC" node run nodes/y.pbtxt --input x=3)" "9" "SquareOf of 3"
 

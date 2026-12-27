@@ -3,7 +3,6 @@
 #include <set>
 
 #include "inner/definition/text_formatter.h"
-#include "inner/definition/times.h"
 
 namespace empiric::cmd::empiricd::inner::files {
 
@@ -163,10 +162,7 @@ namespace empiric::cmd::empiricd::inner::files {
             // A node of a function is not run alone.
             Entry entry = location.function.empty() ? Runnable(*it->second)
                                                     : File(true, text_formatter_.Node(*it->second));
-            const ::empiric::inner::definition::Times times =
-                ::empiric::inner::definition::Times::Of(*it->second, graph.loaded);
-            entry.mtime = times.modify;
-            entry.ctime = times.change;
+            entry.time = graph.times.Find(location.name, location.function).value_or(graph.loaded);
 
             return entry;
         }
@@ -196,8 +192,7 @@ namespace empiric::cmd::empiricd::inner::files {
         const bool of_graph = location->kind == Kind::kRoot || location->kind == Kind::kSnapshot ||
             location->kind == Kind::kScope || location->kind == Kind::kLibrary ||
             location->kind == Kind::kFunctionDir || location->kind == Kind::kFunction;
-        entry->mtime = of_graph ? graph.changed : graph.loaded;
-        entry->ctime = entry->mtime;
+        entry->time = of_graph ? graph.changed : graph.loaded;
 
         return entry;
     }

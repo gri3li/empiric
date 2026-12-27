@@ -3,7 +3,7 @@
 #include <utility>
 #include <vector>
 
-#include "inner/definition/times.h"
+#include "cmd/empiricd/inner/graph/node_times.h"
 
 namespace empiric::cmd::empiricd::inner::files {
 
@@ -16,7 +16,7 @@ namespace empiric::cmd::empiricd::inner::files {
 
     std::shared_ptr<DraftStore::Draft> DraftStore::Make(const std::string& path) {
         const auto draft = std::make_shared<Draft>();
-        draft->mtime = ::empiric::inner::definition::Times::Now();
+        draft->mtime = graph::NodeTimes::Now();
         const std::lock_guard lock(mutex_);
         drafts_[path] = draft;
 

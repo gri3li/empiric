@@ -13,7 +13,6 @@
 
 #include "cmd/empiric/handlers/node/inner/area_extractor.h"
 #include "cmd/empiric/handlers/node/inner/changer.h"
-#include "cmd/empiric/handlers/node/inner/comment_option.h"
 #include "cmd/empiric/handlers/node/inner/editor.h"
 #include "cmd/empiric/handlers/node/inner/output_formatter.h"
 #include "cmd/empiric/handlers/node/inner/put_checker.h"
@@ -57,8 +56,6 @@ namespace empiric::cmd::empiric::handlers::node {
         const auto attrs = std::make_shared<std::vector<std::string>>();
         const auto dropped = std::make_shared<std::vector<std::string>>();
         const auto device = std::make_shared<std::string>();
-        const auto comment = std::make_shared<std::vector<std::string>>();
-        const auto uncomment = std::make_shared<bool>(false);
         const auto dry_run = std::make_shared<bool>(false);
         command->add_option("node", *file, "The node file to change, such as nodes/y.pbtxt")
             ->type_name("<node>")
@@ -83,9 +80,6 @@ namespace empiric::cmd::empiric::handlers::node {
         CLI::Option* device_option =
             command->add_option("-d,--device", *device, "The device of the node, '' for none")
                 ->type_name("<device>");
-        const CommentOption comment_option;
-        comment_option.AddTo(command, *comment, "in place of the one of the node");
-        command->add_flag("--rm-comment", *uncomment, "Remove the comment of the node");
         command->add_flag(
             "-n,--dry-run",
             *dry_run,
@@ -103,10 +97,6 @@ namespace empiric::cmd::empiric::handlers::node {
             const ::empiric::inner::definition::TextFormatter text_formatter;
             const ::empiric::inner::definition::TextParser text_parser;
             const ::empiric::inner::tensor::Parser tensor_parser;
-            // Here, not by excludes(), which --help would print.
-            if (!comment->empty() && *uncomment) {
-                throw CLI::ValidationError("--comment and --rm-comment: one or the other");
-            }
             const ::empiric::inner::op::Registry registry;
             const AreaExtractor areas;
             const OutputFormatter outputs(registry);
@@ -144,8 +134,6 @@ namespace empiric::cmd::empiric::handlers::node {
                  .attrs = *attrs,
                  .dropped = *dropped,
                  .device = device_option->count() > 0 ? std::optional(*device) : std::nullopt,
-                 .comment = *comment,
-                 .uncomment = *uncomment,
                  .dry_run = *dry_run}
             );
         });

@@ -13,7 +13,6 @@
 #include <optional>
 #include <string>
 
-#include "cmd/empiricd/inner/graph/stamper.h"
 #include "cmd/empiricd/inner/graph/store.h"
 #include "inner/definition/completer.h"
 #include "inner/definition/edit_error.h"
@@ -45,7 +44,6 @@ namespace empiric::cmd::empiricd::inner::graph {
             const ::empiric::inner::definition::Completer& completer,
             const ::empiric::inner::definition::NodeChecker& node_checker,
             const ::empiric::inner::source::Saver& saver,
-            const Stamper& stamper,
             const ::empiric::inner::log::Logger& logger,
             Saved saved = {}
         );
@@ -66,9 +64,9 @@ namespace empiric::cmd::empiricd::inner::graph {
         // node, which has the name `name` after it, gets the defaults of its
         // attributes, and has to be right by itself.
         void CommitNode(const Edit& edit, const std::string& name, const std::string& function);
-        // Commits an `edit` that changes no inputs or attributes that they tell,
-        // such as of the times.
-        void CommitAsIs(const Edit& edit);
+        // Sets the time of a node, which is not of the graph and not saved
+        // (NodeTimes).
+        void Touch(const std::string& name, const std::string& function, int64_t time);
 
       private:
         // How long to wait for a program that writes the file to be done, in steps.
@@ -77,9 +75,8 @@ namespace empiric::cmd::empiricd::inner::graph {
         // How often to do an edit again when the file changes under it.
         static constexpr int kTries = 10;
 
-        // Applies `edit` to the graph of the file, then sets the times of the nodes
-        // (inner::definition::Times), saves the graph and puts it in place. Under
-        // writer_.
+        // Applies `edit` to the graph of the file, saves the graph and puts it in
+        // place. Under writer_.
         void Finish(const Edit& edit);
         // Refresh() under writer_. Throws std::runtime_error with why the file cannot
         // be read.
@@ -108,7 +105,6 @@ namespace empiric::cmd::empiricd::inner::graph {
         const ::empiric::inner::definition::NodeChecker& node_checker_;
         const ::empiric::inner::source::Loader& loader_;
         const ::empiric::inner::source::Saver& saver_;
-        const Stamper& stamper_;
         const ::empiric::inner::log::Logger& logger_;
         const Saved saved_;
 

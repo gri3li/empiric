@@ -10,7 +10,6 @@
 #include <vector>
 
 #include "cmd/empiric/handlers/node/inner/area_extractor.h"
-#include "cmd/empiric/handlers/node/inner/comment_option.h"
 #include "cmd/empiric/handlers/node/inner/editor.h"
 #include "cmd/empiric/handlers/node/inner/maker.h"
 #include "cmd/empiric/handlers/node/inner/output_formatter.h"
@@ -53,7 +52,6 @@ namespace empiric::cmd::empiric::handlers::node {
         const auto inputs = std::make_shared<std::vector<std::string>>();
         const auto attrs = std::make_shared<std::vector<std::string>>();
         const auto device = std::make_shared<std::string>();
-        const auto comment = std::make_shared<std::vector<std::string>>();
         const auto dry_run = std::make_shared<bool>(false);
         const auto mkdir = std::make_shared<bool>(false);
         command
@@ -86,8 +84,6 @@ namespace empiric::cmd::empiric::handlers::node {
             ->type_name("<name=value>");
         command->add_option("-d,--device", *device, "The device of the node")
             ->type_name("<device>");
-        const CommentOption comment_option;
-        comment_option.AddTo(command, *comment, "of the node");
         command->add_flag(
             "-n,--dry-run",
             *dry_run,
@@ -98,7 +94,7 @@ namespace empiric::cmd::empiric::handlers::node {
             *mkdir,
             "Make the scopes of the node that are missing, as mkdir -p"
         );
-        command->callback([file, op, inputs, attrs, device, comment, dry_run, mkdir, &logger] {
+        command->callback([file, op, inputs, attrs, device, dry_run, mkdir, &logger] {
             const ::empiric::inner::definition::Validator validator;
             const ::empiric::inner::definition::Completer completer;
             const ::empiric::inner::definition::FunctionChecker function_checker;
@@ -145,7 +141,6 @@ namespace empiric::cmd::empiric::handlers::node {
                  .inputs = *inputs,
                  .attrs = *attrs,
                  .device = *device,
-                 .comment = *comment,
                  .dry_run = *dry_run,
                  .mkdir = *mkdir}
             );

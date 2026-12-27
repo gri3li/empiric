@@ -1,5 +1,5 @@
-// The graph written to its file, in the format Loader reads, the times of the
-// nodes too: a saved .pbtxt is TextFormatter::Graph() with them. Atomic: a
+// The graph written to its file, in the format Loader reads: a saved .pbtxt
+// is TextFormatter::Graph(). Atomic: a
 // temporary file next to it, on the disk, then a rename, so the file always has the old
 // graph or the new one. The graph is saved only after a change.
 

@@ -8,7 +8,6 @@ op      Mul
 type    float
 shape   -
 device  -
-comment -
 
 inputs
 ├─ nodes/x.pbtxt  Placeholder float

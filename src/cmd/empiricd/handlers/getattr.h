@@ -10,7 +10,7 @@
 #include <sys/stat.h>
 
 #include "cmd/empiricd/container.h"
-#include "inner/definition/times.h"
+#include "cmd/empiricd/inner/graph/node_times.h"
 
 namespace empiric::cmd::empiricd::handlers {
 
@@ -35,18 +35,15 @@ namespace empiric::cmd::empiricd::handlers {
             }
             st->st_mode = S_IFREG | 0644;
             st->st_size = static_cast<off_t>(*size);
-            st->st_mtim = st->st_ctim = st->st_atim = TimeSpec(
-                ::empiric::inner::definition::Times::Now()
-            );
+            st->st_mtim = st->st_ctim = st->st_atim = TimeSpec(inner::graph::NodeTimes::Now());
 
             return 0;
         }
         st->st_mode = entry->mode;
         st->st_nlink = S_ISDIR(entry->mode) ? 2 : 1;
         st->st_size = static_cast<off_t>(entry->content.size());
-        // No access times are kept: one is the time of the last change.
-        st->st_mtim = st->st_atim = TimeSpec(entry->mtime);
-        st->st_ctim = TimeSpec(entry->ctime);
+        // One time is kept, that of the last change.
+        st->st_mtim = st->st_ctim = st->st_atim = TimeSpec(entry->time);
 
         return 0;
     }

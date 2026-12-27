@@ -20,7 +20,7 @@ namespace empiric::inner::source {
         const std::string temporary = path + ".tmp-" + std::to_string(getpid());
         tsl::Env* env = tsl::Env::Default();
         const absl::Status status = Loader::IsText(path)
-            ? tsl::WriteStringToFile(env, temporary, formatter_.Graph(def, true))
+            ? tsl::WriteStringToFile(env, temporary, formatter_.Graph(def))
             : tsl::WriteBinaryProto(env, temporary, def);
         if (!status.ok()) {
             std::remove(temporary.c_str());

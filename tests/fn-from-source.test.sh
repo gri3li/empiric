@@ -1,5 +1,5 @@
 # empiric fn mk --from changes the graph file at once: the call is in the place of
-# the scope, a node that stays keeps its times, a new one has those of now, and a
+# the scope, a node that stays keeps its time, a new one has that of now, and a
 # change of the file by another program is not lost. A refused one leaves the
 # file as it is.
 . "$(dirname "$0")/lib/lib.sh"
@@ -12,7 +12,6 @@ expect "$(sed -n 's/^  name: "\(.*\)"$/\1/p' "$GRAPH" | tr '\n' ' ')" "x call la
 expect "$(stat -c %Y nodes/x.pbtxt)" "$(date -d '2020-01-01' +%s)" "the mtime of x"
 [ "$(stat -c %Y library/Layer/nodes/mul.pbtxt)" -gt "$(date -d '2021-01-01' +%s)" ] ||
     fail "the node of the body has the time of the one it was made of"
-grep -q '_mtime' "$GRAPH" || fail "the file has no times"
 expect_ok "$EMPIRIC" check
 cp "$GRAPH" "$WORK/before"
 expect_error "the function exists" "$EMPIRIC" fn mk library/Layer --from nodes/layer

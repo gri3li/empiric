@@ -2,6 +2,7 @@
 
 #include <mutex>
 #include <stdexcept>
+#include <utility>
 
 #include "inner/definition/edit_error.h"
 
@@ -25,14 +26,20 @@ namespace empiric::cmd::empiricd::inner::graph {
         }
     }
 
-    void Store::Swap(tensorflow::GraphDef& def, int64_t now, std::optional<int64_t> loaded) {
+    void Store::Swap(tensorflow::GraphDef& def, int64_t now) {
+        // Before the lock: only the one writer, who calls this, changes the graph.
+        NodeTimes times = graph_.times;
+        times.Update(graph_.def, def, now);
         const std::unique_lock lock(mutex_);
         graph_.def.Swap(&def);
         graph_.Reindex();
         graph_.changed = now;
-        if (loaded) {
-            graph_.loaded = *loaded;
-        }
+        std::swap(graph_.times, times);
+    }
+
+    void Store::Touch(const std::string& name, const std::string& function, int64_t time) {
+        const std::unique_lock lock(mutex_);
+        graph_.times.Set(name, function, time);
     }
 
 }

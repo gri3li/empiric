@@ -37,10 +37,6 @@ namespace empiric::cmd::empiric::handlers::node {
       private:
         using Role = ::empiric::inner::text::Colorizer::Role;
 
-        // A value of many lines, a comment, under the column of the values of the
-        // block: each line past the first after 8 spaces, an empty one empty.
-        static std::string Indent(const std::string& value);
-
         // With --field: a line for each node of the parts given, else for the node
         // itself.
         void PrintValues(

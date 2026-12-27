@@ -3,14 +3,11 @@
 #include <CLI/CLI.hpp>
 #include <cstdio>
 #include <filesystem>
-#include <set>
 #include <stdexcept>
 #include <system_error>
 
 #include "cmd/empiric/inner/graph/problem.h"
-#include "inner/definition/area.h"
 #include "inner/definition/function_editor.h"
-#include "inner/definition/times.h"
 #include "inner/layout/location.h"
 #include "inner/op/registry.h"
 
@@ -84,7 +81,7 @@ namespace empiric::cmd::empiric::handlers::fn {
             // At once, in the graph file: a node at a time, each a save of the graph,
             // takes a minute for a large loop.
             sources_.Change(located.root, [&](const tensorflow::GraphDef& graph) {
-                return Untimed(extract(graph).def, graph);
+                return extract(graph).def;
             });
 
             return;
@@ -130,34 +127,6 @@ namespace empiric::cmd::empiric::handlers::fn {
             fs::remove(dir, ignored);
             throw;
         }
-    }
-
-    tensorflow::GraphDef Maker::Untimed(
-        tensorflow::GraphDef def,
-        const tensorflow::GraphDef& before
-    ) {
-        const std::set<std::string> nodes = ::empiric::inner::definition::Area::Names(
-            before.node()
-        );
-        for (tensorflow::NodeDef& node : *def.mutable_node()) {
-            if (!nodes.contains(node.name())) {
-                ::empiric::inner::definition::Times::Remove(node);
-            }
-        }
-        std::set<std::string> functions;
-        for (const tensorflow::FunctionDef& function : before.library().function()) {
-            functions.insert(function.signature().name());
-        }
-        for (tensorflow::FunctionDef& function : *def.mutable_library()->mutable_function()) {
-            if (functions.contains(function.signature().name())) {
-                continue;
-            }
-            for (tensorflow::NodeDef& node : *function.mutable_node_def()) {
-                ::empiric::inner::definition::Times::Remove(node);
-            }
-        }
-
-        return def;
     }
 
 }

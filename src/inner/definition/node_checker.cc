@@ -78,7 +78,7 @@ namespace empiric::inner::definition {
             );
         }
         for (const auto& [key, value] : node.attr()) {
-            // One of TensorFlow's own, or of ours, such as _comment.
+            // One that TensorFlow does not check, such as its own _output_shapes.
             if (!key.starts_with('_') && !names.contains(key)) {
                 wrong.push_back(node.op() + " has no attribute " + key);
             }

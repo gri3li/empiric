@@ -84,20 +84,10 @@ namespace empiric::cmd::empiric::handlers::node {
         }
     }
 
-    // The label as is, the value painted, - faint; a comment of many lines a line
-    // at a time, then indented (Indent).
+    // The label as is, the value painted, - faint.
     std::string DetailsPrinter::Field(const std::string& field, const std::string& value) const {
-        const Role role = value == "-" ? Role::kNone : Role::kValue;
-        std::string painted;
-        size_t start = 0;
-        for (size_t end = value.find('\n'); end != std::string::npos;
-             end = value.find('\n', start)) {
-            painted += colorizer_.Colorize(role, value.substr(start, end - start)) + "\n";
-            start = end + 1;
-        }
-
         return colorizer_.Label(field, 8) +
-            Indent(painted + colorizer_.Colorize(role, value.substr(start)));
+            colorizer_.Colorize(value == "-" ? Role::kNone : Role::kValue, value);
     }
 
     // With --color, the branches and marks faint, ^ too, the file a path; an output
@@ -136,21 +126,6 @@ namespace empiric::cmd::empiric::handlers::node {
         }
 
         return text;
-    }
-
-    std::string DetailsPrinter::Indent(const std::string& value) {
-        std::string text;
-        size_t start = 0;
-        for (size_t end = value.find('\n'); end != std::string::npos;
-             end = value.find('\n', start)) {
-            text += value.substr(start, end - start) + "\n";
-            start = end + 1;
-            if (start < value.size() && value[start] != '\n') {
-                text += std::string(8, ' ');
-            }
-        }
-
-        return text + value.substr(start);
     }
 
 }

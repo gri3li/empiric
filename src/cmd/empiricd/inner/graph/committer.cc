@@ -7,14 +7,12 @@
 
 #include "cmd/empiricd/inner/graph/change_error.h"
 #include "inner/definition/area.h"
-#include "inner/definition/times.h"
 #include "tensorflow/core/framework/function.h"
 #include "tensorflow/core/framework/node_def_util.h"
 
 namespace empiric::cmd::empiricd::inner::graph {
 
     using ::empiric::inner::definition::Area;
-    using ::empiric::inner::definition::Times;
 
     Committer::Committer(
         Store& store,
@@ -25,7 +23,6 @@ namespace empiric::cmd::empiricd::inner::graph {
         const ::empiric::inner::definition::Completer& completer,
         const ::empiric::inner::definition::NodeChecker& node_checker,
         const ::empiric::inner::source::Saver& saver,
-        const Stamper& stamper,
         const ::empiric::inner::log::Logger& logger,
         Saved saved
     )
@@ -37,7 +34,6 @@ namespace empiric::cmd::empiricd::inner::graph {
         , node_checker_(node_checker)
         , loader_(loader)
         , saver_(saver)
-        , stamper_(stamper)
         , logger_(logger)
         , saved_(std::move(saved))
         , stamp_(store.stamp()) {}
@@ -74,9 +70,18 @@ namespace empiric::cmd::empiricd::inner::graph {
         });
     }
 
-    void Committer::CommitAsIs(const Edit& edit) {
+    void Committer::Touch(const std::string& name, const std::string& function, int64_t time) {
+        // Not during a change, which has a copy of the times.
         const std::lock_guard writer(writer_);
-        Finish(edit);
+        const Graph& graph = store_.graph();
+        const auto it = graph.functions.find(function);
+        if (!function.empty() && it == graph.functions.end()) {
+            throw ChangeError(ENOENT, "no function " + function);
+        }
+        if (!(function.empty() ? graph.nodes : it->second.nodes).contains(name)) {
+            throw ChangeError(ENOENT, "no node " + name);
+        }
+        store_.Touch(name, function, time);
     }
 
     void Committer::Finish(const Edit& edit) {
@@ -92,12 +97,8 @@ namespace empiric::cmd::empiricd::inner::graph {
             } catch (const ::empiric::inner::definition::EditError& error) {
                 throw ChangeError(Code(error.fault), error.what());
             }
-            const int64_t now = Times::Now();
-            stamper_.Stamp(def, store_.graph().def, now);
             // The same text written again saves nothing.
             if (SavedText(def) == SavedText(store_.graph().def)) {
-                store_.Swap(def, now);
-
                 return;
             }
             std::optional<::empiric::inner::source::Stamp> saved;
@@ -109,7 +110,7 @@ namespace empiric::cmd::empiricd::inner::graph {
             if (!saved) {
                 continue; // changed since Reload(): the edit again, of what is there now
             }
-            store_.Swap(def, now);
+            store_.Swap(def, NodeTimes::Now());
             Know(saved);
             // Under writer_, so in the order of the saves; the store changes only
             // here and in Reload().
@@ -171,11 +172,9 @@ namespace empiric::cmd::empiricd::inner::graph {
                 "that, and changes are refused until the file is a graph again";
             throw std::runtime_error(unread_reason_);
         }
-        const int64_t now = Times::Now();
-        stamper_.Stamp(next, store_.graph().def, now);
         const bool changed = SavedText(next) != SavedText(store_.graph().def);
         if (changed) {
-            store_.Swap(next, now, stamp->mtime);
+            store_.Swap(next, NodeTimes::Now());
         }
         Know(stamp);
         if (changed) {
@@ -245,7 +244,7 @@ namespace empiric::cmd::empiricd::inner::graph {
     }
 
     std::string Committer::SavedText(const tensorflow::GraphDef& def) const {
-        return text_formatter_.Graph(def, true);
+        return text_formatter_.Graph(def);
     }
 
 }

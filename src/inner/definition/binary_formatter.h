@@ -11,9 +11,7 @@ namespace empiric::inner::definition {
 
     class BinaryFormatter {
       public:
-        // `def` in the binary format of protobuf, without the times of its nodes
-        // (Times), as the text of the files has none. A comment is the attribute
-        // _comment.
+        // `def` in the binary format of protobuf.
         std::string Graph(const tensorflow::GraphDef& def) const;
     };
 

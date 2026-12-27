@@ -5,7 +5,6 @@
 #include <numeric>
 
 #include "google/protobuf/descriptor.h"
-#include "inner/definition/times.h"
 
 namespace empiric::inner::definition {
 
@@ -84,30 +83,23 @@ namespace empiric::inner::definition {
     }
 
     std::string TextFormatter::Node(const NodeDef& node) const {
-        return CommentLines(node) + NodeBlock(node);
+        std::string text = "node {\n";
+        AppendFields(node, 2, text);
+
+        return text + "}\n";
     }
 
-    std::string TextFormatter::Graph(const GraphDef& def, bool times) const {
+    std::string TextFormatter::Graph(const GraphDef& def) const {
         std::string text;
         // A blank line parts the nodes, and the nodes from the rest.
         for (const NodeDef& node : def.node()) {
             if (!text.empty()) {
                 text.append("\n");
             }
-            text.append(CommentLines(node)).append(NodeBlock(node, times));
+            text.append(Node(node));
         }
         GraphDef rest = def;
         rest.clear_node();
-        if (!times && rest.has_library()) {
-            // The nodes of the bodies have them too; not mutable_library() of a
-            // graph with none, which would make one. Their comments stay: the
-            // fields of a node show them as lines of #.
-            for (tensorflow::FunctionDef& function : *rest.mutable_library()->mutable_function()) {
-                for (NodeDef& node : *function.mutable_node_def()) {
-                    node = Untimed(node);
-                }
-            }
-        }
         std::string tail;
         AppendFields(rest, 0, tail);
         if (!text.empty() && !tail.empty()) {
@@ -177,40 +169,6 @@ namespace empiric::inner::definition {
         return printer;
     }
 
-    bool TextFormatter::HasComment(const NodeDef& node) {
-        const auto it = node.attr().find(kComment);
-
-        return it != node.attr().end() && it->second.value_case() == tensorflow::AttrValue::kS;
-    }
-
-    std::string TextFormatter::CommentLines(const NodeDef& node, const std::string& pad) {
-        if (!HasComment(node)) {
-            return "";
-        }
-        std::string text;
-        for (const std::string_view line : Lines(node.attr().at(kComment).s())) {
-            text.append(pad).append(line.empty() ? "#" : "# ").append(line).append("\n");
-        }
-
-        return text;
-    }
-
-    NodeDef TextFormatter::Untimed(const NodeDef& node) {
-        NodeDef untimed = node;
-        Times::Remove(untimed);
-
-        return untimed;
-    }
-
-    NodeDef TextFormatter::Shown(const NodeDef& node, bool times) {
-        NodeDef shown = times ? node : Untimed(node);
-        if (HasComment(shown)) {
-            shown.mutable_attr()->erase(kComment);
-        }
-
-        return shown;
-    }
-
     std::string TextFormatter::OneLine(const google::protobuf::Message& message) {
         static const TextFormat::Printer printer = MakePrinter(true);
         std::string text;
@@ -277,32 +235,20 @@ namespace empiric::inner::definition {
                 const google::protobuf::Message& value = field->is_repeated()
                     ? reflection->GetRepeatedMessage(message, field, i)
                     : reflection->GetMessage(message, field);
-                if (const auto* node = dynamic_cast<const NodeDef*>(&value)) {
-                    text.append(CommentLines(*node, pad)).append(pad).append(field->name());
-                    text.append(" {\n");
-                    AppendFields(Shown(*node, true), indent + 2, text);
-                    text.append(pad).append("}\n");
-                    continue;
-                }
-                const std::string inside = OneLine(value);
-                const std::string line = pad + std::string(field->name()) +
-                    (inside.empty() ? " { }" : " { " + inside + " }");
-                if (line.size() <= kWidth) {
-                    text.append(line).append("\n");
-                    continue;
+                if (dynamic_cast<const NodeDef*>(&value) == nullptr) {
+                    const std::string inside = OneLine(value);
+                    const std::string line = pad + std::string(field->name()) +
+                        (inside.empty() ? " { }" : " { " + inside + " }");
+                    if (line.size() <= kWidth) {
+                        text.append(line).append("\n");
+                        continue;
+                    }
                 }
                 text.append(pad).append(field->name()).append(" {\n");
                 AppendFields(value, indent + 2, text);
                 text.append(pad).append("}\n");
             }
         }
-    }
-
-    std::string TextFormatter::NodeBlock(const NodeDef& node, bool times) {
-        std::string text = "node {\n";
-        AppendFields(Shown(node, times), 2, text);
-
-        return text + "}\n";
     }
 
 }

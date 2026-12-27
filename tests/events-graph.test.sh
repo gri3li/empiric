@@ -1,5 +1,5 @@
 # empiricd writes the graph for TensorBoard to <graph>.events/graph/ at the load and
-# after each save; a touch, which changes only times, writes nothing.
+# after each save; a touch, which does not change the graph, writes nothing.
 . "$(dirname "$0")/lib/lib.sh"
 start
 events() {

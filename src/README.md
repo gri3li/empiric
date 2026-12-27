@@ -55,7 +55,7 @@ inner/<package>/          the classes both programs use
 | registry, store | tells what there is; holds data that others read and change |
 | reader, writer, parser, loader, saver | reads from files; writes files; reads text into values; loads and saves a whole file |
 | printer, formatter, colorizer | prints to stdout; returns text; colors it |
-| builder, maker, converter, functionalizer, stamper | puts a value together; makes a new one as a command line says; turns one type into another; loops into While; sets the times |
+| builder, maker, converter, functionalizer | puts a value together; makes a new one as a command line says; turns one type into another; loops into While |
 | editor, changer, renamer, completer | changes a value it is given; changes one that is there; gives it another name; fills in what it has not got |
 | remover, extractor | removes; takes a part out |
 | launcher, starter, stopper, server | starts a process; brings up what is not up; takes it down; serves until stopped |

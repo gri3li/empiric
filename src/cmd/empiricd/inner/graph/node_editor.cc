@@ -1,10 +1,6 @@
 #include "inner/definition/node_editor.h"
 
-#include <cerrno>
-
-#include "cmd/empiricd/inner/graph/change_error.h"
 #include "cmd/empiricd/inner/graph/node_editor.h"
-#include "inner/definition/times.h"
 
 namespace empiric::cmd::empiricd::inner::graph {
 
@@ -41,30 +37,7 @@ namespace empiric::cmd::empiricd::inner::graph {
         int64_t modify,
         const std::string& function
     ) const {
-        committer_.CommitAsIs([&](tensorflow::GraphDef& def) {
-            auto* nodes = def.mutable_node();
-            if (!function.empty()) {
-                nodes = nullptr;
-                for (tensorflow::FunctionDef& f : *def.mutable_library()->mutable_function()) {
-                    if (f.signature().name() == function) {
-                        nodes = f.mutable_node_def();
-                    }
-                }
-                if (!nodes) {
-                    throw ChangeError(ENOENT, "no function " + function);
-                }
-            }
-            for (tensorflow::NodeDef& node : *nodes) {
-                if (node.name() == name) {
-                    (*node.mutable_attr())[::empiric::inner::definition::Times::kModifyTime].set_i(
-                        modify
-                    );
-
-                    return;
-                }
-            }
-            throw ChangeError(ENOENT, "no node " + name);
-        });
+        committer_.Touch(name, function, modify);
     }
 
 }

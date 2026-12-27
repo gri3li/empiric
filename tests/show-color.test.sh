@@ -18,23 +18,19 @@ cut_colors() {
     sed "s/$esc\[[0-9;]*m//g"
 }
 out=$("$EMPIRIC" node show --color nodes/y.pbtxt)
-expect "$(echo "$out" | head -8)" "name    $(p 94 y)
+expect "$(echo "$out" | head -7)" "name    $(p 94 y)
 op      $(p 94 Mul)
 type    $(p 94 float)
 shape   $(p 2 -)
 device  $(p 2 -)
-comment $(p 2 -)
 
 inputs" "the labels as they are, the values blue, - faint"
-expect "$(echo "$out" | sed -n 9p)" \
+expect "$(echo "$out" | sed -n 8p)" \
     "$(p 2 '├─ ')$(p 34 nodes/x.pbtxt)  $(p 35 Placeholder) $(p 36 float)" "a line of a tree"
 expect "$(echo "$out" | cut_colors)" "$("$EMPIRIC" node show nodes/y.pbtxt)" "node show without the colors"
 expect "$("$EMPIRIC" node show --color --inputs --input x nodes/y.pbtxt | sed -n 2p)" \
     "$(p 2 '├─ ')$(p 34 nodes/x.pbtxt)  $(p 35 Placeholder) $(p 36 float) $(p 2 '(fed)')" \
     "a mark faint"
-expect_ok "$EMPIRIC" node ch nodes/w.pbtxt --comment 'w is' --comment 'the weight.'
-expect "$("$EMPIRIC" node show --color nodes/w.pbtxt | sed -n 6,7p)" "comment $(p 94 'w is')
-        $(p 94 'the weight.')" "a comment a value, a line at a time"
 expect "$("$EMPIRIC" node show --color --field name,op nodes/y.pbtxt)" "y	Mul" "-o: no colors"
 out=$("$EMPIRIC" op show --color AddN)
 expect "$(echo "$out" | head -1)" "$(p 1 AddN)$(p 2 '(')inputs: $(p 94 'N * T')$(p 2 ')') $(p 2 '->') sum: $(p 94 T)" \

@@ -1,6 +1,5 @@
 // The file of a graph read: text if its name ends in .pbtxt, in the format of
-// TextFormatter::Graph(), so the lines of # above a node are its comment, and
-// binary otherwise, where the comment is the attribute.
+// TextFormatter::Graph(), and binary otherwise.
 
 #pragma once
 

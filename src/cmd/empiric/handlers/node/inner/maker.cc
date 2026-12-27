@@ -30,9 +30,6 @@ namespace empiric::cmd::empiric::handlers::node {
             def.add_input(input);
         }
         def.set_device(settings.device);
-        if (!settings.comment.empty()) {
-            editor_.SetComment(def, settings.comment);
-        }
         editor_.ResolveBodyInputs(def, located, graph);
         // An op TensorFlow does not know is refused as a node is, not as
         // a command line.

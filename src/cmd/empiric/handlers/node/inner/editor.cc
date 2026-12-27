@@ -1,19 +1,8 @@
 #include "cmd/empiric/handlers/node/inner/editor.h"
 
-#include "inner/definition/text_formatter.h"
+#include <string>
 
 namespace empiric::cmd::empiric::handlers::node {
-
-    void Editor::SetComment(
-        tensorflow::NodeDef& node,
-        const std::vector<std::string>& lines
-    ) const {
-        std::string text = lines.front();
-        for (size_t i = 1; i < lines.size(); ++i) {
-            text += "\n" + lines[i];
-        }
-        (*node.mutable_attr())[::empiric::inner::definition::TextFormatter::kComment].set_s(text);
-    }
 
     void Editor::ResolveBodyInputs(
         tensorflow::NodeDef& node,
