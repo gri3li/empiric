@@ -105,7 +105,7 @@ $(BUILD)/bin/empiricd: LDLIBS += -ldl -Wl,--export-dynamic-symbol=bind
 # the bind() of empiricd, listen_binder.h, which would take the place of that of libc.
 UNIT_OBJ := $(call obj,src/unit_main.cc $(shell find src -name '*_test.cc') \
 	$(filter-out src/cmd/empiricd/inner/daemon/listen_binder.cc, \
-		$(call sources,src/cmd/*/handlers/*/inner/*.cc src/cmd/*/inner/*/*.cc)))
+		$(call sources,src/cmd/empiric/router.cc src/cmd/*/handlers/*/inner/*.cc src/cmd/*/inner/*/*.cc)))
 
 $(BUILD)/unit: $(UNIT_OBJ) $(LIB)
 	$(CXX) $(LDFLAGS) -o $@ $^ $(LDLIBS)

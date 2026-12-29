@@ -11,7 +11,8 @@ A directory per group of commands in `handlers/`, a header per command, so the
 path is the command.
 
 ```
-main.cc              the router
+main.cc router.h     the program: the command line and its commands
+unit_client.h        a command line run by the unit tests, with no mount
 handlers/main/       empiric itself, and check
 handlers/node/ fn/ mount/ board/ op/ tensor/    the groups
 inner/process/       programs in the background and their status
@@ -34,10 +35,13 @@ its command line in [src/cmd/](../README.md).
 - A handler holds the options and the callback. The callback puts its objects
   together, then does the work; the values of options live in
   `std::shared_ptr`s it holds.
-- A command throws on error, and `main.cc` turns it into a message and an exit
+- A command throws on error, and `router.cc` turns it into a message and an exit
   code: 1 for an error of a command, 2 for an invalid command line, name or
   value. A command that has told all throws `CLI::RuntimeError` with its code.
-- `cli` is short for `empiric::cmd::empiric::handlers` in `main.cc`.
+- `cli` is short for `empiric::cmd::empiric::handlers` in `router.cc`.
+- A test of a command runs its command line by `UnitClient`: what it prints, its
+  exit code and what it changes. What runs on a server, and one whole run a
+  command, is of [tests/](../../../tests/README.md).
 
 ### Commands
 

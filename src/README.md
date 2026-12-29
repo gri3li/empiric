@@ -9,7 +9,7 @@ is particular to it.
 ```
 cmd/                      the programs, a directory each
   empiric/                the client of a mount
-    main.cc               the router
+    main.cc router.h      the program: the command line and its commands
     handlers/<group>/     a command per header: node/run.h is `empiric node run`
       inner/              the classes only this group uses
     inner/<package>/      the classes several groups use
@@ -95,7 +95,7 @@ is. Every change in behavior comes with a test: a new file of
 1. Write `cmd/empiric/handlers/<group>/<command>.h`: a function named as the
    command, which adds it to its parent, declares its options and, in the
    callback, puts its objects together.
-2. Include it in `cmd/empiric/main.cc` and call it there.
+2. Include it in `cmd/empiric/router.cc` and call it there.
 3. Put its classes in the `inner/` that [Layers](#layers) names.
 4. Describe it in `docs/commands/<group>.md`, under `## <group> <command>`,
    with every long option.
@@ -126,6 +126,8 @@ A class with logic of its own, such as a parser, has its test beside it:
 - What the files of a mount do is tested by `UnitMount` of
   [empiricd](cmd/empiricd/README.md): it calls the operations of FUSE with no
   mount.
+- A command of empiric is tested by `UnitClient` of
+  [empiric](cmd/empiric/README.md): it runs the whole command line on such a mount.
 - Real mounts, processes, signals and what a command prints are of
   [tests/](../tests/README.md). A test there goes only when a unit test fails on
   the same break: verify this once by breaking the code.

@@ -4,6 +4,7 @@
 #include <cmath>
 #include <cstdint>
 #include <cstring>
+#include <limits>
 #include <stdexcept>
 #include <vector>
 
@@ -91,7 +92,7 @@ namespace empiric::cmd::empiric::inner::attr {
             type != tensorflow::DT_BOOL;
         for (int64_t i = 0; i < count; ++i) {
             const double v = values[static_cast<size_t>(i)];
-            if (integer && v != std::trunc(v)) {
+            if (integer && !Fits(v, type)) {
                 std::string message = "the value " + Shortest(v);
                 message += " of the tensor of " + from;
                 message += " is not an " + to;
@@ -129,6 +130,34 @@ namespace empiric::cmd::empiric::inner::attr {
         }
 
         return out;
+    }
+
+    bool Converter::Fits(double v, tensorflow::DataType type) {
+        const auto in = [v]<typename T>(T) {
+            return v == std::trunc(v) &&
+                v >= static_cast<double>(std::numeric_limits<T>::lowest()) &&
+                v < std::ldexp(1.0, std::numeric_limits<T>::digits); // the greatest and 1
+        };
+        switch (type) {
+            case tensorflow::DT_INT8:
+                return in(int8_t{});
+            case tensorflow::DT_INT16:
+                return in(int16_t{});
+            case tensorflow::DT_INT32:
+                return in(int32_t{});
+            case tensorflow::DT_INT64:
+                return in(int64_t{});
+            case tensorflow::DT_UINT8:
+                return in(uint8_t{});
+            case tensorflow::DT_UINT16:
+                return in(uint16_t{});
+            case tensorflow::DT_UINT32:
+                return in(uint32_t{});
+            case tensorflow::DT_UINT64:
+                return in(uint64_t{});
+            default:
+                return true; // not a number: refused by its type
+        }
     }
 
     std::string Converter::Shortest(double v) {
