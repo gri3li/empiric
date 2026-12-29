@@ -7,14 +7,16 @@
 
 #include <string>
 
+#include "tensorflow/core/framework/op_def.pb.h"
+
 namespace empiric::inner::op {
 
     class LibraryLoader {
       public:
-        // Loads the library at `path` for the life of the process; one loaded
-        // already stays as it is. Throws tf::Error("<path>: ...") when it cannot
+        // Loads the library at `path` for the life of the process and gives its
+        // ops; one loaded already stays as it is. Throws tf::Error("<path>: ...") when it cannot
         // be loaded, such as one built for another TensorFlow.
-        void Load(const std::string& path) const;
+        tensorflow::OpList Load(const std::string& path) const;
     };
 
 }

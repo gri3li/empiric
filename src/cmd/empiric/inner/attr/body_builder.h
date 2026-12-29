@@ -30,7 +30,7 @@ namespace empiric::cmd::empiric::inner::attr {
         ) const;
 
         // Sets in `node`, of the body of `function`, the attributes of
-        // OpDefReader::Inferred() that it has not, as TensorFlow infers them in a
+        // op::Registry::Inferred() that it has not, as TensorFlow infers them in a
         // graph and not in a body: a type from the type of an input, N and a list
         // of types from the count of the inputs. The type of an input is of the
         // signature, for an argument, or of the OpDef and the attributes of the

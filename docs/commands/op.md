@@ -5,33 +5,10 @@ it reads the same op registry that checks the graph, so what it shows is what
 empiricd accepts. `--op-library <path>` adds the ops of a library of
 [custom ops](../concepts.md#custom-ops), and may be repeated.
 
-- [`op ls`](#op-ls) — list the ops
 - [`op show`](#op-show) — one op: signature, attributes, an example
 
-The output is meant for pipes, so the commands have no filters of their own:
-use `grep`.
-
-## op ls
-
-```
-empiric op ls [-a] [-k] [--op-library <path>]...
-```
-
-Lists the ops, one per line, sorted by name: `name<TAB>summary`.
-
-```bash
-empiric op ls | grep -i matmul
-empiric op ls | cut -f1          # names only
-```
-
-| Option | Meaning |
-|---|---|
-| `--op-library <path>` | List the ops of a library of custom ops too. |
-| `-a, --all` | Also list internal ops, whose names start with `_`, such as `_Send`. |
-| `-k, --kernel` | List only the ops an empiricd server can run: those with a CPU kernel (not `PyFunc`, which needs Python). |
-
-Few ops have a summary: TensorFlow keeps the texts in its `api_def` files,
-which its Python package does not ship.
+The list of ops is in a mount, a file per op with the text of `op show`:
+[`.empiric/ops/`](../concepts.md#the-ops).
 
 ## op show
 

@@ -3,6 +3,7 @@
 #include <fstream>
 #include <sstream>
 #include <stdexcept>
+#include <system_error>
 
 #include "inner/layout/location.h"
 #include "inner/mounts/mount.h"
@@ -32,11 +33,7 @@ namespace empiric::cmd::empiric::inner::client {
             if (std::filesystem::exists(file)) {
                 throw;
             }
-            throw std::runtime_error(
-                std::string(error.what()) +
-                "\nhint: the mount is of an older empiricd: empiric "
-                "mount down, then up"
-            );
+            throw std::runtime_error(std::string(error.what()) + kOlder);
         }
         tensorflow::GraphDef def;
         if (!def.ParseFromString(bytes)) {
@@ -58,12 +55,24 @@ namespace empiric::cmd::empiric::inner::client {
         if (!mounts_.Find(::empiric::inner::mounts::Mount::Path(root.string()))) {
             return;
         }
-        std::istringstream lines(
-            ReadFile(root / ::empiric::inner::layout::Location::kInfo, "op-libraries")
-        );
-        std::string library;
-        while (std::getline(lines, library)) {
-            library_loader_.Load(library);
+        const std::filesystem::path ops = root / ::empiric::inner::layout::Location::kInfo /
+            ::empiric::inner::layout::Location::kOpsDir;
+        std::error_code error;
+        const std::filesystem::directory_iterator libraries(ops, error);
+        if (error) {
+            throw std::runtime_error(ops.string() + ": cannot read it" + kOlder);
+        }
+        for (const std::filesystem::directory_entry& library : libraries) {
+            // TensorFlow itself is built in.
+            if (library.path().filename() == ::empiric::inner::layout::Location::kTensorFlow) {
+                continue;
+            }
+            std::string path = ReadFile(
+                library.path(),
+                ::empiric::inner::layout::Location::kLibraryPath
+            );
+            path.pop_back(); // the line break
+            library_loader_.Load(path);
         }
     }
 

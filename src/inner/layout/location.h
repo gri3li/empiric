@@ -6,7 +6,9 @@
 //                                programs that read it: a copy, not to be changed
 //   .empiric/server              the address of the server, grpc://localhost:<port>
 //   .empiric/logdir              the directory of the events of TensorBoard
-//   .empiric/op-libraries        the libraries of custom ops, a path a line
+//   .empiric/ops/tensorflow/<Op> an op of TensorFlow, as empiric op show tells it
+//   .empiric/ops/<lib>/<Op>      an op of a library of custom ops, <lib>.so
+//   .empiric/ops/<lib>/.library  the path of the library
 //   nodes/<scope>/<name>.pbtxt   the node <scope>/<name>; a directory is a scope
 //   nodes/<scope>/.keep.pbtxt    the NoOp that mkdir makes, so the scope exists
 //   library/<f>/function.pbtxt   the function f, without its body
@@ -38,7 +40,10 @@ namespace empiric::inner::layout {
         kSnapshot, // .empiric/graph.pb
         kServer, // .empiric/server
         kLogdir, // .empiric/logdir
-        kOpLibraries, // .empiric/op-libraries
+        kOps, // .empiric/ops/
+        kOpLibrary, // .empiric/ops/<lib>/
+        kOpLibraryPath, // .empiric/ops/<lib>/.library
+        kOp, // .empiric/ops/<lib>/<Op>
         kLibrary, // library/
         kFunctionDir, // library/<f>/
         kFunction, // library/<f>/function.pbtxt
@@ -52,10 +57,16 @@ namespace empiric::inner::layout {
     // a function.
     struct Location {
         // The hidden directory at the root of a mount with what the mount is, one
-        // value per file, as .git/: server, logdir and op-libraries; and the graph.
+        // value per file, as .git/: server and logdir; the graph, and the ops.
         static constexpr char kInfo[] = ".empiric";
         // The whole graph in it.
         static constexpr char kSnapshot[] = "graph.pb";
+        // The directory in it of the ops, a directory a library.
+        static constexpr char kOpsDir[] = "ops";
+        // The library of the ops of TensorFlow itself: it has no kLibraryPath.
+        static constexpr char kTensorFlow[] = "tensorflow";
+        // The file of a library of custom ops with its path. No op has such a name.
+        static constexpr char kLibraryPath[] = ".library";
         // The last part of the name of the NoOp that keeps a scope: "<scope>/.keep".
         static constexpr char kKeep[] = ".keep";
         // The first line of a node file of nodes/: a comment of the text format,
@@ -90,9 +101,10 @@ namespace empiric::inner::layout {
 
         Kind kind;
         std::string function{}; // the function of the area; "" for nodes/
-        // The node, the resource, the scope, "" for the area, or the draft of a
-        // function.
+        // The node, the resource, the scope, "" for the area, the draft of a
+        // function, or the op.
         std::string name{};
+        std::string library{}; // the library of the op, a directory of .empiric/ops/
 
       private:
         static constexpr char kExtension[] = ".pbtxt";

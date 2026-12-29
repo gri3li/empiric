@@ -75,6 +75,16 @@ namespace empiric::cmd::empiricd::inner::files {
         return std::nullopt;
     }
 
+    std::optional<std::string> TreeBuilder::LibraryPath(const std::string& name) const {
+        for (const OpLibrary& library : info_.op_libraries) {
+            if (library.name == name) {
+                return library.path;
+            }
+        }
+
+        return std::nullopt;
+    }
+
     std::optional<Entry> TreeBuilder::Untimed(
         const Graph& graph,
         const ::empiric::inner::layout::Location& location,
@@ -91,7 +101,7 @@ namespace empiric::cmd::empiricd::inner::files {
                     false,
                     {::empiric::inner::layout::Location::kSnapshot,
                      "logdir",
-                     "op-libraries",
+                     ::empiric::inner::layout::Location::kOpsDir,
                      "server"}
                 );
             case Kind::kSnapshot:
@@ -100,13 +110,31 @@ namespace empiric::cmd::empiricd::inner::files {
                 return File(false, info_.server + "\n");
             case Kind::kLogdir:
                 return File(false, info_.logdir + "\n");
-            case Kind::kOpLibraries: {
-                std::string text;
-                for (const std::string& library : info_.op_libraries) {
-                    text += library + "\n";
+            case Kind::kOps:
+                return Dir(false, ops_.Libraries());
+            case Kind::kOpLibrary: {
+                if (!ops_.Has(location.library)) {
+                    return std::nullopt;
+                }
+                std::vector<std::string> names;
+                if (list) {
+                    names = ops_.Ops(location.library);
+                    if (LibraryPath(location.library)) {
+                        names.emplace_back(::empiric::inner::layout::Location::kLibraryPath);
+                    }
                 }
 
-                return File(false, std::move(text));
+                return Dir(false, std::move(names));
+            }
+            case Kind::kOpLibraryPath: {
+                const std::optional<std::string> path = LibraryPath(location.library);
+
+                return path ? std::optional(File(false, *path + "\n")) : std::nullopt;
+            }
+            case Kind::kOp: {
+                std::optional<std::string> text = ops_.Text(location.library, location.name);
+
+                return text ? std::optional(File(false, std::move(*text))) : std::nullopt;
             }
             case Kind::kLibrary: {
                 std::set<std::string> names;

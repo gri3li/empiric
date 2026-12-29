@@ -27,8 +27,8 @@ namespace empiric::cmd::empiric::inner::client {
 
         // The whole graph of the mount at `root`, read once from its
         // .empiric/graph.pb: one version of it, however it changes after.
-        // The libraries of custom ops of the mount are loaded first, from its file
-        // .empiric/op-libraries: its nodes may be of their ops.
+        // The libraries of custom ops of the mount are loaded first, from its
+        // .empiric/ops/: its nodes may be of their ops.
         tensorflow::GraphDef ReadGraph(const std::filesystem::path& root) const;
 
         // The address of the server of the mount at `root`, from its file
@@ -40,6 +40,10 @@ namespace empiric::cmd::empiric::inner::client {
         std::string Logdir(const std::filesystem::path& root) const;
 
       private:
+        // The hint of an error of a mount that has not got what this empiric reads.
+        static constexpr char kOlder[] = "\nhint: the mount is of an older empiricd: empiric "
+                                         "mount down, then up";
+
         // The value of the file `name` of .empiric/: its text without the line
         // break.
         std::string InfoOf(const std::filesystem::path& root, const std::string& name) const;

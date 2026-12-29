@@ -1,13 +1,13 @@
-#include "cmd/empiric/handlers/op/inner/example_builder.h"
+#include "inner/op/example_builder.h"
 
 #include <algorithm>
 #include <cctype>
 #include <string>
 #include <vector>
 
-#include "cmd/empiric/inner/attr/op_def_reader.h"
+#include "inner/op/registry.h"
 
-namespace empiric::cmd::empiric::handlers::op {
+namespace empiric::inner::op {
 
     std::string ExampleBuilder::Build(const tensorflow::OpDef& def) const {
         std::string name = def.name();
@@ -21,7 +21,7 @@ namespace empiric::cmd::empiric::handlers::op {
                 text += " --input ...";
             }
         }
-        const std::vector<std::string> inferred = inner::attr::OpDefReader::Inferred(def);
+        const std::vector<std::string> inferred = Registry::Inferred(def);
         for (const tensorflow::OpDef::AttrDef& attr : def.attr()) {
             if (!attr.has_default_value() &&
                 std::find(inferred.begin(), inferred.end(), attr.name()) == inferred.end()) {

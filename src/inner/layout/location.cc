@@ -22,11 +22,20 @@ namespace empiric::inner::layout {
             if (parts.size() == 2 && parts[1] == "logdir") {
                 return Location{.kind = Kind::kLogdir};
             }
-            if (parts.size() == 2 && parts[1] == "op-libraries") {
-                return Location{.kind = Kind::kOpLibraries};
+            if (parts[1] != kOpsDir || parts.size() > 4) {
+                return std::nullopt;
+            }
+            if (parts.size() == 2) {
+                return Location{.kind = Kind::kOps};
+            }
+            if (parts.size() == 3) {
+                return Location{.kind = Kind::kOpLibrary, .library = parts[2]};
+            }
+            if (parts[3] == kLibraryPath) {
+                return Location{.kind = Kind::kOpLibraryPath, .library = parts[2]};
             }
 
-            return std::nullopt;
+            return Location{.kind = Kind::kOp, .name = parts[3], .library = parts[2]};
         }
         if (parts[0] == "nodes") {
             return InArea("", parts, 1);

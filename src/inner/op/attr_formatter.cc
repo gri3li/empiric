@@ -1,4 +1,4 @@
-#include "cmd/empiric/handlers/op/inner/attr_formatter.h"
+#include "inner/op/attr_formatter.h"
 
 #include <algorithm>
 #include <cstdint>
@@ -9,7 +9,7 @@
 #include "inner/definition/text_formatter.h"
 #include "tensorflow/core/framework/types.h"
 
-namespace empiric::cmd::empiric::handlers::op {
+namespace empiric::inner::op {
 
     std::string AttrFormatter::Value(const tensorflow::AttrValue& value) const {
         switch (value.value_case()) {

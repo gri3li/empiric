@@ -33,7 +33,6 @@
 #include "cmd/empiric/handlers/node/rm.h"
 #include "cmd/empiric/handlers/node/run.h"
 #include "cmd/empiric/handlers/node/show.h"
-#include "cmd/empiric/handlers/op/ls.h"
 #include "cmd/empiric/handlers/op/main.h"
 #include "cmd/empiric/handlers/op/show.h"
 #include "cmd/empiric/handlers/tensor/diff.h"
@@ -43,7 +42,7 @@
 #include "inner/log/tensorflow_sink.h"
 #include "inner/text/color_mode.h"
 
-// The commands, by their path: cli::op::Ls() is handlers/op/ls.h.
+// The commands, by their path: cli::op::Show() is handlers/op/show.h.
 namespace cli = empiric::cmd::empiric::handlers;
 
 int main(int argc, char* argv[]) {
@@ -97,7 +96,6 @@ int main(int argc, char* argv[]) {
     cli::board::Inspect(board, color_mode);
     // The groups of no mount, last: the ops of TensorFlow, then files of tensors.
     CLI::App& op = cli::op::Main(app);
-    cli::op::Ls(op);
     cli::op::Show(op, color_mode);
     CLI::App& tensor = cli::tensor::Main(app);
     cli::tensor::Diff(tensor, color_mode, logger);

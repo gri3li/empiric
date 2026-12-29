@@ -19,7 +19,7 @@ expect "$(on --color=never)" "$plain" "--color=never"
 expect "$(on)" "$plain" "auto in a pipe"
 expect "$(on --color=auto)" "$plain" "--color=auto in a pipe"
 expect "$(NO_COLOR=1 on --color=always)" "$red" "--color=always over NO_COLOR"
-expect_error "--color: bad not in {auto,always,never}" "$EMPIRIC" --color=bad op ls
+expect_error "--color: bad not in {auto,always,never}" "$EMPIRIC" --color=bad op show MatMul
 # tty <env...>: the output of empiric op show matmul on a terminal, as script
 # gives it: its lines end with \r.
 tty() {

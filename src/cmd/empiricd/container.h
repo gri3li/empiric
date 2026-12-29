@@ -16,6 +16,7 @@
 #include "cmd/empiricd/inner/files/draft_store.h"
 #include "cmd/empiricd/inner/files/fuse_api.h"
 #include "cmd/empiricd/inner/files/info.h"
+#include "cmd/empiricd/inner/files/op_store.h"
 #include "cmd/empiricd/inner/files/opener.h"
 #include "cmd/empiricd/inner/files/tree_builder.h"
 #include "cmd/empiricd/inner/files/tree_reader.h"
@@ -37,10 +38,15 @@
 #include "inner/definition/validator.h"
 #include "inner/events/reader.h"
 #include "inner/log/logger.h"
+#include "inner/op/attr_formatter.h"
+#include "inner/op/details_formatter.h"
+#include "inner/op/example_builder.h"
 #include "inner/op/registry.h"
+#include "inner/op/signature_formatter.h"
 #include "inner/source/loader.h"
 #include "inner/source/saver.h"
 #include "inner/tensor/formatter.h"
+#include "inner/text/colorizer.h"
 
 namespace empiric::cmd::empiricd {
 
@@ -72,7 +78,8 @@ namespace empiric::cmd::empiricd {
             , scopes_(store_, graph_committer_, nodes_, keeps_, node_editor_)
             , functions_(graph_committer_, function_editor_, op_registry_)
             , runner_(logger)
-            , tree_(info_, text_formatter_, binary_formatter_)
+            , ops_(info_, op_registry_, op_details_)
+            , tree_(info_, ops_, text_formatter_, binary_formatter_)
             , reader_(store_, graph_committer_, tree_, drafts_)
             , committer_(nodes_, functions_, runner_, text_parser_)
             , resources_(tensor_formatter_)
@@ -133,6 +140,13 @@ namespace empiric::cmd::empiricd {
         inner::graph::ScopeEditor scopes_;
         inner::graph::FunctionEditor functions_;
         inner::files::ChangeRunner runner_;
+        ::empiric::inner::text::Colorizer no_colors_{false}; // files are plain
+        ::empiric::inner::op::SignatureFormatter op_signatures_{no_colors_};
+        ::empiric::inner::op::AttrFormatter op_attrs_{text_formatter_};
+        ::empiric::inner::op::ExampleBuilder op_examples_;
+        ::empiric::inner::op::DetailsFormatter
+            op_details_{op_registry_, op_signatures_, no_colors_, op_attrs_, op_examples_};
+        inner::files::OpStore ops_;
         inner::files::TreeBuilder tree_;
         inner::files::DraftStore drafts_;
         inner::files::TreeReader reader_;

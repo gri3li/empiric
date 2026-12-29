@@ -20,7 +20,7 @@ date. This reference explains the behavior behind the options.
 | [`empiric fn`](fn.md) | functions in `library/` | `show`, `mk`, `ch`, `rm` |
 | [`empiric mount`](mount.md) | mounts: a graph at a directory, with its server | `up`, `down`, `show`, `ls` |
 | [`empiric board`](board.md) | TensorBoard on the logdir of a graph | `up`, `down`, `show`, `ls`, `inspect` |
-| [`empiric op`](op.md) | the TensorFlow op reference; no mount needed | `ls`, `show` |
+| [`empiric op`](op.md) | the TensorFlow op reference; no mount needed | `show` |
 | [`empiric tensor`](tensor.md) | tensors in `.npy` and `.pb` files; no mount needed | `diff` |
 | [`empiric check`](check.md) | the whole graph of a mount: all that is wrong with it | — |
 | [`empiricd`](empiricd.md) | the daemon itself | — |

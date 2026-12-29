@@ -4,5 +4,3 @@
 build_op_library "$WORK/times_two.so"
 expect_error "no op EmpiricTestTimesTwo" "$EMPIRIC" op show EmpiricTestTimesTwo
 expect_ok "$EMPIRIC" op show --op-library "$WORK/times_two.so" EmpiricTestTimesTwo
-"$EMPIRIC" op ls --op-library "$WORK/times_two.so" >"$WORK/ops"
-grep -q '^EmpiricTestTimesTwo' "$WORK/ops" || fail "op ls has no EmpiricTestTimesTwo"

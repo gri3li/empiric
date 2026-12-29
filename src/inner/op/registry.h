@@ -29,8 +29,9 @@ namespace empiric::inner::op {
         // each once, by name; none for an op that no device runs, such as PyFunc.
         std::vector<std::string> Devices(const std::string& name) const;
 
-        // Whether a server of empiricd runs the op `name`: it has a kernel for CPU.
-        bool RunsOnCpu(const std::string& name) const;
+        // The attributes of `def` that TensorFlow infers from the inputs: the
+        // types and the sizes of its arguments, such as T and N of AddN.
+        static std::vector<std::string> Inferred(const tensorflow::OpDef& def);
 
       private:
         // `text` in lower case.

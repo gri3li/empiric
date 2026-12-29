@@ -211,9 +211,10 @@ writer buffers the traces, so empiricd flushes it every second.
 the graph does not change.
 
 **The reference.** `empiric op` reads the op registry of the TensorFlow build
-that empiric links against: no mount and no server needed. It is the same
-registry that checks the definition, so what it reports is exactly what
-a commit accepts.
+that empiric links against: no mount and no server needed. `.empiric/ops/` shows
+the registry of empiricd, the libraries of custom ops included, in the same
+text. It is the registry that checks the definition, so what both report is
+exactly what a commit accepts.
 
 **A resource.** `cat resources/w`: empiricd finds `w` among the resources
 declared by the definition, builds a small graph for it (`VarHandleOp` →
@@ -254,6 +255,7 @@ What a user sees of each is in [Concepts](concepts.md) and
 | a commit, and the graph file read anew | `graph::Committer`, with `inner::definition::NodeChecker` for a node by itself, `Completer` for the attributes and `graph::NodeTimes` for the node times |
 | an edit, the same for empiricd and a client | `inner::definition::NodeEditor`, `FunctionEditor`, `Validator` |
 | the files of a mount | `files::TreeReader` and `TreeBuilder` to read, `files::Committer` for what is written |
+| the ops of a mount | `files::OpStore`, with `inner::op::DetailsFormatter` for the text |
 | resources | `resources::Reader`, `resources::Remover` |
 | a mount, found by a client | `client::Locator`, `client::Reader` |
 | a run | `handlers::node::Runner`, with `graph::PartExtractor` for the part it needs and `inner::definition::Completer` for the attributes |

@@ -37,8 +37,9 @@ For the graph `y = x * w` mounted at `/mnt/graph`:
 └── .empiric/              information about the mount
     ├── graph.pb           the whole GraphDef in the binary format, for programs
     ├── server             grpc://127.0.0.1:1561
-    ├── op-libraries       libraries of custom ops, one path a line
-    └── logdir             /home/me/graph.events
+    ├── logdir             /home/me/graph.events
+    └── ops/               the ops a node may be of, one file per op
+        └── tensorflow/
 ```
 
 The usual tools are enough to explore a graph: `ls`, `cat`, `grep`, `find`.
@@ -149,6 +150,34 @@ nodes changed. Rewriting a node with the same text keeps its times.
 **Consistent reads.** A file opened for reading keeps the text it had at
 `open()`, even if the graph changes while it is read.
 
+## The ops
+
+`.empiric/ops/` has every op that a node of the mount may be of, a directory per
+library and a file per op:
+
+```
+.empiric/ops/
+├── tensorflow/                    the ops of TensorFlow itself
+│   ├── MatMul
+│   └── ...
+└── binance_history_dataset/       a library of custom ops, by the name of its file
+    ├── .library                   its path
+    └── BinanceHistoryDataset
+```
+
+A file has the text of [`empiric op show`](commands/op.md#op-show): the
+signature, the kernels, the attributes and an `empiric node mk` command to copy.
+
+```bash
+cd /mnt/graph/.empiric/ops/tensorflow
+ls | grep -i matmul            # find an op by name
+cat MatMul                     # what it takes and gives
+grep -lw '^kernels.*CPU' *     # the ops a server of empiricd can run
+```
+
+Internal ops, whose names start with `_`, such as `_Send`, are not there. The
+files are read-only and stay the same as long as the graph is mounted.
+
 ## Custom ops
 
 A graph may use ops that are not built into TensorFlow, such as those of
@@ -161,12 +190,13 @@ library:
 empiric mount up --op-library ./binance_history_dataset.so graph.pbtxt /mnt/graph
 ```
 
-The mount lists the libraries in `.empiric/op-libraries`, and every `empiric`
-command on the mount loads them from there, so nothing else needs the option.
+The library is then a directory of [`.empiric/ops/`](#the-ops), and every `empiric`
+command on the mount loads it from there, so nothing else needs the option.
 [`empiric op`](commands/op.md) needs no mount and takes `--op-library` itself.
 
 A library must be built for the same TensorFlow version and machine as
-empiric. It is not saved in the graph file: give `--op-library` at every mount.
+empiric. The names of the files must differ, without the extension, and none may be
+`tensorflow`. A library is not saved in the graph file: give `--op-library` at every mount.
 Without it, the nodes of its ops cannot be written or run, and
 [`empiric check`](commands/check.md) lists them.
 

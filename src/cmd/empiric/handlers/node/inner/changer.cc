@@ -69,7 +69,7 @@ namespace empiric::cmd::empiric::handlers::node {
             for (const std::string& pair : settings.attrs) {
                 given.insert(pair.substr(0, pair.find('=')));
             }
-            for (const std::string& name : inner::attr::OpDefReader::Inferred(def)) {
+            for (const std::string& name : ::empiric::inner::op::Registry::Inferred(def)) {
                 if (!given.contains(name)) {
                     node.mutable_attr()->erase(name);
                 }

@@ -5,14 +5,15 @@
 #pragma once
 
 #include <CLI/CLI.hpp>
+#include <iostream>
 #include <memory>
 #include <string>
 #include <vector>
 
-#include "cmd/empiric/handlers/op/inner/attr_formatter.h"
-#include "cmd/empiric/handlers/op/inner/details_printer.h"
-#include "cmd/empiric/handlers/op/inner/example_builder.h"
 #include "inner/definition/text_formatter.h"
+#include "inner/op/attr_formatter.h"
+#include "inner/op/details_formatter.h"
+#include "inner/op/example_builder.h"
 #include "inner/op/library_loader.h"
 #include "inner/op/registry.h"
 #include "inner/op/signature_formatter.h"
@@ -52,12 +53,13 @@ namespace empiric::cmd::empiric::handlers::op {
             const ::empiric::inner::op::Registry registry;
             const ::empiric::inner::text::Colorizer colorizer(color_mode.Out());
             const ::empiric::inner::op::SignatureFormatter formatter(colorizer);
-            const AttrFormatter attrs(text_formatter);
-            const ExampleBuilder examples;
-            const DetailsPrinter
-                printer(registry, formatter, colorizer, attrs, examples, text_formatter);
+            const ::empiric::inner::op::AttrFormatter attrs(text_formatter);
+            const ::empiric::inner::op::ExampleBuilder examples;
+            const ::empiric::inner::op::DetailsFormatter
+                details(registry, formatter, colorizer, attrs, examples);
+            const tensorflow::OpDef def = registry.Get(*op);
 
-            printer.Print(*op, {.raw = *raw});
+            std::cout << (*raw ? text_formatter.Message(def) : details.Format(def));
         });
 
         return command;

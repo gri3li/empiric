@@ -19,6 +19,7 @@
 
 #include "cmd/empiricd/inner/files/entry.h"
 #include "cmd/empiricd/inner/files/info.h"
+#include "cmd/empiricd/inner/files/op_store.h"
 #include "cmd/empiricd/inner/graph/graph.h"
 #include "inner/definition/binary_formatter.h"
 #include "inner/definition/text_formatter.h"
@@ -31,10 +32,12 @@ namespace empiric::cmd::empiricd::inner::files {
         // What it takes must outlive it.
         TreeBuilder(
             const Info& info,
+            const OpStore& ops,
             const ::empiric::inner::definition::TextFormatter& text_formatter,
             const ::empiric::inner::definition::BinaryFormatter& binary_formatter
         )
             : info_(info)
+            , ops_(ops)
             , text_formatter_(text_formatter)
             , binary_formatter_(binary_formatter) {}
 
@@ -70,6 +73,9 @@ namespace empiric::cmd::empiricd::inner::files {
             bool list
         );
 
+        // The path of the library of custom ops `name`; none for TensorFlow itself.
+        std::optional<std::string> LibraryPath(const std::string& name) const;
+
         // The entry of `location`, without its times; a node gets its own.
         std::optional<Entry> Untimed(
             const graph::Graph& graph,
@@ -78,6 +84,7 @@ namespace empiric::cmd::empiricd::inner::files {
         ) const;
 
         const Info& info_;
+        const OpStore& ops_;
         const ::empiric::inner::definition::TextFormatter& text_formatter_;
         const ::empiric::inner::definition::BinaryFormatter& binary_formatter_;
     };

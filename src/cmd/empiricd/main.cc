@@ -19,6 +19,7 @@
 #include <memory>
 #include <stdexcept>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "cmd/empiricd/container.h"
@@ -27,6 +28,7 @@
 #include "cmd/empiricd/inner/daemon/fuse_server.h"
 #include "cmd/empiricd/inner/daemon/graph_locker.h"
 #include "cmd/empiricd/inner/daemon/listen_binder.h"
+#include "cmd/empiricd/inner/daemon/op_library_loader.h"
 #include "cmd/empiricd/inner/daemon/signal_gate.h"
 #include "cmd/empiricd/inner/daemon/tf_server.h"
 #include "inner/cli11/formatter.h"
@@ -142,23 +144,21 @@ int main(int argc, char* argv[]) {
     if (!locker.Lock(events, graph)) {
         return 1;
     }
-    // Before the graph is read, which may have their ops. Absolute, for the
-    // clients, which load them too.
+    // Before the graph is read, which may have their ops.
     const empiric::inner::op::LibraryLoader library_loader;
-    for (std::string& library : libraries) {
-        library = std::filesystem::absolute(library).lexically_normal().string();
-        try {
-            library_loader.Load(library);
-        } catch (const std::exception& error) {
-            logger.Error(std::string("--op-library: ") + error.what());
+    const startup::OpLibraryLoader op_library_loader(library_loader);
+    std::vector<empiric::cmd::empiricd::inner::files::OpLibrary> op_libraries;
+    try {
+        op_libraries = op_library_loader.Load(libraries);
+    } catch (const std::exception& error) {
+        logger.Error(std::string("--op-library: ") + error.what());
 
-            return 1;
-        }
+        return 1;
     }
     const empiric::cmd::empiricd::inner::files::Info info{
         .server = "grpc://" + address,
         .logdir = events.string(),
-        .op_libraries = libraries,
+        .op_libraries = std::move(op_libraries),
     };
     // Lives until the unmount. The server is never freed: see inner/daemon/tf_server.h.
     std::unique_ptr<empiric::cmd::empiricd::Container> container;
