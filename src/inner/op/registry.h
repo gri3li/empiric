@@ -26,7 +26,7 @@ namespace empiric::inner::op {
         bool Has(const std::string& name) const;
 
         // The devices that the op `name` has a kernel for, such as CPU and GPU,
-        // each once, by name; none for an op that no device runs, such as PyFunc.
+        // each once, by name, but those of XLA; none for an op that no device runs, such as PyFunc.
         std::vector<std::string> Devices(const std::string& name) const;
 
         // The attributes of `def` that TensorFlow infers from the inputs: the

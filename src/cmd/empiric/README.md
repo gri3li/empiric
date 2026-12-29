@@ -40,8 +40,8 @@ its command line in [src/cmd/](../README.md).
   value. A command that has told all throws `CLI::RuntimeError` with its code.
 - `cli` is short for `empiric::cmd::empiric::handlers` in `router.cc`.
 - A test of a command runs its command line by `UnitClient`: what it prints, its
-  exit code and what it changes. What runs on a server, and one whole run a
-  command, is of [tests/](../../../tests/README.md).
+  exit code and what it changes. What needs a real
+  mount, a process or its signals is of [tests/](../../../tests/README.md).
 
 ### Commands
 

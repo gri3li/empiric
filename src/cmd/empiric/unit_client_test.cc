@@ -69,8 +69,8 @@ namespace empiric::cmd::empiric {
         const std::filesystem::path kept_;
     };
 
-    UnitClient::UnitClient(const std::string& text)
-        : mount_(text) {
+    UnitClient::UnitClient(const std::string& text, const std::string& server)
+        : mount_(text, "graph.pbtxt", server) {
         std::string dir = (std::filesystem::temp_directory_path() / "client.XXXXXX").string();
         if (!mkdtemp(dir.data())) {
             throw std::runtime_error("no directory for a client");
@@ -158,8 +158,10 @@ namespace empiric::cmd::empiric {
                 std::ofstream(file, std::ios::binary) << text;
             }
         }
-        std::ofstream(root_ / ".empiric/graph.pb", std::ios::binary)
-            << mount_.Get("/.empiric/graph.pb");
+        for (const std::string name : {"graph.pb", "server", "logdir"}) {
+            std::ofstream(root_ / ".empiric" / name, std::ios::binary)
+                << mount_.Get("/.empiric/" + name);
+        }
     }
 
     void UnitClient::Follow(const Files& before, const Files& after) {

@@ -5,7 +5,9 @@
 Tests of the commands from the user's point of view: a mount, files, exit
 codes. What one class does with its values, such as every form of an attribute, is
 tested beside the class, in a [unit test](../src/README.md#a-unit-test): it is
-quicker and takes more cases. A test here says that a command uses it.
+quicker and takes more cases. So is what a command prints and changes, and a run of
+a node. A test here is of what is real only outside of one program: a mount, a
+process and its signals, the shell and the tools, a client of TensorFlow.
 
 ## Rules
 

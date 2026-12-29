@@ -32,7 +32,7 @@ namespace empiric::inner::cli11 {
  *
  * A description of a command, an option or a positional is one sentence, as in
  * docker: capitalized, on one line, with no final period
- * (tests/cli-help-descriptions.test.sh checks them).
+ * (router_test.cc checks them).
  */
     class Formatter : public CLI::Formatter {
       public:

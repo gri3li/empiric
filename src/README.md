@@ -127,8 +127,9 @@ A class with logic of its own, such as a parser, has its test beside it:
   [empiricd](cmd/empiricd/README.md): it calls the operations of FUSE with no
   mount.
 - A command of empiric is tested by `UnitClient` of
-  [empiric](cmd/empiric/README.md): it runs the whole command line on such a mount.
-- Real mounts, processes, signals and what a command prints are of
+  [empiric](cmd/empiric/README.md): it runs the whole command line on such a mount. For `node run` and
+  `resources/`, `UnitMount::Server()` is a server in the same process.
+- Real mounts, processes and signals are of
   [tests/](../tests/README.md). A test there goes only when a unit test fails on
   the same break: verify this once by breaking the code.
 - The program runs from the root of the project, so `tests/data/` is a path.

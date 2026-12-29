@@ -80,7 +80,11 @@ namespace empiric::inner::op {
         kernels.ParseFromArray(buffer->data, static_cast<int>(buffer->length));
         std::set<std::string> devices;
         for (const tensorflow::KernelDef& kernel : kernels.kernel()) {
-            devices.insert(kernel.device_type());
+            // XLA_CPU_JIT and the like are of the compiler, not to place a node on,
+            // and are there only once a graph has run in this process.
+            if (!kernel.device_type().starts_with("XLA_")) {
+                devices.insert(kernel.device_type());
+            }
         }
 
         return {devices.begin(), devices.end()};

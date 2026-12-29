@@ -101,15 +101,14 @@ $(BUILD)/bin/empiricd: LDLIBS += $(TF_LIBS) $(shell pkg-config --libs fuse3)
 $(BUILD)/bin/empiricd: LDLIBS += -ldl -Wl,--export-dynamic-symbol=bind
 
 # The unit tests, *_test.cc beside the class they test, are one program, so that
-# TensorFlow is linked and loaded once. It has the classes of both commands, but
-# the bind() of empiricd, listen_binder.h, which would take the place of that of libc.
+# TensorFlow is linked and loaded once. It has the classes of both commands, and as
+# empiricd their bind(), so that its server listens at the loopback only.
 UNIT_OBJ := $(call obj,src/unit_main.cc $(shell find src -name '*_test.cc') \
-	$(filter-out src/cmd/empiricd/inner/daemon/listen_binder.cc, \
-		$(call sources,src/cmd/empiric/router.cc src/cmd/*/handlers/*/inner/*.cc src/cmd/*/inner/*/*.cc)))
+	$(call sources,src/cmd/empiric/router.cc src/cmd/*/handlers/*/inner/*.cc src/cmd/*/inner/*/*.cc))
 
 $(BUILD)/unit: $(UNIT_OBJ) $(LIB)
 	$(CXX) $(LDFLAGS) -o $@ $^ $(LDLIBS)
-$(BUILD)/unit: LDLIBS += $(TF_LIBS) $(shell pkg-config --libs fuse3)
+$(BUILD)/unit: LDLIBS += $(TF_LIBS) $(shell pkg-config --libs fuse3) -ldl -Wl,--export-dynamic-symbol=bind
 
 # The library of custom ops of the tests, as TensorFlow says to build one.
 $(BUILD)/times_two.so: tests/data/times_two.cc $(BUILD)/cxxflags | $(TF)

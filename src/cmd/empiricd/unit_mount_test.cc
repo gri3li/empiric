@@ -1,9 +1,13 @@
 #include <algorithm>
+#include <arpa/inet.h>
 #include <cstdlib>
 #include <fcntl.h>
 #include <fstream>
 #include <iterator>
+#include <netinet/in.h>
+#include <sstream>
 #include <stdexcept>
+#include <sys/socket.h>
 #include <sys/stat.h>
 #include <unistd.h>
 #include <vector>
@@ -20,6 +24,8 @@
 #include "cmd/empiricd/handlers/unlink.h"
 #include "cmd/empiricd/handlers/utimens.h"
 #include "cmd/empiricd/handlers/write.h"
+#include "cmd/empiricd/inner/daemon/listen_binder.h"
+#include "cmd/empiricd/inner/daemon/tf_server.h"
 #include "cmd/empiricd/unit_mount.h"
 
 // In place of the one of libfuse, which knows only the threads of its loop.
@@ -61,7 +67,48 @@ namespace empiric::cmd::empiricd {
 
     Container* UnitMount::current_ = nullptr;
 
-    UnitMount::UnitMount(const std::string& text, const std::string& name) {
+    const std::string& UnitMount::Server() {
+        static const std::string server = [] {
+            const int fd = socket(AF_INET, SOCK_STREAM | SOCK_CLOEXEC, 0);
+            sockaddr_in address{};
+            address.sin_family = AF_INET;
+            address.sin_addr.s_addr = htonl(INADDR_LOOPBACK); // and a free port
+            socklen_t size = sizeof(address);
+            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): the API of sockets
+            auto* const any = reinterpret_cast<sockaddr*>(&address);
+            const bool found = bind(fd, any, size) == 0 && getsockname(fd, any, &size) == 0;
+            close(fd);
+            if (!found) {
+                throw std::runtime_error("no port for a server");
+            }
+            const std::string at = inner::daemon::ListenBinder().At(
+                "127.0.0.1:" + std::to_string(ntohs(address.sin_port))
+            );
+            inner::daemon::TfServer().Start(at);
+
+            return "grpc://" + at;
+        }();
+
+        return server;
+    }
+
+    void UnitMount::Clean(const std::string& path) {
+        std::istringstream names(Names(path));
+        for (std::string name; names >> name;) {
+            const std::string child = std::string(path).append("/").append(name);
+            if (S_ISDIR(Stat(child).st_mode)) {
+                Clean(child);
+            } else {
+                Remove(child);
+            }
+        }
+    }
+
+    UnitMount::UnitMount(
+        const std::string& text,
+        const std::string& name,
+        const std::string& server
+    ) {
         std::string dir = (std::filesystem::temp_directory_path() / "unit.XXXXXX").string();
         if (!mkdtemp(dir.data())) {
             throw std::runtime_error("no directory for a mount");
@@ -74,7 +121,7 @@ namespace empiric::cmd::empiricd {
             container_ = std::make_unique<Container>(
                 path_,
                 inner::files::Info{
-                    .server = "grpc://127.0.0.1:1561",
+                    .server = server,
                     .logdir = (dir_ / "graph.events").string(),
                     .op_libraries = {},
                 },

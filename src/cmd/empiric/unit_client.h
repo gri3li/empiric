@@ -4,8 +4,8 @@
 // what it has changed there is then done to the mount, in its order: directories
 // made, files removed, files written, directories removed.
 //
-// What needs a real mount is not here: a server, so node run, the table of
-// mounts, and the refusal of a write by empiricd.
+// What needs a real mount is not here: the table of mounts, and the refusal of a
+// write by empiricd.
 
 #pragma once
 
@@ -26,8 +26,9 @@ namespace empiric::cmd::empiric {
             std::string err;
         };
 
-        // `text` is of the graph, as for UnitMount.
-        explicit UnitClient(const std::string& text);
+        // `text` is of the graph, as for UnitMount. node run needs a server:
+        // UnitMount::Server().
+        explicit UnitClient(const std::string& text, const std::string& server = "");
         ~UnitClient();
         UnitClient(const UnitClient&) = delete;
         UnitClient& operator=(const UnitClient&) = delete;

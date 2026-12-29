@@ -162,9 +162,9 @@ commands in `build/bin/` stay as they are: `make build` renews them.
 Some tests check the project rather than one behavior, so they fail until what
 you added is complete:
 
-- `docs-commands`: every command and long option is described in
-  `docs/commands/`;
-- `cli-help-descriptions` and `cli-help-layout`: the form of `--help`;
+- `Router: every command and option is in docs/commands/` of the unit tests, and
+  `docs-commands` for empiricd;
+- `Router: each description of a help is a sentence`: the form of `--help`;
 - `scripts-help`: every script has `--help` and a target of the `Makefile`.
 
 ## Debugging
