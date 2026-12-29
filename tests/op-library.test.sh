@@ -2,7 +2,7 @@
 # .empiric/ops/ has a directory of the library with its ops and its path, and
 # empiric, which loads it from there, makes, shows and runs a node of its op.
 . "$(dirname "$0")/lib/lib.sh"
-build_op_library "$WORK/times_two.so"
+op_library "$WORK/times_two.so"
 start tests/data/custom.pbtxt --op-library "$WORK/times_two.so"
 ops=$VFS/.empiric/ops
 expect "$(names "$ops")" "tensorflow times_two" "the libraries of the mount"

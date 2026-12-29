@@ -48,6 +48,7 @@ docker exec --interactive --tty empiric-dev bash
 - `libfuse3` and its headers (`libfuse3-dev` on Debian, `fuse3-devel` on
   Fedora)
 - doctest (`doctest-dev`), for the unit tests only
+- mold, if you like: it links in a second what takes ten
 - CLI11 2.5 or newer (`libcli11-dev`; Debian trixie has only 2.4.1, so take it
   from forky, as the `Dockerfile` does)
 - Python 3 with TensorFlow: empiric links against the C++ libraries of the

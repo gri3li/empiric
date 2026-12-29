@@ -3,7 +3,7 @@
 # mounts anything; the same file twice is one library.
 . "$(dirname "$0")/lib/lib.sh"
 mkdir "$WORK/a" "$WORK/b" "$VFS"
-build_op_library "$WORK/a/ops.so"
+op_library "$WORK/a/ops.so"
 cp "$WORK/a/ops.so" "$WORK/b/ops.so"
 cp "$WORK/a/ops.so" "$WORK/tensorflow.so"
 cp tests/data/mul.pbtxt "$WORK/graph.pbtxt"

@@ -1,5 +1,5 @@
 // A custom op for the tests of --op-library: EmpiricTestTimesTwo(x) = 2 * x, of
-// floats. build_op_library of lib/lib.sh makes it a library.
+// floats. make builds it, times_two.so, and op_library of lib/lib.sh gives it to a test.
 
 #include "tensorflow/core/framework/op.h"
 #include "tensorflow/core/framework/op_kernel.h"

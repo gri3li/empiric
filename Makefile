@@ -9,6 +9,9 @@ CXXFLAGS += $(shell cat compile_flags.txt)
 # own, in build/werror/: in one place, each kind would rebuild all of the other.
 CXXFLAGS += $(if $(WERROR),-Werror)
 BUILD := $(if $(WERROR),build/werror,build)
+# mold links a command in a second, the linker of binutils in ten; it is used if
+# it is there.
+LDFLAGS += $(if $(shell command -v mold),-fuse-ld=mold)
 PREFIX ?= /usr/local
 
 # TensorFlow comes from its Python package: build/tensorflow links to it, for
@@ -78,9 +81,10 @@ VERSION := $(shell cat VERSION)
 $(BUILD)/obj/inner/version/formatter.o: CXXFLAGS += -DEMPIRIC_VERSION='"$(VERSION)"'
 $(BUILD)/obj/inner/version/formatter.o: VERSION
 
+# Thin: it has the names of the objects, not a copy of them.
 $(LIB): $(LIB_OBJ)
 	rm -f $@
-	$(AR) rcs $@ $^
+	$(AR) rcsT $@ $^
 
 define command
 $(BUILD)/bin/$(1): $(call obj,$(call sources,src/cmd/$(1)/*.cc src/cmd/$(1)/handlers/*/inner/*.cc src/cmd/$(1)/inner/*/*.cc)) $(LIB)
@@ -97,15 +101,19 @@ $(BUILD)/bin/empiricd: LDLIBS += $(TF_LIBS) $(shell pkg-config --libs fuse3)
 $(BUILD)/bin/empiricd: LDLIBS += -ldl -Wl,--export-dynamic-symbol=bind
 
 # The unit tests, *_test.cc beside the class they test, are one program, so that
-# TensorFlow is linked and loaded once. It has the classes of src/inner/ and of
-# empiric. Those of empiricd would bring its own bind() too, listen_binder.h:
-# leave that file out when a class of empiricd gets a test.
+# TensorFlow is linked and loaded once. It has the classes of both commands, but
+# inner/daemon/ of empiricd: that is the process itself, with a bind() of its own.
 UNIT_OBJ := $(call obj,src/unit_main.cc $(shell find src -name '*_test.cc') \
-	$(call sources,src/cmd/empiric/handlers/*/inner/*.cc src/cmd/empiric/inner/*/*.cc))
+	$(filter-out src/cmd/empiricd/inner/daemon/%, \
+		$(call sources,src/cmd/*/handlers/*/inner/*.cc src/cmd/*/inner/*/*.cc)))
 
 $(BUILD)/unit: $(UNIT_OBJ) $(LIB)
 	$(CXX) $(LDFLAGS) -o $@ $^ $(LDLIBS)
 $(BUILD)/unit: LDLIBS += $(TF_LIBS)
+
+# The library of custom ops of the tests, as TensorFlow says to build one.
+$(BUILD)/times_two.so: tests/data/times_two.cc $(BUILD)/cxxflags | $(TF)
+	$(CXX) $(CXXFLAGS) $(LDFLAGS) -shared -fPIC -o $@ $< -L$(TF) -l:libtensorflow_framework.so.2
 
 # Rebuild after a change of a header.
 -include $(wildcard $(BUILD)/obj/*/*.d $(BUILD)/obj/*/*/*.d $(BUILD)/obj/*/*/*/*.d $(BUILD)/obj/*/*/*/*/*.d $(BUILD)/obj/*/*/*/*/*/*.d)
@@ -120,7 +128,7 @@ uninstall: ## Remove the commands from PREFIX/bin
 
 .PHONY: clean
 clean: ## Remove what was built
-	rm -rf build/obj build/bin build/cxxflags build/pch.h.gch build/libempiric.a build/unit build/werror $(TF)
+	rm -rf build/obj build/bin build/cxxflags build/pch.h.gch build/libempiric.a build/unit build/times_two.so build/werror $(TF)
 
 ##@ Checks
 
@@ -129,7 +137,7 @@ unit: $(BUILD)/unit ## Run the unit tests alone, in seconds
 	$<
 
 .PHONY: test
-test: build unit ## Run the unit tests, then those of tests/, on a new build
+test: build unit $(BUILD)/times_two.so ## Run the unit tests, then those of tests/, on a new build
 	EMPIRIC_BUILD=$(BUILD) scripts/test.sh
 
 .PHONY: format
@@ -142,7 +150,7 @@ lint: $(TF) ## Check the code of src/ with clang-tidy
 
 .PHONY: check
 check: ## Check before a commit: a build without warnings, format, lint, tests
-	$(MAKE) build WERROR=1
+	$(MAKE) build build/werror/times_two.so WERROR=1
 	scripts/format.sh --check
 	scripts/lint.sh
 	$(MAKE) unit WERROR=1

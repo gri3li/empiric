@@ -51,14 +51,11 @@ fail() {
     exit 1
 }
 
-# build_op_library <file.so>: the library of custom ops of
-# tests/data/times_two.cc, built as TensorFlow says to build one.
-build_op_library() {
-    flags=$(python3 -c 'import tensorflow as tf; print(*tf.sysconfig.get_compile_flags(), *tf.sysconfig.get_link_flags())' 2>"$WORK/flags.log") ||
-        fail "build_op_library: $(tail -n 3 "$WORK/flags.log")"
-    # shellcheck disable=SC2086 # the flags are split on purpose
-    ${CXX:-c++} -std=c++17 -shared -fPIC -o "$1" tests/data/times_two.cc $flags >"$WORK/build.log" 2>&1 ||
-        fail "build_op_library: $(cat "$WORK/build.log")"
+# op_library <file.so>: puts there the library of custom ops of
+# tests/data/times_two.cc, which make builds.
+op_library() {
+    [ -r "$BUILD/times_two.so" ] || fail "no $BUILD/times_two.so: run make test"
+    cp "$BUILD/times_two.so" "$1"
 }
 
 # start [graph [option...]]: starts empiricd on a copy of the graph,
