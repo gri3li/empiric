@@ -19,6 +19,7 @@ cmd/                      the programs, a directory each
     handlers/             a FUSE operation per header
     inner/<package>/      the classes that do the work
 inner/<package>/          the classes both programs use
+pch.h                     the headers make compiles once, for a quicker build
 ```
 
 ## Rules

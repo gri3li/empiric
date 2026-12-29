@@ -117,6 +117,16 @@ On Linux, run them by their path, add `build/bin/` to `PATH`, or install
 them: see [Install](docs/install.md). Tests and `scripts/` always run
 `build/bin/` by its path, never whatever is in `PATH`.
 
+`make build WERROR=1` turns warnings into errors. It builds into
+`build/werror/`, apart from `build/`, so neither build makes the other start
+anew. `EMPIRIC_BUILD=build/werror scripts/test.sh` tests its commands.
+
+Most of the time of a build goes to the headers of TensorFlow, so g++ compiles
+those of `src/pch.h` once, about 300 MB for each build. A source still includes all it
+uses: `scripts/lint.sh` reads it without `src/pch.h` and finds what is missing.
+A compiler takes up to 1 GB: where memory is short, as in Docker Desktop, use
+`make build -j4`.
+
 TensorFlow comes from its Python package: `make` symlinks `build/tensorflow`
 to it, from the Python of `.venv/` if there is one, `python3` otherwise.
 `PYTHON=` names another. `clangd` finds the TensorFlow headers after the first
@@ -142,7 +152,8 @@ make check
 ```
 
 It builds with warnings as errors (`WERROR=1`), then runs
-`scripts/format.sh --check`, `scripts/lint.sh` and the tests.
+`scripts/format.sh --check`, `scripts/lint.sh` and the tests on that build. The
+commands in `build/bin/` stay as they are: `make build` renews them.
 
 Some tests check the project rather than one behavior, so they fail until what
 you added is complete:

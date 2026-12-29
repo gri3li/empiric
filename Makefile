@@ -5,8 +5,10 @@
 
 CXXFLAGS ?= -O1 -g
 CXXFLAGS += $(shell cat compile_flags.txt)
-# WERROR=1 turns warnings into errors, as make check does.
+# WERROR=1 turns warnings into errors, as make check does. Its build is of its
+# own, in build/werror/: in one place, each kind would rebuild all of the other.
 CXXFLAGS += $(if $(WERROR),-Werror)
+BUILD := $(if $(WERROR),build/werror,build)
 PREFIX ?= /usr/local
 
 # TensorFlow comes from its Python package: build/tensorflow links to it, for
@@ -23,9 +25,9 @@ TF := build/tensorflow
 # src/cmd/<command>/handlers/<group>/inner/*.cc and
 # src/cmd/<command>/inner/<package>/*.cc into the command.
 CMDS := $(patsubst src/cmd/%/main.cc,%,$(wildcard src/cmd/*/main.cc))
-BINS := $(CMDS:%=build/bin/%)
-LIB := build/libempiric.a
-obj = $(patsubst src/%.cc,build/obj/%.o,$(1))
+BINS := $(CMDS:%=$(BUILD)/bin/%)
+LIB := $(BUILD)/libempiric.a
+obj = $(patsubst src/%.cc,$(BUILD)/obj/%.o,$(1))
 LIB_OBJ := $(call obj,$(wildcard src/inner/*/*.cc))
 
 .DEFAULT_GOAL := help
@@ -35,15 +37,28 @@ LIB_OBJ := $(call obj,$(wildcard src/inner/*/*.cc))
 .PHONY: build
 build: $(BINS) ## Build the commands into build/bin/
 
-build/obj/%.o: src/%.cc build/cxxflags | $(TF)
-	@mkdir -p $(@D)
-	$(CXX) $(CXXFLAGS) -MMD -MP -c -o $@ $<
+# The headers of src/pch.h, compiled once: most of the time of a build is theirs.
+# Of g++ only: clang has its own way. There is no $(BUILD)/pch.h, so one that
+# the compiler cannot use is an error, not a slow build.
+ifeq (,$(findstring clang,$(shell $(CXX) --version)))
+PCH := $(BUILD)/pch.h.gch
+endif
 
-# The flags an object was built with: a change, such as WERROR=1 or another
-# CXXFLAGS, rebuilds every object. The file changes only when they do.
-build/cxxflags: FORCE
+$(BUILD)/pch.h.gch: src/pch.h $(BUILD)/cxxflags | $(TF)
+	$(CXX) $(patsubst -xc++,-xc++-header,$(CXXFLAGS)) -c -o $@ $<
+
+$(BUILD)/obj/%.o: src/%.cc $(BUILD)/cxxflags $(PCH) | $(TF)
 	@mkdir -p $(@D)
-	@echo '$(CXXFLAGS)' | cmp -s - $@ || echo '$(CXXFLAGS)' >$@
+	$(CXX) $(CXXFLAGS) $(if $(PCH),-Winvalid-pch -include $(PCH:.gch=)) -MMD -MP -c -o $@ $<
+
+# What an object was built with: the flags, the compiler and TensorFlow. A change,
+# such as another CXXFLAGS, rebuilds every object. The file changes only when
+# they do.
+$(BUILD)/cxxflags: FORCE | $(TF)
+	@mkdir -p $(@D)
+	@{ echo '$(CXXFLAGS)'; $(CXX) --version | head -n 1; \
+		cksum <$(TF)/include/tensorflow/core/public/release_version.h; } >$@.new
+	@if cmp -s $@.new $@; then rm $@.new; else mv $@.new $@; fi
 
 .PHONY: FORCE
 FORCE:
@@ -58,15 +73,15 @@ $(TF):
 # The version of empiric, for -V: in the file VERSION for now, until CI/CD
 # gives it. Only inner/version gets it, so a new one rebuilds only that file.
 VERSION := $(shell cat VERSION)
-build/obj/inner/version/formatter.o: CXXFLAGS += -DEMPIRIC_VERSION='"$(VERSION)"'
-build/obj/inner/version/formatter.o: VERSION
+$(BUILD)/obj/inner/version/formatter.o: CXXFLAGS += -DEMPIRIC_VERSION='"$(VERSION)"'
+$(BUILD)/obj/inner/version/formatter.o: VERSION
 
 $(LIB): $(LIB_OBJ)
 	rm -f $@
 	$(AR) rcs $@ $^
 
 define command
-build/bin/$(1): $(call obj,$(wildcard src/cmd/$(1)/*.cc src/cmd/$(1)/handlers/*/inner/*.cc src/cmd/$(1)/inner/*/*.cc)) $(LIB)
+$(BUILD)/bin/$(1): $(call obj,$(wildcard src/cmd/$(1)/*.cc src/cmd/$(1)/handlers/*/inner/*.cc src/cmd/$(1)/inner/*/*.cc)) $(LIB)
 	@mkdir -p $$(@D)
 	$$(CXX) $$(LDFLAGS) -o $$@ $$^ $$(LDLIBS)
 endef
@@ -74,13 +89,13 @@ $(foreach c,$(CMDS),$(eval $(call command,$(c))))
 
 # The libraries of TensorFlow, found at run time where build/tensorflow points.
 TF_LIBS = -L$(TF) -l:libtensorflow_cc.so.2 -l:libtensorflow_framework.so.2 -Wl,-rpath,$$(readlink -f $(TF))
-build/bin/empiric: LDLIBS += $(TF_LIBS)
-build/bin/empiricd: LDLIBS += $(TF_LIBS) $(shell pkg-config --libs fuse3)
+$(BUILD)/bin/empiric: LDLIBS += $(TF_LIBS)
+$(BUILD)/bin/empiricd: LDLIBS += $(TF_LIBS) $(shell pkg-config --libs fuse3)
 # Its own bind() goes before the one of libc, for libtensorflow too (listen_binder.h).
-build/bin/empiricd: LDLIBS += -ldl -Wl,--export-dynamic-symbol=bind
+$(BUILD)/bin/empiricd: LDLIBS += -ldl -Wl,--export-dynamic-symbol=bind
 
 # Rebuild after a change of a header.
--include $(wildcard build/obj/*/*.d build/obj/*/*/*.d build/obj/*/*/*/*.d build/obj/*/*/*/*/*.d build/obj/*/*/*/*/*/*.d)
+-include $(wildcard $(BUILD)/obj/*/*.d $(BUILD)/obj/*/*/*.d $(BUILD)/obj/*/*/*/*.d $(BUILD)/obj/*/*/*/*/*.d $(BUILD)/obj/*/*/*/*/*/*.d)
 
 .PHONY: install
 install: $(BINS) ## Copy the commands to PREFIX/bin
@@ -92,13 +107,13 @@ uninstall: ## Remove the commands from PREFIX/bin
 
 .PHONY: clean
 clean: ## Remove what was built
-	rm -rf build/obj build/bin build/cxxflags $(LIB) $(TF)
+	rm -rf build/obj build/bin build/cxxflags build/pch.h.gch build/libempiric.a build/werror $(TF)
 
 ##@ Checks
 
 .PHONY: test
 test: build ## Run the tests on a new build
-	scripts/test.sh
+	EMPIRIC_BUILD=$(BUILD) scripts/test.sh
 
 .PHONY: format
 format: ## Format the code of src/
@@ -113,7 +128,7 @@ check: ## Check before a commit: a build without warnings, format, lint, tests
 	$(MAKE) build WERROR=1
 	scripts/format.sh --check
 	scripts/lint.sh
-	scripts/test.sh
+	EMPIRIC_BUILD=build/werror scripts/test.sh
 
 ##@ Help
 

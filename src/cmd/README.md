@@ -23,7 +23,7 @@ The rules of the code are in [src/](../README.md); here are those of a program.
 - A library that one program needs is listed for it in the `Makefile`:
 
   ```make
-  build/bin/empiricd: LDLIBS += $(shell pkg-config --libs fuse3)
+  $(BUILD)/bin/empiricd: LDLIBS += $(shell pkg-config --libs fuse3)
   ```
 
 - A new program comes with a `README.md` and a line in Subfolders.

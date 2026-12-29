@@ -1,8 +1,9 @@
 #!/bin/sh
 # usage: scripts/test.sh [--jobs <n>] [test...]
 #
-# Run the tests of tests/ on the commands of build/bin/, each in a shell of
-# its own, several at once; make test builds them first. Prints a line per
+# Run the tests of tests/ on the commands of build/bin/, or those of another
+# build, EMPIRIC_BUILD=build/werror for make build WERROR=1, each in a shell of its
+# own, several at once; make test builds them first. Prints a line per
 # test as it ends, then the output of each test that failed, and exits 1 if
 # one did.
 #
@@ -33,8 +34,9 @@ case "${1:-}" in
 esac
 case $jobs in '' | *[!0-9]* | 0) echo "$0: --jobs $jobs: not a number of jobs" >&2; exit 2 ;; esac
 
+build=${EMPIRIC_BUILD:-build}
 for command in empiric empiricd; do
-    [ -x "build/bin/$command" ] || { echo "$0: no build/bin/$command: run make build first" >&2; exit 2; }
+    [ -x "$build/bin/$command" ] || { echo "$0: no $build/bin/$command: run make build first" >&2; exit 2; }
 done
 [ $# -gt 0 ] || set -- tests/*.test.sh
 

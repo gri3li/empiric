@@ -12,8 +12,9 @@
 set -eu
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 cd "$ROOT"
-EMPIRICD=$ROOT/build/bin/empiricd
-EMPIRIC=$ROOT/build/bin/empiric
+BUILD=$ROOT/${EMPIRIC_BUILD:-build}
+EMPIRICD=$BUILD/bin/empiricd
+EMPIRIC=$BUILD/bin/empiric
 PORT=${TEST_PORT:-2700}
 WORK=$(mktemp -d)
 VFS=$WORK/vfs
@@ -65,7 +66,7 @@ build_op_library() {
 build_program() {
     tf=$(readlink -f build/tensorflow)
     # shellcheck disable=SC2046 # the flags are split on purpose
-    ${CXX:-c++} $(cat compile_flags.txt) -o "$1" "$2" -xnone build/libempiric.a -L"$tf" \
+    ${CXX:-c++} $(cat compile_flags.txt) -o "$1" "$2" -xnone "$BUILD/libempiric.a" -L"$tf" \
         -l:libtensorflow_cc.so.2 -l:libtensorflow_framework.so.2 "-Wl,-rpath,$tf" \
         >"$WORK/build.log" 2>&1 || fail "build_program: $(cat "$WORK/build.log")"
 }
