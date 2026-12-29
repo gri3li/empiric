@@ -123,7 +123,10 @@ A class with logic of its own, such as a parser, has its test beside it:
   name starts with the class: `build/unit --test-case='Location*'` runs its tests.
 - Test what the class promises in its header, by its public methods, with real
   objects of what it takes. A class that only passes calls on needs no test.
-- Mounts, processes, signals and what a command prints are of
+- What the files of a mount do is tested by `UnitMount` of
+  [empiricd](cmd/empiricd/README.md): it calls the operations of FUSE with no
+  mount.
+- Real mounts, processes, signals and what a command prints are of
   [tests/](../tests/README.md). A test there goes only when a unit test fails on
   the same break: verify this once by breaking the code.
 - The program runs from the root of the project, so `tests/data/` is a path.

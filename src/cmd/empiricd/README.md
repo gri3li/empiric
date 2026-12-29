@@ -11,6 +11,7 @@ runs a TensorFlow server for it, in the foreground.
 main.cc         the command line, then the start and the loop of FUSE
 container.h     the objects of the process
 handlers/       the FUSE operations, one header per operation
+unit_mount.h    a mount for the unit tests: the container and the operations, no FUSE
 inner/graph/    the definition and its changes
 inner/files/    the open files and what reads and commits them
 inner/daemon/   what the process needs to start and serve
@@ -37,6 +38,9 @@ its command line in [src/cmd/](../README.md).
 - The server listens on loopback unless `--listen` says otherwise, since its
   clients can run any op. `tests/listen-*.test.sh` check where it really
   listens: run them after a change of the version of TensorFlow.
+- A test of what a user sees in the files calls `UnitMount`, not the classes: it
+  stays when they change. A class with cases of its own is tested alone too. What
+  the kernel and the usual tools add, such as `sed -i`, is of [tests/](../../../tests/README.md).
 - `inner/files/fuse_api.h` is where FUSE is included from.
 - The options are declared in `main()`, as [src/cmd/](../README.md) says;
   `main()` passes their values on, and FUSE gets the arguments empiricd makes
