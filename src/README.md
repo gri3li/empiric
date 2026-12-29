@@ -20,6 +20,7 @@ cmd/                      the programs, a directory each
     inner/<package>/      the classes that do the work
 inner/<package>/          the classes both programs use
 pch.h                     the headers make compiles once, for a quicker build
+unit.h unit_main.cc       doctest, and the program of the unit tests
 ```
 
 ## Rules
@@ -87,7 +88,7 @@ pch.h                     the headers make compiles once, for a quicker build
 
 `make` finds new `.cc` files by their directory, so the `Makefile` stays as it
 is. Every change in behavior comes with a test: a new file of
-[tests/](../tests/README.md).
+[tests/](../tests/README.md), a unit test, or both.
 
 ### A command of empiric
 
@@ -110,6 +111,22 @@ A new group also has `handlers/<group>/main.h` with `Main()`, and its file in
 3. Give a new class to `container.h`, after what it depends on.
 4. Describe what a user sees in [docs/concepts.md](../docs/concepts.md), and a
    new error in [docs/commands/empiricd.md](../docs/commands/empiricd.md).
+
+### A unit test
+
+A class with logic of its own, such as a parser, has its test beside it:
+`inner/layout/location_test.cc` tests `location.h`. `make unit` finds each
+`*_test.cc`, builds them into one program and runs it, in seconds.
+
+- Include `unit.h` and use [doctest](https://github.com/doctest/doctest) by its
+  long names, `DOCTEST_TEST_CASE("Location::Parse: ...")` and `DOCTEST_CHECK`. The
+  name starts with the class: `build/unit --test-case='Location*'` runs its tests.
+- Test what the class promises in its header, by its public methods, with real
+  objects of what it takes. A class that only passes calls on needs no test.
+- Mounts, processes, signals and what a command prints are of
+  [tests/](../tests/README.md). A test there goes only when a unit test fails on
+  the same break: verify this once by breaking the code.
+- The program runs from the root of the project, so `tests/data/` is a path.
 
 ### A package
 

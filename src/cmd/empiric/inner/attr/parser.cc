@@ -204,7 +204,7 @@ namespace empiric::cmd::empiric::inner::attr {
                 ++i;
             } else if (c == '[') {
                 const size_t end = text.find(']', i);
-                if (end == std::string::npos || end > close) {
+                if (end == std::string::npos || end >= close) { // the last ] is of the list
                     throw std::invalid_argument("no ] of a shape in " + text);
                 }
                 shapes.push_back(ShapeOf(text.substr(i, end - i + 1)));

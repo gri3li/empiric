@@ -3,3 +3,4 @@ pkg-config
 fuse3
 libfuse3-dev
 libcli11-dev
+doctest-dev

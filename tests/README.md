@@ -3,7 +3,9 @@
 ## Purpose
 
 Tests of the commands from the user's point of view: a mount, files, exit
-codes.
+codes. What one class does with its values, such as every form of an attribute, is
+tested beside the class, in a [unit test](../src/README.md#a-unit-test): it is
+quicker and takes more cases. A test here says that a command uses it.
 
 ## Rules
 
@@ -20,7 +22,7 @@ codes.
   tests/
   ├── <area>-<what>.test.sh   the tests
   ├── lib/lib.sh              the helpers every test sources
-  └── data/                   the graphs of the tests, a custom op and a program
+  └── data/                   the graphs of the tests and a custom op
   ```
 - Each test is atomic: one file, one behavior, named `<area>-<what>.test.sh`,
   such as `rm-used.test.sh`. The comment at its top says what it checks.
@@ -51,7 +53,5 @@ codes.
   them: it works on a copy. They belong to the tests only: `docs/examples/`
   keeps its own copy of `mul.pbtxt`, so a change here never changes the
   example of the docs.
-- A class that no command shows yet is tested by a small program of `data/`,
-  which `build_program` makes; once a command shows it, by the command.
 - A helper that more than one test needs goes in `lib/`, never in a test.
 - POSIX `sh` with `set -eu`, like the scripts in `scripts/`.

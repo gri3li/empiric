@@ -140,11 +140,15 @@ Build and run the tests:
 make test
 ```
 
-They run in parallel, one per CPU. `scripts/test.sh` runs them on the build
+It runs the unit tests, the `*_test.cc` of `src/`, then those of `tests/`.
+`make unit` runs the unit tests alone, in seconds: enough after most edits.
+
+The tests of `tests/` run in parallel, one per CPU. `scripts/test.sh` runs them on the build
 as it is, with options: `scripts/test.sh --jobs 1` runs them one by one, and
 `scripts/test.sh mount-down fn` runs only the named ones.
 
-Every change in behavior comes with a test for it: see [tests/](tests/README.md).
+Every change in behavior comes with a test for it: see
+[tests/](tests/README.md) and [a unit test](src/README.md#a-unit-test).
 Before committing, run:
 
 ```bash
@@ -152,7 +156,7 @@ make check
 ```
 
 It builds with warnings as errors (`WERROR=1`), then runs
-`scripts/format.sh --check`, `scripts/lint.sh` and the tests on that build. The
+`scripts/format.sh --check`, `scripts/lint.sh` and all the tests on that build. The
 commands in `build/bin/` stay as they are: `make build` renews them.
 
 Some tests check the project rather than one behavior, so they fail until what

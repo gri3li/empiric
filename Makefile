@@ -28,7 +28,9 @@ CMDS := $(patsubst src/cmd/%/main.cc,%,$(wildcard src/cmd/*/main.cc))
 BINS := $(CMDS:%=$(BUILD)/bin/%)
 LIB := $(BUILD)/libempiric.a
 obj = $(patsubst src/%.cc,$(BUILD)/obj/%.o,$(1))
-LIB_OBJ := $(call obj,$(wildcard src/inner/*/*.cc))
+# The sources of a pattern without the unit tests, *_test.cc.
+sources = $(filter-out %_test.cc,$(wildcard $(1)))
+LIB_OBJ := $(call obj,$(call sources,src/inner/*/*.cc))
 
 .DEFAULT_GOAL := help
 
@@ -81,7 +83,7 @@ $(LIB): $(LIB_OBJ)
 	$(AR) rcs $@ $^
 
 define command
-$(BUILD)/bin/$(1): $(call obj,$(wildcard src/cmd/$(1)/*.cc src/cmd/$(1)/handlers/*/inner/*.cc src/cmd/$(1)/inner/*/*.cc)) $(LIB)
+$(BUILD)/bin/$(1): $(call obj,$(call sources,src/cmd/$(1)/*.cc src/cmd/$(1)/handlers/*/inner/*.cc src/cmd/$(1)/inner/*/*.cc)) $(LIB)
 	@mkdir -p $$(@D)
 	$$(CXX) $$(LDFLAGS) -o $$@ $$^ $$(LDLIBS)
 endef
@@ -93,6 +95,17 @@ $(BUILD)/bin/empiric: LDLIBS += $(TF_LIBS)
 $(BUILD)/bin/empiricd: LDLIBS += $(TF_LIBS) $(shell pkg-config --libs fuse3)
 # Its own bind() goes before the one of libc, for libtensorflow too (listen_binder.h).
 $(BUILD)/bin/empiricd: LDLIBS += -ldl -Wl,--export-dynamic-symbol=bind
+
+# The unit tests, *_test.cc beside the class they test, are one program, so that
+# TensorFlow is linked and loaded once. It has the classes of src/inner/ and of
+# empiric. Those of empiricd would bring its own bind() too, listen_binder.h:
+# leave that file out when a class of empiricd gets a test.
+UNIT_OBJ := $(call obj,src/unit_main.cc $(shell find src -name '*_test.cc') \
+	$(call sources,src/cmd/empiric/handlers/*/inner/*.cc src/cmd/empiric/inner/*/*.cc))
+
+$(BUILD)/unit: $(UNIT_OBJ) $(LIB)
+	$(CXX) $(LDFLAGS) -o $@ $^ $(LDLIBS)
+$(BUILD)/unit: LDLIBS += $(TF_LIBS)
 
 # Rebuild after a change of a header.
 -include $(wildcard $(BUILD)/obj/*/*.d $(BUILD)/obj/*/*/*.d $(BUILD)/obj/*/*/*/*.d $(BUILD)/obj/*/*/*/*/*.d $(BUILD)/obj/*/*/*/*/*/*.d)
@@ -107,12 +120,16 @@ uninstall: ## Remove the commands from PREFIX/bin
 
 .PHONY: clean
 clean: ## Remove what was built
-	rm -rf build/obj build/bin build/cxxflags build/pch.h.gch build/libempiric.a build/werror $(TF)
+	rm -rf build/obj build/bin build/cxxflags build/pch.h.gch build/libempiric.a build/unit build/werror $(TF)
 
 ##@ Checks
 
+.PHONY: unit
+unit: $(BUILD)/unit ## Run the unit tests alone, in seconds
+	$<
+
 .PHONY: test
-test: build ## Run the tests on a new build
+test: build unit ## Run the unit tests, then those of tests/, on a new build
 	EMPIRIC_BUILD=$(BUILD) scripts/test.sh
 
 .PHONY: format
@@ -128,6 +145,7 @@ check: ## Check before a commit: a build without warnings, format, lint, tests
 	$(MAKE) build WERROR=1
 	scripts/format.sh --check
 	scripts/lint.sh
+	$(MAKE) unit WERROR=1
 	EMPIRIC_BUILD=build/werror scripts/test.sh
 
 ##@ Help

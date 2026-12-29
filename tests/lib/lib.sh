@@ -61,16 +61,6 @@ build_op_library() {
         fail "build_op_library: $(cat "$WORK/build.log")"
 }
 
-# build_program <file> <source.cc>: a program of a test, with the classes of
-# src/inner/, for what no command shows yet.
-build_program() {
-    tf=$(readlink -f build/tensorflow)
-    # shellcheck disable=SC2046 # the flags are split on purpose
-    ${CXX:-c++} $(cat compile_flags.txt) -o "$1" "$2" -xnone "$BUILD/libempiric.a" -L"$tf" \
-        -l:libtensorflow_cc.so.2 -l:libtensorflow_framework.so.2 "-Wl,-rpath,$tf" \
-        >"$WORK/build.log" 2>&1 || fail "build_program: $(cat "$WORK/build.log")"
-}
-
 # start [graph [option...]]: starts empiricd on a copy of the graph,
 # tests/data/mul.pbtxt by default, with the options, such as -vv, and waits for
 # the mount. It listens at 127.0.0.1:$PORT unless the options have
