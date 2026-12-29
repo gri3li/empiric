@@ -1,2 +1,4 @@
 tensorflow==2.22.0
 tensorboard==2.22.0
+# TensorFlow 2.22 takes any later numpy, and with 2.6 fails to be imported.
+numpy<2.6

@@ -68,6 +68,25 @@ namespace empiric::cmd::empiricd {
         DOCTEST_CHECK(Contains(mount.Get("/nodes/y.pbtxt"), "op: \"Sq\""));
     }
 
+    DOCTEST_TEST_CASE("Rename: a function, in a body and in the attributes of a While too") {
+        UnitMount mount(UnitMount::Data("square.pbtxt"));
+        DOCTEST_CHECK(mount.MakeDir("/library/Twice") == 0);
+        DOCTEST_CHECK(
+            mount.Put("/library/Twice/nodes/a.pbtxt", "op: \"SquareOf\" input: \"x\"") == 0
+        );
+        const std::string loop = "op: \"While\" attr { key: \"T\" value { list { } } } "
+                                 "attr { key: \"cond\" value { func { name: \"SquareOf\" } } } "
+                                 "attr { key: \"body\" value { func { name: \"SquareOf\" } } }";
+        DOCTEST_CHECK(mount.Put("/nodes/w.pbtxt", loop) == 0);
+        const std::string before = mount.File();
+        DOCTEST_CHECK(mount.Move("/library/SquareOf", "/library/bad name") == EPERM);
+        DOCTEST_CHECK(Contains(mount.Log(), "a bad name of a function: 'bad name'"));
+        DOCTEST_CHECK(mount.File() == before);
+        DOCTEST_CHECK(mount.Move("/library/SquareOf", "/library/Sq") == 0);
+        DOCTEST_CHECK_FALSE(Contains(mount.File(), "SquareOf"));
+        DOCTEST_CHECK(Contains(mount.Get("/library/Twice/nodes/a.pbtxt"), "op: \"Sq\""));
+    }
+
     DOCTEST_TEST_CASE("Rename: a draft onto a node writes it; a refused one stays") {
         UnitMount mount(UnitMount::Data("mul.pbtxt"));
         DOCTEST_CHECK(mount.Put("/nodes/new", "op: \"Add\" input: \"x\" input: \"w\"") == 0);

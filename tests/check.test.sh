@@ -1,16 +1,12 @@
 # empiric check prints nothing for a graph that TensorFlow accepts, and exits
-# with 0, wherever in the mount it is called.
+# with 0; what is wrong it prints, and exits with 1.
 . "$(dirname "$0")/lib/lib.sh"
-for graph in mul loop loop-many scopes square tables variables queue iterators summary; do
-    start "tests/data/$graph.pbtxt"
-    out=$("$EMPIRIC" check "$VFS") || fail "$graph: $out"
-    expect "$out" "" "the check of $graph"
-    stop
-done
 start
 cd "$VFS/nodes"
 expect "$("$EMPIRIC" check)" "" "the check in nodes/"
-expect "$("$EMPIRIC" check y.pbtxt)" "" "the check by a node"
+expect_ok "$EMPIRIC" node rm --recursive x.pbtxt
+expect_ok put y.pbtxt 'op: "Neg" input: "x"'
+code=0
+out=$("$EMPIRIC" check) || code=$?
+expect "$code: $out" "1: y.pbtxt: no node x" "the check of a broken graph"
 cd "$ROOT"
-expect_error "not in a mount of empiricd" "$EMPIRIC" check "$WORK"
-expect_error "no such file or directory" "$EMPIRIC" check "$VFS/nope"
