@@ -3,8 +3,8 @@
 #include <chrono>
 #include <exception>
 #include <stdexcept>
+#include <string>
 #include <system_error>
-#include <unistd.h>
 #include <utility>
 
 #include "tensorflow/core/util/event.pb.h"
@@ -49,10 +49,14 @@ namespace empiric::cmd::empiricd::inner::daemon {
             // points after a step that goes back.
             step_ = NextStep();
             writer_ = std::make_unique<tensorflow::EventsWriter>((dir_ / "events").string());
-            // The name has the time in seconds and the host: the pid too, so that
-            // an empiricd started again in the same second makes a file of its
-            // own, not one over that of the last.
-            if (const auto status = writer_->InitWithSuffix("." + std::to_string(getpid()));
+            // The name has the time in seconds and the host, then this: the time in
+            // nanoseconds, so that an empiricd started again in the same second makes a
+            // file of its own, whose name comes after. TensorBoard and events::Reader
+            // read the files by their names; a pid would not do, 10000 comes before 9999.
+            const auto now = std::chrono::duration_cast<std::chrono::nanoseconds>(
+                std::chrono::system_clock::now().time_since_epoch()
+            );
+            if (const auto status = writer_->InitWithSuffix("." + std::to_string(now.count()));
                 !status.ok()) {
                 writer_.reset();
                 throw std::runtime_error(dir_.string() + ": " + std::string(status.message()));
