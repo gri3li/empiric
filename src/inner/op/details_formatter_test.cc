@@ -29,7 +29,13 @@ namespace empiric::inner::op {
     }
 
     DOCTEST_TEST_CASE("DetailsFormatter: the signature, the kernels, the attributes, an example") {
-        DOCTEST_CHECK(Details("MatMul") == R"(MatMul(a: T, b: T) -> product: T
+        // TensorFlow for x86_64 has kernels for GPU too, that for ARM has not.
+        std::string mul = Details("MatMul");
+        const std::string gpu = "\nkernels CPU, GPU\n";
+        if (const size_t at = mul.find(gpu); at != std::string::npos) {
+            mul.replace(at, gpu.size(), "\nkernels CPU\n");
+        }
+        DOCTEST_CHECK(mul == R"(MatMul(a: T, b: T) -> product: T
 
 kernels CPU
 
