@@ -129,6 +129,10 @@ uninstall: ## Remove the commands from PREFIX/bin
 clean: ## Remove what was built
 	rm -rf build/obj build/bin build/cxxflags build/pch.h.gch build/libempiric.a build/unit build/times_two.so build/werror $(TF)
 
+.PHONY: image
+image: ## Build the image to publish and test it; needs Docker, not Linux
+	scripts/image.sh
+
 ##@ Checks
 
 .PHONY: unit

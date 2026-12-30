@@ -1,7 +1,13 @@
-# The Dockerfile takes only these files: everything else, such as build/ and
+# The Dockerfiles take only these files: everything else, such as build/ and
 # .venv/, stays out of the context, so a build from the cache is quick and a
 # new file never goes in by chance.
 *
 !requirements.system
 !requirements.txt
 !requirements-dev.txt
+!Makefile
+!compile_flags.txt
+!VERSION
+!src/
+!tests/data/times_two.cc
+!docs/examples/

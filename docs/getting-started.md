@@ -9,30 +9,26 @@ macOS and Windows empiric runs in a container. On Linux you can also
 ## 1. Start the container
 
 ```bash
-git clone https://github.com/gri3li/empiric.git
-cd empiric
-docker build --tag empiric-dev --target dev .
-docker run --rm --interactive --tty --init --name empiric-dev \
-    --device /dev/fuse --cap-add SYS_ADMIN \
-    --volume "$PWD:/workspace" \
+docker run --rm --interactive --tty --init --name empiric \
+    --device /dev/fuse --cap-add SYS_ADMIN --security-opt apparmor=unconfined \
     --publish 127.0.0.1:6006:6006 \
-    empiric-dev
+    --volume "$PWD:/graphs" \
+    ghcr.io/gri3li/empiric
 ```
 
-The first build of the development image, with TensorFlow, takes a few
-minutes. You get a shell in the container, in the project directory.
+The first download, with TensorFlow, takes a few minutes. You get a shell in the
+container, with your current directory at `/graphs`.
 [Install](install.md#docker) explains the options; `--publish` is for
 [TensorBoard](#tensorboard).
 
 ## 2. Mount the example graph
 
-`docs/examples/mul.pbtxt` is the graph `y = x * w`, where `x` is a placeholder
-and `w` is the constant 2. Build empiric, then mount a copy of the example at
-`/tmp/graph`:
+The image has an example, the graph `y = x * w`, where `x` is a placeholder
+and `w` is the constant 2; without the image, it is `docs/examples/mul.pbtxt` of the
+project. Mount a copy of it at `/tmp/graph`:
 
 ```bash
-make build
-cp docs/examples/mul.pbtxt /tmp/graph.pbtxt
+cp /usr/local/share/empiric/examples/mul.pbtxt /tmp/graph.pbtxt
 empiric mount up --mkdir /tmp/graph.pbtxt /tmp/graph
 cd /tmp/graph
 ```
@@ -47,7 +43,7 @@ A graph is a directory tree:
 
 ```bash
 ls nodes/
-# tmp  w.pbtxt  x.pbtxt  y.pbtxt
+# w.pbtxt  x.pbtxt  y.pbtxt
 cat nodes/y.pbtxt
 ```
 
@@ -188,7 +184,7 @@ again, then start a board listening on all interfaces of the container, so
 that the published port reaches it:
 
 ```bash
-cp docs/examples/mul.pbtxt /tmp/graph.pbtxt
+cp /usr/local/share/empiric/examples/mul.pbtxt /tmp/graph.pbtxt
 empiric mount up --mkdir /tmp/graph.pbtxt /tmp/graph
 empiric board up --listen 0.0.0.0 /tmp/graph
 ```

@@ -1,8 +1,14 @@
+# Two images: the stage dev, to work on empiric, and the stage runtime, to use it,
+# which scripts/image.sh builds and .github/workflows/build.yml publishes. Name
+# the stage, --target: the last one is only for tests.
+
+# What runtime is FROM: an image of Dockerfile.base, by its exact name, which
+# scripts/image.sh gives.
+ARG BASE=empiric-base
+
 # The stage dev: the image to build and work in, empiric-dev, which
 # CONTRIBUTING.md runs with the project at /workspace. Images of local/ are
-# FROM it. An image to publish will be stages of its own after it, which put the
-# commands into /usr/local/bin with make install; so build this one with
-# --target dev.
+# FROM it.
 FROM python:3.14-trixie AS dev
 
 # CLI11 2.5 or newer, for the layout of --help (src/inner/cli11/formatter.h):
@@ -34,3 +40,35 @@ ENV PATH=/workspace/build/bin:$PATH
 # run --init gives one, and an ENTRYPOINT would get in the way of IDEs that run
 # commands of their own in the container.
 CMD ["bash"]
+
+# The commands for runtime, as make install puts them, with no debug data: 2 MB
+# in place of 130.
+FROM dev AS build
+COPY Makefile compile_flags.txt VERSION ./
+COPY src/ src/
+COPY tests/data/times_two.cc tests/data/
+# A compiler takes up to 1 GB of memory.
+ARG JOBS=4
+RUN make --jobs="$JOBS" build build/times_two.so \
+    && make install DESTDIR=/out \
+    && strip /out/usr/local/bin/*
+
+# The image to publish: the commands on top of the base, so that a new version of
+# empiric is a new layer of 2 MB and the rest stays as it was downloaded.
+# No ENTRYPOINT: docker run <image> empiric ..., sh -c '...' and a shell all work.
+FROM ${BASE} AS runtime
+COPY docs/examples/ /usr/local/share/empiric/examples/
+COPY --from=build /out/usr/local/bin/ /usr/local/bin/
+WORKDIR /graphs
+CMD ["bash"]
+
+# runtime with what the tests of tests/ need, to run them on the commands of the
+# image: scripts/image.sh does. The project is mounted at /workspace.
+FROM runtime AS test
+RUN apt-get update && apt-get install --yes --no-install-recommends curl procps \
+    && rm -rf /var/lib/apt/lists/* \
+    && mkdir /tested && ln -s /usr/local/bin /tested/bin
+COPY --from=build /workspace/build/times_two.so /tested/
+WORKDIR /workspace
+# scripts/test.sh takes a path from the root of the project.
+ENV EMPIRIC_BUILD=../tested

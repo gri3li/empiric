@@ -45,23 +45,28 @@ Want to change empiric itself? Start with [Contributing](CONTRIBUTING.md).
   Debugger V2, or read the logged values without a browser.
   → [`empiric board`](docs/commands/board.md)
 
-## Quick start
+## Install
 
-empiric runs on Linux (FUSE); on macOS and Windows, use Docker:
+empiric runs on Linux (FUSE); on any system with Docker, one command opens a shell
+with `empiric`, Python and TensorFlow, and the current directory at `/graphs`:
 
 ```bash
-git clone https://github.com/gri3li/empiric.git
-cd empiric
-docker build --tag empiric-dev --target dev .
-docker run --rm --interactive --tty --init --name empiric-dev \
-    --device /dev/fuse --cap-add SYS_ADMIN --volume "$PWD:/workspace" \
-    empiric-dev
-make build                      # in the container
-cp docs/examples/mul.pbtxt /tmp/graph.pbtxt
+docker run --rm --interactive --tty --init --name empiric \
+    --device /dev/fuse --cap-add SYS_ADMIN --security-opt apparmor=unconfined \
+    --publish 127.0.0.1:6006:6006 \
+    --volume "$PWD:/graphs" \
+    ghcr.io/gri3li/empiric
+```
+
+Then, in the container, mount a small graph and look into it:
+
+```bash
+cp /usr/local/share/empiric/examples/mul.pbtxt /tmp/graph.pbtxt
 empiric mount up --mkdir /tmp/graph.pbtxt /tmp/graph
 ls /tmp/graph/nodes/
 ```
 
+[Install](docs/install.md) explains the options and the native build.
 Continue with [Getting started](docs/getting-started.md).
 
 ## Status

@@ -1,0 +1,21 @@
+# The base of the image to publish: all that empiric needs to run, TensorFlow most
+# of all, 400 MB to download. It is an image of its own, so that it stays the
+# same, byte for byte, from one version of empiric to the next, and an update
+# downloads only empiric. scripts/image.sh names it after this file and
+# requirements.txt: a change of either, a comment too, makes a new base, and
+# everyone downloads it all again.
+#
+# The digest is that of a day: for the fixes of Debian and Python, put the new
+# one here, from docker buildx imagetools inspect python:3.14-slim-trixie.
+FROM python:3.14-slim-trixie@sha256:6d1ef73b35eb9aa9e2e268517bc82e2e8ec7a74dbac397b46c70b020331084d0
+
+RUN apt-get update && apt-get install --yes --no-install-recommends fuse3 \
+    && rm -rf /var/lib/apt/lists/*
+
+# Without what only a build of C++ needs, 380 MB: the headers of TensorFlow and
+# libclang. Removed in the same RUN, or they would stay in the layer.
+COPY requirements.txt /tmp/
+RUN pip install --no-cache-dir --disable-pip-version-check --root-user-action ignore \
+        --requirement /tmp/requirements.txt \
+    && pip uninstall --yes --root-user-action ignore libclang \
+    && rm -r /usr/local/lib/python3.14/site-packages/tensorflow/include /tmp/requirements.txt

@@ -8,36 +8,57 @@ Windows, use Docker.
 
 ## Docker
 
-A ready-to-use image is not published yet. Until it is, use the development
-image, the `dev` stage of the `Dockerfile`, and build empiric in it:
-
 ```bash
-git clone https://github.com/gri3li/empiric.git
-cd empiric
-docker build --tag empiric-dev --target dev .
-docker run --rm --interactive --tty --init --name empiric-dev \
-    --device /dev/fuse --cap-add SYS_ADMIN \
-    --volume "$PWD:/workspace" \
-    empiric-dev
+docker run --rm --interactive --tty --init --name empiric \
+    --device /dev/fuse --cap-add SYS_ADMIN --security-opt apparmor=unconfined \
+    --publish 127.0.0.1:6006:6006 \
+    --volume "$PWD:/graphs" \
+    ghcr.io/gri3li/empiric
 ```
 
-Inside the container, `make build` builds the commands, and `build/bin/` is in
-`PATH`, so `empiric` and node files work right away. See
-[Getting started](getting-started.md).
+It opens a shell in the container, with the current directory at `/graphs`. Mount
+a graph of it, or an example of the image, `/usr/local/share/empiric/examples/`:
 
-- `--device /dev/fuse` and `--cap-add SYS_ADMIN` are what FUSE needs. They
-  make the container no sandbox: see [Security](security.md).
+```bash
+empiric mount up --mkdir /graphs/graph.pbtxt /mnt/graph
+```
+
+See [Getting started](getting-started.md).
+
+- `--device /dev/fuse` and `--cap-add SYS_ADMIN` are what FUSE needs, and
+  `--security-opt apparmor=unconfined` where the host has AppArmor, as Ubuntu and
+  Debian do: its profile for Docker refuses every mount. Elsewhere it changes nothing.
+  They make the container no sandbox: see [Security](security.md).
 - `--init` reaps empiricd and TensorBoard, which run in the background, when
   they end.
-- `--volume "$PWD:/workspace"` puts the project in the container, so the build
-  stays in `build/` after the container is gone.
+- `--publish 127.0.0.1:6006:6006` is for TensorBoard: start it with
+  `empiric board up --listen 0.0.0.0`.
+- `--volume "$PWD:/graphs"` keeps the graph files, which empiricd saves after each
+  change, after the container is gone. What is in `resources/` goes with it.
+
+The image has no entrypoint, so any command can take the place of the shell:
+
+```bash
+docker run --rm ghcr.io/gri3li/empiric empiric op show Add
+```
 
 A mount is visible only inside its container. For a second shell, go into the
 running one:
 
 ```bash
-docker exec --interactive --tty empiric-dev bash
+docker exec --interactive --tty empiric bash
 ```
+
+### Versions
+
+`ghcr.io/gri3li/empiric:0.1.0` is one version, `latest` the last one, both for
+x86_64 and ARM. After the first download, a new version is one or two megabytes, as
+long as TensorFlow and the system under it are the same.
+
+The image has the TensorFlow of `requirements.txt`; its release and its label
+`io.github.gri3li.empiric.tensorflow` name the version. A library of
+[custom ops](concepts.md#custom-ops) must be built with exactly that version, and
+not in this image, which has no compiler and no headers of TensorFlow.
 
 ## From source
 

@@ -1,0 +1,91 @@
+# Checks the code and builds the image to publish on a machine of each platform, in
+# the image dev of the Dockerfile, as on a computer of a developer. A tag such as
+# v0.1.0 also pushes the image to ghcr.io and makes a release.
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: x86_64, runner: ubuntu-24.04 }
+          - { arch: aarch64, runner: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      packages: write
+    env:
+      # Memory: a compiler takes up to 1 GB.
+      JOBS: 4
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check that the tag is the version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          [ "$GITHUB_REF_NAME" = "v$(cat VERSION)" ] ||
+            { echo "::error::the tag is $GITHUB_REF_NAME, the file VERSION says $(cat VERSION)"; exit 1; }
+      - run: docker build --target dev --tag empiric-dev .
+      # AppArmor of Ubuntu refuses a mount in a container, SYS_ADMIN or not.
+      - name: make check
+        run: |
+          docker run --rm --init --device /dev/fuse --cap-add SYS_ADMIN --security-opt apparmor=unconfined \
+            --volume "$PWD:/workspace" empiric-dev make --jobs="$JOBS" check
+      # With the token of the workflow; without it, a private base would be built anew.
+      - name: Log in to ghcr.io
+        run: echo "$TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+        env:
+          TOKEN: ${{ github.token }}
+      - name: Build the image and test it
+        run: scripts/image.sh --jobs "$JOBS" ${{ startsWith(github.ref, 'refs/tags/v') && '--push' || '' }}
+
+  # One name for both platforms, only when both are right.
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      packages: write
+    env:
+      TOKEN: ${{ github.token }}
+      IMAGE: ghcr.io/gri3li/empiric
+    steps:
+      - uses: actions/checkout@v7
+      - run: echo "$TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+      # A version such as 0.2.0-rc1 is a trial: it is not latest.
+      - name: Publish the image and make the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(cat VERSION)
+          tensorflow=$(sed -n 's/^tensorflow==//p' requirements.txt)
+          case $version in
+          *-*) latest= trial=--prerelease ;;
+          *) latest="--tag $IMAGE:latest" trial= ;;
+          esac
+          # shellcheck disable=SC2086 # latest is two words, or none
+          docker buildx imagetools create --tag "$IMAGE:$version" $latest \
+            "$IMAGE:$version-amd64" "$IMAGE:$version-arm64"
+          cat >notes.md <<END
+          \`\`\`bash
+          docker pull $IMAGE:$version
+          \`\`\`
+
+          The image is for x86_64 and ARM, with **TensorFlow $tensorflow**. A library of
+          custom ops for \`--op-library\` must be built with exactly this version.
+          How to run it: [Install](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/docs/install.md#docker).
+          END
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+            --notes-file notes.md --generate-notes $trial

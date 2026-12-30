@@ -56,11 +56,12 @@ the mount, where it runs with your rights. Load only libraries you trust.
 `empiric` loads those of `.empiric/ops/` only from a mount of empiricd
 in the table of mounts, never from a directory that merely looks like one.
 
-### The development container is not a sandbox
+### The containers are not a sandbox
 
-The development container of [CONTRIBUTING.md](../CONTRIBUTING.md) gets
-`/dev/fuse` and the `SYS_ADMIN` capability, which FUSE needs. This weakens the container's
-isolation from the host. Run only code you trust in it.
+The container of [Install](install.md#docker) and that of
+[CONTRIBUTING.md](../CONTRIBUTING.md) get `/dev/fuse` and the `SYS_ADMIN`
+capability, which FUSE needs, and no AppArmor profile, which would refuse the mount.
+This weakens their isolation from the host. Run only code and graphs you trust in them.
 
 ## Out of scope
 

@@ -49,14 +49,16 @@ it, then start a container with the project in it:
 ```bash
 docker build --tag empiric-dev --target dev .
 docker run --rm --interactive --tty --init --name empiric-dev \
-    --device /dev/fuse --cap-add SYS_ADMIN \
+    --device /dev/fuse --cap-add SYS_ADMIN --security-opt apparmor=unconfined \
     --volume "$PWD:/workspace" \
     empiric-dev
 ```
 
 - `--device /dev/fuse` and `--cap-add SYS_ADMIN` give FUSE its device and the
-  right to mount. They weaken the isolation of the container: run only code
-  you trust in it. See [Security](docs/security.md).
+  right to mount, and `--security-opt apparmor=unconfined` lifts the ban of
+  mounts that Docker sets on a host with AppArmor, such as Ubuntu. They weaken
+  the isolation of the container: run only code you trust in it. See
+  [Security](docs/security.md).
 - `--init` reaps empiricd and TensorBoard when they end. They run in the
   background, so their parent exits first and they pass to PID 1; a shell as
   PID 1 would leave them as zombies for a while.
@@ -70,7 +72,7 @@ The container runs as root, so on Linux what it makes in the project, such as
 
 ```bash
 docker run --rm --interactive --tty --init --name empiric-dev \
-    --device /dev/fuse --cap-add SYS_ADMIN \
+    --device /dev/fuse --cap-add SYS_ADMIN --security-opt apparmor=unconfined \
     --user "$(id -u):$(id -g)" --volume /etc/passwd:/etc/passwd:ro \
     --env HOME=/tmp \
     --volume "$PWD:/workspace" \
@@ -184,6 +186,23 @@ it. A second shell works on the mount: see
 [In Docker](#in-docker-on-any-system). A mount of `empiric mount up` writes to
 `<graph>.logs/empiricd.log`; `--log-level debug` makes it say more. A test
 that fails prints the log of its empiricd.
+
+## Releases
+
+`make image`, on a host with Docker, builds the image to publish and runs the
+tests of `tests/` on the commands in it. It is two images:
+
+- `empiric-base`, of `Dockerfile.base`: Python, TensorFlow and FUSE, nearly all of
+  the size. Its tag is a hash of `Dockerfile.base` and `requirements.txt`, so it is
+  built anew only when they change, and an update of empiric downloads only the commands.
+  Fixes of Debian and Python come only with a new digest in `Dockerfile.base`.
+- `empiric`, the stage `runtime` of the `Dockerfile`: the commands on top of it.
+
+[build.yml](.github/workflows/build.yml) runs `make check` and builds this image on
+x86_64 and ARM, for each push to `main` and each pull request. To release, put the
+version into `VERSION`, commit, and push the tag `v<version>`: when both platforms
+pass, it publishes `ghcr.io/gri3li/empiric` and makes the release on GitHub. A
+version with a hyphen, such as `0.2.0-rc1`, is a prerelease and not `latest`.
 
 ## Commits
 
