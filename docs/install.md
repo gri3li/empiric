@@ -73,7 +73,8 @@ not in this image, which has no compiler and no headers of TensorFlow.
 - CLI11 2.5 or newer (`libcli11-dev`; Debian trixie has only 2.4.1, so take it
   from forky, as the `Dockerfile` does)
 - Python 3 with TensorFlow: empiric links against the C++ libraries of the
-  `tensorflow` pip package
+  `tensorflow` pip package, or of `tensorflow-cpu` on x86_64. For a GPU, put
+  `tensorflow` in its place in `requirements.txt`; empiric is not tested with it
 
 The exact package lists are in `requirements.system` (system packages) and
 `requirements.txt` (Python packages). `requirements-dev.txt` adds the tools
@@ -128,6 +129,13 @@ make install PREFIX=~/.local
 ```
 
 `empiric` must be in `PATH` for node files to run through their shebang.
+
+On x86_64, TensorFlow prints a note on oneDNN at each command. To stop it, set this
+in the profile of your shell, as the Docker image does; `-v` of empiricd works as before:
+
+```bash
+export TF_CPP_MIN_LOG_LEVEL=1
+```
 
 The commands use the TensorFlow of the Python they were built with, `.venv/`
 here. They stop working if that environment is removed, and must be rebuilt

@@ -36,6 +36,8 @@ RUN pip install --no-cache-dir --disable-pip-version-check --requirement /tmp/re
 # Tests and scripts/ call build/bin/ by its path, so they run this build only.
 WORKDIR /workspace
 ENV PATH=/workspace/build/bin:$PATH
+# No note on oneDNN from TensorFlow at each command: see Dockerfile.base.
+ENV TF_CPP_MIN_LOG_LEVEL=1
 # A shell by default, not the python3 of the base image. No init here: docker
 # run --init gives one, and an ENTRYPOINT would get in the way of IDEs that run
 # commands of their own in the container.

@@ -70,7 +70,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           version=$(cat VERSION)
-          tensorflow=$(sed -n 's/^tensorflow==//p' requirements.txt)
+          tensorflow=$(sed -n 's/^tensorflow==\([^; ]*\).*/\1/p' requirements.txt)
           case $version in
           *-*) latest= trial=--prerelease ;;
           *) latest="--tag $IMAGE:latest" trial= ;;

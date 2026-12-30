@@ -1,4 +1,7 @@
-tensorflow==2.22.0
+# For x86_64, the build with no GPU: half the size, and the other one logs an
+# error at each start where there is no CUDA. That for ARM has no GPU as it is.
+tensorflow==2.22.0; platform_machine != "x86_64"
+tensorflow-cpu==2.22.0; platform_machine == "x86_64"
 tensorboard==2.22.0
 # TensorFlow 2.22 takes any later numpy, and with 2.6 fails to be imported.
 numpy<2.6

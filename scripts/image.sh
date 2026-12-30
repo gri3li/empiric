@@ -38,7 +38,7 @@ command -v docker >/dev/null || { echo "$0: no docker: run it outside of the con
 registry=${EMPIRIC_REGISTRY:-ghcr.io/gri3li}
 arch=$(docker version --format '{{.Server.Arch}}')
 version=$(cat VERSION)
-tensorflow=$(sed -n 's/^tensorflow==//p' requirements.txt)
+tensorflow=$(sed -n 's/^tensorflow==\([^; ]*\).*/\1/p' requirements.txt)
 content=$(cat Dockerfile.base requirements.txt | shasum -a 256 | cut -c 1-12)
 base=$registry/empiric-base:$content-$arch
 image=$registry/empiric:$version-$arch
