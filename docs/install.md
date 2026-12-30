@@ -107,7 +107,9 @@ Build; `make` takes TensorFlow from the Python of `.venv/`:
 make build
 ```
 
-The commands appear in `build/bin/`.
+The commands appear in `build/bin/`. `empiric --version` calls such a build `dev`: to
+build a release under its own version, give it to each `make` here, `make install` too:
+`make build VERSION=0.1.0`.
 
 The build is defined by the `Makefile`; `make` alone lists its targets. The
 compiler flags are in `compile_flags.txt`, one per line with no comments, and

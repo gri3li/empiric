@@ -46,13 +46,14 @@ CMD ["bash"]
 # The commands for runtime, as make install puts them, with no debug data: 2 MB
 # in place of 130.
 FROM dev AS build
-COPY Makefile compile_flags.txt VERSION ./
+COPY Makefile compile_flags.txt ./
 COPY src/ src/
 COPY tests/data/times_two.cc tests/data/
 # A compiler takes up to 1 GB of memory.
 ARG JOBS=4
-RUN make --jobs="$JOBS" build build/times_two.so \
-    && make install DESTDIR=/out \
+ARG VERSION=dev
+RUN make --jobs="$JOBS" VERSION="$VERSION" build build/times_two.so \
+    && make VERSION="$VERSION" install DESTDIR=/out \
     && strip /out/usr/local/bin/*
 
 # The image to publish: the commands on top of the base, so that a new version of

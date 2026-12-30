@@ -4,7 +4,7 @@
 
 #include "tensorflow/c/c_api.h"
 
-// The Makefile defines it for this file only, from the file VERSION, so a new
+// The Makefile defines it for this file only, from its VERSION, so a new
 // version rebuilds it alone. clangd, which has only compile_flags.txt, sees
 // this one.
 #ifndef EMPIRIC_VERSION

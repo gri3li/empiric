@@ -157,8 +157,8 @@ Before committing, run:
 make check
 ```
 
-It builds with warnings as errors (`WERROR=1`), then runs
-`scripts/format.sh --check`, `scripts/lint.sh` and all the tests on that build. The
+It is `make check-tests`, a build with warnings as errors (`WERROR=1`) and all the
+tests on it, then `make check-code`: `scripts/format.sh --check` and `scripts/lint.sh`. The
 commands in `build/bin/` stay as they are: `make build` renews them.
 
 Some tests check the project rather than one behavior, so they fail until what
@@ -198,11 +198,27 @@ tests of `tests/` on the commands in it. It is two images:
   Fixes of Debian and Python come only with a new digest in `Dockerfile.base`.
 - `empiric`, the stage `runtime` of the `Dockerfile`: the commands on top of it.
 
-[build.yml](.github/workflows/build.yml) runs `make check` and builds this image on
-x86_64 and ARM, for each push to `main` and each pull request. To release, put the
-version into `VERSION`, commit, and push the tag `v<version>`: when both platforms
-pass, it publishes `ghcr.io/gri3li/empiric` and makes the release on GitHub. A
-version with a hyphen, such as `0.2.0-rc1`, is a prerelease and not `latest`.
+[build.yml](.github/workflows/build.yml) runs on x86_64 and ARM:
+
+- a push to `main` or a pull request: `make check`, its two parts at once. Not when
+  only the documentation changes, and a new push stops the check of the one before;
+- a run by hand, *Run workflow* on the page Actions: this image too, built and tested
+  but not published. Do it before a release that changes a Dockerfile;
+- a tag `v<version>`: all of that, then it publishes `ghcr.io/gri3li/empiric` and makes
+  the release on GitHub, if everything passes.
+
+So to release, push a tag, and nothing else: the tag is the version, which `empiric -V`
+prints, and any other build is `dev`. A version with a hyphen, such as `0.2.0-rc1`, is a
+prerelease and not `latest`.
+
+The notes of a release have its commits of the types `feat` and `fix`, and those with
+`!`, which break something: write their summaries for who uses empiric. `make changes`
+prints what the next release will have.
+
+```bash
+git tag v0.1.0
+git push origin v0.1.0
+```
 
 ## Commits
 
@@ -232,4 +248,4 @@ checks one file. A warning that is wrong in a specific place is silenced on
 that line with `// NOLINTNEXTLINE(<check>)` and an explanation.
 Both tools are version 23, pinned in
 `requirements-dev.txt`; an editor with another version may format differently.
-`make check` runs both before the tests.
+`make check` runs both after the tests.

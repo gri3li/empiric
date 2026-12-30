@@ -75,11 +75,18 @@ $(TF):
 		&& [ -d "$$dir" ] || { echo "make: no tensorflow in $(PYTHON): give PYTHON=, the Python that has it" >&2; exit 1; }; \
 		ln -sfn "$$dir" $@
 
-# The version of empiric, for -V: in the file VERSION for now, until CI/CD
-# gives it. Only inner/version gets it, so a new one rebuilds only that file.
-VERSION := $(shell cat VERSION)
+# The version of empiric, for -V: that of the git tag, which the workflow of a
+# release gives, make VERSION=0.1.0; any other build is dev. Only inner/version
+# gets it, so a new one rebuilds only that file.
+VERSION = dev
 $(BUILD)/obj/inner/version/formatter.o: CXXFLAGS += -DEMPIRIC_VERSION='"$(VERSION)"'
-$(BUILD)/obj/inner/version/formatter.o: VERSION
+$(BUILD)/obj/inner/version/formatter.o: $(BUILD)/version
+
+# As cxxflags: the file changes only when the version does.
+$(BUILD)/version: FORCE
+	@mkdir -p $(@D)
+	@echo '$(VERSION)' >$@.new
+	@if cmp -s $@.new $@; then rm $@.new; else mv $@.new $@; fi
 
 # Thin: it has the names of the objects, not a copy of them.
 $(LIB): $(LIB_OBJ)
@@ -127,11 +134,15 @@ uninstall: ## Remove the commands from PREFIX/bin
 
 .PHONY: clean
 clean: ## Remove what was built
-	rm -rf build/obj build/bin build/cxxflags build/pch.h.gch build/libempiric.a build/unit build/times_two.so build/werror $(TF)
+	rm -rf build/obj build/bin build/cxxflags build/version build/pch.h.gch build/libempiric.a build/unit build/times_two.so build/werror $(TF)
 
 .PHONY: image
 image: ## Build the image to publish and test it; needs Docker, not Linux
-	scripts/image.sh
+	scripts/image.sh --version $(VERSION)
+
+.PHONY: changes
+changes: ## Print what the next release changes, from the commits; needs git
+	scripts/changes.sh
 
 ##@ Checks
 
@@ -141,7 +152,7 @@ unit: $(BUILD)/unit ## Run the unit tests alone, in seconds
 
 .PHONY: test
 test: build unit $(BUILD)/times_two.so ## Run the unit tests, then those of tests/, on a new build
-	EMPIRIC_BUILD=$(BUILD) scripts/test.sh
+	EMPIRIC_BUILD=$(BUILD) EMPIRIC_VERSION=$(VERSION) scripts/test.sh
 
 .PHONY: format
 format: ## Format the code of src/
@@ -152,12 +163,19 @@ lint: $(TF) ## Check the code of src/ with clang-tidy
 	scripts/lint.sh
 
 .PHONY: check
-check: ## Check before a commit: a build without warnings, format, lint, tests
-	$(MAKE) build build/werror/times_two.so WERROR=1
+check: ## Check before a commit: check-tests, then check-code
+	$(MAKE) check-tests
+	$(MAKE) check-code
+
+# The two parts of check, which the workflow runs at once, on machines of their own.
+.PHONY: check-tests
+check-tests: ## A build without warnings and all the tests on it
+	$(MAKE) test WERROR=1
+
+.PHONY: check-code
+check-code: $(TF) ## The format and the lint of src/, with no build
 	scripts/format.sh --check
 	scripts/lint.sh
-	$(MAKE) unit WERROR=1
-	EMPIRIC_BUILD=build/werror scripts/test.sh
 
 ##@ Help
 

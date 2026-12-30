@@ -7,7 +7,6 @@
 !requirements-dev.txt
 !Makefile
 !compile_flags.txt
-!VERSION
 !src/
 !tests/data/times_two.cc
 !docs/examples/

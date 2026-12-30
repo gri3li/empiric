@@ -5,7 +5,7 @@
 # build, EMPIRIC_BUILD=build/werror for make build WERROR=1, each in a shell of its
 # own, several at once; make test builds them first. Prints a line per
 # test as it ends, then the output of each test that failed, and exits 1 if
-# one did.
+# one did. EMPIRIC_VERSION is the version that build was given, dev by default.
 #
 #   -j, --jobs <n>   how many at once: one per CPU by default; --jobs 1 runs
 #                    them one by one, in order

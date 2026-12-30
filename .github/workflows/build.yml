@@ -1,18 +1,39 @@
-# Checks the code and builds the image to publish on a machine of each platform, in
-# the image dev of the Dockerfile, as on a computer of a developer. A tag such as
-# v0.1.0 also pushes the image to ghcr.io and makes a release.
+# Checks the code on a machine of each platform, in the image dev of the Dockerfile,
+# as on a computer of a developer. A tag such as v0.1.0 is a release: it also builds
+# the image with that version, tests it, pushes it to ghcr.io and makes the release.
+# Run by hand, on the page Actions, it does all of that but the publishing.
 name: build
 
 on:
   push:
     branches: [main]
     tags: ["v*"]
+    # Not for the documentation alone, but tests read docs/commands/. A tag is
+    # always built, whatever it changes.
+    paths: ["**", "!**.md", "docs/commands/**"]
   pull_request:
+    paths: ["**", "!**.md", "docs/commands/**"]
+  workflow_dispatch:
+
+# A new push takes the place of the one that is still checked; a release and a run
+# by hand go to the end.
+concurrency:
+  group: build-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' && !startsWith(github.ref, 'refs/tags/') }}
 
 permissions:
   contents: read
 
 jobs:
+  # Once, not per platform: the code is the same.
+  lint:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build --target dev --tag empiric-dev .
+      - run: docker run --rm --init --volume "$PWD:/workspace" empiric-dev make check-code
+
   build:
     strategy:
       fail-fast: false
@@ -21,7 +42,7 @@ jobs:
           - { arch: x86_64, runner: ubuntu-24.04 }
           - { arch: aarch64, runner: ubuntu-24.04-arm }
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 90
+    timeout-minutes: 60
     permissions:
       contents: read
       packages: write
@@ -30,29 +51,34 @@ jobs:
       JOBS: 4
     steps:
       - uses: actions/checkout@v7
-      - name: Check that the tag is the version
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Check that the tag is a version
+        if: startsWith(github.ref, 'refs/tags/')
         run: |
-          [ "$GITHUB_REF_NAME" = "v$(cat VERSION)" ] ||
-            { echo "::error::the tag is $GITHUB_REF_NAME, the file VERSION says $(cat VERSION)"; exit 1; }
+          echo "$GITHUB_REF_NAME" | grep -qE '^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9a-zA-Z.]+)?$' ||
+            { echo "::error::the tag $GITHUB_REF_NAME is not as v0.1.0 or v0.1.0-rc1"; exit 1; }
       - run: docker build --target dev --tag empiric-dev .
       # AppArmor of Ubuntu refuses a mount in a container, SYS_ADMIN or not.
-      - name: make check
+      - name: make check-tests
         run: |
           docker run --rm --init --device /dev/fuse --cap-add SYS_ADMIN --security-opt apparmor=unconfined \
-            --volume "$PWD:/workspace" empiric-dev make --jobs="$JOBS" check
+            --volume "$PWD:/workspace" empiric-dev make --jobs="$JOBS" check-tests
       # With the token of the workflow; without it, a private base would be built anew.
       - name: Log in to ghcr.io
+        if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
         run: echo "$TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
         env:
           TOKEN: ${{ github.token }}
       - name: Build the image and test it
-        run: scripts/image.sh --jobs "$JOBS" ${{ startsWith(github.ref, 'refs/tags/v') && '--push' || '' }}
+        if: github.event_name == 'workflow_dispatch' && !startsWith(github.ref, 'refs/tags/')
+        run: scripts/image.sh --jobs "$JOBS"
+      - name: Build the image, test it and push it
+        if: startsWith(github.ref, 'refs/tags/') && github.event_name == 'push'
+        run: scripts/image.sh --jobs "$JOBS" --version "${GITHUB_REF_NAME#v}" --push
 
-  # One name for both platforms, only when both are right.
+  # One name for both platforms, only when both are right, and the lint.
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: build
+    if: startsWith(github.ref, 'refs/tags/') && github.event_name == 'push'
+    needs: [lint, build]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -63,21 +89,20 @@ jobs:
       IMAGE: ghcr.io/gri3li/empiric
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the commits and the tags, for scripts/changes.sh
       - run: echo "$TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
       # A version such as 0.2.0-rc1 is a trial: it is not latest.
       - name: Publish the image and make the release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          version=$(cat VERSION)
+          version=${GITHUB_REF_NAME#v}
           tensorflow=$(sed -n 's/^tensorflow==\([^; ]*\).*/\1/p' requirements.txt)
           case $version in
           *-*) latest= trial=--prerelease ;;
           *) latest="--tag $IMAGE:latest" trial= ;;
           esac
-          # shellcheck disable=SC2086 # latest is two words, or none
-          docker buildx imagetools create --tag "$IMAGE:$version" $latest \
-            "$IMAGE:$version-amd64" "$IMAGE:$version-arm64"
           cat >notes.md <<END
           \`\`\`bash
           docker pull $IMAGE:$version
@@ -86,6 +111,11 @@ jobs:
           The image is for x86_64 and ARM, with **TensorFlow $tensorflow**. A library of
           custom ops for \`--op-library\` must be built with exactly this version.
           How to run it: [Install](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/docs/install.md#docker).
+
           END
+          scripts/changes.sh "$GITHUB_REF_NAME" >>notes.md
+          # shellcheck disable=SC2086 # latest is two words, or none
+          docker buildx imagetools create --tag "$IMAGE:$version" $latest \
+            "$IMAGE:$version-amd64" "$IMAGE:$version-arm64"
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
-            --notes-file notes.md --generate-notes $trial
+            --notes-file notes.md $trial
