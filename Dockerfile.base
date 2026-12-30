@@ -19,7 +19,3 @@ RUN pip install --no-cache-dir --disable-pip-version-check --root-user-action ig
         --requirement /tmp/requirements.txt \
     && pip uninstall --yes --root-user-action ignore libclang \
     && rm -r /usr/local/lib/python3.14/site-packages/tensorflow/include /tmp/requirements.txt
-
-# TensorFlow for x86_64 logs a note on oneDNN when it is loaded, before main():
-# only the environment can stop it. empiric then sets the level of its own -v.
-ENV TF_CPP_MIN_LOG_LEVEL=1

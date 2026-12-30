@@ -34,6 +34,7 @@
 #include "inner/cli11/formatter.h"
 #include "inner/endpoint/endpoint.h"
 #include "inner/log/logger.h"
+#include "inner/log/stderr_holder.h"
 #include "inner/log/tensorflow_sink.h"
 #include "inner/mounts/mount.h"
 #include "inner/mounts/registry.h"
@@ -48,6 +49,8 @@ int main(int argc, char* argv[]) {
     // Before any thread starts: see startup::SignalGate.
     const startup::SignalGate gate;
     gate.Block();
+    // Before any message, or it is not seen.
+    empiric::inner::log::StderrHolder().Release();
     // All the messages go through it, those of TensorFlow by the sink.
     empiric::inner::log::Logger logger;
     empiric::inner::log::TensorFlowSink tensorflow_sink(logger);

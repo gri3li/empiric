@@ -132,13 +132,6 @@ make install PREFIX=~/.local
 
 `empiric` must be in `PATH` for node files to run through their shebang.
 
-On x86_64, TensorFlow prints a note on oneDNN at each command. To stop it, set this
-in the profile of your shell, as the Docker image does; `-v` of empiricd works as before:
-
-```bash
-export TF_CPP_MIN_LOG_LEVEL=1
-```
-
 The commands use the TensorFlow of the Python they were built with, `.venv/`
 here. They stop working if that environment is removed, and must be rebuilt
 if it moves.
